@@ -2,8 +2,18 @@ import type {
   Marked as MarkedInstance,
   TokenizerAndRendererExtension,
 } from 'marked';
-import { prepareClipboardHtml, processSelection } from '@/ui/utils';
+import {
+  getTgMarkdown,
+  prepareClipboardHtml,
+  processSelection,
+} from '@/ui/utils';
 import { restoreTextDollars } from './markdown/inline-dollars';
+import {
+  getLoadedMath,
+  loadMath,
+  mayContainMath,
+  type MathModule,
+} from './markdown/math-loader';
 import {
   formatMessageDocumentLines,
   normalizeMessageMarkdown,
@@ -150,6 +160,36 @@ export const getMarkdownPlainText = (text: string): ClipboardItem[] => {
         (marked) => renderPlainText(marked, text),
         () => createTextBlob(text),
       );
+
+  return [new ClipboardItem({ 'text/plain': plain })];
+};
+
+// The text a copy block holds is meant to be sent: it goes without its fence.
+const renderTelegramText = (markdown: string, math: MathModule | null): Blob =>
+  createTextBlob(
+    restoreTextDollars(
+      getTgMarkdown(
+        markdown,
+        math ? [[math.remarkMath, { singleDollarTextMath: true }]] : [],
+      ),
+    ),
+  );
+
+/**
+ * Clipboard items of a message copied for Telegram, built within the click
+ * as `getRichText`. Formulas are read by remark-math, so they keep their TeX;
+ * its chunk is waited for only when the text may have a formula.
+ */
+export const getTelegramText = (text: string): ClipboardItem[] => {
+  const markdown = getShownMarkdown(text);
+  const math = getLoadedMath();
+  const plain: Blob | Promise<Blob> =
+    math || !mayContainMath(markdown)
+      ? renderTelegramText(markdown, math)
+      : loadMath().then(
+          (module) => renderTelegramText(markdown, module),
+          () => renderTelegramText(markdown, null),
+        );
 
   return [new ClipboardItem({ 'text/plain': plain })];
 };

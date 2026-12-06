@@ -1,4 +1,4 @@
-import { unified } from 'unified';
+import { unified, type PluggableList } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import type {
@@ -25,7 +25,14 @@ import {
 
 type MDConstructName = ConstructName | 'heading';
 
-export const getTgMarkdown = (markdown: string): string => {
+/**
+ * Markdown for Telegram. `plugins` add syntax to read, e.g. remark-math:
+ * Telegram has no formulas, so they stay their TeX.
+ */
+export const getTgMarkdown = (
+  markdown: string,
+  plugins: PluggableList = [],
+): string => {
   try {
     const normalizedMarkdown = markdown.trim();
 
@@ -36,6 +43,7 @@ export const getTgMarkdown = (markdown: string): string => {
     const ast = unified()
       .use(remarkParse)
       .use(remarkGfm)
+      .use(plugins)
       .parse(normalizedMarkdown);
 
     return mdastToTgMarkdown(ast);
@@ -211,6 +219,10 @@ const mdastToTgMarkdown = (ast: Nodes) => {
 
     // Disables unnecessary symbol escaping
     text: (node: Text) => node.value,
+
+    // Formulas read by remark-math stay their TeX.
+    inlineMath: (node: { value: string }) => `$${node.value}$`,
+    math: (node: { value: string }) => `$$\n${node.value}\n$$`,
 
     // Just output a newline instead of '  \' or '\n'
     break: () => '\n',

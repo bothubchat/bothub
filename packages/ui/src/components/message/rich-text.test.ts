@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   getMarkdownPlainText,
   getRichText,
+  getTelegramText,
   preloadRichText,
 } from './rich-text';
 
@@ -106,6 +107,30 @@ describe('rich text copy', () => {
     expect(plain).toContain('$D = b^2 - 4ac$');
     expect(plain).toContain('\\,dx');
     expect(plain).toContain('Цены 116,64$ и 21,59$');
+  });
+
+  test('copies a copy block for Telegram without its fence', async () => {
+    const text =
+      'Готово:\n\n```tg\n**Расходы:** gpu-box 116,64$, misc 5,49$\n```\n\nПути в $HOME.';
+
+    const plain = await readBlob(
+      await getItems(getTelegramText(text))['text/plain'],
+    );
+    expect(plain).toBe(
+      'Готово:\n\n**Расходы:** gpu-box 116,64$, misc 5,49$\n\nПути в $HOME.',
+    );
+  });
+
+  test('copies formulas for Telegram as their TeX', async () => {
+    const text =
+      'Корни \\(D = b^2 - 4ac\\) и $\\int e^{-x^2}\\,dx$\n\n\\[\nx = \\frac{-b}{2a}\n\\]';
+
+    const plain = await readBlob(
+      await getItems(getTelegramText(text))['text/plain'],
+    );
+    expect(plain).toBe(
+      'Корни $D = b^2 - 4ac$ и $\\int e^{-x^2}\\,dx$\n\n$$\nx = \\frac{-b}{2a}\n$$',
+    );
   });
 
   test('copies the text without formatting with the list numbers', async () => {
