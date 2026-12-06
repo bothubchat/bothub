@@ -89,6 +89,25 @@ describe('rich text copy', () => {
     expect(await readBlob(items['text/plain'] as Blob)).toBe(text);
   });
 
+  test('copies formulas as their TeX and prices as text', async () => {
+    const text =
+      'Дискриминант \\(D = b^2 - 4ac\\), интеграл $\\int e^{-x^2}\\,dx$\n\n\\[\nx = \\frac{-b}{2a}\n\\]\n\nЦены 116,64$ и **21,59$**, а `$HOME` код.';
+
+    const html = await readBlob(await getItems(getRichText(text))['text/html']);
+    expect(html).toContain('$D = b^2 - 4ac$');
+    expect(html).toContain('$\\int e^{-x^2}\\,dx$');
+    expect(html).toContain('\\frac{-b}{2a}');
+    expect(html).toContain('116,64$ и <strong>21,59$</strong>');
+    expect(html).toContain('<code>$HOME</code>');
+
+    const plain = await readBlob(
+      await getItems(getMarkdownPlainText(text))['text/plain'],
+    );
+    expect(plain).toContain('$D = b^2 - 4ac$');
+    expect(plain).toContain('\\,dx');
+    expect(plain).toContain('Цены 116,64$ и 21,59$');
+  });
+
   test('copies the text without formatting with the list numbers', async () => {
     const items = getItems(
       getMarkdownPlainText('Готово:\n\n```doc\n1. **Intro**\n- Custody.\n```'),
