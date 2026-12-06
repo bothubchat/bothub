@@ -247,6 +247,82 @@ const remarkInlineHtmlTags: Plugin<[], Root> = () => (tree) => {
   });
 };
 
+// The summary is text only: no tags, so no attributes or nested HTML.
+const DETAILS_PATTERN =
+  /^<details>\s*(?:<summary>([^<>]*)<\/summary>)?([^<>]*?)(<\/details>)?$/i;
+const DETAILS_CLOSE = '</details>';
+
+const toTextParagraphs = (text: string): RootContent[] =>
+  text.trim() === ''
+    ? []
+    : [{ type: 'paragraph', children: [{ type: 'text', value: text.trim() }] }];
+
+const createDetails = (
+  summary: string | undefined,
+  children: RootContent[],
+): RootContent => {
+  const title = summary?.trim();
+  return {
+    type: 'details',
+    data: { hName: 'details' },
+    children: [
+      ...(title
+        ? [
+            {
+              type: 'detailsSummary',
+              data: { hName: 'summary' },
+              children: [{ type: 'text', value: title }],
+            },
+          ]
+        : []),
+      ...children,
+    ],
+  } as unknown as RootContent;
+};
+
+/**
+ * `<details><summary>Changelog</summary> … </details>`: the collapsible
+ * block models write when asked for one. The markdown between the tags stays
+ * markdown. A block without its closing tag (still streaming) stays text.
+ */
+const remarkDetails: Plugin<[], Root> = () => (tree) => {
+  forEachParent(tree, (parent) => {
+    const children = parent.children as RootContent[];
+
+    for (let index = 0; index < children.length; index++) {
+      const node = children[index];
+      const match =
+        node.type === 'html' ? DETAILS_PATTERN.exec(node.value.trim()) : null;
+      if (!match) {
+        continue;
+      }
+
+      const [, summary, text, closed] = match;
+      if (closed) {
+        children[index] = createDetails(summary, toTextParagraphs(text));
+        continue;
+      }
+
+      const close = children.findIndex(
+        (child, childIndex) =>
+          childIndex > index &&
+          child.type === 'html' &&
+          child.value.trim().toLowerCase() === DETAILS_CLOSE,
+      );
+      if (close === -1) {
+        continue;
+      }
+
+      const content = children.slice(index + 1, close);
+      children.splice(
+        index,
+        close - index + 1,
+        createDetails(summary, [...toTextParagraphs(text), ...content]),
+      );
+    }
+  });
+};
+
 const restoreField = (
   node: object,
   field: 'value' | 'url' | 'title' | 'alt',
@@ -277,6 +353,7 @@ const remarkTextDollars: Plugin<[], Root> = () => (tree) => {
 };
 
 export {
+  remarkDetails,
   remarkInlineHtmlTags,
   remarkTextDollars,
   remarkListDelimiter,

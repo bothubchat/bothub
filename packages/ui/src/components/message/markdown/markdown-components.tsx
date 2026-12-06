@@ -153,6 +153,12 @@ export const baseMarkdownComponents: Components = {
   blockquote: ({ children }) => (
     <blockquote className={md.blockquote}>{children}</blockquote>
   ),
+  details: ({ children }) => (
+    <details className={md.details}>{children}</details>
+  ),
+  summary: ({ children }) => (
+    <summary className={md.summary}>{children}</summary>
+  ),
   cite: ({ children }) => <MessageCite>{children}</MessageCite>,
   hr: () => <hr className={md.hr} />,
   pre: ({ children }) => <pre className={md.pre}>{children}</pre>,

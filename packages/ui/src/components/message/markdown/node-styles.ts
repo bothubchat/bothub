@@ -179,6 +179,23 @@ const nodeRules = css<MarkdownNodeStylesProps>`
     ${selection}
   }
 
+  ${node('details')} {
+    margin: 10px 0;
+  }
+
+  ${node('summary')} {
+    ${bodyText}
+    color: ${({ theme, $variant }) =>
+      themeVar(
+        theme,
+        $variant === 'user'
+          ? 'tokens.paragraphUserText'
+          : 'tokens.paragraphAssistantText',
+      )};
+    cursor: pointer;
+    ${selection}
+  }
+
   ${node('hr')} {
     width: 100%;
     margin: 14px 0;

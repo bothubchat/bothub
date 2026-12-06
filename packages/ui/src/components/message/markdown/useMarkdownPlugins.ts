@@ -7,6 +7,7 @@ import {
   remarkSoftBreak,
 } from './markdown-plugins';
 import {
+  remarkDetails,
   remarkInlineHtmlTags,
   remarkListDelimiter,
   remarkLooseStrong,
@@ -35,6 +36,7 @@ const gfm: PluggableList[number] = [remarkGfm, { singleTilde: false }];
 const textPlugins: PluggableList = [
   remarkCite,
   remarkHtmlBreak,
+  remarkDetails,
   remarkInlineHtmlTags,
   remarkListDelimiter,
   remarkNumberAsterisks,

@@ -214,4 +214,42 @@ describe('markdown text plugins', () => {
 
     expect(performance.now() - start).toBeLessThan(3000);
   });
+
+  test.each([
+    '<details><summary>Changelog</summary>\n\n- v1.2.0 fix\n- v1.1.0 **new**\n\n</details>',
+    '<details>\n<summary>Changelog</summary>\n\n- v1.2.0 fix\n- v1.1.0 **new**\n</details>',
+  ])('renders a details block with markdown inside: %j', (text) => {
+    const root = render(`До\n\n${text}\n\nПосле`);
+    const details = root.querySelector('details');
+
+    expect(details?.querySelector('summary')?.textContent).toBe('Changelog');
+    expect(details?.querySelectorAll('li')).toHaveLength(2);
+    expect(details?.querySelector('strong')?.textContent).toBe('new');
+    expect(root.textContent).not.toContain('<details>');
+    expect(root.textContent).not.toContain('</details>');
+    expect(root.textContent).toContain('После');
+  });
+
+  test('renders a details block written as one html block', () => {
+    const root = render(
+      '<details><summary>Changelog</summary>\nVersion 2.1 adds tables.\n</details>',
+    );
+
+    expect(root.querySelector('summary')?.textContent).toBe('Changelog');
+    expect(root.querySelector('details p')?.textContent).toBe(
+      'Version 2.1 adds tables.',
+    );
+  });
+
+  test('keeps an unclosed or attributed details block as text', () => {
+    const unclosed = render('<details><summary>Changelog</summary>\n\n- a');
+    expect(unclosed.querySelector('details')).toBeNull();
+
+    cleanup();
+    const attributed = render(
+      '<details open onclick="x()"><summary>A</summary>\n\nb\n\n</details>',
+    );
+    expect(attributed.querySelector('details')).toBeNull();
+    expect(attributed.textContent).toContain('<details open');
+  });
 });
