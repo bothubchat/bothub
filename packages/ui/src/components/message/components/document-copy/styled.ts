@@ -52,7 +52,9 @@ export const MessageDocumentCopyButton = styled.button`
   border: 1px solid;
   border-color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
   background: transparent;
-  color: inherit;
+  /* The markdown container is gray in the light mode: inherited, the label
+     was hardly visible. */
+  color: ${({ theme }) => themeVar(theme, 'tokens.interfaceText')};
   opacity: 0.7;
   transition: opacity 0.2s;
 

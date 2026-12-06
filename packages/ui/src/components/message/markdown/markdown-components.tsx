@@ -1,5 +1,6 @@
 import React, { createContext, memo, useContext, useMemo } from 'react';
 import { type Components } from 'react-markdown';
+import type { Element } from 'hast';
 import {
   GeneratedDocumentBlock,
   MessageCite,
@@ -12,7 +13,11 @@ import {
 import { MessageCodeTypingContext } from '@/ui/components/message/components/code/multiline/content/typing';
 import { useMessage } from '@/ui/components/message/context';
 import { useMarkdownPlugins } from './useMarkdownPlugins';
-import { formatMessageDocumentLines, normalizeMessageMarkdown } from './utils';
+import {
+  formatMessageDocumentLines,
+  isDocumentLanguage,
+  normalizeMessageMarkdown,
+} from './utils';
 import { MATH_TAG_NAME, getLoadedMath } from './math-loader';
 import type { MarkdownMathProps } from './math';
 import { markdownClassNames } from './class-names';
@@ -106,9 +111,30 @@ const md = markdownClassNames;
 const getListItemClassName = (className?: string) =>
   className ? `${md.listItem} ${className}` : md.listItem;
 
-// GFM puts the start of an ordered list in `start`, the counter follows it.
-const getListStyle = (start?: number): React.CSSProperties | undefined =>
-  start ? { counterSet: `item ${start - 1}` } : undefined;
+const countListItems = (node: Element | undefined): number =>
+  node?.children.filter(
+    (child) => child.type === 'element' && child.tagName === 'li',
+  ).length ?? 0;
+
+/**
+ * GFM puts the start of an ordered list in `start`, the counter follows it.
+ * The column of the numbers fits the longest one: `10.` is wider than `9.`.
+ */
+const getListStyle = (
+  start: number | undefined,
+  count: number,
+): React.CSSProperties => {
+  const last = (start ?? 1) + Math.max(count, 1) - 1;
+  return {
+    ...(start !== undefined && { counterSet: `item ${start - 1}` }),
+    '--bh-md-marker-digits': String(last).length,
+  } as React.CSSProperties;
+};
+
+const getListDelimiter = (node: Element | undefined): string | undefined => {
+  const delimiter = node?.properties.dataDelimiter;
+  return typeof delimiter === 'string' ? delimiter : undefined;
+};
 
 /*
  * Plain tags with the classes styled by the markdown container: no styled
@@ -152,11 +178,12 @@ export const baseMarkdownComponents: Components = {
     </th>
   ),
   ul: ({ children }) => <ul className={md.list}>{children}</ul>,
-  ol: ({ start, children }) => (
+  ol: ({ node, start, children }) => (
     <ol
       className={md.list}
       start={start}
-      style={getListStyle(start)}
+      style={getListStyle(start, countListItems(node))}
+      data-delimiter={getListDelimiter(node)}
     >
       {children}
     </ol>
@@ -230,14 +257,11 @@ const MarkdownCode: Components['code'] = ({ node, className, children }) => {
 
   if (!code) return null;
 
-  const isDoc = language === 'doc' || language === 'result';
-  const isTg = language === 'tg';
-
-  if (isDoc || isTg) {
+  if (isDocumentLanguage(language)) {
     return (
       <MarkdownDocument
         code={code}
-        isTg={isTg}
+        isTg={language.toLowerCase() === 'tg'}
         copyLabel={components.document?.copyLabel}
       />
     );
@@ -264,7 +288,22 @@ const MarkdownCode: Components['code'] = ({ node, className, children }) => {
   );
 };
 
+// A document block is text, not code: `<pre>` would make it monospace.
+const isDocumentPre = (node: Element | undefined): boolean => {
+  const code = node?.children[0];
+  if (code?.type !== 'element' || code.tagName !== 'code') {
+    return false;
+  }
+  const { className } = code.properties;
+  const classNames = Array.isArray(className) ? className.join(' ') : '';
+  return isDocumentLanguage(getMarkdownCodeInfo(classNames, '').language);
+};
+
+const MarkdownPre: Components['pre'] = ({ node, children }) =>
+  isDocumentPre(node) ? children : <pre className={md.pre}>{children}</pre>;
+
 export const messageMarkdownComponents: Components = {
   ...baseMarkdownComponents,
+  pre: MarkdownPre,
   code: MarkdownCode,
 };

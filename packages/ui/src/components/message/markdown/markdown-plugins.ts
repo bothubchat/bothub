@@ -15,16 +15,58 @@ const createCiteNode = (children: RootContent[]): RootContent =>
     },
   }) as unknown as RootContent;
 
+type Html = Extract<RootContent, { type: 'html' }>;
+
+/**
+ * Where the content parsed out of an HTML node starts in the source, `null`
+ * when the node is not written there as is (in a list or a quote).
+ */
+const getContentOffset = (
+  node: Html,
+  content: string,
+  source: string,
+): number | null => {
+  const start = node.position?.start.offset;
+  const end = node.position?.end.offset;
+  if (start === undefined || end === undefined) {
+    return null;
+  }
+  return source.slice(start, end) === node.value
+    ? start + node.value.indexOf(content)
+    : null;
+};
+
+/**
+ * Offsets of parsed content point into the content, not the message: moves
+ * them by `offset`, or drops them when it is unknown, so plugins that read
+ * the source never read the wrong text.
+ */
+const moveToSource = (node: Root | RootContent, offset: number | null) => {
+  if (node.position && offset !== null) {
+    node.position.start.offset = (node.position.start.offset ?? 0) + offset;
+    node.position.end.offset = (node.position.end.offset ?? 0) + offset;
+  } else {
+    delete node.position;
+  }
+  if ('children' in node) {
+    node.children.forEach((child) => moveToSource(child, offset));
+  }
+};
+
 const remarkCite: Plugin<[], Root> = function remarkCite(this: Processor) {
+  let source = '';
+
   // `<cite>…</cite>` written on separate lines is parsed as a single HTML block,
   // which react-markdown would otherwise show as plain text with the tags.
-  const parseCiteBlock = (value: string): RootContent | null => {
-    const match = CITE_BLOCK_PATTERN.exec(value.trim());
+  const parseCiteBlock = (node: Html): RootContent | null => {
+    const match = CITE_BLOCK_PATTERN.exec(node.value.trim());
     if (!match) {
       return null;
     }
 
-    const content = this.parse(match[1].trim()) as Root;
+    const inner = match[1].trim();
+    const content = this.parse(inner) as Root;
+    moveToSource(content, getContentOffset(node, inner, source));
     const [first] = content.children;
     const children =
       content.children.length === 1 && first.type === 'paragraph'
@@ -48,7 +90,7 @@ const remarkCite: Plugin<[], Root> = function remarkCite(this: Processor) {
       }
 
       if (parent.type === 'root' || node.value.includes('\n')) {
-        const citeBlock = parseCiteBlock(node.value);
+        const citeBlock = parseCiteBlock(node);
         if (citeBlock) {
           children.splice(i, 1, citeBlock);
           continue;
@@ -86,7 +128,8 @@ const remarkCite: Plugin<[], Root> = function remarkCite(this: Processor) {
     }
   };
 
-  return (tree) => {
+  return (tree, file) => {
+    source = String(file.value);
     transform(tree);
   };
 };
