@@ -36,6 +36,9 @@ const MATH_WORDS_PATTERN = new RegExp(MATH_WORDS, 'g');
 const MATH_SYMBOL_PATTERN = /[≤≥≠≈±×÷·∞∑∏∫√∂∆∇∈∉⊂⊆∪∩→←↔⇒⇔′″α-ωΑ-Ω]/;
 // `$x, y$`, `$(a, b)$`.
 const MATH_LIST_PATTERN = /^[\w()'.]+(?:,\s*[\w()'.]+)+$/;
+const PADDED_MATH_PATTERN = /[=^_{}]|\\[a-zA-Z]+/;
+const LATEX_COMMAND_PATTERN = /\\[a-zA-Z]+/g;
+const PLAIN_WORD_PATTERN = /[A-Za-z]{3,}/;
 // A `$` right before a letter starts a shell variable: `$HOME/$USER`. Not
 // after a one-letter formula: `$k$th`.
 const VARIABLE_START_PATTERN = /[A-Za-z_]/;
@@ -99,10 +102,33 @@ function hasProse(body: string): boolean {
 }
 
 /**
+ * `$ S = \frac{a}{b} $`: remark-math strips the padding like in a code span.
+ * Only clear LaTeX without plain words is taken, so `5 $ when x = 3 $` and
+ * `$ 30 и 5 $` stay text.
+ */
+function isPaddedFormula(body: string): boolean {
+  const inner = body.trim();
+  return (
+    inner !== '' &&
+    isWhitespace(body[0]) &&
+    isWhitespace(body[body.length - 1]) &&
+    PADDED_MATH_PATTERN.test(inner) &&
+    !PLAIN_WORD_PATTERN.test(
+      inner.replace(LATEX_COMMAND_PATTERN, '').replace(MATH_WORDS_PATTERN, ''),
+    ) &&
+    isInlineFormula(inner)
+  );
+}
+
+/**
  * Whether `$body$` is a formula: `$x$`, `$f(x)$`, `$a^2 + b^2$`, `$25$`.
  * A body without spaces is one; a body with spaces has to look like math.
  */
 export function isInlineFormula(body: string): boolean {
+  if (!body.includes('\n') && isPaddedFormula(body)) {
+    return true;
+  }
+
   if (
     body === '' ||
     isWhitespace(body[0]) ||

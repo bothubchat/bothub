@@ -41,6 +41,8 @@ describe('isInlineFormula', () => {
     '\\iint f dx dy',
     'a mod b',
     'O(n log n)',
+    ' S = \\frac{a}{1-r} ',
+    ' \\lim_{x\\to 0} \\frac{\\sin x}{x} = 1 ',
   ])('accepts %s', (body) => {
     expect(isInlineFormula(body)).toBe(true);
   });
@@ -62,6 +64,10 @@ describe('isInlineFormula', () => {
     '5/mo or 50',
     '5 to log in, 20',
     '5（约），用',
+    ' x ',
+    ' 30 и 5 ',
+    ' when x = 3 ',
+    ' x = 1',
   ])('rejects %j', (body) => {
     expect(isInlineFormula(body)).toBe(false);
   });

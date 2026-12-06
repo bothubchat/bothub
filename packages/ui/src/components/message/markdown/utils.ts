@@ -270,6 +270,18 @@ function getLineSuffix(content: string, from: number): string {
 }
 
 /**
+ * `\(…\)` is inline math. A body over several lines (`\begin{cases}`) is
+ * taken only when it reads as a formula and stays within one paragraph, so a
+ * stray `\(` in prose does not swallow the text up to a far `\)`.
+ */
+function isParenMathBody(body: string): boolean {
+  if (!body.includes('\n')) {
+    return body.trim() !== '';
+  }
+  return !/\n\s*\n/.test(body) && looksLikeMathBody(body);
+}
+
+/**
  * Splits text into math (`$$…$$`, `\[…\]`, `\(…\)`, `\$$…\$$`, `\$…\$`) and
  * plain text. Explicit LaTeX delimiters are converted to remark-math syntax.
  */
@@ -330,11 +342,7 @@ function splitMath(content: string, startsAtLineStart: boolean): Segment[] {
     } else if (startsWithUnescaped(content, '\\(', index)) {
       const close = findUnescaped(content, '\\)', index + 2);
       const expression = close === -1 ? '' : content.slice(index + 2, close);
-      if (
-        close !== -1 &&
-        !expression.includes('\n') &&
-        expression.trim() !== ''
-      ) {
+      if (close !== -1 && isParenMathBody(expression)) {
         pushText();
         segments.push({ kind: 'math', value: toInlineMath(expression) });
         index = close + 2;
@@ -390,7 +398,7 @@ const EXPLICIT_MATH_DELIMITERS = [
     close: '\\]',
     isMath: (body: string) => body.trim() === '' || looksLikeMathBody(body),
   },
-  { open: '\\(', close: '\\)', isMath: (body: string) => !body.includes('\n') },
+  { open: '\\(', close: '\\)', isMath: isParenMathBody },
 ];
 
 /**

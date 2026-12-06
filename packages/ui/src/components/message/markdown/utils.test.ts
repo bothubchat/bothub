@@ -94,6 +94,28 @@ describe('normalizeMessageMarkdown', () => {
     expect(normalize(input)).toBe(input);
   });
 
+  test('converts latex inline math written over several lines', () => {
+    const input =
+      'Система \\(\\begin{cases}\nx + y = 2 \\\\\nx - y = 0\n\\end{cases}\\).';
+    expect(normalize(input)).toBe(
+      'Система $\\begin{cases} x + y = 2 \\\\ x - y = 0 \\end{cases}$.',
+    );
+  });
+
+  test('keeps inline math padded with spaces', () => {
+    const input = 'Сумма ряда:\n\n$ S = \\frac{a}{1-r} $, а цена 5 $ и 7 $';
+    expect(normalize(input)).toBe(
+      'Сумма ряда:\n\n$ S = \\frac{a}{1-r} $, а цена 5 \\$ и 7 \\$',
+    );
+  });
+
+  test('keeps a multiline \\( of prose as text', () => {
+    const prose = 'Скобка \\( в тексте\nи ещё строка \\) тут';
+    expect(normalize(prose)).toBe(prose);
+    const paragraphs = 'Начало \\(x = 1\n\nновый абзац\\)';
+    expect(normalize(paragraphs)).toBe(paragraphs);
+  });
+
   test('does not escape inline math converted from latex delimiters', () => {
     expect(normalize('\\(3 + x\\)')).toBe('$3 + x$');
   });
@@ -156,6 +178,7 @@ describe('normalizeMessageMarkdown while typing', () => {
   test('hides unclosed explicit delimiters', () => {
     expect(typing('Формула:\n\\[\n\\frac{a}{')).toBe('Формула:\n');
     expect(typing('Формула \\(\\frac{1}{')).toBe('Формула ');
+    expect(typing('Система \\(\\begin{cases}\nx + y = 2')).toBe('Система ');
     expect(typing('Формула \\$$\\frac{1}{')).toBe('Формула ');
   });
 
