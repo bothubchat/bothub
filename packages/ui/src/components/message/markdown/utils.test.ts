@@ -121,6 +121,15 @@ describe('normalizeMessageMarkdown', () => {
     );
   });
 
+  test('keeps sums of prices padded with spaces as text', () => {
+    expect(normalize('Итого: 20 $ × 3 = 60 $')).toBe(
+      'Итого: 20 \\$ × 3 = 60 \\$',
+    );
+    expect(normalize('Сумма 100 $ = 50 $ + 50 $')).toBe(
+      'Сумма 100 \\$ = 50 \\$ + 50 \\$',
+    );
+  });
+
   test('keeps a multiline \\( of prose as text', () => {
     const prose = 'Скобка \\( в тексте\nи ещё строка \\) тут';
     expect(normalize(prose)).toBe(prose);
@@ -190,6 +199,7 @@ describe('normalizeMessageMarkdown while typing', () => {
   test('hides unclosed explicit delimiters', () => {
     expect(typing('Формула:\n\\[\n\\frac{a}{')).toBe('Формула:\n');
     expect(typing('Формула \\(\\frac{1}{')).toBe('Формула ');
+    expect(typing('Пусть \\(')).toBe('Пусть ');
     expect(typing('Система \\(\\begin{cases}\nx + y = 2')).toBe('Система ');
     expect(typing('Формула \\$$\\frac{1}{')).toBe('Формула ');
   });

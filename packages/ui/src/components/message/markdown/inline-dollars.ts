@@ -36,7 +36,8 @@ const MATH_WORDS_PATTERN = new RegExp(MATH_WORDS, 'g');
 const MATH_SYMBOL_PATTERN = /[≤≥≠≈±×÷·∞∑∏∫√∂∆∇∈∉⊂⊆∪∩→←↔⇒⇔′″α-ωΑ-Ω]/;
 // `$x, y$`, `$(a, b)$`.
 const MATH_LIST_PATTERN = /^[\w()'.]+(?:,\s*[\w()'.]+)+$/;
-const PADDED_MATH_PATTERN = /[=^_{}]|\\[a-zA-Z]+/;
+// A bare `=` is not enough: `20 $ × 3 = 60 $` is a sum of prices.
+const PADDED_MATH_PATTERN = /[\^_{}]|\\[a-zA-Z]+/;
 const LATEX_COMMAND_PATTERN = /\\[a-zA-Z]+/g;
 const PLAIN_WORD_PATTERN = /[A-Za-z]{3,}/;
 // A `$` right before a letter starts a shell variable: `$HOME/$USER`. Not

@@ -417,7 +417,11 @@ const EXPLICIT_MATH_DELIMITERS = [
     close: '\\]',
     isMath: (body: string) => body.trim() === '' || looksLikeMathBody(body),
   },
-  { open: '\\(', close: '\\)', isMath: isParenMathBody },
+  {
+    open: '\\(',
+    close: '\\)',
+    isMath: (body: string) => body.trim() === '' || isParenMathBody(body),
+  },
 ];
 
 /**

@@ -68,6 +68,9 @@ describe('isInlineFormula', () => {
     ' 30 и 5 ',
     ' when x = 3 ',
     ' x = 1',
+    ' × 3 = 60 ',
+    ' * 12 = 120 ',
+    ' = 50 ',
   ])('rejects %j', (body) => {
     expect(isInlineFormula(body)).toBe(false);
   });
