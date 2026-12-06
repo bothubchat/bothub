@@ -102,6 +102,18 @@ describe('normalizeMessageMarkdown', () => {
     );
   });
 
+  test('turns one-line $$ math on its own line into a block', () => {
+    expect(normalize('Формула\n\n$$A = P(1 + r)^{n}$$\n\nдальше')).toBe(
+      'Формула\n\n$$\nA = P(1 + r)^{n}\n$$\n\nдальше',
+    );
+    expect(normalize('- $$a + b$$')).toBe('- $$\n  a + b\n  $$');
+  });
+
+  test('keeps one-line $$ math inside a sentence inline', () => {
+    const input = 'Значит $$a + b$$ и всё, а тут $$c$$.';
+    expect(normalize(input)).toBe(input);
+  });
+
   test('keeps inline math padded with spaces', () => {
     const input = 'Сумма ряда:\n\n$ S = \\frac{a}{1-r} $, а цена 5 $ и 7 $';
     expect(normalize(input)).toBe(
@@ -292,8 +304,9 @@ describe('normalizeMessageMarkdown escapes', () => {
 
       const output = normalizeMessageMarkdown(input);
 
-      // `\(…\)`, `\[…\]` and `\$…\$` are converted to dollars.
-      if (!/\\[[\]()$]/.test(input)) {
+      // `\(…\)`, `\[…\]` and `\$…\$` are converted to dollars, a `$$…$$`
+      // line becomes a block.
+      if (!/\\[[\]()$]/.test(input) && !/^[^\n]*\$\$[^\n]*\$\$/m.test(input)) {
         expect(restoreTextDollars(output), input).toBe(input);
       }
     }

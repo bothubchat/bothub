@@ -368,7 +368,26 @@ function splitMath(content: string, startsAtLineStart: boolean): Segment[] {
       const close = findUnescaped(content, '$$', index + 2);
       if (close !== -1) {
         pushText();
-        segments.push({ kind: 'math', value: content.slice(index, close + 2) });
+        const expression = content.slice(index + 2, close);
+        const body = expression.trim();
+        const linePrefix = getLinePrefix(index);
+        const lineSuffix = getLineSuffix(content, close + 2);
+        // `$$x$$` alone on its line is a block formula, as models mean it;
+        // remark-math reads it as inline math.
+        const isLineBlock =
+          !expression.includes('\n') &&
+          body !== '' &&
+          !body.startsWith('$') &&
+          !body.endsWith('$') &&
+          linePrefix !== null &&
+          BLOCK_PREFIX_PATTERN.test(linePrefix) &&
+          lineSuffix.trim() === '';
+        segments.push({
+          kind: 'math',
+          value: isLineBlock
+            ? toDisplayMath(expression, linePrefix, lineSuffix)
+            : content.slice(index, close + 2),
+        });
         index = close + 2;
         handled = true;
       }
