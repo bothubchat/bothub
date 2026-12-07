@@ -179,6 +179,23 @@ const nodeRules = css<MarkdownNodeStylesProps>`
     ${selection}
   }
 
+  ${node('details')} {
+    margin: 10px 0;
+  }
+
+  ${node('summary')} {
+    ${bodyText}
+    color: ${({ theme, $variant }) =>
+      themeVar(
+        theme,
+        $variant === 'user'
+          ? 'tokens.paragraphUserText'
+          : 'tokens.paragraphAssistantText',
+      )};
+    cursor: pointer;
+    ${selection}
+  }
+
   ${node('hr')} {
     width: 100%;
     margin: 14px 0;
@@ -254,12 +271,19 @@ const nodeRules = css<MarkdownNodeStylesProps>`
       content: '•';
     }
   }
+  /* The numbers stand in a column as wide as the longest one, so the text
+     of an item and everything nested in it (paragraphs, lists, code) are
+     indented by the same width. */
+  ol${node('list')} {
+    --bh-md-marker-width: calc((var(--bh-md-marker-digits, 1) + 1) * 1ch);
+  }
   ol${node('list')} > ${node('listItem')} {
+    padding-left: calc(var(--bh-md-marker-width) + 8px);
     &:before {
-      display: inline-block;
-      position: relative;
+      position: absolute;
       left: 0px;
-      padding-right: 8px;
+      width: var(--bh-md-marker-width);
+      text-align: right;
       color: ${({ theme, $color }) =>
         themeVar(
           theme,
@@ -268,13 +292,27 @@ const nodeRules = css<MarkdownNodeStylesProps>`
       counter-increment: item;
       content: counter(item) '.';
     }
-    & > ol {
-      padding-left: 22px;
-    }
-    /* Items separated by a blank line wrap their text in a paragraph: as a
-       block it would start on the line below the inline number. */
-    & > ${node('paragraph')}:first-child {
-      display: inline;
+  }
+  ol${node('list')}[data-delimiter=')'] > ${node('listItem')}:before {
+    content: counter(item) ')';
+  }
+  /* Items separated by a blank line wrap their text in paragraphs: the first
+     one stands level with the number. */
+  ${node('listItem')} > ${node('paragraph')}:first-child {
+    margin-top: 0px;
+  }
+  ${node('listItem')} > ${node('paragraph')}:last-child {
+    margin-bottom: 0px;
+  }
+
+  /* Bold, italic, links and code in a title or a table cell take its size:
+     as body text they were smaller than a title and larger than a cell. */
+  ${node('title')}, ${node('tableCellText')} {
+    ${node('bold')}, ${node('italic')}, ${node('strike')}, ${node(
+      'link',
+    )}, code {
+      font-size: inherit;
+      line-height: inherit;
     }
   }
   ul${node('list')}, ol${node('list')} {
@@ -348,7 +386,7 @@ const nodeRules = css<MarkdownNodeStylesProps>`
     }
   }
   th${node('tableCell')} > ${node('tableCellText')} {
-    color: ${({ theme }) => themeVar(theme, 'default.colors.grayScale.gray6')};
+    color: ${({ theme }) => themeVar(theme, 'tokens.tableHeadText')};
   }
 `;
 

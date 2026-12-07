@@ -12,6 +12,8 @@ export const markdownClassNames = {
   italic: 'bh-md-i',
   strike: 'bh-md-del',
   blockquote: 'bh-md-quote',
+  details: 'bh-md-details',
+  summary: 'bh-md-summary',
   hr: 'bh-md-hr',
   pre: 'bh-md-pre',
   table: 'bh-md-table',

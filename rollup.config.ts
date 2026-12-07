@@ -96,6 +96,10 @@ export function createConfig({
     }),
     // type-only import (@types/mdast), never bundled
     'mdast',
+    // Its fonts are `url(fonts/…)` next to the CSS file. Injected as a string
+    // they resolve against the page URL and are never loaded, so the app's
+    // bundler takes the file from node_modules and emits the fonts.
+    'katex/dist/katex.min.css',
   ];
   const aliasPlugin: Plugin = alias({
     entries: [{ find: `@/${packageName}`, replacement: srcPath }],
@@ -109,11 +113,11 @@ export function createConfig({
         // passed through only for `useTooltip`) in every importer as bare
         // `import "react-markdown"` / `import "@react-spring/web"`. Packages
         // without a `sideEffects` flag (@react-spring/web) are then loaded and
-        // run by every page that has a Button or an icon. Nothing imports an
-        // external package for its side effects, so those imports are dropped.
+        // run by every page that has a Button or an icon. Only external CSS
+        // is imported for its side effects, other external imports are dropped.
         // Our own modules keep the default: styled components register their
         // CSS in import order, and it must not change.
-        moduleSideEffects: 'no-external',
+        moduleSideEffects: (id, external) => !external || id.endsWith('.css'),
         // An icon module only wraps its component, so an icon picked from the
         // icons barrel doesn't leave a bare import of all the others behind.
         manualPureFunctions: ['icon'],

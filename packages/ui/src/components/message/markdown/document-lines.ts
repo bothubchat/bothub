@@ -68,7 +68,23 @@ interface SectionContext {
   previous: string | undefined;
   next: string | undefined;
   nextContent: string | undefined;
+  // The number the section after the last heading would have.
+  nextSection: string | null;
 }
+
+// A title, not a sentence: `2. Реквизиты`, not `2. Оплата в течение дня.`
+const SENTENCE_END_PATTERN = /[.:;!?]$/;
+
+// `2. Реквизиты` after the heading `1. Условия` is the next section of the
+// document, even without clauses of its own.
+const isNextSection = (
+  number: string,
+  title: string,
+  { nextSection }: SectionContext,
+): boolean =>
+  number === nextSection &&
+  title.length <= MAX_SECTION_TITLE_LENGTH &&
+  !SENTENCE_END_PATTERN.test(title.trim());
 
 const hasOwnClauseBelow = (number: string, nextContent?: string): boolean =>
   !!nextContent &&
@@ -103,7 +119,8 @@ const getSectionHeading = (
 
   const [, number, title] = section;
   return hasOwnClauseBelow(number, context.nextContent) ||
-    isCapitalsTitle(title, context)
+    isCapitalsTitle(title, context) ||
+    isNextSection(number, title, context)
     ? `${SECTION_HEADING_MARK} ${number}. ${title}`
     : null;
 };
@@ -124,6 +141,7 @@ export function formatDocumentLines(text: string): string {
   const source = text.split('\n');
   const lines: string[] = [];
   let clause: ClauseState | null = null;
+  let nextSection: string | null = null;
 
   for (const [index, line] of source.entries()) {
     const previous = lines[lines.length - 1];
@@ -137,7 +155,14 @@ export function formatDocumentLines(text: string): string {
       previous,
       next: source[index + 1],
       nextContent: findNextContentLine(source, index),
+      nextSection,
     });
+    const sectionNumber = SECTION_LINE_PATTERN.exec(line)?.[1];
+    if (sectionNumber) {
+      // A numbered line that is not a heading starts a list: its next number
+      // is a list item, not a section.
+      nextSection = heading ? String(Number(sectionNumber) + 1) : null;
+    }
     if (heading) {
       clause = null;
       lines.push(heading);

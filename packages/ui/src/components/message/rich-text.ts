@@ -1,10 +1,51 @@
-import { prepareClipboardHtml, processSelection } from '@/ui/utils';
+import type {
+  Marked as MarkedInstance,
+  TokenizerAndRendererExtension,
+} from 'marked';
+import {
+  getTgMarkdown,
+  prepareClipboardHtml,
+  processSelection,
+} from '@/ui/utils';
+import { restoreTextDollars } from './markdown/inline-dollars';
+import {
+  getLoadedMath,
+  loadMath,
+  mayContainMath,
+  type MathModule,
+} from './markdown/math-loader';
 import {
   formatMessageDocumentLines,
+  normalizeMessageMarkdown,
   unwrapDocumentBlocks,
 } from './markdown/utils';
 
-type Marked = typeof import('marked').marked;
+type Marked = MarkedInstance<string, string>;
+
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// After `normalizeMessageMarkdown` a formula is `$…$` or `$$…$$` and a
+// currency dollar is a placeholder.
+const MATH_PATTERN = /^\$\$[\s\S]+?\$\$|^\$[^$\n]+?\$/;
+
+/**
+ * A formula is copied as its TeX: marked would read `\,` or `\{` in it as
+ * escapes and drop the backslashes.
+ */
+const texMath: TokenizerAndRendererExtension = {
+  name: 'texMath',
+  level: 'inline',
+  start: (src) => {
+    const index = src.indexOf('$');
+    return index === -1 ? undefined : index;
+  },
+  tokenizer: (src) => {
+    const match = MATH_PATTERN.exec(src);
+    return match ? { type: 'texMath', raw: match[0] } : undefined;
+  },
+  renderer: (token) => escapeHtml(token.raw),
+};
 
 // marked is needed only to copy a message as rich text: it is a separate
 // chunk, loaded when the browser is idle after the first message mounts.
@@ -14,7 +55,8 @@ let isPreloadScheduled = false;
 
 const loadMarked = (): Promise<Marked> => {
   markedPromise ??= import('marked').then(
-    ({ marked }) => {
+    ({ Marked }) => {
+      const marked: Marked = new Marked({ extensions: [texMath] });
       loadedMarked = marked;
       return marked;
     },
@@ -47,21 +89,23 @@ export const preloadRichText = (): void => {
   }
 };
 
-const escapeHtml = (text: string): string =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 const createHtmlBlob = (html: string): Blob =>
   new Blob([prepareClipboardHtml(html)], { type: 'text/html' });
 
 // The markdown the message shows: a document block is copied as formatted
-// text, not as code, and its lines are laid out as in the message.
+// text, not as code, its lines are laid out as in the message, and formulas
+// are found as the message finds them.
 const getShownMarkdown = (text: string): string =>
-  formatMessageDocumentLines(unwrapDocumentBlocks(text));
+  normalizeMessageMarkdown(
+    formatMessageDocumentLines(unwrapDocumentBlocks(text)),
+  );
 
 // A single newline is a line break, as in the message: editors ignore
 // `pre-wrap` on paste and join such lines, also inside list items.
 const parseMarkdown = (marked: Marked, text: string): string =>
-  marked.parse(getShownMarkdown(text), { async: false, breaks: true });
+  restoreTextDollars(
+    marked.parse(getShownMarkdown(text), { async: false, breaks: true }),
+  );
 
 const renderHtml = (marked: Marked, text: string): Blob =>
   createHtmlBlob(parseMarkdown(marked, text));
@@ -116,6 +160,36 @@ export const getMarkdownPlainText = (text: string): ClipboardItem[] => {
         (marked) => renderPlainText(marked, text),
         () => createTextBlob(text),
       );
+
+  return [new ClipboardItem({ 'text/plain': plain })];
+};
+
+// The text a copy block holds is meant to be sent: it goes without its fence.
+const renderTelegramText = (markdown: string, math: MathModule | null): Blob =>
+  createTextBlob(
+    restoreTextDollars(
+      getTgMarkdown(
+        markdown,
+        math ? [[math.remarkMath, { singleDollarTextMath: true }]] : [],
+      ),
+    ),
+  );
+
+/**
+ * Clipboard items of a message copied for Telegram, built within the click
+ * as `getRichText`. Formulas are read by remark-math, so they keep their TeX;
+ * its chunk is waited for only when the text may have a formula.
+ */
+export const getTelegramText = (text: string): ClipboardItem[] => {
+  const markdown = getShownMarkdown(text);
+  const math = getLoadedMath();
+  const plain: Blob | Promise<Blob> =
+    math || !mayContainMath(markdown)
+      ? renderTelegramText(markdown, math)
+      : loadMath().then(
+          (module) => renderTelegramText(markdown, module),
+          () => renderTelegramText(markdown, null),
+        );
 
   return [new ClipboardItem({ 'text/plain': plain })];
 };

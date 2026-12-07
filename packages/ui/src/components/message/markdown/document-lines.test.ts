@@ -12,6 +12,26 @@ describe('formatDocumentLines', () => {
     );
   });
 
+  test('makes the next numbered title after a section heading a heading', () => {
+    expect(
+      formatDocumentLines(
+        '1. Условия\n1.1 Услуги\n1.2 Сроки\n2. Реквизиты\nООО "Пример"\n3. Подписи',
+      ),
+    ).toBe(
+      '### 1. Условия\n1.1 Услуги\n1.2 Сроки\n### 2. Реквизиты\nООО "Пример"\n### 3. Подписи',
+    );
+  });
+
+  test('keeps a list inside a section a list', () => {
+    expect(
+      formatDocumentLines(
+        '1. Условия\n1.1. Этапы:\n1. Подготовка\n2. Внедрение\n2. Оплата в течение дня.',
+      ),
+    ).toBe(
+      '### 1. Условия\n1.1. Этапы:\n1. Подготовка\n2. Внедрение\n2. Оплата в течение дня.',
+    );
+  });
+
   test('keeps a numbered list without clauses a list', () => {
     expect(formatDocumentLines('1. Install\n2. Run')).toBe(
       '1. Install\n2. Run',

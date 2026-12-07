@@ -29,7 +29,7 @@ import {
 import { Loader } from '@/ui/components/loader';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';
-import { colorToRgba, getTgMarkdown, useEventCallback } from '@/ui/utils';
+import { colorToRgba, useEventCallback } from '@/ui/utils';
 import { MessageProvider } from './context';
 import { MessageComponentsProps, MessageParagraph } from './components';
 import { MessageMarkdown } from './markdown';
@@ -40,6 +40,7 @@ import { MessageVersions } from './versions';
 import {
   getMarkdownPlainText,
   getRichText,
+  getTelegramText,
   preloadRichText,
 } from './rich-text';
 
@@ -133,15 +134,6 @@ const getPlainText = (html: HTMLElement) => {
   return [clipboardItem];
 };
 
-const getTgText = (string: string) => {
-  const tgMarkdown = getTgMarkdown(string);
-
-  const clipboardItem = new ClipboardItem({
-    'text/plain': new Blob([tgMarkdown], { type: 'text/plain' }),
-  });
-  return [clipboardItem];
-};
-
 const isSupportedColor = (color: string) =>
   typeof CSS === 'object' &&
   typeof CSS.supports === 'function' &&
@@ -228,7 +220,7 @@ const MessageBase: React.FC<MessageProps> = ({
 
   const handleTgTextCopy = useEventCallback(() => {
     if (content) {
-      return onCopy?.(getTgText(content));
+      return onCopy?.(getTelegramText(content));
     }
   });
 
