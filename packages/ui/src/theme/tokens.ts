@@ -183,6 +183,11 @@ export const themeTokenDefinitions = {
     light: (theme) => theme.default.colors.base.black,
     dark: (theme) => theme.default.colors.grayScale.gray6,
   },
+  // Muted, yet readable on the light header of a table
+  tableHeadText: {
+    light: (theme) => theme.default.colors.grayScale.gray1,
+    dark: (theme) => theme.default.colors.grayScale.gray6,
+  },
   reasoningText: {
     light: (theme) => theme.default.colors.grayScale.gray1,
     dark: () => '#CDD5DA',

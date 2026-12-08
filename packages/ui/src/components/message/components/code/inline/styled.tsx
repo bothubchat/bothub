@@ -30,8 +30,9 @@ export const MessageInlineCodeStyled = styled(Typography).attrs({
           `;
         }
 
+        // `surfaceTertiary` is white in the light mode, as the page.
         return css`
-          background: ${themeVar(theme, 'tokens.surfaceTertiary')};
+          background: ${themeVar(theme, 'colors.grayScale.gray3')};
         `;
     }
   }}

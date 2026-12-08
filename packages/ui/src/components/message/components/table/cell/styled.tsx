@@ -24,7 +24,7 @@ export const MessageTableCellText = styled(Typography).attrs({
   ${({ theme, $head }) =>
     $head &&
     css`
-      color: ${themeVar(theme, 'default.colors.grayScale.gray6')};
+      color: ${themeVar(theme, 'tokens.tableHeadText')};
     `}
   &::selection {
     ${({ $messageColor }) => {

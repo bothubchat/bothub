@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   getMarkdownPlainText,
   getRichText,
+  getTelegramText,
   preloadRichText,
 } from './rich-text';
 
@@ -87,6 +88,49 @@ describe('rich text copy', () => {
     expect(html).not.toContain('<code');
     // The plain text is the message as it was written.
     expect(await readBlob(items['text/plain'] as Blob)).toBe(text);
+  });
+
+  test('copies formulas as their TeX and prices as text', async () => {
+    const text =
+      'Дискриминант \\(D = b^2 - 4ac\\), интеграл $\\int e^{-x^2}\\,dx$\n\n\\[\nx = \\frac{-b}{2a}\n\\]\n\nЦены 116,64$ и **21,59$**, а `$HOME` код.';
+
+    const html = await readBlob(await getItems(getRichText(text))['text/html']);
+    expect(html).toContain('$D = b^2 - 4ac$');
+    expect(html).toContain('$\\int e^{-x^2}\\,dx$');
+    expect(html).toContain('\\frac{-b}{2a}');
+    expect(html).toContain('116,64$ и <strong>21,59$</strong>');
+    expect(html).toContain('<code>$HOME</code>');
+
+    const plain = await readBlob(
+      await getItems(getMarkdownPlainText(text))['text/plain'],
+    );
+    expect(plain).toContain('$D = b^2 - 4ac$');
+    expect(plain).toContain('\\,dx');
+    expect(plain).toContain('Цены 116,64$ и 21,59$');
+  });
+
+  test('copies a copy block for Telegram without its fence', async () => {
+    const text =
+      'Готово:\n\n```tg\n**Расходы:** gpu-box 116,64$, misc 5,49$\n```\n\nПути в $HOME.';
+
+    const plain = await readBlob(
+      await getItems(getTelegramText(text))['text/plain'],
+    );
+    expect(plain).toBe(
+      'Готово:\n\n**Расходы:** gpu-box 116,64$, misc 5,49$\n\nПути в $HOME.',
+    );
+  });
+
+  test('copies formulas for Telegram as their TeX', async () => {
+    const text =
+      'Корни \\(D = b^2 - 4ac\\) и $\\int e^{-x^2}\\,dx$\n\n\\[\nx = \\frac{-b}{2a}\n\\]';
+
+    const plain = await readBlob(
+      await getItems(getTelegramText(text))['text/plain'],
+    );
+    expect(plain).toBe(
+      'Корни $D = b^2 - 4ac$ и $\\int e^{-x^2}\\,dx$\n\n$$\nx = \\frac{-b}{2a}\n$$',
+    );
   });
 
   test('copies the text without formatting with the list numbers', async () => {

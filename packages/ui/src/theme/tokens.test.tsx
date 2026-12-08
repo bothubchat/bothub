@@ -10,6 +10,7 @@ import {
 } from './tokens';
 import { useTheme } from './hook';
 import type { Theme } from './types';
+import { hexToRgb } from '@/ui/utils/colors/hexToRgb';
 
 describe('theme tokens', () => {
   test('resolve the mode-specific value', () => {
@@ -86,5 +87,29 @@ describe('theme tokens', () => {
     );
 
     expect(received!.tokens.accentAdaptive).toBe('#ff0000');
+  });
+
+  test('table header text is readable on its background', () => {
+    const luminance = (hex: string) => {
+      const [r, g, b] = hexToRgb(hex).map((channel) => {
+        const value = channel / 255;
+        return value <= 0.03928
+          ? value / 12.92
+          : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    };
+
+    Object.values(THEMES).forEach(({ dark, light }) => {
+      [dark, light].forEach(({ tokens }) => {
+        expect(
+          contrast(tokens.tableHeadText, tokens.surfaceRaised),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
+    });
   });
 });

@@ -7,6 +7,14 @@ import {
   remarkSoftBreak,
 } from './markdown-plugins';
 import {
+  remarkDetails,
+  remarkInlineHtmlTags,
+  remarkListDelimiter,
+  remarkLooseStrong,
+  remarkNumberAsterisks,
+  remarkTextDollars,
+} from './markdown-text-plugins';
+import {
   getLoadedMath,
   loadMath,
   mayContainMath,
@@ -20,8 +28,25 @@ export interface MarkdownPlugins {
 }
 
 // The lists keep their identity: parsed blocks are cached by them.
+// `~5 … ~10~` is not struck through: models use `~` for "about".
+const gfm: PluggableList[number] = [remarkGfm, { singleTilde: false }];
+
+// After the parsing plugins; `remarkSoftBreak` after the ones that read the
+// source, its text has no positions; `remarkTextDollars` sees every node.
+const textPlugins: PluggableList = [
+  remarkCite,
+  remarkHtmlBreak,
+  remarkDetails,
+  remarkInlineHtmlTags,
+  remarkListDelimiter,
+  remarkNumberAsterisks,
+  remarkLooseStrong,
+  remarkSoftBreak,
+  remarkTextDollars,
+];
+
 const basePlugins: MarkdownPlugins = {
-  remarkPlugins: [remarkGfm, remarkCite, remarkHtmlBreak, remarkSoftBreak],
+  remarkPlugins: [gfm, ...textPlugins],
   rehypePlugins: [],
 };
 
@@ -35,11 +60,9 @@ const getMathPlugins = ({
 }: MathModule): MarkdownPlugins => {
   mathPlugins ??= {
     remarkPlugins: [
-      remarkGfm,
+      gfm,
       [remarkMath, { singleDollarTextMath: true }],
-      remarkCite,
-      remarkHtmlBreak,
-      remarkSoftBreak,
+      ...textPlugins,
     ],
     rehypePlugins: [rehypeMath],
   };
