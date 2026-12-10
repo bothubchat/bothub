@@ -3,7 +3,10 @@ import { Typography } from '@/ui/components/typography';
 import { MessageVariant } from '@/ui/components/message';
 import { themeVar } from '@/ui/theme';
 
-/** Блок кода — карточка: строка с языком и копированием, под ней код */
+/**
+ * Блок кода — карточка: строка с языком и копированием, под ней код,
+ * под кодом строка со вторым копированием
+ */
 export const MessageMultilineCodeStyled = styled.div`
   display: flex;
   flex-direction: column;
@@ -38,6 +41,15 @@ export const MessageMultilineCodeHead = styled.div<MessageMultilineCodeHeadProps
   }};
   min-height: 38px;
   padding: 0 6px 0 14px;
+`;
+
+/**
+ * Нижняя строка с копированием, чтобы не листать длинный код к шапке. Она
+ * под кодом, а не поверх него: не закрывает последнюю строку и не уезжает
+ * при прокрутке кода вбок
+ */
+export const MessageMultilineCodeFooter = styled(MessageMultilineCodeHead)`
+  justify-content: flex-end;
 `;
 
 export interface MessageMultilineCodeLanguageProps {
