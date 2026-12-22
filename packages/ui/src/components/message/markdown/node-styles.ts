@@ -116,7 +116,6 @@ const nodeRules = css<MarkdownNodeStylesProps>`
           ? 'tokens.paragraphUserText'
           : 'tokens.paragraphAssistantText',
       )};
-    line-height: ${({ $variant }) => getMessageLineHeight($variant)};
     margin: 10px 0px;
     overflow-wrap: break-word;
     word-break: normal;
@@ -247,11 +246,17 @@ const nodeRules = css<MarkdownNodeStylesProps>`
             ? 'tokens.paragraphUserText'
             : 'tokens.paragraphAssistantText',
       )};
-    line-height: ${({ $variant }) => getMessageLineHeight($variant)};
     &:not(:first-child) {
       margin-top: 10px;
     }
     ${selection}
+  }
+  /* The line height of the message text is a rule of its own, after the
+     elements: stylis puts the phone media query of body-l-regular
+     (line-height: 22px) after the rule it is in, and on a phone it won over
+     a line height declared in that rule. */
+  ${node('paragraph')}, ${node('listItem')} {
+    line-height: ${({ $variant }) => getMessageLineHeight($variant)};
   }
   ul${node('list')} > ${node('listItem')} {
     padding-left: 22px;

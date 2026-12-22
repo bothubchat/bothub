@@ -247,6 +247,46 @@ export const WideTable: MessageStory = {
   decorators: narrowColumn,
 };
 
+const LONG_CODE = [
+  'Скрипт целиком:',
+  '```ts',
+  "import { readFile, writeFile } from 'node:fs/promises';",
+  '',
+  'interface Order {',
+  '  id: string;',
+  '  total: number;',
+  '  createdAt: string;',
+  '}',
+  '',
+  'export async function summarizeOrders(path: string): Promise<void> {',
+  "  const orders: Order[] = JSON.parse(await readFile(path, 'utf8'));",
+  '  const byDay = new Map<string, number>();',
+  '',
+  '  for (const order of orders) {',
+  '    const day = order.createdAt.slice(0, 10);',
+  '    byDay.set(day, (byDay.get(day) ?? 0) + order.total);',
+  '  }',
+  '',
+  "  const report = [...byDay].map(([day, total]) => day + ': ' + total.toFixed(2)).join('\\n'); // строка шире колонки",
+  '',
+  "  await writeFile(path.replace(/\\.json$/, '.txt'), report);",
+  '}',
+  '```',
+].join('\n');
+
+/**
+ * Длинный код в узкой колонке: копировать можно и из шапки, и из строки под
+ * кодом. Строка под кодом не закрывает код и не уезжает при прокрутке вбок
+ */
+export const LongMultilineCode: MessageStory = {
+  args: {
+    ...Assistant.args,
+    components: { code: { copyLabel: 'Копировать код' } },
+    children: LONG_CODE,
+  },
+  decorators: narrowColumn,
+};
+
 export const TypingWideTable: MessageStory = {
   args: {
     ...Assistant.args,
@@ -706,6 +746,16 @@ export const User: MessageStory = {
     avatar: <MessageAvatar />,
     children: 'Привет бот',
   },
+};
+
+export const UserLongMultilineCode: MessageStory = {
+  args: {
+    ...User.args,
+    components: LongMultilineCode.args?.components,
+    onCodeCopy: fn(),
+    children: LONG_CODE,
+  },
+  decorators: narrowColumn,
 };
 
 export const UserSkeleton: MessageStory = {
