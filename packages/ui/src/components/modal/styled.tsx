@@ -1,31 +1,16 @@
-import { css, styled } from 'styled-components';
-import { Scrollbar } from '../scrollbar';
+import { styled } from 'styled-components';
+import { Scrollbar } from '@/ui/components/scrollbar';
 
-export const ModalStyled = styled.div.attrs<{
-  $scrollbarEnabled: boolean;
-  $align: 'center' | 'flex-start';
-  $closing?: boolean;
-}>(({ $scrollbarEnabled }) => ({
-  as: $scrollbarEnabled ? Scrollbar : 'div',
-}))`
-  display: flex;
-  justify-content: center;
-  align-items: ${({ $scrollbarEnabled, $align }) =>
-    $scrollbarEnabled ? $align : 'center'};
+/**
+ * The layer of a Modal with `scrollModal`: a Scrollbar with the classes of
+ * `styles.module.scss`. It keeps `position: fixed` here: that overrides the
+ * styles of Scrollbar's content (`position: relative`), which are
+ * styled-components rules too, and wins over them by coming later. From an
+ * SCSS module, loaded before every styled-components style, it would lose.
+ *
+ * TODO(scss): once Scrollbar is an SCSS module, render Scrollbar with the
+ * classes and import `scrollbar/styles.module.scss` before the modal's.
+ */
+export const ModalScrollbar = styled(Scrollbar)`
   position: fixed;
-  inset: 0;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-
-  ${({ $scrollbarEnabled }) =>
-    $scrollbarEnabled &&
-    css`
-      padding-top: 16px;
-      padding-bottom: 16px;
-    `}
-
-  ${({ $closing }) =>
-    $closing &&
-    css`
-      pointer-events: none;
-    `}
 `;

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import * as S from './styled';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Backdrop } from '@/ui/components/backdrop';
 import { Portal } from '@/ui/components/portal';
 import { useEventCallback, useIsomorphicLayoutEffect } from '@/ui/utils';
 import { ModalWindow, ModalWindowlProps } from './modal-window';
+import { ModalScrollbar } from './styled';
+import classes from './styles.module.scss';
 
 export type ModalProps = ModalWindowlProps & {
   hasBackdrop?: boolean;
@@ -81,29 +82,43 @@ export const Modal = ({
     [handleLayerExited],
   );
 
-  const modalNode =
-    open || isMounted ? (
-      <S.ModalStyled
-        $scrollbarEnabled={scrollModal}
-        $align={align}
-        $closing={!open}
-      >
-        {hasBackdrop && (
-          <Backdrop
-            open={open}
-            onClick={onClose}
-            onExited={handleBackdropExited}
-          />
-        )}
-        <ModalWindow
-          {...props}
+  const layerChildren = (
+    <>
+      {hasBackdrop && (
+        <Backdrop
           open={open}
-          onClose={onClose}
-          onHeightChange={handleHeightChange}
-          onExited={handleWindowExited}
+          onClick={onClose}
+          onExited={handleBackdropExited}
         />
-      </S.ModalStyled>
-    ) : null;
+      )}
+      <ModalWindow
+        {...props}
+        open={open}
+        onClose={onClose}
+        onHeightChange={handleHeightChange}
+        onExited={handleWindowExited}
+      />
+    </>
+  );
+  const layerClassName = [
+    classes.root,
+    scrollModal && classes.scroll,
+    scrollModal && align === 'flex-start' && classes['align-flex-start'],
+    !open && classes.closing,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  let modalNode: React.ReactNode = null;
+  if (open || isMounted) {
+    modalNode = scrollModal ? (
+      <ModalScrollbar className={layerClassName}>
+        {layerChildren}
+      </ModalScrollbar>
+    ) : (
+      <div className={layerClassName}>{layerChildren}</div>
+    );
+  }
 
   return <Portal>{modalNode}</Portal>;
 };

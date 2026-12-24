@@ -5,7 +5,7 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import ReactDOM from 'react-dom';
-import { PortalElement, portalId } from './styled';
+import { portalClassName, portalId } from './element';
 
 export interface PortalProps extends React.PropsWithChildren {
   element?: Element | null;
@@ -16,7 +16,7 @@ const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
 const findPortalElement = (): Element | null =>
-  document.querySelector(String(PortalElement)) ??
+  document.querySelector(`.${portalClassName}`) ??
   document.getElementById(portalId);
 
 export const Portal: React.FC<PortalProps> = ({ children, ...props }) => {
@@ -62,4 +62,4 @@ export const Portal: React.FC<PortalProps> = ({ children, ...props }) => {
   return ReactDOM.createPortal(children, element);
 };
 
-export * from './styled';
+export * from './element';
