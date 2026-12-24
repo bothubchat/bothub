@@ -9,6 +9,10 @@
 //                            timings differ on every run)
 //   [--settle=250]           ms to wait after the fonts before a shot
 //   [--concurrency=4]
+//   [--scrollbars]           paint scrollbars (headless Chromium hides them,
+//                            and a full-page capture paints none): the
+//                            viewport grows to the page height instead, which
+//                            changes vh-sized layouts, so it's a separate run
 //
 // Interactive states: an element with `data-vr-state="hover"` (any of hover,
 // focus, focus-visible, focus-within, active, visited; several separated by
@@ -70,7 +74,9 @@ const server = http.createServer((request, response) =>
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(
+  options.scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {},
+);
 const context = await browser.newContext({ deviceScaleFactor: 1 });
 const errors = {};
 let done = 0;
@@ -154,13 +160,23 @@ async function shoot({ story, mode, width, frame }) {
     );
   }
 
+  if (options.scrollbars) {
+    const height = await page.evaluate(() =>
+      Math.ceil(document.documentElement.scrollHeight),
+    );
+    if (height > 800) {
+      await page.setViewportSize({ width, height: Math.min(height, 16000) });
+      await page.waitForTimeout(300);
+    }
+  }
+
   const file = path.join(
     outDir,
     `${story.id}__${mode}__${width}__${frame}.png`,
   );
   await page.screenshot({
     path: file,
-    fullPage: true,
+    fullPage: !options.scrollbars,
     animations: frame === 'anim500' ? 'allow' : 'disabled',
   });
   await states?.detach();
