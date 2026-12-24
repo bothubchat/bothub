@@ -39,6 +39,7 @@ Typography, Skeleton и Divider не загружают styled-components и р�
 | `packages/ui/build/rollup-scss.ts` | Rollup-плагин: каждый `*.scss` становится `.css` рядом с модулем в `dist` (`components/badge/styles.css`; не `*.module.css`: webpack и Vite заново переименовали бы классы такого файла) и модулем `styles.module.scss.js`, который импортирует этот CSS и экспортирует имена классов |
 | `packages/ui/build/class-names.ts` | Имена классов: `bh-<папка компонента>` для `.root`, `bh-<папка>__<класс>` для остальных. Одинаковые во всех сборках |
 | `packages/ui/build/postcss-scale.ts` | Масштаб (см. ниже) |
+| `packages/ui/build/postcss-assets.ts` | Картинки из `url('./assets/x.svg')` (путь от файла модуля) встраиваются в CSS data URI — та же строка, что давал импорт картинки в styled-шаблон. Картинка приходит с CSS компонента (кешируется вместе с ним) и не попадает в JS. Не передавать картинки через `style`: data URI оказался бы в HTML каждого элемента |
 | `packages/ui/build/generate-scss.ts` | `yarn css:generate`: партиалы `src/styles/scss` из TS-темы и `*.module.d.scss.ts` с именами классов каждого модуля. `build/scss.test.ts` проверяет, что файлы актуальны |
 | `src/styles/scss/_index.scss` | `@use '@/ui/styles/scss' as bh;` — цвета и токены, брейкпоинты, константы темы, типографика |
 | `packages/ui/package.json`, `sideEffects` | `**/*.scss.js`: бандлер приложения не выбросит импорт скомпилированного модуля |

@@ -11,6 +11,7 @@ import {
   generateModuleTypeFiles,
   generatePartials,
 } from './generate-scss';
+import { inlineAssets, toDataUri } from './postcss-assets';
 import { compileScss } from './scss';
 
 const srcPath = path.resolve(__dirname, '../src');
@@ -115,5 +116,35 @@ describe('scss build', () => {
         ]);
       },
     );
+  });
+
+  test('images referenced by url() are inlined like imported images', async () => {
+    const svgToMiniDataURI = (await import('mini-svg-data-uri')).default;
+    const folder = path.join(srcPath, 'components/background');
+    const svgFile = path.join(folder, 'assets/grid.svg');
+    const files: string[] = [];
+    const { css } = await postcss([
+      inlineAssets({ onFile: (file) => files.push(file) }),
+    ]).process(
+      [
+        ".a { background: url('./assets/grid.svg') no-repeat; }",
+        '.b { background: url(data:image/png;base64,AAAA); }',
+        '.c { background: url("https://example.com/a.svg"); }',
+      ].join('\n'),
+      { from: path.join(folder, 'styles.module.scss') },
+    );
+
+    const dataUri = svgToMiniDataURI(readFileSync(svgFile, 'utf8'));
+    expect(toDataUri(svgFile)).toBe(dataUri);
+    expect(css).toContain(
+      `.a { background: url(${JSON.stringify(dataUri)}) no-repeat; }`,
+    );
+    expect(css).toContain(
+      '.b { background: url(data:image/png;base64,AAAA); }',
+    );
+    expect(css).toContain(
+      '.c { background: url("https://example.com/a.svg"); }',
+    );
+    expect(files).toEqual([svgFile]);
   });
 });
