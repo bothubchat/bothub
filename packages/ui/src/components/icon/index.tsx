@@ -1,7 +1,8 @@
 import React from 'react';
 import { IconContextValue, useIconOrNull } from './context';
-import { IconStyled } from './styled';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { getIconSize, iconSizeProperty } from './properties';
+import classes from './styles.module.scss';
 
 export interface IconProps
   extends Omit<
@@ -23,15 +24,29 @@ export interface IconProps
   colorChannel?: 'fill' | 'stroke';
 }
 
-type IconSvgProps = React.ComponentProps<typeof IconStyled>;
+/**
+ * Every Icon svg has this class: a selector for icons inside a styled
+ * component (`& .${iconClassName}`). An SCSS module that overrides its rules
+ * at the same specificity imports `icon/styles.module.scss` first.
+ */
+export const iconClassName = classes.root;
+
+// A styled() wrapper with `forwardedAs` picks the element, as it did when
+// Icon rendered a styled component.
+type IconSvgProps = React.ComponentProps<'svg'> & {
+  as?: React.ElementType;
+};
 
 // Only icons with `enableTooltip` subscribe to the tooltip context, so the
 // rest don't rerender when a Tooltip above them does.
-const IconWithTooltip: React.FC<IconSvgProps> = (props) => {
+const IconWithTooltip: React.FC<IconSvgProps> = ({
+  as: Component = 'svg',
+  ...props
+}) => {
   const { handleTooltipMouseEnter, handleTooltipMouseLeave } = useTooltip();
 
   return (
-    <IconStyled
+    <Component
       {...props}
       onMouseEnter={handleTooltipMouseEnter}
       onMouseLeave={handleTooltipMouseLeave}
@@ -57,26 +72,42 @@ export const Icon: React.FC<IconProps> = ({
   enableTooltip = false,
   defaultColor,
   colorChannel = 'fill',
+  className,
   style,
+  as,
   ...props
-}) => {
+}: IconProps & Pick<IconSvgProps, 'as'>) => {
   const size = useIconOrNull()?.size ?? defaultSize;
-  const IconComponent = enableTooltip ? IconWithTooltip : IconStyled;
   // Parts drawn with `currentColor` take it from the svg: a CSS color, unlike
   // the attributes, may also be a CSS variable
   const color = useIconColors(fill)?.[colorChannel] ?? defaultColor;
+  const svgProps: IconSvgProps = {
+    ...props,
+    width: size,
+    height: size,
+    ...(fill === 'none' && {
+      fill: 'none',
+    }),
+    className: className ? `${classes.root} ${className}` : classes.root,
+    style: {
+      [iconSizeProperty]: getIconSize(size),
+      ...style,
+      ...(color !== undefined && { color }),
+    } as React.CSSProperties,
+  };
 
-  return (
-    <IconComponent
-      {...props}
-      width={size}
-      height={size}
-      {...(fill === 'none' && {
-        fill: 'none',
-      })}
-      style={color === undefined ? style : { ...style, color }}
-    />
-  );
+  if (enableTooltip) {
+    return (
+      <IconWithTooltip
+        {...svgProps}
+        as={as}
+      />
+    );
+  }
+
+  const Component = as ?? 'svg';
+
+  return <Component {...svgProps} />;
 };
 
 export * from './context';

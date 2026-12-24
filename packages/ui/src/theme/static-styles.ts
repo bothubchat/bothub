@@ -22,6 +22,7 @@ export const staticStyleThemePaths: readonly string[] = [
   'default.colors.base.white',
   'default.colors.grayScale.gray1',
   'tokens.badgeBackground',
+  'tokens.iconMuted',
   'tokens.interfaceText',
   'tokens.skeletonFrom',
   'tokens.skeletonTo',

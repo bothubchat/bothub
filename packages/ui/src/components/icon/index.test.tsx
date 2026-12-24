@@ -1,12 +1,25 @@
-import { memo, Profiler, useState } from 'react';
+import { createRef, memo, Profiler, useState } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { css, ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { CopyIcon } from '@/ui/icons/copy';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { DeleteChatIcon } from '@/ui/icons/delete-chat';
 import { TooltipProvider } from '@/ui/components/tooltip';
-import { IconProvider, useIconOrNull } from '.';
+import { scaleValue } from '@/ui/styles/scale/static';
+import {
+  Icon,
+  iconClassName,
+  IconProvider,
+  IconStyled,
+  useIconOrNull,
+} from '.';
+import classes from './styles.module.scss';
+
+const getSize = (element: Element | null | undefined) =>
+  (element as SVGElement | null)?.style.getPropertyValue('--bothub-icon-size');
 
 describe('icon', () => {
   afterEach(() => {
@@ -115,6 +128,173 @@ describe('icon', () => {
     act(() => rerender());
 
     expect(values.size).toBe(1);
+  });
+
+  describe('styles', () => {
+    test('the classes are those of the SCSS module', () => {
+      expect(classes).toEqual({ root: 'bh-icon' });
+      expect(iconClassName).toBe('bh-icon');
+    });
+
+    test('an svg with the icon class, its size scaled in a custom property', () => {
+      const { container } = customRender(<CopyIcon size={24} />);
+      const svg = container.querySelector('svg')!;
+
+      expect(svg.getAttribute('class')).toBe('bh-icon');
+      expect(getSize(svg)).toBe(
+        'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 24px)',
+      );
+      expect(getSize(svg)).toBe(scaleValue('width', '24px'));
+    });
+
+    test('the provider size and the default size go to the custom property', () => {
+      const { container } = customRender(
+        <>
+          <CopyIcon />
+          <IconProvider size={32}>
+            <CopyIcon size={12} />
+          </IconProvider>
+          <Icon size={1} />
+        </>,
+      );
+      const [own, provided, small] = container.querySelectorAll('svg');
+
+      expect(getSize(own)).toBe(scaleValue('width', '18px'));
+      expect(getSize(provided)).toBe(scaleValue('width', '32px'));
+      // ±1px is not scaled, as by BothubStyleSheetManager.
+      expect(getSize(small)).toBe('1px');
+    });
+
+    test('does not generate a class per size', () => {
+      const { container } = customRender(
+        <>
+          <CopyIcon size={12} />
+          <CopyIcon size={48} />
+        </>,
+      );
+      const [small, large] = container.querySelectorAll('svg');
+
+      expect(small.getAttribute('class')).toBe(large.getAttribute('class'));
+    });
+
+    test('passes className, style, DOM props and ref through', () => {
+      const ref = createRef<SVGSVGElement>();
+      const onClick = vi.fn();
+      const { container } = customRender(
+        <CopyIcon
+          {...{ ref }}
+          className="custom"
+          style={{ opacity: 0.5, width: 30 }}
+          id="icon"
+          data-testid="icon"
+          onClick={onClick}
+          fill="red"
+        />,
+      );
+      const svg = container.querySelector('svg')!;
+
+      fireEvent.click(svg);
+
+      expect(svg).toHaveClass('bh-icon', 'custom');
+      expect(svg).toHaveAttribute('id', 'icon');
+      expect(svg).toHaveAttribute('data-testid', 'icon');
+      expect(svg.style.opacity).toBe('0.5');
+      expect(svg.style.width).toBe('30px');
+      expect(svg.style.color).toBe('red');
+      expect(getSize(svg)).toBe(scaleValue('width', '18px'));
+      expect(ref.current).toBe(svg);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    test('an icon with a tooltip has the same classes and size', () => {
+      const { container } = customRender(
+        <CopyIcon
+          enableTooltip
+          size={20}
+          className="custom"
+        />,
+      );
+      const svg = container.querySelector('svg')!;
+
+      expect(svg.getAttribute('class')).toBe('bh-icon custom');
+      expect(getSize(svg)).toBe(scaleValue('width', '20px'));
+    });
+
+    test('a styled() wrapper adds its class and keeps forwardedAs', () => {
+      const Wrapped = styled(CopyIcon)`
+        width: 30px;
+      `;
+      const { container } = customRender(
+        <>
+          <Wrapped data-testid="wrapped" />
+          <Wrapped
+            forwardedAs="span"
+            data-testid="span"
+          />
+          <Wrapped
+            forwardedAs="span"
+            enableTooltip
+            data-testid="tooltip-span"
+          />
+        </>,
+      );
+      const svg = screen.getByTestId('wrapped');
+
+      expect(svg.tagName).toBe('svg');
+      expect(svg).toHaveClass('bh-icon');
+      expect(svg.classList.length).toBeGreaterThan(1);
+      expect(screen.getByTestId('span').tagName).toBe('SPAN');
+      expect(screen.getByTestId('span')).toHaveClass('bh-icon');
+      expect(screen.getByTestId('span')).not.toHaveAttribute('as');
+      expect(screen.getByTestId('tooltip-span').tagName).toBe('SPAN');
+      expect(container.querySelectorAll('[as], [forwardedAs]')).toHaveLength(0);
+    });
+
+    test('a selector for icons in a styled component', () => {
+      expect(
+        css`
+          & .${iconClassName} {
+            width: 24px;
+          }
+        `.join(''),
+      ).toContain('.bh-icon');
+    });
+
+    test('the deprecated IconStyled still sizes the svg by its attributes', () => {
+      const { container } = customRender(
+        <IconStyled
+          width={24}
+          height={12}
+        />,
+      );
+      const svg = container.querySelector('svg')!;
+      const style = getComputedStyle(svg);
+
+      expect(style.display).toBe('inline-flex');
+      expect(style.width).toBe('24px');
+      expect(style.height).toBe('12px');
+    });
+
+    test('renders no styled-components CSS', () => {
+      const sheet = new ServerStyleSheet();
+      try {
+        renderToString(
+          sheet.collectStyles(
+            <>
+              <CopyIcon size={24} />
+              <DeleteChatIcon enableTooltip />
+              <IconProvider size={12}>
+                <CheckSmallIcon />
+              </IconProvider>
+            </>,
+          ),
+        );
+
+        expect(sheet.getStyleTags()).toBe('');
+      } finally {
+        sheet.seal();
+      }
+    });
   });
 
   describe('color', () => {
