@@ -1,0 +1,43 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former BackgroundStyled: the root, the `grid` variant
+// and its repeat unless `disableRepeat`, in the order of the old template.
+.root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  pointer-events: none;
+}
+
+.grid {
+  // Set inline by Background (properties.ts).
+  background: var(--bothub-background-grid);
+  background-size: contain;
+  background-position: center;
+  opacity: 0.35;
+
+  @media (max-width: 1862px) {
+    background-size: cover;
+  }
+}
+
+// After `.grid`, like `background-repeat` after the shorthand before.
+.repeat {
+  background-repeat: repeat;
+}
+
+// The images of the `blue-purple` variants.
+.blue-purple-center {
+  width: 773px;
+  height: 576px;
+}
+
+.blue-purple-bottom-left {
+  width: 663px;
+  height: 300px;
+}

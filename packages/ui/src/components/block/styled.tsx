@@ -1,144 +1,28 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Scrollbar, ScrollbarShadow } from '@/ui/components/scrollbar';
 import { Typography } from '@/ui/components/typography';
-import { adaptive } from '@/ui/adaptive';
 import { BlockVariant } from './types';
-import { themeVar } from '@/ui/theme';
+import {
+  blockClasses,
+  getBlockBodyClassName,
+  getBlockBodyContentClassName,
+  getBlockClassName,
+  getBlockHeadClassName,
+} from './class-names';
 
-export interface BlockStyledProps {
-  $variant: BlockVariant;
-}
+// Block renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for apps that use them directly; they
+// add those classes and no rules of their own, except the scrollbar.
 
-export const BlockStyled = styled.div<BlockStyledProps>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  transition: background 0.3s;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  overflow: hidden;
-  max-height: 100vh;
-  ${({ $variant }) => {
-    switch ($variant) {
-      case 'rounded':
-        return adaptive({
-          variant: 'dashboard',
-          desktop: css`
-            border-radius: 18px;
-          `,
-          tablet: css`
-            border-radius: 18px;
-          `,
-        });
-      case 'rectangular':
-        return adaptive({
-          variant: 'dashboard',
-          tablet: css`
-            border-radius: 18px;
-          `,
-        });
-    }
-  }}
-`;
-
-export interface BlockHeadProps {
-  $toolbar: boolean;
-}
-
-export const BlockHead = styled.div<BlockHeadProps>`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  ${adaptive({
-    desktop: css`
-      border: none;
-    `,
-    tablet: css`
-      border-bottom: 1px solid
-        ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-    `,
-    mobile: css`
-      border-bottom: 1px solid
-        ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-    `,
-  })}
-
-  ${({ $toolbar }) => {
-    if ($toolbar) {
-      return adaptive({
-        variant: 'dashboard',
-        desktop: css`
-          padding: 24px 28px;
-        `,
-        tablet: css`
-          padding: 24px;
-        `,
-        mobile: css`
-          padding: 18px 16px;
-        `,
-      });
-    }
-
-    return adaptive({
-      variant: 'dashboard',
-      desktop: css`
-        padding: 30px 28px 12px;
-      `,
-      tablet: css`
-        padding: 24px 24px 12px;
-      `,
-      mobile: css`
-        padding: 18px 16px 12px;
-      `,
-    });
-  }}
-`;
-
-export const BlockTitle = styled(Typography).attrs({
-  component: 'h2',
-  variant: 'body-xl-semibold',
-})``;
-
-export const BlockToolbar = styled.div`
-  display: flex;
-`;
-
-export const BlockToolbarButtons = styled.div`
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-`;
-
-export interface BlockBodyProps {
-  $head: boolean;
-}
-
-export const BlockBody = styled.div<BlockBodyProps>`
-  display: flex;
-  overflow: hidden;
-  width: 100%;
-  flex-grow: 1;
-  ${adaptive({
-    variant: 'dashboard',
-    merge: true,
-    desktop: css`
-      padding: 28px 0px;
-    `,
-    tablet: css`
-      padding: 24px 0px;
-    `,
-  })}
-  ${({ $head }) =>
-    $head &&
-    css`
-      padding-top: 0px !important;
-    `}
-  position: relative;
-`;
-
+/**
+ * The scrollbar of the body. It keeps its rules here: they override the
+ * styles of Scrollbar's content (`height: inherit`), which are
+ * styled-components rules too, and win over them by coming later. From an
+ * SCSS module, loaded before every styled-components style, they would
+ * lose.
+ *
+ * @deprecated Rendered by `Block`; use `Block`.
+ */
 export const BlockBodyScrollbarWrapper = styled(Scrollbar).attrs({
   variant: 'secondary',
   scrollShadows: {
@@ -151,39 +35,57 @@ export const BlockBodyScrollbarWrapper = styled(Scrollbar).attrs({
   overflow: auto;
 `;
 
+export interface BlockStyledProps {
+  $variant: BlockVariant;
+}
+
+/** @deprecated Use `Block`. */
+export const BlockStyled = styled.div.attrs<BlockStyledProps>(
+  ({ $variant }) => ({ className: getBlockClassName($variant) }),
+)``;
+
+export interface BlockHeadProps {
+  $toolbar: boolean;
+}
+
+/** @deprecated Use `Block` with a `title`. */
+export const BlockHead = styled.div.attrs<BlockHeadProps>(({ $toolbar }) => ({
+  className: getBlockHeadClassName($toolbar),
+}))``;
+
+/** @deprecated Use `Block` with a `title`. */
+export const BlockTitle = styled(Typography).attrs({
+  component: 'h2',
+  variant: 'body-xl-semibold',
+})``;
+
+/** @deprecated Use an element of your own in the `toolbar` of a Block. */
+export const BlockToolbar = styled.div.attrs({
+  className: blockClasses.toolbar,
+})``;
+
+/** @deprecated Use an element of your own in the `toolbar` of a Block. */
+export const BlockToolbarButtons = styled.div.attrs({
+  className: blockClasses['toolbar-buttons'],
+})``;
+
+export interface BlockBodyProps {
+  $head: boolean;
+}
+
+/** @deprecated Use `Block`. */
+export const BlockBody = styled.div.attrs<BlockBodyProps>(({ $head }) => ({
+  className: getBlockBodyClassName($head),
+}))``;
+
 export interface BlockBodyContentProps {
   $head: boolean;
   $fullHeight: boolean;
 }
 
-export const BlockBodyContent = styled.div<BlockBodyContentProps>`
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      padding: 0px 28px;
-    `,
-    tablet: css`
-      padding: 0px 24px;
-    `,
-    mobile: css`
-      padding: 0px 16px;
-    `,
-  })}
-  ${({ $head }) =>
-    $head &&
-    adaptive({
-      variant: 'dashboard',
-      merge: true,
-      desktop: css`
-        padding-top: 28px !important;
-      `,
-      tablet: css`
-        padding-top: 24px !important;
-      `,
-    })}
-  ${({ $fullHeight }) =>
-    $fullHeight &&
-    css`
-      height: 100%;
-    `}
-`;
+/** @deprecated Use `Block`. */
+export const BlockBodyContent = styled.div.attrs<BlockBodyContentProps>(
+  ({ $head, $fullHeight }) => ({
+    className: getBlockBodyContentClassName($head, $fullHeight),
+  }),
+)``;
