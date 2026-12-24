@@ -19,6 +19,11 @@
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // `styles.module.d.scss.ts`: the class names of an SCSS module
+    "allowArbitraryExtensions": true,
+    // packages/ui/build imports with extensions: .storybook/main.ts loads it
+    // in Node's own ES module loader
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "paths": {
       "@/ui/*": ["./packages/ui/src/*"]
@@ -26,6 +31,7 @@
   },
   "include": [
     "./packages/*/src",
+    "./packages/*/build",
     "./rollup.config.ts",
     "./vitest.config.ts",
     "./scripts/publish.ts",

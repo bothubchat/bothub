@@ -40,7 +40,8 @@
   },
   "sideEffects": [
     "**/*.css",
-    "**/*.css.js"
+    "**/*.css.js",
+    "**/*.scss.js"
   ],
   "peerDependencies": {
     "react": "^19",

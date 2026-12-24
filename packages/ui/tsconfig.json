@@ -19,6 +19,8 @@
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // `styles.module.d.scss.ts`: the class names of an SCSS module
+    "allowArbitraryExtensions": true,
     "jsx": "react-jsx",
     "importHelpers": true,
     "paths": {

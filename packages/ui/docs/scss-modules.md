@@ -1,0 +1,180 @@
+# SCSS-модули вместо styled-components
+
+Компоненты библиотеки по одному переводятся со styled-components на SCSS-модули. CSS собирается при сборке пакета в обычные `.css`-файлы, а в рантайме остаётся только склейка имён классов. Публичный API и внешний вид не меняются. Смешанный режим работает: переведённые и styled-компоненты живут рядом, волны выпускаются отдельно. Когда переведены все компоненты, styled-components уходит из `peerDependencies` (мажорная версия), и тот же подход переносится в приложения.
+
+Подход повторяет пилот на vanilla-extract (ветка `feat/zero-runtime-css-pilot`, `docs/zero-runtime-css.md`): тема на CSS-переменных, мост масштаба, публичные styled-части, порядок CSS, визуальная регрессия. Отличается язык. SCSS выбран потому, что CSS из шаблонов styled-components переносится почти без правок, Next.js поддерживает Sass и CSS Modules сам (в том числе Turbopack), масштаб добавляет сборка, а не обёртка `scaled()` вокруг каждого значения, и `@media` остаются там, где написаны.
+
+## Что переведено
+
+| Компонент | Классы | Примечания |
+|---|---|---|
+| Divider | `bh-divider`, `bh-divider__container` | |
+| Skeleton | `bh-skeleton`, `__rounded` / `__circular` / `__rectangular` | размеры и цвета — CSS-переменные из `style`, классов на значение нет |
+| Typography | `bh-typography`, `__left` / `__center` / `__right`, `__full-width`, `__h1`, `__body-m-medium`, … | `typographyClassName` для селекторов; миксин `getTypographyStyles` экспортируется из корня пакета |
+| Badge | `bh-badge`, `__info` … `__success`, `__brick`, `__skeleton`, `__text`, `__placeholder` | `BadgeText` — styled-обёртка с `componentId: 'bh-badge__text'`; `BadgeStyled`, `BadgeSkeleton` — `@deprecated` |
+
+Typography, Skeleton и Divider не загружают styled-components и рендерятся в React Server Components.
+
+## Итог волны 0
+
+| Что проверяли | Результат |
+|---|---|
+| Скриншоты: 342 истории Storybook, у матрицы `Static CSS/*` — обе темы × 1280/900/375 px × статичный кадр и середина CSS-анимации, масштабы `main` и `dashboard` (441 кадр на сборку, эталон — `develop` с теми же историями, снят дважды) | 406 кадров совпали сразу. 35 отличий: после паузы 3 с совпадают или отличаются и между двумя эталонами (спиннеры и анимации на JS, две истории, которые падают и на `develop`, — у них в стеке другие порт и хэши чанков). Все кадры матрицы совпадают попиксельно |
+| Next.js 15 (фикстура пилота), production: вычисленные стили против той же фикстуры на `dist` из `develop` | Совпадают: шрифты с масштабом (h1 39,1/51 px при 1280), Skeleton 120×34 r 3,4, Divider, Badge, перекрытия `styled(Typography)` и `styled(Badge)` (в том числе после клиентской навигации). `<link>` библиотеки перед `style[data-styled]`. Главная страница — серверный компонент без `'use client'` |
+| Chromium, production Storybook, `Static CSS/Bench`: 1000 элементов, маунт / перерисовка с новыми пропсами, мс (медиана, сборки по очереди) | Typography 8,0 → 6,3 / 7,6 → 4,8; Badge 11,7 → 8,6 / 10,9 → 4,8; Divider 3,6 → 3,3 / 2,9 → 1,9; Skeleton 42–44 → 47–50 / 28–30 → 32–33 (см. ниже) |
+| `yarn test` / `yarn typecheck` / `yarn lint` / `yarn build` | 920 тестов, ошибок типов и линтера нет (старые 6 предупреждений), сборка проходит |
+
+**Skeleton медленнее на 10–15 %** в синтетике из 1000 одновременно анимированных скелетонов (~5 мкс на элемент при маунте). Это не JS и не число классов (проверено отдельным замером CSS без React: два класса вместо одного ничего не стоят). Остаётся разрешение CSS-переменных в элементе с работающей CSS-анимацией: цвета темы через `var()` (так же было бы в `develop` с `cssVariables`) и выключатель масштаба. Выключатель уйдёт в волне 5 — тогда перемерить.
+
+Найдено и исправлено по пути:
+
+- **CSS в `dist` не должен называться `*.module.css`**: Next.js (webpack) и Vite считают такой файл CSS-модулем и переименовывают его классы ещё раз (`styles_bh-typography__h1__3Jf62`), стили не применяются. Плагин выпускает `styles.css`.
+- **Глобальные стили корневых провайдеров** (`:root`-переменные `ThemeProvider`, выключатель масштаба `BothubStyleSheetManager`) — мемоизированные элементы. `createGlobalStyle` в styled-components 6 удаляет и заново вставляет свои правила при каждом рендере (эффект зависит от объекта пропсов), а это пересчёт стилей всей страницы.
+
+## Инструменты
+
+| Где | Что |
+|---|---|
+| `packages/ui/build/scss.ts` | `compileScss()`: Sass → CSS Modules (`postcss-modules`) → масштаб. Тот же конвейер для Storybook и Vitest — `createViteCssOptions()` |
+| `packages/ui/build/rollup-scss.ts` | Rollup-плагин: каждый `*.scss` становится `.css` рядом с модулем в `dist` (`components/badge/styles.css`; не `*.module.css`: webpack и Vite заново переименовали бы классы такого файла) и модулем `styles.module.scss.js`, который импортирует этот CSS и экспортирует имена классов |
+| `packages/ui/build/class-names.ts` | Имена классов: `bh-<папка компонента>` для `.root`, `bh-<папка>__<класс>` для остальных. Одинаковые во всех сборках |
+| `packages/ui/build/postcss-scale.ts` | Масштаб (см. ниже) |
+| `packages/ui/build/generate-scss.ts` | `yarn css:generate`: партиалы `src/styles/scss` из TS-темы и `*.module.d.scss.ts` с именами классов каждого модуля. `build/scss.test.ts` проверяет, что файлы актуальны |
+| `src/styles/scss/_index.scss` | `@use '@/ui/styles/scss' as bh;` — цвета и токены, брейкпоинты, константы темы, типографика |
+| `packages/ui/package.json`, `sideEffects` | `**/*.scss.js`: бандлер приложения не выбросит импорт скомпилированного модуля |
+| `rollup.config.ts`, `external` | `react/jsx-runtime`: собственная CommonJS-копия JSX-рантайма в `dist/_virtual` ломала серверные компоненты в `next dev` (находка пилота) |
+| `tsconfig.json` | `allowArbitraryExtensions` (типы `*.module.d.scss.ts`), `allowImportingTsExtensions` (`packages/ui/build` импортирует с расширениями: `.storybook/main.ts` загружает его загрузчиком ES-модулей Node) |
+| `packages/ui/vitest.config.ts` | `test.css.include` для `*.module.scss` и `classNameStrategy: 'scoped'`: тесты видят настоящие классы |
+
+## SCSS пакета (`bh.*`)
+
+```scss
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  color: bh.$tokens-interface-text; // var(--bothub-tokens-interface-text)
+  padding: 2px 0; // px пишутся как есть, масштаб добавит сборка
+  z-index: bh.$z-index-modal;
+
+  @include bh.tablet { … } // (max-width: 1060px)
+  @include bh.mobile { … } // (max-width: 550px)
+}
+
+.title {
+  @include bh.typography('body-m-medium');
+}
+```
+
+- **Цвета и токены** (`_theme.scss`): `bh.$colors-gray-scale-gray2`, `bh.$default-colors-base-white`, `bh.$tokens-badge-background` — это `var(--bothub-…)`, имена те же, что у `themeVar`. Опечатка — ошибка компиляции.
+- **Константы темы** (`_breakpoints.scss`): брейкпоинты, высоты шапки, `z-index`. Во всех темах одинаковы, тест это проверяет.
+- **Медиазапросы вместо `adaptive()`**: строки те же, что выдаёт `adaptive()`.
+  - До ширины (как `merge: true`): `tablet`, `mobile`, `dashboard-tablet`, `dashboard-mini-tablet`, `dashboard-mobile`.
+  - Непересекающиеся диапазоны (как `adaptive({ desktop, tablet, mobile })`): `desktop`, `tablet-only`, `dashboard-desktop`, `dashboard-tablet-only`, `dashboard-tablet-above-mini-tablet`, `dashboard-mini-tablet-only`.
+  - `touch`.
+- **Типографика** (`_typography.scss`): `bh.typography($variant)` — двойник `getTypographyStyles()`, оба строятся из `typography/variants.ts`.
+
+## Тема
+
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 10. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, порталы изнутри получают цвета корня.
+- Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
+
+## Масштаб
+
+Все приложения оборачиваются в `BothubStyleSheetManager`. Его stylis-плагин переписывает каждое `Npx` (кроме ±1px и `background`/`background-image`) в `calc(var(--bothub-scale, 1) * Npx)`, вариант `main` не даёт шрифтам опуститься ниже 12/16 px, а `Nvh` становится `calc(var(--bothub-vh, 1vh) * N)`. Статический CSS через stylis не проходит, поэтому то же делает PostCSS-плагин при сборке (`build/postcss-scale.ts`, логика — `scaleValue()` в `src/styles/scale/static.ts`, те же регулярные выражения в том же порядке).
+
+Пока рядом есть styled-компоненты, масштаб включается «выключателем»: статический CSS масштабируется ровно тогда, когда масштабируются styled-соседи.
+
+```css
+/* 14px */
+calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 14px)
+/* font-size: 14px, ещё и с минимумом варианта main */
+max(calc(…), var(--bothub-ui-font-size-min, 0px))
+/* 100vh */
+calc((1vh + var(--bothub-ui-scale-on, 0) * (var(--bothub-vh, 1vh) - 1vh)) * 100)
+```
+
+`BothubStyleSheetManager` ставит на `:root` `--bothub-ui-scale-on: 1`, а для `main` ещё `--bothub-ui-font-size-min` / `--bothub-ui-line-height-min` (записаны как `calc(12 * 1px)`, чтобы их не переписал собственный плагин менеджера). Для `vh` своей переменной нет: её значение `var(--bothub-vh)` испортил бы тот же плагин (он заменяет каждое `-vh`, имена переменных тоже).
+
+`styles/scale/static.test.ts` для обоих плагинов, шести значений `--bothub-scale` и `--bothub-vh` (заданной и нет) вычисляет итоговые px и сравнивает с тем, что дают stylis-плагины. Без менеджера значения остаются как написаны.
+
+Когда styled-components не останется, выключатель заменяется простым `calc(var(--bothub-scale, 1) * Npx)`.
+
+**Значения из `style` плагин не видит.** Раньше `width: ${$size}px` в интерполяции масштабировался stylis-плагином. Если такое значение передаётся через `style` (CSS-переменную), его нужно масштабировать в JS (`calc(var(--bothub-scale, 1) * Npx)`, как уже делают Tooltip и SelectModal) — или оставить без масштаба, если раньше оно тоже шло через `style` (Skeleton).
+
+## Как перевести компонент
+
+1. Если в каталоге историй нет всех вариантов компонента, добавить матрицу в `src/stories/static-css` и снять эталонные скриншоты (см. «Визуальная регрессия»).
+2. Перенести CSS из `styled.ts` в `styles.module.scss` рядом с компонентом, компонент — на обычные элементы с `className`. `yarn css:generate` — типы классов.
+3. Сохранить публичный API: пропсы, `className`/`style`, `ref`, экспорты, `as` от `styled(X)` с `forwardedAs`.
+4. Тесты, скриншоты, сравнение.
+
+Приёмы:
+
+- **Ветки по пропсам → классы-модификаторы.** `switch ($variant)` в шаблоне → `.info`, `.blue`, …; `$brick && css\`…\`` → `.brick`. Порядок классов в файле — это порядок правил: если две группы задают одно свойство, побеждает объявленная ниже (в шаблоне это решал `if` внутри одного правила).
+- **Значения из пропсов → CSS-переменные через `style`.** Класс не зависит от значения, новых правил на значение нет (Skeleton).
+- **keyframes** пишутся в модуле, их имена получают префикс модуля (`bh-skeleton__pulse`).
+- **`& *`, вложенные селекторы** — как в шаблоне, специфичность та же.
+- **Селектор `${Component}` в styled-шаблоне → `.${className}`.** У компонента без styled-components нет `styledComponentId`, подстановка компонента сломает CSS. Экспортировать класс (`typographyClassName`) и писать `& .${typographyClassName}` — специфичность та же (0,2,0).
+- **Публичные styled-части**, которыми пользуются приложения (`BadgeText` в client: `${BadgeText} { … }`), остаются тонкими styled-обёртками без своих правил: добавляют класс из модуля, а `componentId` равен этому классу. Вызов без шаблонной строки, иначе babel-plugin-styled-components заменит id. Остальные — `@deprecated`.
+- **Миксины для styled-шаблонов приложений** (`getTypographyStyles`, 23 вызова) остаются styled-миксинами в отдельном модуле, экспортируются из корня пакета, а не из `index` компонента: иначе компонент тянет styled-components и не работает в серверных компонентах.
+- **Порядок CSS между компонентами.** Если модуль перекрывает правила другого переведённого компонента при той же специфичности (Badge — цвет Typography и радиус Skeleton), сначала импортируются их модули: `import '@/ui/components/typography/styles.module.scss'` (см. `badge/class-names.ts`). Именно модули: голый импорт компонента бандлер выбросит, у него нет побочных эффектов по `sideEffects`.
+- **Ветки по `theme.mode`** уже стали токенами; новые цвета — токен в `theme/tokens.ts` и путь в `staticStyleThemePaths`.
+
+## Порядок CSS и перекрытия в приложениях
+
+Правило библиотеки и правило обёртки `styled(Component)` имеют одинаковую специфичность (0,1,0), побеждает то, что в документе позже. styled-components вставляет `<style data-styled>` в конец `<head>`.
+
+| Где | CSS библиотеки | Перекрытие приложения |
+|---|---|---|
+| Next.js App Router: SSR и клиентская навигация | `<link>` маршрутов всегда перед `style[data-styled]` | побеждает |
+| Vite dev, Vite production в основном чанке | раньше | побеждает |
+| Vite production, компонент впервые приходит с ленивым чанком | `<link>` чанка добавляется после `style[data-styled]` | **проигрывает** |
+
+Для Vite-приложений (client, admin) — `target` у `BothubStyleSheetManager` (пропсы уходят в `StyleSheetManager`): стили styled-components в элементе в конце `<body>`, они всегда позже любых `<link>`. Проверить регидратацию, если есть SSR. Точечная альтернатива — `&&` в перекрытии. Каскадные слои не подходят, пока у приложений есть сбросы без слоя (normalize, `a { color }`, `* {}`): они перебивали бы стили в слое.
+
+## Что меняется у потребителей
+
+- CSS подключается сам: модуль компонента импортирует `styles.module.scss.js`, тот — свой `.css`. Webpack (Next.js) и Rollup (Vite) берут CSS только использованных компонентов, в порядке импортов.
+- **SSR на Vite**: Node не загружает `.css`, нужен `ssr.noExternal: ['@bothub-chat/ui']` (в client уже есть из-за `katex.min.css`). **Vitest**: `server.deps.inline: [/@bothub-chat\/ui/]` (в nextjs-client и admin есть). **Jest**: `moduleNameMapper` для `\.css$`.
+- Классы читаемые и стабильные (`bh-badge__text`): на них можно опираться в перекрытиях и e2e. Меняются только при переименовании класса в модуле.
+- `react/jsx-runtime` теперь берётся из приложения.
+
+## Визуальная регрессия
+
+```sh
+npx playwright-core install chromium   # один раз
+# эталон: develop + те же истории src/stories/static-css
+yarn build:sb -o <before>
+node scripts/visual/shoot.mjs <before> <shots-a>
+node scripts/visual/shoot.mjs <before> <shots-b>   # второй эталон: шумные истории
+# ветка
+yarn build:sb -o <after>
+node scripts/visual/shoot.mjs <after> <shots-after>
+node scripts/visual/diff.mjs <shots-a> <shots-b> <noise>
+node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
+```
+
+`shoot.mjs` снимает каждую историю в тёмной теме при 1280 px, а матрицу `Static CSS/*` — в обеих темах, при 1280/900/375 px, статичным кадром и с CSS-анимациями, остановленными на 500 мс. Истории идут через `StoryDecorator`, то есть внутри `BothubStyleSheetManager`: масштаб проверяется при каждой ширине, `Static CSS/Dashboard scale` — вариант `dashboard`. `diff.mjs` сравнивает с `threshold: 0`. Отличие, которое есть и между двумя эталонами, — шум (анимации на JS). Отличие, которого между эталонами нет, — переснять с `--only=<id> --settle=3000` несколько раз.
+
+Скорость: `node scripts/visual/bench.mjs develop=<before> scss=<after> --rounds=5` открывает историю `Static CSS/Bench` в обеих сборках по очереди (1000 элементов каждого переведённого компонента, маунт и перерисовка с новыми пропсами вместе с пересчётом стилей и раскладкой) и печатает медианы. История есть в `src/stories/static-css/bench.stories.tsx`, в эталон её нужно скопировать так же, как матрицу; `shoot.mjs` её пропускает. Разброс между запусками на одной машине — до 10–20 %, сравнивать только сборки из одного запуска.
+
+## План
+
+| Волна | Компоненты | Оценка |
+|---|---|---|
+| 0. Инфраструктура | конвейер, тема, масштаб, генерация, Divider, Skeleton, Typography, Badge, скрипты | сделано |
+| 1. Листья | Icon (почти каждый компонент), Loader, Container, Section, Block, Link, Chip, DateBadge, Progress, Avatar, Image, FieldLabel, FileSize/FileIcon, Breadcrumbs, Stepper, Background, Main, Form, ActionMessage, Logo* | ~2 нед. |
+| 2. Интерактивные примитивы | Button (убрать `cachedStyles`), Tooltip, Scrollbar, Checkbox, Radio, Switch, Tab, MenuTabs, ScrollableTabs, Pagination, Accordion, Backdrop/Modal/Drawer, поля, SelectField | ~3–4 нед. |
+| 3. Составные блоки | Header, Banner, Footer, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider/Range*, Menu*, LangSwitcher, ImageFullScreen, DeveloperKey, UploadedFile, Description | ~3–4 нед. |
+| 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, превью тем, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | ~4–6 нед. |
+| 5. Завершение (мажор) | убрать styled-components из `peerDependencies`, `adaptive`, `cachedStyles`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | ~1 нед. |
+
+Оценки пилота; перенос CSS почти без правок, вероятно, их сокращает.
+
+## Открытые вопросы
+
+1. Перекрытия в ленивых чанках Vite: `target` в `BothubStyleSheetManager` или `&&`.
+2. Публичный экспорт для приложений: `@bothub-chat/ui/scss` (партиалы) и PostCSS-плагин. Next.js принимает плагины в `postcss.config` только строкой и заменяет свой конфиг целиком (autoprefixer подключать самим), так что плагину нужен отдельный вход пакета, загружаемый `require`.
+3. Когда удалить `BadgeStyled` и `BadgeSkeleton`.
+4. Когда переведено большинство компонентов, `staticStyleThemePaths` разрастётся до всех переменных: тогда проще всегда задавать полный набор.

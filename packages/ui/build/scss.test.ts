@@ -1,0 +1,119 @@
+// @vitest-environment node
+import { readFileSync } from 'fs';
+import path from 'path';
+import postcss from 'postcss';
+import { describe, expect, test } from 'vitest';
+import { typographyVariantStyles } from '../src/components/typography/variants';
+import { scaleValue } from '../src/styles/scale/static';
+import { createScopedName } from './class-names';
+import {
+  findThemesWithOtherConstants,
+  generateModuleTypeFiles,
+  generatePartials,
+} from './generate-scss';
+import { compileScss } from './scss';
+
+const srcPath = path.resolve(__dirname, '../src');
+
+const readDeclarations = (nodes: postcss.ChildNode[] = []) =>
+  nodes
+    .filter((node): node is postcss.Declaration => node.type === 'decl')
+    .map(({ prop, value }) => [prop, value]);
+
+describe('scss build', () => {
+  test('the generated files are up to date (yarn css:generate)', async () => {
+    const files = [
+      ...generatePartials(srcPath),
+      ...(await generateModuleTypeFiles(srcPath)),
+    ];
+
+    expect(files.length).toBeGreaterThan(3);
+    files.forEach(([filePath, content]) => {
+      expect(readFileSync(filePath, 'utf8'), filePath).toBe(content);
+    });
+  });
+
+  test('the theme constants are the same in every theme', () => {
+    expect(findThemesWithOtherConstants()).toEqual([]);
+  });
+
+  test('class names are readable and scoped by folder', () => {
+    const scopedName = createScopedName(srcPath);
+    const module = (file: string) => path.join(srcPath, file);
+
+    expect(
+      scopedName('root', module('components/badge/styles.module.scss')),
+    ).toBe('bh-badge');
+    expect(
+      scopedName('text', module('components/badge/styles.module.scss')),
+    ).toBe('bh-badge__text');
+    expect(
+      scopedName('root', module('components/tariff/card/styles.module.scss')),
+    ).toBe('bh-tariff-card');
+    expect(
+      scopedName('bar', module('components/badge/progress.module.scss?used')),
+    ).toBe('bh-badge-progress__bar');
+    expect(() =>
+      scopedName('root', path.join(srcPath, '../other.module.scss')),
+    ).toThrow();
+  });
+
+  test('lengths are scaled like BothubStyleSheetManager scales them', async () => {
+    const { css, classes } = await compileScss(
+      path.join(srcPath, 'components/divider/styles.module.scss'),
+      srcPath,
+    );
+    const root = postcss.parse(css);
+    const container = root.nodes.find(
+      (node): node is postcss.Rule =>
+        node.type === 'rule' && node.selector === `.${classes.container}`,
+    );
+
+    expect(readDeclarations(container?.nodes)).toContainEqual([
+      'gap',
+      scaleValue('gap', '16px'),
+    ]);
+    expect(readDeclarations(container?.nodes)).toContainEqual([
+      'padding',
+      scaleValue('padding', '2px 0'),
+    ]);
+  });
+
+  test('a Typography variant class has the declarations of its variant', async () => {
+    const { css, classes } = await compileScss(
+      path.join(srcPath, 'components/typography/styles.module.scss'),
+      srcPath,
+    );
+    const root = postcss.parse(css);
+    const scaled = (declarations: Record<string, string> = {}) =>
+      Object.entries(declarations).map(([property, value]) => [
+        property,
+        scaleValue(property, value),
+      ]);
+
+    Object.entries(typographyVariantStyles).forEach(
+      ([variant, { base, tablet, mobile }]) => {
+        const selector = `.${classes[variant]}`;
+        const rules: { media: string; declarations: string[][] }[] = [];
+        root.walkRules(selector, (rule) => {
+          const parent = rule.parent as postcss.AtRule | postcss.Root;
+          rules.push({
+            media: parent.type === 'atrule' ? parent.params : '',
+            declarations: readDeclarations(rule.nodes),
+          });
+        });
+
+        // The base, then tablet, then mobile: on a phone both match.
+        expect(rules, variant).toEqual([
+          { media: '', declarations: scaled(base) },
+          ...(tablet
+            ? [{ media: '(max-width: 1060px)', declarations: scaled(tablet) }]
+            : []),
+          ...(mobile
+            ? [{ media: '(max-width: 550px)', declarations: scaled(mobile) }]
+            : []),
+        ]);
+      },
+    );
+  });
+});

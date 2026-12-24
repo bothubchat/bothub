@@ -1,0 +1,142 @@
+// Screenshots every story of a static Storybook build, for a pixel diff of
+// two builds (diff.mjs). See packages/ui/docs/scss-modules.md.
+//
+// node scripts/visual/shoot.mjs <storybookDir> <outDir>
+//   [--only=<id prefix>,…]   only these stories
+//   [--matrix=<id prefix>,…] stories shot in both themes, at 1280/900/375 px
+//                            and mid-animation too (default: static-css-)
+//   [--skip=<id prefix>,…]   stories not shot (default: static-css-bench, its
+//                            timings differ on every run)
+//   [--settle=250]           ms to wait after the fonts before a shot
+//   [--concurrency=4]
+//
+// Chromium: npx playwright-core install chromium
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import handler from 'serve-handler';
+import { chromium } from 'playwright-core';
+
+const [storybookDir, outDir, ...rest] = process.argv.slice(2);
+if (!storybookDir || !outDir) {
+  console.error('usage: node scripts/visual/shoot.mjs <storybookDir> <outDir>');
+  process.exit(1);
+}
+const options = Object.fromEntries(
+  rest
+    .map((arg) => arg.replace(/^--/, '').split('='))
+    .map(([key, value]) => [key, value ?? true]),
+);
+const matrixPrefixes = String(options.matrix ?? 'static-css-').split(',');
+fs.mkdirSync(outDir, { recursive: true });
+
+const index = JSON.parse(
+  fs.readFileSync(path.join(storybookDir, 'index.json'), 'utf8'),
+);
+const skipPrefixes = String(options.skip ?? 'static-css-bench').split(',');
+let stories = Object.values(index.entries).filter(
+  (entry) =>
+    entry.type === 'story' &&
+    !skipPrefixes.some((prefix) => entry.id.startsWith(prefix)),
+);
+if (options.only) {
+  const prefixes = String(options.only).split(',');
+  stories = stories.filter((story) =>
+    prefixes.some((prefix) => story.id.startsWith(prefix)),
+  );
+}
+
+const jobs = stories.flatMap((story) => {
+  const inMatrix = matrixPrefixes.some((prefix) => story.id.startsWith(prefix));
+  const modes = inMatrix ? ['dark', 'light'] : ['dark'];
+  const widths = inMatrix ? [1280, 900, 375] : [1280];
+  const frames = inMatrix ? ['static', 'anim500'] : ['static'];
+  return modes.flatMap((mode) =>
+    widths.flatMap((width) =>
+      frames.map((frame) => ({ story, mode, width, frame })),
+    ),
+  );
+});
+
+const server = http.createServer((request, response) =>
+  handler(request, response, { public: storybookDir, cleanUrls: false }),
+);
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ deviceScaleFactor: 1 });
+const errors = {};
+let done = 0;
+
+async function shoot({ story, mode, width, frame }) {
+  const page = await context.newPage();
+  await page.setViewportSize({ width, height: 800 });
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  const globals =
+    mode === 'light' ? '&globals=backgrounds.value:!hex(FFFFFF)' : '';
+  await page.goto(
+    `${baseUrl}/iframe.html?id=${story.id}&viewMode=story${globals}`,
+    { waitUntil: 'networkidle', timeout: 30000 },
+  );
+  await page
+    .waitForFunction(
+      () => document.querySelector('#storybook-root')?.childElementCount > 0,
+      null,
+      { timeout: 8000 },
+    )
+    .catch(() => {});
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(Number(options.settle ?? 250));
+  if (frame === 'anim500') {
+    // CSS animations stopped at the same moment in both builds.
+    await page.evaluate(() =>
+      document.getAnimations().forEach((animation) => {
+        animation.pause();
+        animation.currentTime = 500;
+      }),
+    );
+  }
+
+  const file = path.join(outDir, `${story.id}__${mode}__${width}__${frame}.png`);
+  await page.screenshot({
+    path: file,
+    fullPage: true,
+    animations: frame === 'anim500' ? 'allow' : 'disabled',
+  });
+  if (pageErrors.length) {
+    errors[path.basename(file)] = pageErrors;
+  }
+  await page.close();
+  done += 1;
+  if (done % 50 === 0) {
+    console.log(`${done}/${jobs.length}`);
+  }
+}
+
+const queue = [...jobs];
+await Promise.all(
+  Array.from({ length: Number(options.concurrency ?? 4) }, async () => {
+    while (queue.length) {
+      const job = queue.shift();
+      try {
+        await shoot(job);
+      } catch (error) {
+        errors[`${job.story.id}__${job.mode}__${job.width}__${job.frame}`] = [
+          String(error),
+        ];
+      }
+    }
+  }),
+);
+
+fs.writeFileSync(
+  path.join(outDir, '_errors.json'),
+  JSON.stringify(errors, null, 2),
+);
+console.log(
+  `shots: ${jobs.length}, with page errors: ${Object.keys(errors).length}`,
+);
+await browser.close();
+server.close();

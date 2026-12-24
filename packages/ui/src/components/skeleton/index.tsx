@@ -1,5 +1,6 @@
 import React from 'react';
-import { SkeletonStyled, skeletonProperties } from './styled';
+import classes from './styles.module.scss';
+import { skeletonProperties } from './properties';
 import { SkeletonVariant } from './types';
 
 export interface SkeletonProps {
@@ -17,9 +18,15 @@ const toCssSize = (value: number | string): string =>
     ? `${value}px`
     : value;
 
+const variantClasses: Record<SkeletonVariant, string> = {
+  rounded: `${classes.root} ${classes.rounded}`,
+  circular: `${classes.root} ${classes.circular}`,
+  rectangular: `${classes.root} ${classes.rectangular}`,
+};
+
 export const Skeleton: React.FC<SkeletonProps> = ({
   className,
-  variant,
+  variant = 'rounded',
   width,
   height,
   fullWidth = false,
@@ -50,10 +57,11 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     style[skeletonProperties.opacityTo] = String(opacityTo);
   }
 
+  const classNames = variantClasses[variant] ?? variantClasses.rounded;
+
   return (
-    <SkeletonStyled
-      $variant={variant}
-      className={className}
+    <span
+      className={className ? `${classNames} ${className}` : classNames}
       style={style}
     />
   );

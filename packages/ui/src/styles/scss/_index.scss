@@ -1,0 +1,15 @@
+// The SCSS of the package: `@use '@/ui/styles/scss' as bh;`
+//
+// - `bh.$colors-gray-scale-gray2`, `bh.$tokens-interface-text`: theme colors
+//   and tokens (CSS variables, `_theme.scss`)
+// - `@include bh.tablet { … }`, `bh.mobile`, `bh.desktop`, `bh.touch`,
+//   `bh.dashboard-*`: the media queries of `adaptive()` (`_breakpoints.scss`)
+// - `bh.$z-index-modal`, `bh.$header-height`: theme constants
+// - `@include bh.typography('body-m-medium')`: the font of a Typography
+//   variant (`_typography.scss`)
+//
+// Lengths are written as they are: the build scales every px like
+// BothubStyleSheetManager (packages/ui/build/postcss-scale.ts).
+@forward 'theme';
+@forward 'breakpoints';
+@forward 'typography' show typography, $typography-variants;
