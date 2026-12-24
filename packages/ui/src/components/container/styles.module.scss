@@ -1,0 +1,18 @@
+@use '@/ui/styles/scss' as bh;
+
+// A container that isn't `disabled`; a disabled one has no class and no
+// rules, as before.
+.root {
+  width: 100%;
+  max-width: 1370px;
+  margin: auto;
+  padding: 0px 40px;
+
+  @include bh.tablet {
+    padding: 0px 30px;
+  }
+
+  @include bh.mobile {
+    padding: 0px 16px;
+  }
+}

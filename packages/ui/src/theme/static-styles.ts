@@ -12,11 +12,15 @@ import { createThemeCssVariables, themeVariableName } from './vars';
  */
 export const staticStyleThemePaths: readonly string[] = [
   'colors.accent.primary',
+  'colors.base.black',
   'colors.critic',
   'colors.grayScale.gray1',
   'colors.grayScale.gray2',
+  'colors.grayScale.gray3',
+  'colors.grayScale.gray4',
   'colors.green',
   'default.colors.base.white',
+  'default.colors.grayScale.gray1',
   'tokens.badgeBackground',
   'tokens.interfaceText',
   'tokens.skeletonFrom',

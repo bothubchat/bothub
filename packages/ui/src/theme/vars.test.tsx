@@ -155,7 +155,8 @@ describe('theme CSS variables', () => {
     expect(css).toContain(
       `--bothub-tokens-interface-text:${standardLight.tokens.interfaceText};`,
     );
-    expect(css).not.toContain('--bothub-colors-gray-scale-gray4');
+    // A variable no SCSS module reads.
+    expect(css).not.toContain('--bothub-colors-custom-message-user-background');
     expect(css.match(/--bothub-/g)).toHaveLength(staticStyleThemePaths.length);
   });
 

@@ -1,0 +1,40 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SectionStyled, split into classes: the root, then
+// the `bgLines`, `bg` and `fullHeight` modifiers in the order of the old
+// template.
+.root {
+  background: bh.$colors-base-black;
+}
+
+.bg-lines {
+  // Set inline by Section (properties.ts).
+  background-image: var(--bothub-section-bg-lines);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 1291px 4797px;
+}
+
+.bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.full-height {
+  min-height: calc(100vh - #{bh.$header-height});
+
+  @include bh.mobile {
+    min-height: calc(100vh - #{bh.$header-mobile-height});
+  }
+}
+
+// The wrapper of the children when there is a `bg`.
+.content {
+  position: relative;
+}
+
+// `fullHeight`: the content wrapper and the Container fill the section.
+.content-full-height,
+.container-full-height {
+  min-height: inherit;
+}

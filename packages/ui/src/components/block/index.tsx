@@ -1,13 +1,13 @@
 import React from 'react';
-import {
-  BlockBody,
-  BlockBodyContent,
-  BlockBodyScrollbarWrapper,
-  BlockHead,
-  BlockStyled,
-  BlockTitle,
-} from './styled';
+import { Typography } from '@/ui/components/typography';
 import { BlockVariant } from './types';
+import {
+  getBlockBodyClassName,
+  getBlockBodyContentClassName,
+  getBlockClassName,
+  getBlockHeadClassName,
+} from './class-names';
+import { BlockBodyScrollbarWrapper } from './styled';
 
 export interface BlockProps extends React.PropsWithChildren {
   className?: string;
@@ -18,6 +18,11 @@ export interface BlockProps extends React.PropsWithChildren {
   variant?: BlockVariant;
 }
 
+/**
+ * A dashboard panel: an optional head with the title and a toolbar, and a
+ * scrollable body. Styled with an SCSS module, but for the scrollbar
+ * (styled.tsx).
+ */
 export const Block: React.FC<BlockProps> = ({
   className,
   title,
@@ -29,30 +34,32 @@ export const Block: React.FC<BlockProps> = ({
 }) => {
   const isHead = !!title;
   const isToolbar = !!toolbar;
+  const classNames = getBlockClassName(variant);
 
   return (
-    <BlockStyled
-      $variant={variant}
-      className={className}
-    >
+    <div className={className ? `${classNames} ${className}` : classNames}>
       {isHead && (
-        <BlockHead $toolbar={isToolbar}>
-          {title && <BlockTitle>{title}</BlockTitle>}
+        <div className={getBlockHeadClassName(isToolbar)}>
+          {title && (
+            <Typography
+              component="h2"
+              variant="body-xl-semibold"
+            >
+              {title}
+            </Typography>
+          )}
           {toolbar}
-        </BlockHead>
+        </div>
       )}
-      <BlockBody $head={isHead}>
+      <div className={getBlockBodyClassName(isHead)}>
         {background}
         <BlockBodyScrollbarWrapper>
-          <BlockBodyContent
-            $head={isHead}
-            $fullHeight={fullHeight}
-          >
+          <div className={getBlockBodyContentClassName(isHead, fullHeight)}>
             {children}
-          </BlockBodyContent>
+          </div>
         </BlockBodyScrollbarWrapper>
-      </BlockBody>
-    </BlockStyled>
+      </div>
+    </div>
   );
 };
 
