@@ -1,7 +1,8 @@
 import React from 'react';
-import { LogoStyled } from './styled';
 import { useTheme } from '@/ui/theme';
 import { LogoProps } from '@/ui/components/logo';
+import { getLogoSizeStyle } from '@/ui/components/logo/properties';
+import classes from './styles.module.scss';
 
 export const LogoNewYear: React.FC<LogoProps> = ({ size = 29 }) => {
   const theme = useTheme();
@@ -16,10 +17,15 @@ export const LogoNewYear: React.FC<LogoProps> = ({ size = 29 }) => {
       break;
   }
 
+  const width = size * 3.31;
+  const height = size * 1.4;
+
   return (
-    <LogoStyled
-      width={size * 3.31}
-      height={size * 1.4}
+    <svg
+      className={classes.root}
+      style={getLogoSizeStyle(width, height)}
+      width={width}
+      height={height}
       viewBox="0 0 97 42"
       fill="none"
     >
@@ -91,6 +97,6 @@ export const LogoNewYear: React.FC<LogoProps> = ({ size = 29 }) => {
           />
         </clipPath>
       </defs>
-    </LogoStyled>
+    </svg>
   );
 };

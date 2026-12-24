@@ -1,0 +1,7 @@
+// The rules of the former LogoStyled. The size comes from custom properties
+// set inline (`getLogoSizeStyle`, logo/properties.ts), already scaled.
+.root {
+  display: inline-flex;
+  width: var(--bothub-logo-width);
+  height: var(--bothub-logo-height);
+}
