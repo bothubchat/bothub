@@ -1,4 +1,4 @@
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import React, {
   forwardRef,
   useCallback,
@@ -10,7 +10,15 @@ import React, {
   type Ref,
 } from 'react';
 import { useEventCallback, useEscapeLayer } from '@/ui/utils';
-import * as S from './styled';
+import { Typography } from '@/ui/components/typography';
+import { CloseIcon } from '@/ui/icons/close';
+import { ModalWindowBodyScrollbarWrapper } from './styled';
+// The CSS of Typography first: the title overrides its font at the same
+// specificity. Its module, not the component: a bundler keeps a bare import
+// only of a file with side effects, and the package marks the compiled SCSS
+// (`*.scss.js`) so.
+import '@/ui/components/typography/styles.module.scss';
+import classes from './styles.module.scss';
 
 export type ModalCloseEventHandler = () => unknown;
 
@@ -168,15 +176,18 @@ export const ModalWindow = forwardRef<HTMLDivElement, ModalWindowlProps>(
       },
     });
 
-    const content = <S.ModalWindowContent>{children}</S.ModalWindowContent>;
+    const content = <div className={classes.content}>{children}</div>;
+    const windowClassName = className
+      ? `${classes.root} ${className}`
+      : classes.root;
 
     return modalTransition(
       (style, item) =>
         item && (
-          <S.ModalWindowStyled
+          <animated.div
             ref={setModalWindowRef}
             style={style}
-            className={className}
+            className={windowClassName}
             role="dialog"
             aria-modal="true"
             aria-labelledby={typeof title === 'string' ? titleId : undefined}
@@ -185,35 +196,41 @@ export const ModalWindow = forwardRef<HTMLDivElement, ModalWindowlProps>(
             onKeyDown={handleKeyDown}
           >
             {images}
-            <S.ModalWindowBody>
+            <div className={classes.body}>
               {typeof title === 'string' ? (
-                <S.ModalWindowTitle id={titleId}>{title}</S.ModalWindowTitle>
+                <Typography
+                  id={titleId}
+                  className={classes.title}
+                >
+                  {title}
+                </Typography>
               ) : (
                 title
               )}
               {!hideCloseButton && (
-                <S.ModalWindowCloseButton
+                <button
                   type="button"
+                  className={classes['close-button']}
                   onClick={onClose}
                   aria-label={closeAriaLabel}
                   data-test="close modal"
                 >
-                  <S.ModalWindowCloseButtonIcon size={24} />
-                </S.ModalWindowCloseButton>
+                  <CloseIcon size={24} />
+                </button>
               )}
-              <S.ModalWindowBodyContent>
+              <div className={classes['body-content']}>
                 {scrollbar ? (
-                  <S.ModalWindowBodyScrollbarWrapper
+                  <ModalWindowBodyScrollbarWrapper
                     overflow={scrollbar ? 'auto' : 'visible'}
                   >
                     {content}
-                  </S.ModalWindowBodyScrollbarWrapper>
+                  </ModalWindowBodyScrollbarWrapper>
                 ) : (
                   content
                 )}
-              </S.ModalWindowBodyContent>
-            </S.ModalWindowBody>
-          </S.ModalWindowStyled>
+              </div>
+            </div>
+          </animated.div>
         ),
     );
   },

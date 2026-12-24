@@ -6,10 +6,23 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { renderToString } from 'react-dom/server';
+import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { Menu } from '@/ui/components/menu';
-import { Modal } from './index';
+import { Modal, ModalWindow } from './index';
+import classes from './styles.module.scss';
+import windowClasses from './modal-window/styles.module.scss';
+
+// jsdom has no ResizeObserver
+class ResizeObserverStub {
+  observe() {}
+
+  unobserve() {}
+
+  disconnect() {}
+}
 
 const pressEscape = () => {
   fireEvent.keyUp(document.activeElement ?? document.body, {
@@ -19,17 +32,7 @@ const pressEscape = () => {
 
 describe('Modal', () => {
   beforeEach(() => {
-    // jsdom has no ResizeObserver
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-
-        unobserve() {}
-
-        disconnect() {}
-      },
-    );
+    vi.stubGlobal('ResizeObserver', ResizeObserverStub);
   });
 
   afterEach(() => {
@@ -131,5 +134,259 @@ describe('Modal', () => {
     });
 
     expect(document.activeElement).toBe(opener);
+  });
+
+  test('the classes are those of the SCSS modules', () => {
+    expect(classes).toEqual({
+      root: 'bh-modal',
+      scroll: 'bh-modal__scroll',
+      'align-flex-start': 'bh-modal__align-flex-start',
+      closing: 'bh-modal__closing',
+    });
+    expect(windowClasses).toEqual({
+      root: 'bh-modal-modal-window',
+      body: 'bh-modal-modal-window__body',
+      title: 'bh-modal-modal-window__title',
+      'close-button': 'bh-modal-modal-window__close-button',
+      'body-content': 'bh-modal-modal-window__body-content',
+      content: 'bh-modal-modal-window__content',
+    });
+  });
+
+  test('renders the layer with the backdrop and the window into the portal', async () => {
+    customRender(
+      <Modal
+        open
+        title="Title"
+      >
+        Content
+      </Modal>,
+    );
+    const dialog = await screen.findByRole('dialog');
+    const layer = dialog.parentElement!;
+
+    expect(layer.parentElement!.id).toBe('bothub_portal');
+    expect(layer.tagName).toBe('DIV');
+    expect(layer.className).toBe('bh-modal');
+    expect(layer.firstElementChild).toHaveClass('bh-backdrop');
+    expect(dialog.className).toBe('bh-modal-modal-window');
+  });
+
+  test('without a backdrop the layer holds only the window', async () => {
+    customRender(
+      <Modal
+        open
+        hasBackdrop={false}
+      />,
+    );
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog.parentElement!.childElementCount).toBe(1);
+  });
+
+  test('the layer is a Scrollbar with scrollModal, aligned to the top for a tall window', async () => {
+    const getBoundingClientRect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ height: window.innerHeight + 100 } as DOMRect);
+    try {
+      customRender(
+        <Modal
+          open
+          scrollModal
+        />,
+      );
+      const dialog = await screen.findByRole('dialog');
+      const layer = dialog.parentElement!;
+
+      await waitFor(() =>
+        expect(layer).toHaveClass('bh-modal__align-flex-start'),
+      );
+      expect(layer).toHaveClass('bh-modal', 'bh-modal__scroll');
+      // The classes of Scrollbar's content and of the styled wrapper too.
+      expect(layer.classList.length).toBeGreaterThan(4);
+    } finally {
+      getBoundingClientRect.mockRestore();
+    }
+  });
+
+  test('without scrollModal a tall window stays centered', async () => {
+    const getBoundingClientRect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ height: window.innerHeight + 100 } as DOMRect);
+    try {
+      customRender(<Modal open />);
+      const dialog = await screen.findByRole('dialog');
+
+      expect(dialog.parentElement!.className).toBe('bh-modal');
+    } finally {
+      getBoundingClientRect.mockRestore();
+    }
+  });
+
+  test('the layer lets the clicks through while closing', async () => {
+    const { rerender } = customRender(<Modal open />);
+    const dialog = await screen.findByRole('dialog');
+
+    rerender(
+      <TestProvider>
+        <Modal open={false} />
+      </TestProvider>,
+    );
+
+    expect(dialog.parentElement).toHaveClass('bh-modal', 'bh-modal__closing');
+  });
+
+  test('a styled(Modal) wrapper styles the window', async () => {
+    const Wrapped = styled(Modal)`
+      max-width: 300px;
+    `;
+    customRender(<Wrapped open />);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(dialog).toHaveClass('bh-modal-modal-window');
+    expect(dialog.classList.length).toBeGreaterThan(1);
+  });
+});
+
+describe('ModalWindow', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  test('renders the parts with their classes', () => {
+    customRender(
+      <ModalWindow
+        open
+        title="Title"
+        closeAriaLabel="Close"
+      >
+        Content
+      </ModalWindow>,
+    );
+    const dialog = screen.getByRole('dialog');
+    const [body] = Array.from(dialog.children);
+    const [title, closeButton, bodyContent] = Array.from(body.children);
+
+    expect(dialog.tagName).toBe('DIV');
+    expect(dialog.className).toBe('bh-modal-modal-window');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute('tabindex', '-1');
+    expect(body.className).toBe('bh-modal-modal-window__body');
+    expect(title.tagName).toBe('SPAN');
+    expect(title).toHaveClass(
+      'bh-typography',
+      'bh-typography__body-m-medium',
+      'bh-modal-modal-window__title',
+    );
+    expect(dialog).toHaveAttribute('aria-labelledby', title.id);
+    expect(closeButton.tagName).toBe('BUTTON');
+    expect(closeButton.className).toBe('bh-modal-modal-window__close-button');
+    expect(closeButton).toHaveAttribute('type', 'button');
+    expect(closeButton).toHaveAttribute('data-test', 'close modal');
+    expect(closeButton).toBe(screen.getByLabelText('Close'));
+    expect(closeButton.firstElementChild).toHaveClass(
+      'bh-icon',
+      'bh-icon__size-24',
+    );
+    expect(bodyContent.className).toBe('bh-modal-modal-window__body-content');
+    expect(bodyContent.firstElementChild!.className).toBe(
+      'bh-modal-modal-window__content',
+    );
+    expect(bodyContent.textContent).toBe('Content');
+  });
+
+  test('a title node, images, hideCloseButton and aria-label', () => {
+    customRender(
+      <ModalWindow
+        open
+        title={<h3>Node</h3>}
+        images={<img alt="" />}
+        hideCloseButton
+        aria-label="Label"
+      />,
+    );
+    const dialog = screen.getByRole('dialog');
+    const [image, body] = Array.from(dialog.children);
+
+    expect(image.tagName).toBe('IMG');
+    expect(body.firstElementChild!.tagName).toBe('H3');
+    expect(dialog.querySelector('button')).toBeNull();
+    expect(dialog).toHaveAttribute('aria-label', 'Label');
+    expect(dialog).not.toHaveAttribute('aria-labelledby');
+  });
+
+  test('with scrollbar the content is in the styled Scrollbar', () => {
+    customRender(
+      <ModalWindow
+        open
+        scrollbar
+      >
+        Content
+      </ModalWindow>,
+    );
+    const content = screen
+      .getByText('Content')
+      .closest('.bh-modal-modal-window__content')!;
+
+    expect(content.parentElement!.className).not.toBe(
+      'bh-modal-modal-window__body-content',
+    );
+    expect(
+      content.closest('.bh-modal-modal-window__body-content'),
+    ).not.toBeNull();
+  });
+
+  test('passes className and ref to the window, a styled() wrapper adds its class', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const Wrapped = styled(ModalWindow)`
+      max-width: 300px;
+    `;
+    customRender(
+      <>
+        <ModalWindow
+          ref={ref}
+          open
+          className="custom"
+          aria-label="First"
+        />
+        <Wrapped
+          open
+          aria-label="Second"
+        />
+      </>,
+    );
+    const first = screen.getByLabelText('First');
+    const second = screen.getByLabelText('Second');
+
+    expect(ref.current).toBe(first);
+    expect(first.className).toBe('bh-modal-modal-window custom');
+    expect(second).toHaveClass('bh-modal-modal-window');
+    expect(second.classList.length).toBeGreaterThan(1);
+  });
+
+  test('renders no styled-components CSS without scrollbar', () => {
+    const sheet = new ServerStyleSheet();
+    try {
+      const html = renderToString(
+        sheet.collectStyles(
+          <ModalWindow
+            open
+            title="Title"
+          >
+            Content
+          </ModalWindow>,
+        ),
+      );
+
+      expect(html).toContain('bh-modal-modal-window__title');
+      expect(sheet.getStyleTags()).toBe('');
+    } finally {
+      sheet.seal();
+    }
   });
 });
