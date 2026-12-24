@@ -115,6 +115,14 @@
   padding-top: 0px !important;
 }
 
+// The scrolling element of the body's Scrollbar (the former
+// BlockBodyScrollbarWrapper): the Scrollbar CSS comes first (class-names.ts),
+// so these rules win over its `height: inherit`.
+.body-scrollbar {
+  height: 100%;
+  overflow: auto;
+}
+
 // The content in the body's scrollbar.
 .content {
   @include bh.dashboard-desktop {

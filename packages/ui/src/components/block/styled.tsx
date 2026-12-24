@@ -1,5 +1,5 @@
 import { styled } from 'styled-components';
-import { Scrollbar, ScrollbarShadow } from '@/ui/components/scrollbar';
+import { Scrollbar } from '@/ui/components/scrollbar';
 import { Typography } from '@/ui/components/typography';
 import { BlockVariant } from './types';
 import {
@@ -9,31 +9,18 @@ import {
   getBlockClassName,
   getBlockHeadClassName,
 } from './class-names';
+import { blockBodyScrollShadows } from './scroll-shadows';
 
 // Block renders plain elements with the classes of `styles.module.scss`.
 // The styled parts below are kept for apps that use them directly; they
-// add those classes and no rules of their own, except the scrollbar.
+// add those classes and no rules of their own.
 
-/**
- * The scrollbar of the body. It keeps its rules here: they override the
- * styles of Scrollbar's content (`height: inherit`), which are
- * styled-components rules too, and win over them by coming later. From an
- * SCSS module, loaded before every styled-components style, they would
- * lose.
- *
- * @deprecated Rendered by `Block`; use `Block`.
- */
+/** @deprecated Rendered by `Block`; use `Block`. */
 export const BlockBodyScrollbarWrapper = styled(Scrollbar).attrs({
   variant: 'secondary',
-  scrollShadows: {
-    size: 90,
-    top: <ScrollbarShadow side="top" />,
-    bottom: <ScrollbarShadow side="bottom" />,
-  },
-})`
-  height: 100%;
-  overflow: auto;
-`;
+  scrollShadows: blockBodyScrollShadows,
+  className: blockClasses['body-scrollbar'],
+})``;
 
 export interface BlockStyledProps {
   $variant: BlockVariant;

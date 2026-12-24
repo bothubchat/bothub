@@ -1,0 +1,92 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ScrollableTabs, split into
+// classes. A tab has `.tab`, `.tab-full-width` with `fullWidth`, the variant
+// and a class of its background (`:before`) by the variant and the
+// selection, in this order.
+
+.tab {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+
+  &:before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0;
+    transition: background 0.2s;
+  }
+
+  &:hover:before {
+    background-color: bh.$tokens-accent-primary-alpha20;
+  }
+
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.tab-full-width {
+  justify-content: center;
+  flex: 1;
+}
+
+.primary {
+  padding: 12.5px 16px;
+  gap: 16px;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.secondary {
+  padding: 10px 18px;
+  gap: 10px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.primary-idle:before {
+  border-radius: 16px;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  background-color: bh.$colors-base-black;
+}
+
+.secondary-idle:before {
+  border-radius: 8px;
+  background-color: bh.$colors-gray-scale-gray7;
+}
+
+.primary-selected:before {
+  border-radius: 16px;
+  background: linear-gradient(90deg, #1c64f2 0%, #d41cf2 100%);
+  opacity: 0.2;
+}
+
+.secondary-selected:before {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1c64f2 0%, #d41cf2 100%);
+  opacity: 0.2;
+}
+
+// The tabs of a `fullWidth` ScrollableTabs share its width.
+.list {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+}

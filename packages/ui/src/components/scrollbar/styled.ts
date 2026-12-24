@@ -1,25 +1,33 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { ScrollbarOverflow, ScrollbarVariant } from './types';
-import { adaptive } from '@/ui/adaptive';
-import { themeVar } from '@/ui/theme';
+import {
+  getScrollbarClassName,
+  getScrollbarStyle,
+  getScrollbarWrapperClassName,
+  scrollbarClasses,
+} from './class-names';
+
+// Scrollbar renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for code that assembles a scrollbar by
+// hand (MessageBlockScroller) or selects its parts (`> ${ScrollbarContent}`
+// in nextjs-client): they add those classes and no rules of their own, and
+// their component id is the class of the part, so `${ScrollbarContent}`
+// selects every Scrollbar's scrolling element. Called without a template
+// literal, so that babel-plugin-styled-components doesn't replace the id.
 
 export interface ScrollbarStyledProps {
   $overflow: ScrollbarOverflow;
 }
 
-export const ScrollbarStyled = styled.div<ScrollbarStyledProps>`
-  position: relative;
-  width: inherit;
-  height: inherit;
-  overflow: ${({ $overflow }) => {
-    switch ($overflow) {
-      case 'auto':
-        return 'hidden';
-      case 'visible':
-        return 'visible';
-    }
-  }};
-`;
+/**
+ * The wrapper Scrollbar renders with `scrollShadows`
+ * (`scrollbarWrapperClassName`).
+ */
+export const ScrollbarStyled = styled.div
+  .attrs<ScrollbarStyledProps>(({ $overflow }) => ({
+    className: getScrollbarWrapperClassName($overflow),
+  }))
+  .withConfig({ componentId: scrollbarClasses.wrapper })({});
 
 export interface ScrollbarContentProps {
   $variant: ScrollbarVariant;
@@ -28,70 +36,29 @@ export interface ScrollbarContentProps {
   $overflow: ScrollbarOverflow;
 }
 
-export const ScrollbarContent = styled.div<ScrollbarContentProps>`
-  position: relative;
-  width: inherit;
-  height: inherit;
-  overflow: ${({ $overflow }) => {
-    switch ($overflow) {
-      case 'auto':
-        return 'auto';
-      case 'visible':
-        return 'visible';
-    }
-  }};
-  ${({ theme, $disabled, $size, $variant }) => {
-    if ($disabled) {
-      return css`
-        &::-webkit-scrollbar {
-          display: none;
-        }
-      `;
-    }
+/**
+ * The scrolling element of a Scrollbar (`scrollbarContentClassName`). A
+ * size without a class of its own comes inline, merged into `style`.
+ */
+export const ScrollbarContent = styled.div
+  .attrs<ScrollbarContentProps>(
+    ({ $variant, $size, $disabled, $overflow }) => ({
+      className: getScrollbarClassName({
+        variant: $variant,
+        size: $size,
+        disabled: $disabled,
+        overflow: $overflow,
+      }),
+      style: getScrollbarStyle({
+        variant: $variant,
+        size: $size,
+        disabled: $disabled,
+      }),
+    }),
+  )
+  .withConfig({ componentId: scrollbarClasses.root })({});
 
-    return css`
-      &::-webkit-scrollbar {
-        width: ${`${$size}px`};
-        height: ${`${$size}px`};
-        background: ${themeVar(theme, 'colors.grayScale.gray4')};
-        ${$variant === 'secondary' &&
-        css`
-          border-radius: ${`${$size / 2}px`};
-        `}
-      }
-      &::-webkit-scrollbar-thumb {
-        background: ${themeVar(theme, 'tokens.accentAdaptive')};
-        ${$variant === 'secondary' &&
-        css`
-          border-radius: ${`${$size / 2}px`};
-        `}
-      }
-      &::-webkit-scrollbar-track {
-        background: ${({ theme }) => themeVar(theme, 'tokens.scrollbarTrack')};
-        ${$variant === 'secondary' &&
-        css`
-          border-radius: ${`${$size / 2}px`};
-        `}
-      }
-      &::-webkit-scrollbar-corner {
-        display: none;
-      }
-      ${adaptive(() => ({
-        touch: css`
-          &::-webkit-scrollbar {
-            display: none;
-          }
-        `,
-      }))}
-    `;
-  }}
-`;
-
-export const ScrollbarShadows = styled.div`
-  position: absolute;
-  top: 0px;
-  bottom: 0px;
-  left: 0px;
-  right: 0px;
-  pointer-events: none;
-`;
+/** The layer of the shadows in the wrapper. */
+export const ScrollbarShadows = styled.div
+  .attrs({ className: scrollbarClasses.shadows })
+  .withConfig({ componentId: scrollbarClasses.shadows })({});

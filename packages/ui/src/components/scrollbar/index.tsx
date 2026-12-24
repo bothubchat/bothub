@@ -6,7 +6,6 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from 'react';
-import { ScrollbarContent, ScrollbarShadows, ScrollbarStyled } from './styled';
 import {
   SetScrollFunction,
   SetScrollOptions,
@@ -17,6 +16,13 @@ import {
 } from './types';
 import { ScrollbarProvider } from './context';
 import { useEventCallback } from '@/ui/utils/useEventCallback';
+import {
+  getScrollbarClassName,
+  getScrollbarStyle,
+  getScrollbarWrapperClassName,
+  joinClassNames,
+  scrollbarClasses,
+} from './class-names';
 
 export interface ScrollbarProps extends React.PropsWithChildren {
   className?: string;
@@ -92,6 +98,11 @@ const areEdgesEqual = (a: ScrollbarEdges, b: ScrollbarEdges): boolean =>
 // check once more after this delay.
 const slowLayoutTimeout = 500;
 
+/**
+ * A scrollable area with the scrollbar of the design system, optional
+ * shadows at the sides with more to scroll to, and a bottom that sticks to
+ * new content. Styled with an SCSS module.
+ */
 export const Scrollbar = forwardRef<ScrollbarRef, ScrollbarProps>(
   (
     {
@@ -313,17 +324,17 @@ export const Scrollbar = forwardRef<ScrollbarRef, ScrollbarProps>(
     );
 
     const contentNode: React.ReactNode = (
-      <ScrollbarContent
-        $variant={variant}
-        $size={size}
-        $disabled={disabled}
-        $overflow={overflow}
+      <div
         ref={scrollbarRef}
-        className={className}
+        className={joinClassNames(
+          getScrollbarClassName({ variant, size, disabled, overflow }),
+          className,
+        )}
+        style={getScrollbarStyle({ variant, size, disabled })}
         onScroll={handleContentScroll}
       >
         {children}
-      </ScrollbarContent>
+      </div>
     );
 
     if (!advancedMode) {
@@ -340,27 +351,45 @@ export const Scrollbar = forwardRef<ScrollbarRef, ScrollbarProps>(
         isTop={edges.isTop}
         isBottom={edges.isBottom}
       >
-        <ScrollbarStyled
-          $overflow={overflow}
-          className={scrollbarClassName}
+        <div
+          className={joinClassNames(
+            getScrollbarWrapperClassName(overflow),
+            scrollbarClassName,
+          )}
         >
           {contentNode}
           {!disableShadows && (
-            <ScrollbarShadows>
+            <div className={scrollbarClasses.shadows}>
               {scrollShadows.left}
               {scrollShadows.right}
               {scrollShadows.top}
               {scrollShadows.bottom}
-            </ScrollbarShadows>
+            </div>
           )}
-        </ScrollbarStyled>
+        </div>
       </ScrollbarProvider>
     );
   },
 );
 
+/**
+ * Every Scrollbar's scrolling element (the one `className` and `ref.element`
+ * are for) has this class: a selector for it inside a styled component
+ * (`& > .${scrollbarContentClassName}`), the replacement of the
+ * `${ScrollbarContent}` component selector.
+ */
+export const scrollbarContentClassName = scrollbarClasses.root;
+
+/**
+ * The class of the wrapper a Scrollbar with `scrollShadows` renders around
+ * its scrolling element (the one `scrollbarClassName` is for): the
+ * replacement of the `${ScrollbarStyled}` component selector.
+ */
+export const scrollbarWrapperClassName = scrollbarClasses.wrapper;
+
 export * from './types';
 export * from './context';
 export * from './styled';
 export * from './shadow';
-export * from './style';
+// `ScrollbarStyle` (a styled-components mixin) is exported from the package
+// root, not from here: Scrollbar itself doesn't use it.

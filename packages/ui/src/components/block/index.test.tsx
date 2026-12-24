@@ -8,6 +8,7 @@ import {
   Block,
   BlockBody,
   BlockBodyContent,
+  BlockBodyScrollbarWrapper,
   BlockHead,
   BlockStyled,
   BlockTitle,
@@ -165,7 +166,52 @@ describe('block', () => {
     expect(root.classList.length).toBeGreaterThan(2);
   });
 
-  test('styled-components renders only the scrollbar CSS', () => {
+  test('the body scrolls in a secondary Scrollbar with top and bottom shadows', () => {
+    const { body, content } = renderBlock(<Block>child</Block>);
+    const wrapper = body.firstElementChild as HTMLElement;
+    const scrolling = wrapper.firstElementChild as HTMLElement;
+    const layer = wrapper.lastElementChild as HTMLElement;
+
+    expect(wrapper.className).toBe('bh-scrollbar__wrapper');
+    expect(scrolling.className).toBe(
+      'bh-scrollbar bh-scrollbar__enabled bh-scrollbar__secondary bh-scrollbar__size-6 bh-block__body-scrollbar',
+    );
+    expect(scrolling.firstElementChild).toBe(content);
+    expect(layer.className).toBe('bh-scrollbar__shadows');
+  });
+
+  test("the body's scrollbar class comes after the Scrollbar CSS", () => {
+    const { body } = renderBlock(<Block>child</Block>);
+    const scrolling = body.querySelector<HTMLElement>(
+      `.${classes['body-scrollbar']}`,
+    )!;
+    const style = getComputedStyle(scrolling);
+
+    // Over the `height: inherit` of the Scrollbar.
+    expect(style.height).toBe('100%');
+    expect(style.overflow).toBe('auto');
+    expect(style.position).toBe('relative');
+  });
+
+  test('the deprecated BlockBodyScrollbarWrapper renders the same classes', () => {
+    const { container } = customRender(
+      <BlockBodyScrollbarWrapper className="custom">
+        <span>child</span>
+      </BlockBodyScrollbarWrapper>,
+    );
+    const wrapper = container.firstElementChild!;
+    const scrolling = wrapper.firstElementChild!;
+
+    expect(wrapper.className).toBe('bh-scrollbar__wrapper');
+    expect(scrolling).toHaveClass(
+      'bh-scrollbar',
+      'bh-scrollbar__secondary',
+      'bh-block__body-scrollbar',
+      'custom',
+    );
+  });
+
+  test('styled-components renders no CSS', () => {
     const sheet = new ServerStyleSheet();
     try {
       renderToString(
@@ -183,13 +229,34 @@ describe('block', () => {
       );
       const styles = sheet.getStyleTags();
 
-      // The scrollbar and the body's wrapper of it.
-      expect(styles).toContain('height:100%;overflow:auto;');
+      // Neither the scrollbar nor its wrapper in the body.
+      expect(styles).not.toContain('height:100%;overflow:auto;');
+      expect(styles).not.toContain('inherit');
       // No rules of the other parts.
       expect(styles).not.toContain('1061px');
       expect(styles).not.toContain('18px');
       expect(styles).not.toContain('max-height');
       expect(styles).not.toContain('flex-wrap');
+    } finally {
+      sheet.seal();
+    }
+  });
+
+  test('styled-components renders nothing for a Block of its own', () => {
+    const sheet = new ServerStyleSheet();
+    try {
+      renderToString(
+        sheet.collectStyles(
+          <Block
+            title="Title"
+            toolbar={<BlockToolbar />}
+          >
+            text
+          </Block>,
+        ),
+      );
+
+      expect(sheet.getStyleTags()).toBe('');
     } finally {
       sheet.seal();
     }
