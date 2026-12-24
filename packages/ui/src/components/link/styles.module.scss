@@ -1,0 +1,33 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former LinkStyled, split into classes: the base, `align`
+// and `fullWidth`. They set different properties, so their order doesn't
+// matter.
+.root {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  text-decoration: none;
+  color: bh.$colors-accent-primary;
+  cursor: pointer;
+
+  &:hover {
+    color: bh.$colors-accent-primary-light;
+  }
+}
+
+.left {
+  text-align: left;
+}
+
+.center {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
+}
+
+.full-width {
+  width: 100%;
+}

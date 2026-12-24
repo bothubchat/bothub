@@ -1,0 +1,33 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former BreadcrumbsContainer, BreadcrumbsItem and
+// BreadcrumbsSeparator. Items and separators are Typography elements: the
+// Typography CSS comes first (class-names.ts), `color: inherit` wins over its
+// color.
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: bh.$default-colors-gray-scale-gray1;
+}
+
+.item {
+  display: flex;
+  color: inherit;
+}
+
+// An item rendered as `component="a"`.
+.link {
+  cursor: pointer;
+  transition: 0.25s color;
+
+  &:hover {
+    color: bh.$colors-base-white;
+  }
+}
+
+.separator {
+  display: flex;
+  color: inherit;
+}

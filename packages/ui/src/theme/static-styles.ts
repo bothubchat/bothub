@@ -12,6 +12,7 @@ import { createThemeCssVariables, themeVariableName } from './vars';
  */
 export const staticStyleThemePaths: readonly string[] = [
   'colors.accent.primary',
+  'colors.accent.primaryLight',
   'colors.base.black',
   'colors.base.white',
   'colors.critic',
