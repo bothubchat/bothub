@@ -103,10 +103,6 @@ export interface TextFieldClearButtonProps {
   $big: boolean;
 }
 
-// TODO(scss): Button is migrated in parallel (wave 2). This wrapper and the
-// Button TextField renders have no rules of their own, only the
-// `clear-button` class the block's visibility rules select; after the
-// merge, check that Button still passes `className` on.
 /**
  * The clear button of a TextField, a Button with no rules of its own;
  * `${TextFieldClearButton}` selects the clear button of every TextField.

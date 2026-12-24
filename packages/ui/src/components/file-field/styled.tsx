@@ -86,8 +86,6 @@ export const FileFieldFiles = styled.div
 /** @deprecated Use `FileField` with `files`. */
 export const FileFieldFile = styled(Badge).attrs({ brick: true })``;
 
-// TODO(scss): Button is migrated in parallel (wave 2); this wrapper has no
-// rules of its own, FileField renders a Button directly.
 /** @deprecated Use `FileField` with `files`. */
 export const FileFieldFileDeleteButton = styled(Button).attrs({
   variant: 'text',
