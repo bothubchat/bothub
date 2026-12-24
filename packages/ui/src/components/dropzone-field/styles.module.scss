@@ -1,0 +1,81 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of DropzoneField. The Typography
+// CSS comes first (index.tsx): the right labels and the error text
+// override its color.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  gap: 20px;
+
+  background-color: bh.$tokens-gray4-alpha75;
+  padding: 20px;
+  border-radius: 20px;
+  background-image: bh.$tokens-dropzone-border;
+
+  transition: background 0.3s ease-out;
+
+  position: relative;
+
+  &:active,
+  &[data-dragged='true'] {
+    background-color: rgba(28, 100, 242, 0.2);
+    background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='20' ry='20' vector-effect='non-scaling-stroke' stroke='%231C64F2FF' stroke-width='4' stroke-dasharray='8%2c 16' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+  }
+
+  @include bh.tablet {
+    padding: 18px;
+    border: 1px solid bh.$colors-gray-scale-gray2;
+    background-image: none;
+  }
+
+  @include bh.mobile {
+    padding: 24px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.right-labels {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// A Typography `body-xs-medium`.
+.right-label {
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.input {
+  cursor: pointer;
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  z-index: 1;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 20px;
+}
+
+// A Typography `input-md`.
+.error-text {
+  color: bh.$colors-critic;
+}

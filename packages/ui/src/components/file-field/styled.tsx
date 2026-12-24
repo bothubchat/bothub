@@ -1,10 +1,22 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { AttachIcon } from '@/ui/icons/attach';
 import { Badge } from '@/ui/components/badge';
 import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { themeVar } from '@/ui/theme';
+import {
+  fileFieldClasses as classes,
+  getFileFieldBlockClassName,
+  getFileFieldClassName,
+} from './class-names';
+
+// FileField renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for apps that use them directly; they add
+// those classes and no rules of their own. The component id of each one is
+// its class, so `${FileFieldBlock}` in a styled component still selects the
+// block of every FileField. They are called without a template literal, so
+// that babel-plugin-styled-components doesn't replace the id.
 
 export interface FileFieldStyledProps {
   $error: boolean;
@@ -13,42 +25,22 @@ export interface FileFieldStyledProps {
   $open: boolean;
 }
 
-export const FileFieldStyled = styled.div<FileFieldStyledProps>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  ${({ theme, $error, $disabled }) =>
-    !$error &&
-    !$disabled &&
-    css`
-      &:hover {
-        ${FileFieldBlock} {
-          border-color: ${themeVar(theme, 'colors.accent.primary')};
-        }
-      }
-    `}
-  width: 100%;
-  ${({ $fullWidth }) =>
-    !$fullWidth &&
-    css`
-      max-width: 420px;
-    `}
-  ${({ $open }) =>
-    !$open &&
-    css`
-      width: fit-content;
-      aspect-ratio: 1/1;
-      overflow: hidden;
-    `}
-  user-select: none;
-`;
+/** @deprecated Use `FileField`. */
+export const FileFieldStyled = styled.div
+  .attrs<FileFieldStyledProps>(({ $error, $fullWidth, $disabled, $open }) => ({
+    className: getFileFieldClassName({
+      error: $error,
+      fullWidth: $fullWidth,
+      disabled: $disabled,
+      open: $open,
+    }),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
-export const FileFieldLabel = styled(Typography).attrs({ variant: 'input-sm' })`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
+/** The label of a file field: for a `label` node of FileField. */
+export const FileFieldLabel = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes.label })
+  .withConfig({ componentId: classes.label })({});
 
 export interface FileFieldBlockProps {
   $error: boolean;
@@ -56,92 +48,54 @@ export interface FileFieldBlockProps {
   $open: boolean;
 }
 
-export const FileFieldBlock = styled.label<FileFieldBlockProps>`
-  display: flex;
-  align-items: center;
-  border: 1px solid
-    ${({ theme, $error, $disabled }) => {
-      if ($disabled) {
-        return themeVar(theme, 'colors.grayScale.gray1');
-      }
-      if ($error) {
-        return themeVar(theme, 'colors.critic');
-      }
+/**
+ * The block around the input of a FileField; `${FileFieldBlock}` selects the
+ * block of every FileField.
+ */
+export const FileFieldBlock = styled.label
+  .attrs<FileFieldBlockProps>(({ $error, $disabled, $open }) => ({
+    className: getFileFieldBlockClassName({
+      error: $error,
+      disabled: $disabled,
+      open: $open,
+    }),
+  }))
+  .withConfig({ componentId: classes.block })({});
 
-      return themeVar(theme, 'colors.grayScale.gray2');
-    }};
-  background: ${({ theme, $disabled }) => {
-    if ($disabled) {
-      return themeVar(theme, 'colors.grayScale.gray3');
-    }
-
-    return themeVar(theme, 'tokens.surfaceElevated');
-  }};
-  border-radius: 8px;
-  cursor: ${({ $disabled }) => {
-    if ($disabled) {
-      return 'not-allowed';
-    }
-
-    return 'pointer';
-  }};
-  min-height: 46px;
-  padding: 8px 16px;
-  gap: 10px;
-  ${({ theme, $error }) =>
-    !$error &&
-    css`
-      &:has(input:focus-visible) {
-        border-color: ${themeVar(theme, 'colors.accent.primary')};
-      }
-    `}
-  ${({ $open }) =>
-    !$open &&
-    css`
-      padding: 10px;
-      gap: 0;
-      min-height: 36px;
-    `}
-  width: 100%;
-`;
-
+/** @deprecated FileField shows it without an `icon`. */
 export const FileFieldIcon = styled(AttachIcon).attrs(({ theme }) => ({
   size: 16,
   fill: themeVar(theme, 'colors.base.white'),
 }))``;
 
-export const FileFieldInput = styled.input.attrs({
-  type: 'file',
-  multiple: true,
-})`
-  position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
-`;
+/** @deprecated Use `FileField`. */
+export const FileFieldInput = styled.input
+  .attrs({ type: 'file', multiple: true, className: classes.input })
+  .withConfig({ componentId: classes.input })({});
 
-export const FileFieldPlaceholder = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-`;
+/** @deprecated Use `FileField` with a `placeholder`. */
+export const FileFieldPlaceholder = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes.placeholder })
+  .withConfig({ componentId: classes.placeholder })({});
 
-export const FileFieldFiles = styled.div`
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-`;
+/** @deprecated Use `FileField` with `files`. */
+export const FileFieldFiles = styled.div
+  .attrs({ className: classes.files })
+  .withConfig({ componentId: classes.files })({});
 
+/** @deprecated Use `FileField` with `files`. */
 export const FileFieldFile = styled(Badge).attrs({ brick: true })``;
 
+// TODO(scss): Button is migrated in parallel (wave 2); this wrapper has no
+// rules of its own, FileField renders a Button directly.
+/** @deprecated Use `FileField` with `files`. */
 export const FileFieldFileDeleteButton = styled(Button).attrs({
   variant: 'text',
   iconSize: 12,
   children: <CloseIcon />,
 })``;
 
-export const FileFieldErrorText = styled(Typography).attrs({
-  variant: 'input-md',
-})`
-  color: ${({ theme }) => themeVar(theme, 'colors.critic')};
-`;
+/** @deprecated Use `FileField` with an `error`. */
+export const FileFieldErrorText = styled(Typography)
+  .attrs({ variant: 'input-md', className: classes['error-text'] })
+  .withConfig({ componentId: classes['error-text'] })({});

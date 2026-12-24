@@ -1,10 +1,21 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { DropzoneField } from '.';
 import { Typography } from '../typography';
 import { useTheme } from '@/ui/theme';
-import { DropzoneFieldRightLabel } from './styled';
+import classes from './styles.module.scss';
+
+const DropzoneFieldRightLabel: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
+  <Typography
+    variant="body-xs-medium"
+    className={classes['right-label']}
+  >
+    {children}
+  </Typography>
+);
 
 export type DropzoneFieldMeta = Meta<typeof DropzoneField>;
 

@@ -1,0 +1,120 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of TextAreaField, split into
+// classes. The Typography and Skeleton CSS comes first (class-names.ts):
+// the label, the error text and the skeleton override some of their rules.
+
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+// Without `fullWidth`.
+.limited-width {
+  max-width: 263px;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+// A Typography `input-sm`.
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  cursor: inherit;
+  width: 100%;
+}
+
+// The block around the textarea and its state modifiers, in the order of
+// the former branches: each one wins over the ones above it (focus, then
+// error, then disabled and skeleton). `glow` came after all of them.
+.block {
+  display: flex;
+  width: 100%;
+  height: 165px;
+  overflow: hidden;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 10px;
+  background: bh.$tokens-field-background;
+  cursor: text;
+}
+
+.block-focus {
+  border-color: bh.$colors-accent-primary;
+}
+
+.block-error {
+  border-color: bh.$colors-critic;
+}
+
+.block-disabled {
+  border-color: bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray3;
+  cursor: not-allowed;
+}
+
+// Wins over disabled: a skeleton shows the progress cursor.
+.block-skeleton {
+  border-color: bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray3;
+  cursor: progress;
+}
+
+.block-glow {
+  background: bh.$colors-gray-scale-gray2;
+  border-color: bh.$colors-accent-primary;
+}
+
+// Only a block without an error that is enabled and loaded had a hover
+// rule; :where keeps the specificity of `.block:hover`.
+.block:where(:not(.block-error, .block-disabled, .block-skeleton)):hover {
+  border-color: bh.$colors-accent-primary;
+}
+
+// A Skeleton.
+.skeleton {
+  margin: 14px 16px;
+}
+
+.textarea {
+  display: flex;
+  width: 100%;
+  height: inherit;
+  box-sizing: border-box;
+  resize: none;
+  outline: none;
+  background: none;
+  border: none;
+  padding: 14px 16px;
+  color: bh.$colors-base-white;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  cursor: inherit;
+
+  &::placeholder {
+    color: bh.$colors-gray-scale-gray1;
+  }
+
+  &:focus::placeholder {
+    color: bh.$tokens-border-focus;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// A Typography `input-sm`.
+.error-text {
+  display: inline-flex;
+  margin-top: 8px;
+  color: bh.$colors-critic;
+}

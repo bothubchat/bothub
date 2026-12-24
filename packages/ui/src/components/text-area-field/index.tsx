@@ -1,13 +1,12 @@
 import React, { useCallback, useId, useState } from 'react';
-import {
-  TextAreaFieldBlock,
-  TextAreaFieldErrorText,
-  TextAreaFieldLabel,
-  TextAreaFieldSkeleton,
-  TextAreaFieldStyled,
-  TextAreaFieldTextArea,
-} from './styled';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography, TypographyProps } from '@/ui/components/typography';
 import { FieldLabel } from '@/ui/components/field-label';
+import {
+  getTextAreaFieldBlockClassName,
+  getTextAreaFieldClassName,
+  textAreaFieldClasses as classes,
+} from './class-names';
 
 export interface TextAreaFieldBlockProps {
   focus: boolean;
@@ -31,6 +30,25 @@ export interface TextAreaFieldProps extends React.ComponentProps<'textarea'> {
   glow?: boolean;
   renderTextAreaBlock?: (props: TextAreaFieldBlockProps) => React.ReactNode;
 }
+
+// What a styled() wrapper passes on besides the field props, which go to
+// the textarea: with `forwardedAs` it picks the textarea element as `as`,
+// like it did when TextAreaField rendered a styled textarea. `theme` and
+// `forwardedAs` never reached the DOM.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/** The label of the field (FieldLabel renders it for a text label). */
+const TextAreaFieldLabelElement: React.FC<TypographyProps> = (props) => (
+  <Typography
+    {...props}
+    variant="input-sm"
+    className={classes.label}
+  />
+);
 
 export const TextAreaField: React.FC<TextAreaFieldProps> = ({
   className,
@@ -74,14 +92,20 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
     [onBlur],
   );
 
+  const rootClassName = getTextAreaFieldClassName(fullWidth, disabled);
+  const {
+    as: TextArea = 'textarea',
+    ...textareaProps
+  }: typeof props & StyledComponentProps = props;
+  delete textareaProps.forwardedAs;
+  delete textareaProps.theme;
+
   return (
-    <TextAreaFieldStyled
-      $fullWidth={fullWidth}
-      $disabled={disabled}
-      className={className}
+    <div
+      className={className ? `${rootClassName} ${className}` : rootClassName}
     >
       <FieldLabel
-        as={TextAreaFieldLabel}
+        as={TextAreaFieldLabelElement}
         label={label}
         skeleton={skeleton}
         labelProps={{ id: labelId }}
@@ -102,38 +126,51 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
             },
           })
         ) : (
-          <TextAreaFieldBlock
-            $focus={isFocus}
-            $error={!!error}
-            $disabled={disabled}
-            $skeleton={false}
-            $glow={glow}
+          <div
+            className={getTextAreaFieldBlockClassName({
+              focus: isFocus,
+              error: !!error,
+              disabled,
+              skeleton: false,
+              glow,
+            })}
           >
-            <TextAreaFieldTextArea
-              {...props}
+            <TextArea
+              {...textareaProps}
               {...ariaProps}
+              className={classes.textarea}
               disabled={disabled}
               onFocus={handleFocus}
               onBlur={handleBlur}
             />
-          </TextAreaFieldBlock>
+          </div>
         ))}
       {skeleton && (
-        <TextAreaFieldBlock
-          $focus={false}
-          $error={false}
-          $disabled={false}
-          $skeleton
+        <div
+          className={getTextAreaFieldBlockClassName({
+            focus: false,
+            error: false,
+            disabled: false,
+            skeleton: true,
+          })}
         >
-          <TextAreaFieldSkeleton />
-        </TextAreaFieldBlock>
+          <Skeleton
+            width={160}
+            height={18}
+            className={classes.skeleton}
+          />
+        </div>
       )}
       {error && (
-        <TextAreaFieldErrorText id={hasErrorText ? errorId : undefined}>
+        <Typography
+          variant="input-sm"
+          id={hasErrorText ? errorId : undefined}
+          className={classes['error-text']}
+        >
           {error}
-        </TextAreaFieldErrorText>
+        </Typography>
       )}
-    </TextAreaFieldStyled>
+    </div>
   );
 };
 
