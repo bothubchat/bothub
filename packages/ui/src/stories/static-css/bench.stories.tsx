@@ -4,9 +4,15 @@ import { createRoot } from 'react-dom/client';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar } from '@/ui/components/avatar';
 import { Badge, BadgeVariant } from '@/ui/components/badge';
+import { Button, ButtonVariant } from '@/ui/components/button';
+import { Checkbox } from '@/ui/components/checkbox';
 import { Chip } from '@/ui/components/chip';
 import { Link } from '@/ui/components/link';
 import { Loader } from '@/ui/components/loader';
+import { Radio } from '@/ui/components/radio';
+import { Switch } from '@/ui/components/switch';
+import { Tab } from '@/ui/components/tab';
+import { TextField } from '@/ui/components/text-field';
 import { AIIcon } from '@/ui/icons';
 import { Divider } from '@/ui/components/divider';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -29,6 +35,12 @@ const typographyVariants: TypographyVariant[] = [
   'body-l-semibold',
 ];
 const badgeVariants: BadgeVariant[] = ['info', 'blue', 'success', 'critic'];
+const buttonVariants: ButtonVariant[] = [
+  'primary',
+  'secondary',
+  'primary-outline',
+  'text',
+];
 
 type Case = (tick: number) => React.ReactNode;
 
@@ -107,6 +119,62 @@ const cases: Record<string, Case> = {
       <Divider
         key={index}
         style={{ opacity: (tick % 2) + 0.5 }}
+      />
+    )),
+  Button: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Button
+        key={index}
+        variant={buttonVariants[(index + tick) % buttonVariants.length]}
+        size={(index + tick) % 2 ? 'small' : 'md'}
+        startIcon={index % 4 === 0 ? <AIIcon /> : undefined}
+      >
+        button
+      </Button>
+    )),
+  Checkbox: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Checkbox
+        key={index}
+        checked={(index + tick) % 2 === 0}
+        label="checkbox"
+        readOnly
+      />
+    )),
+  Radio: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Radio
+        key={index}
+        checked={(index + tick) % 2 === 0}
+        label="radio"
+        readOnly
+      />
+    )),
+  Switch: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Switch
+        key={index}
+        value={(index + tick) % 2 === 0}
+        label="switch"
+      />
+    )),
+  Tab: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Tab
+        key={index}
+        active={(index + tick) % 3 === 0}
+      >
+        tab
+      </Tab>
+    )),
+  TextField: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <TextField
+        key={index}
+        value={`value ${index}`}
+        error={(index + tick) % 5 === 0}
+        disabled={(index + tick) % 7 === 0}
+        readonly
       />
     )),
 };
