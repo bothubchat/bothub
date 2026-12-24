@@ -149,6 +149,7 @@ describe('Modal', () => {
       title: 'bh-modal-modal-window__title',
       'close-button': 'bh-modal-modal-window__close-button',
       'body-content': 'bh-modal-modal-window__body-content',
+      'body-scrollbar': 'bh-modal-modal-window__body-scrollbar',
       content: 'bh-modal-modal-window__content',
     });
   });
@@ -201,9 +202,11 @@ describe('Modal', () => {
       await waitFor(() =>
         expect(layer).toHaveClass('bh-modal__align-flex-start'),
       );
-      expect(layer).toHaveClass('bh-modal', 'bh-modal__scroll');
-      // The classes of Scrollbar's content and of the styled wrapper too.
-      expect(layer.classList.length).toBeGreaterThan(4);
+      expect(layer).toHaveClass('bh-scrollbar', 'bh-modal', 'bh-modal__scroll');
+      // Its own `position: fixed` over the `position: relative` of the
+      // Scrollbar, whose CSS comes first.
+      expect(getComputedStyle(layer).position).toBe('fixed');
+      expect(getComputedStyle(layer).overflow).toBe('auto');
     } finally {
       getBoundingClientRect.mockRestore();
     }
@@ -320,7 +323,7 @@ describe('ModalWindow', () => {
     expect(dialog).not.toHaveAttribute('aria-labelledby');
   });
 
-  test('with scrollbar the content is in the styled Scrollbar', () => {
+  test('with scrollbar the content is in a secondary Scrollbar with shadows', () => {
     customRender(
       <ModalWindow
         open
@@ -332,13 +335,23 @@ describe('ModalWindow', () => {
     const content = screen
       .getByText('Content')
       .closest('.bh-modal-modal-window__content')!;
+    const scrolling = content.parentElement!;
 
-    expect(content.parentElement!.className).not.toBe(
+    expect(scrolling).toHaveClass(
+      'bh-scrollbar',
+      'bh-scrollbar__secondary',
+      'bh-modal-modal-window__body-scrollbar',
+    );
+    expect(scrolling.parentElement).toHaveClass('bh-scrollbar__wrapper');
+    expect(scrolling.parentElement!.parentElement).toHaveClass(
       'bh-modal-modal-window__body-content',
     );
-    expect(
-      content.closest('.bh-modal-modal-window__body-content'),
-    ).not.toBeNull();
+    // Over the `width` / `height: inherit` of the Scrollbar, whose CSS comes
+    // first.
+    const style = getComputedStyle(scrolling);
+    expect(style.display).toBe('flex');
+    expect(style.width).toBe('100%');
+    expect(style.height).toBe('100%');
   });
 
   test('passes className and ref to the window, a styled() wrapper adds its class', () => {
@@ -369,17 +382,25 @@ describe('ModalWindow', () => {
     expect(second.classList.length).toBeGreaterThan(1);
   });
 
-  test('renders no styled-components CSS without scrollbar', () => {
+  test('renders no styled-components CSS', () => {
     const sheet = new ServerStyleSheet();
     try {
       const html = renderToString(
         sheet.collectStyles(
-          <ModalWindow
-            open
-            title="Title"
-          >
-            Content
-          </ModalWindow>,
+          <>
+            <ModalWindow
+              open
+              title="Title"
+            >
+              Content
+            </ModalWindow>
+            <ModalWindow
+              open
+              scrollbar
+            >
+              Content
+            </ModalWindow>
+          </>,
         ),
       );
 

@@ -292,6 +292,13 @@ const formerModalWindow = {
     width: 100%;
     height: 100%;
   `,
+  // The former ModalWindowBodyScrollbarWrapper, a styled(Scrollbar).
+  'body-scrollbar': styled.div.withConfig({ componentId: 'probe' })`
+    display: flex;
+    width: 100%;
+    height: 100%;
+    max-height: 80vh;
+  `,
   content: styled.div.withConfig({ componentId: 'probe' })`
     display: flex;
     flex-direction: column;

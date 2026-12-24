@@ -12,12 +12,16 @@ import React, {
 import { useEventCallback, useEscapeLayer } from '@/ui/utils';
 import { Typography } from '@/ui/components/typography';
 import { CloseIcon } from '@/ui/icons/close';
-import { ModalWindowBodyScrollbarWrapper } from './styled';
+import { Scrollbar } from '@/ui/components/scrollbar';
+import { modalWindowBodyScrollShadows } from './scroll-shadows';
 // The CSS of Typography first: the title overrides its font at the same
 // specificity. Its module, not the component: a bundler keeps a bare import
 // only of a file with side effects, and the package marks the compiled SCSS
 // (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
+// The body's scrollbar class overrides the size of Scrollbar's element
+// (`width` / `height: inherit`) at the same specificity: its CSS first too.
+import '@/ui/components/scrollbar/styles.module.scss';
 import classes from './styles.module.scss';
 
 export type ModalCloseEventHandler = () => unknown;
@@ -220,11 +224,14 @@ export const ModalWindow = forwardRef<HTMLDivElement, ModalWindowlProps>(
               )}
               <div className={classes['body-content']}>
                 {scrollbar ? (
-                  <ModalWindowBodyScrollbarWrapper
-                    overflow={scrollbar ? 'auto' : 'visible'}
+                  <Scrollbar
+                    className={classes['body-scrollbar']}
+                    variant="secondary"
+                    overflow="auto"
+                    scrollShadows={modalWindowBodyScrollShadows}
                   >
                     {content}
-                  </ModalWindowBodyScrollbarWrapper>
+                  </Scrollbar>
                 ) : (
                   content
                 )}

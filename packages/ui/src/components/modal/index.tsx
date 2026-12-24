@@ -2,8 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Backdrop } from '@/ui/components/backdrop';
 import { Portal } from '@/ui/components/portal';
 import { useEventCallback, useIsomorphicLayoutEffect } from '@/ui/utils';
+import { Scrollbar } from '@/ui/components/scrollbar';
 import { ModalWindow, ModalWindowlProps } from './modal-window';
-import { ModalScrollbar } from './styled';
+// The CSS of Scrollbar first: with `scrollModal` the layer is a Scrollbar,
+// and its `position: fixed` overrides the scrollbar's `position: relative`
+// at the same specificity. Its module, not the component: a bundler keeps a
+// bare import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/scrollbar/styles.module.scss';
 import classes from './styles.module.scss';
 
 export type ModalProps = ModalWindowlProps & {
@@ -112,9 +118,7 @@ export const Modal = ({
   let modalNode: React.ReactNode = null;
   if (open || isMounted) {
     modalNode = scrollModal ? (
-      <ModalScrollbar className={layerClassName}>
-        {layerChildren}
-      </ModalScrollbar>
+      <Scrollbar className={layerClassName}>{layerChildren}</Scrollbar>
     ) : (
       <div className={layerClassName}>{layerChildren}</div>
     );

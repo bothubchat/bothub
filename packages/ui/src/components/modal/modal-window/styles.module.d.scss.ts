@@ -6,6 +6,7 @@ declare const classes: {
   readonly title: string;
   readonly 'close-button': string;
   readonly 'body-content': string;
+  readonly 'body-scrollbar': string;
   readonly content: string;
 };
 export default classes;
