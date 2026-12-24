@@ -1,8 +1,6 @@
 import React from 'react';
 // Container first: its CSS comes before the section's.
 import { Container } from '@/ui/components/container';
-import bgLinesImage from './assets/bg-lines.svg';
-import { sectionProperties } from './properties';
 import classes from './styles.module.scss';
 
 export interface SectionProps extends React.ComponentProps<'div'> {
@@ -15,8 +13,6 @@ export interface SectionProps extends React.ComponentProps<'div'> {
 // Rendered by a styled() wrapper with `forwardedAs`, like the styled
 // component it replaces.
 type SectionElementProps = SectionProps & { as?: React.ElementType };
-
-const bgLinesValue = `url(${JSON.stringify(bgLinesImage)})`;
 
 /**
  * A page section: the page background, optionally with the background
@@ -34,7 +30,6 @@ export const Section: React.FC<SectionProps> = ({
   const {
     as: Component = 'section',
     className,
-    style,
     ...elementProps
   } = props as SectionElementProps;
 
@@ -85,11 +80,6 @@ export const Section: React.FC<SectionProps> = ({
     <Component
       {...elementProps}
       className={classNames}
-      style={
-        bgLines
-          ? { [sectionProperties.bgLines]: bgLinesValue, ...style }
-          : style
-      }
     >
       {childrenNode}
     </Component>

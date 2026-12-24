@@ -15,8 +15,8 @@
 }
 
 .grid {
-  // Set inline by Background (properties.ts).
-  background: var(--bothub-background-grid);
+  // Inlined into the CSS by the build (packages/ui/build/postcss-assets.ts).
+  background: url('./assets/grid.svg');
   background-size: contain;
   background-position: center;
   opacity: 0.35;

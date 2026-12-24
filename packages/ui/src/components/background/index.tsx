@@ -1,8 +1,6 @@
 import React from 'react';
-import gridImage from './assets/grid.svg';
 import bluePurpleCenterImage from './assets/blue-purple-center.svg';
 import bluePurpleBottomLeftImage from './assets/blue-purple-bottom-left.svg';
-import { backgroundProperties } from './properties';
 import classes from './styles.module.scss';
 import { BackgroundVariant } from './types';
 
@@ -14,8 +12,6 @@ export interface BackgroundProps extends React.ComponentProps<'div'> {
 // Rendered by a styled() wrapper with `forwardedAs`, like the styled
 // component it replaces.
 type BackgroundElementProps = BackgroundProps & { as?: React.ElementType };
-
-const gridValue = `url(${JSON.stringify(gridImage)})`;
 
 /**
  * A decorative layer that fills its positioned parent: the grid pattern or
@@ -77,9 +73,7 @@ export const Background: React.FC<BackgroundProps> = ({
     <Component
       {...elementProps}
       className={classNames}
-      style={
-        isGrid ? { [backgroundProperties.grid]: gridValue, ...style } : style
-      }
+      style={style}
     >
       {/* Replaces any `children`, as it always did. */}
       {imageNode}

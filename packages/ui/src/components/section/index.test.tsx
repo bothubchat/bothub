@@ -4,7 +4,6 @@ import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { ServerStyleSheet, styled } from 'styled-components';
 import { Section } from '.';
-import { sectionProperties } from './properties';
 import classes from './styles.module.scss';
 
 afterEach(() => {
@@ -70,7 +69,7 @@ describe('section', () => {
     expect(content.firstElementChild).toHaveClass('bh-container');
   });
 
-  test('bgLines sets the image through a custom property', () => {
+  test('bgLines adds its class; the image comes with the CSS', () => {
     const section = renderSection(
       <Section
         bgLines
@@ -79,10 +78,7 @@ describe('section', () => {
     );
 
     expect(section.className).toBe('bh-section bh-section__bg-lines');
-    expect(section.style.getPropertyValue(sectionProperties.bgLines)).toMatch(
-      /^url\(".+"\)$/,
-    );
-    expect(section.style.color).toBe('red');
+    expect(section.getAttribute('style')).toBe('color: red;');
   });
 
   test('fullHeight: the section, the wrapper and the Container', () => {

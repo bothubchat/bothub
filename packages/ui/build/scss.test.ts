@@ -147,4 +147,35 @@ describe('scss build', () => {
     );
     expect(files).toEqual([svgFile]);
   });
+
+  test('Section and Background bring their images in their CSS', async () => {
+    const svgToMiniDataURI = (await import('mini-svg-data-uri')).default;
+    const cases = [
+      ['section', 'bg-lines', 'background-image', 'bg-lines.svg'],
+      ['background', 'grid', 'background', 'grid.svg'],
+    ] as const;
+
+    await Promise.all(
+      cases.map(async ([folder, local, property, image]) => {
+        const { css, classes } = await compileScss(
+          path.join(srcPath, `components/${folder}/styles.module.scss`),
+          srcPath,
+        );
+        const dataUri = svgToMiniDataURI(
+          readFileSync(
+            path.join(srcPath, `components/${folder}/assets/${image}`),
+            'utf8',
+          ),
+        );
+        let value: string | undefined;
+        postcss.parse(css).walkRules(`.${classes[local]}`, (rule) => {
+          rule.walkDecls(property, (declaration) => {
+            value = declaration.value;
+          });
+        });
+
+        expect(value, folder).toBe(`url(${JSON.stringify(dataUri)})`);
+      }),
+    );
+  });
 });

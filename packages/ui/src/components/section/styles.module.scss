@@ -8,8 +8,8 @@
 }
 
 .bg-lines {
-  // Set inline by Section (properties.ts).
-  background-image: var(--bothub-section-bg-lines);
+  // Inlined into the CSS by the build (packages/ui/build/postcss-assets.ts).
+  background-image: url('./assets/bg-lines.svg');
   background-position: center;
   background-repeat: no-repeat;
   background-size: 1291px 4797px;

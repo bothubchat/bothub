@@ -4,7 +4,6 @@ import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { ServerStyleSheet, styled } from 'styled-components';
 import { Background, BackgroundVariant } from '.';
-import { backgroundProperties } from './properties';
 import classes from './styles.module.scss';
 
 afterEach(() => {
@@ -28,15 +27,13 @@ describe('background', () => {
     });
   });
 
-  test('grid: the image through a custom property, repeated', () => {
+  test('grid: its classes, repeated; the image comes with the CSS', () => {
     const element = renderBackground(<Background />);
 
     expect(element.className).toBe(
       'bh-background bh-background__grid bh-background__repeat',
     );
-    expect(element.style.getPropertyValue(backgroundProperties.grid)).toMatch(
-      /^url\(".+"\)$/,
-    );
+    expect(element).not.toHaveAttribute('style');
     expect(element.childElementCount).toBe(0);
   });
 
@@ -84,9 +81,6 @@ describe('background', () => {
     expect(element).toHaveClass('bh-background__grid', 'custom');
     expect(element.className.endsWith(' custom')).toBe(true);
     expect(element.style.top).toBe('40px');
-    expect(element.style.getPropertyValue(backgroundProperties.grid)).not.toBe(
-      '',
-    );
     expect(element).toHaveAttribute('id', 'id');
     // The variant's image replaces children, as it always did.
     expect(element.childElementCount).toBe(0);
