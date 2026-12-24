@@ -6,16 +6,17 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import { Portal } from '@/ui/components/portal';
+import { Typography } from '@/ui/components/typography';
 import { useEventCallback } from '@/ui/utils/useEventCallback';
 import { useIsomorphicLayoutEffect } from '@/ui/utils/useIsomorphicLayoutEffect';
 import {
-  TooltipBlock,
-  TooltipLabel,
-  TooltipMarkdown,
-  TooltipStyled,
-} from './styled';
+  getTooltipBlockClassName,
+  getTooltipBlockStyle,
+  getTooltipClassName,
+  tooltipClasses,
+} from './class-names';
 import { TooltipArrow } from './arrow';
 import { TooltipProvider } from './context';
 import {
@@ -87,7 +88,15 @@ const TooltipMarkdownLabel: React.FC<TooltipMarkdownLabelProps> = ({
   }, [markdownModule, onLoad]);
 
   if (!markdownModule) {
-    return <TooltipLabel component="p">{children}</TooltipLabel>;
+    return (
+      <Typography
+        component="p"
+        variant="body-s-medium"
+        className={tooltipClasses.label}
+      >
+        {children}
+      </Typography>
+    );
   }
 
   const { TooltipMarkdownContent } = markdownModule;
@@ -263,18 +272,19 @@ const TooltipPopup: React.FC<TooltipPopupProps> = ({
     },
   });
 
+  const popupClassName = getTooltipClassName(placement, align, inverted);
+
   return (
     <Portal>
       {tooltipTransition(
         (style, item) =>
           item && (
-            <TooltipStyled
-              $placement={placement}
-              $align={align}
-              $inverted={inverted}
+            <animated.div
               ref={tooltipRef as React.RefObject<HTMLDivElement>}
               id={id}
-              className={className}
+              className={
+                className ? `${popupClassName} ${className}` : popupClassName
+              }
               role="tooltip"
               style={{
                 ...style,
@@ -289,25 +299,28 @@ const TooltipPopup: React.FC<TooltipPopupProps> = ({
                   inverted={inverted}
                 />
               )}
-              <TooltipBlock
-                $contentWidth={contentWidth}
-                $variant={variant}
+              <span
+                className={getTooltipBlockClassName(variant, contentWidth)}
+                style={getTooltipBlockStyle(contentWidth)}
               >
                 {typeof label === 'string' && !markdown && (
-                  <TooltipLabel>
+                  <Typography
+                    variant="body-s-medium"
+                    className={tooltipClasses.label}
+                  >
                     {label.slice(0, 272)}
                     {label.length > 272 && '...'}
-                  </TooltipLabel>
+                  </Typography>
                 )}
                 {typeof label === 'string' && markdown && (
-                  <TooltipMarkdown>
+                  <div className={tooltipClasses.markdown}>
                     <TooltipMarkdownLabel onLoad={onMarkdownLoad}>
                       {label}
                     </TooltipMarkdownLabel>
-                  </TooltipMarkdown>
+                  </div>
                 )}
                 {typeof label !== 'string' && label}
-              </TooltipBlock>
+              </span>
               {!inverted && (
                 <TooltipArrow
                   placement={placement}
@@ -315,7 +328,7 @@ const TooltipPopup: React.FC<TooltipPopupProps> = ({
                   inverted={inverted}
                 />
               )}
-            </TooltipStyled>
+            </animated.div>
           ),
       )}
     </Portal>

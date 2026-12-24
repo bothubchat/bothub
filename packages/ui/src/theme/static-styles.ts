@@ -13,9 +13,12 @@ import { createThemeCssVariables, themeVariableName } from './vars';
 export const staticStyleThemePaths: readonly string[] = [
   'colors.accent.primary',
   'colors.accent.primaryLight',
+  'colors.accent.strong',
+  'colors.accent.strongDown',
   'colors.base.black',
   'colors.base.white',
   'colors.critic',
+  'colors.gradient.elite20',
   'colors.grayScale.gray1',
   'colors.grayScale.gray2',
   'colors.grayScale.gray3',
@@ -31,6 +34,8 @@ export const staticStyleThemePaths: readonly string[] = [
   'tokens.accentPrimaryAlpha20',
   'tokens.badgeBackground',
   'tokens.borderFocus',
+  'tokens.buttonPrimaryBackground',
+  'tokens.buttonPrimaryText',
   'tokens.dropzoneBorder',
   'tokens.fieldBackground',
   'tokens.fieldFocusBackground',
@@ -45,6 +50,7 @@ export const staticStyleThemePaths: readonly string[] = [
   'tokens.surfaceElevated',
   'tokens.surfaceRaised',
   'tokens.textSecondary',
+  'tokens.textStrong',
   'tokens.thumbShadow',
 ];
 

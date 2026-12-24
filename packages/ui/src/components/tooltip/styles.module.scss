@@ -1,0 +1,101 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former TooltipStyled, TooltipBlock and the other styled
+// parts (but TooltipImage, styled.tsx). `.label`, `.label-bold` and `.code`
+// go on Typography elements; class-names.ts imports the Typography CSS
+// first.
+
+// The popup: positioned by Tooltip with inline `top` and `left`. Its
+// direction and alignment depend on `placement`, `align` and `inverted`
+// (class-names.ts).
+.root {
+  display: inline-flex;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+  flex-direction: column;
+  z-index: bh.$z-index-tooltip;
+}
+
+.row {
+  flex-direction: row;
+}
+
+.row-reverse {
+  flex-direction: row-reverse;
+}
+
+.start {
+  align-items: flex-start;
+}
+
+.center {
+  align-items: center;
+}
+
+.end {
+  align-items: flex-end;
+}
+
+// The box with the label. `contentWidth` is set inline as
+// `--bothub-tooltip-content-width`, scaled like the px the styled component
+// interpolated.
+.block {
+  display: inline-flex;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.block-primary {
+  background: bh.$colors-gray-scale-gray2;
+}
+
+.block-secondary {
+  background: bh.$colors-gray-scale-gray3;
+}
+
+.block-width {
+  max-width: var(--bothub-tooltip-content-width);
+}
+
+// TooltipLabel: a Typography `body-s-medium`.
+.label {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  width: 100%;
+}
+
+// TooltipLabelBold: a Typography `body-s-semibold`, the bold text of a
+// markdown label too.
+.label-bold {
+  /* TooltipLabelBold */
+}
+
+// The markdown label.
+.markdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+// TooltipCode: the code of a markdown label, a Typography `body-s-medium`.
+.code {
+  display: inline-flex;
+  border-radius: 4px;
+  background: bh.$colors-gray-scale-gray3;
+}
+
+.column {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,5 +1,4 @@
 import React, { forwardRef, memo, useCallback, useMemo } from 'react';
-import { ButtonStyled, ButtonText } from './styled';
 import { useTheme } from '@/ui/theme';
 import { IconProvider, isIconComponent } from '@/ui/components/icon';
 import {
@@ -12,6 +11,11 @@ import { useTooltip } from '@/ui/components/tooltip/context';
 import { Skeleton } from '@/ui/components/skeleton';
 import { InfoIcon } from '@/ui/icons/info';
 import { isBrightColor } from './utils';
+import {
+  buttonProperties,
+  getButtonClassName,
+  getButtonTextClassName,
+} from './class-names';
 
 export type ButtonProps = Omit<
   React.ComponentProps<'button'>,
@@ -38,8 +42,21 @@ export type ButtonProps = Omit<
 
 const skeletonOpacity: [number, number] = [0.15, 0.45];
 
-// Memoized: a button whose props did not change is not rendered again with
-// its parent, styled-components evaluating its styles is most of its cost.
+// What a styled() wrapper may pass on besides the button props: `as` (its
+// `forwardedAs`) never changed the element, that is `component`; `theme`
+// never reached the DOM.
+type StyledComponentProps = {
+  as?: unknown;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/**
+ * A button of the design system. Styled with an SCSS module: classes for its
+ * variant, size and state, `color` (and the `iconFill` of an icon `text`
+ * button) as custom properties set inline. Memoized: a button whose props
+ * did not change is not rendered again with its parent.
+ */
 const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
   (
     {
@@ -153,23 +170,52 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
       event.preventDefault();
     }, []);
 
+    // `props` is the rest of this render's props: a new object.
+    const elementProps: typeof props & StyledComponentProps = props;
+    delete elementProps.as;
+    delete elementProps.forwardedAs;
+    delete elementProps.theme;
+    const { className, style } = elementProps;
+    // The custom fill of an icon `text` button with hover colors: the other
+    // buttons give it to their icons only.
+    const hasCustomIconFill =
+      variant === 'text' &&
+      isIconButton &&
+      !disabled &&
+      !disableHoverColor &&
+      Boolean(iconFill);
+    const classNames = getButtonClassName({
+      variant,
+      size,
+      corner,
+      icon: isIconButton,
+      fullWidth,
+      skeleton,
+      disabled,
+      disableHoverColor,
+      colored: Boolean(color),
+      iconFill: hasCustomIconFill,
+      light: theme.mode === 'light',
+    });
+    const Component = component as React.ElementType;
+
     return (
-      <ButtonStyled
-        {...props}
+      <Component
+        {...elementProps}
+        className={className ? `${classNames} ${className}` : classNames}
+        style={
+          color || hasCustomIconFill
+            ? {
+                ...style,
+                ...(color && { [buttonProperties.color]: color }),
+                ...(hasCustomIconFill && {
+                  [buttonProperties.iconFill]: iconFill,
+                }),
+              }
+            : style
+        }
         disabled={disabled}
         type={type}
-        $variant={variant}
-        $icon={isIconButton}
-        $size={size}
-        $corner={corner}
-        $fullWidth={fullWidth}
-        $iconFill={iconFill}
-        $skeleton={skeleton}
-        $disabled={disabled}
-        $disableHoverColor={disableHoverColor}
-        $mode={theme.mode}
-        $color={color}
-        as={component}
         {...(isNativeButton && {
           type,
           disabled,
@@ -197,13 +243,9 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
           {!skeleton &&
             variant !== 'help' &&
             (typeof children === 'string' ? (
-              <ButtonText
-                $variant={variant}
-                $size={size}
-                $disabled={disabled}
-              >
+              <span className={getButtonTextClassName(variant, size, disabled)}>
                 {children}
-              </ButtonText>
+              </span>
             ) : (
               children
             ))}
@@ -217,7 +259,7 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
           )}
           {endIcon || null}
         </IconProvider>
-      </ButtonStyled>
+      </Component>
     );
   },
 );
