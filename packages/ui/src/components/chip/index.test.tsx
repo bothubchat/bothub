@@ -1,8 +1,10 @@
 import React from 'react';
+import { readFileSync } from 'fs';
+import path from 'path';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
+import { css, ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import {
   Chip,
@@ -53,6 +55,7 @@ describe('Chip', () => {
       input: 'bh-chip__input',
       includes: 'bh-chip__includes',
       text: 'bh-chip__text',
+      image: 'bh-chip__image',
     });
   });
 
@@ -210,15 +213,59 @@ describe('Chip', () => {
     ).not.toBeNull();
   });
 
-  test('ChipImage is an 18px image with its own styled rule', () => {
-    // Its rule has to come after the styled-components rules of Image.
-    expect(ChipImage.styledComponentId).toMatch(/^sc-/);
+  test('ChipImage is an 18px image with the chip image class, its skeleton too', () => {
+    const { container } = customRender(
+      <>
+        <ChipImage
+          src="/image.png"
+          width={40}
+        />
+        <ChipImage
+          src="/image.png"
+          loading="skeleton"
+        />
+      </>,
+    );
+    const [image, skeleton] = Array.from(container.children);
 
-    const { container } = customRender(<ChipImage src="/image.png" />);
-    const image = container.querySelector('img')!;
-
+    expect(image.tagName).toBe('IMG');
     expect(image).toHaveAttribute('width', '18');
     expect(image).toHaveAttribute('height', '18');
+    expect(image).toHaveClass('bh-image', 'bh-chip__image');
+    expect(skeleton).toHaveClass(
+      'bh-skeleton',
+      'bh-image__skeleton',
+      'bh-chip__image',
+    );
+  });
+
+  test('the ChipImage selector selects the image of a chip', () => {
+    // The component id is the class: no styled-components rule of its own,
+    // the radius comes from the module, after the Image and Skeleton CSS.
+    expect(ChipImage.styledComponentId).toBe('bh-chip__image');
+    expect(
+      css`
+        ${ChipImage} {
+          color: red;
+        }
+      `.join(''),
+    ).toContain('.bh-chip__image');
+  });
+
+  test('the chip CSS comes after the Skeleton and Image CSS', () => {
+    // The module order decides: ChipImage's radius wins over the radius of
+    // the Image skeleton at the same specificity by coming later.
+    const source = readFileSync(path.join(__dirname, 'class-names.ts'), 'utf8');
+    const modules = [
+      ...source.matchAll(/^import (?:\w+ from )?'([^']+\.scss)';$/gm),
+    ].map(([, file]) => file);
+
+    expect(modules).toEqual([
+      '@/ui/components/typography/styles.module.scss',
+      '@/ui/components/skeleton/styles.module.scss',
+      '@/ui/components/image/styles.module.scss',
+      './styles.module.scss',
+    ]);
   });
 
   test('renders no styled-components CSS of its own', () => {

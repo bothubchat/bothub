@@ -45,3 +45,11 @@
   user-select: none;
   flex: 1;
 }
+
+// An image in a chip (ChipImage, an 18px Image). The Skeleton and Image CSS
+// comes first (class-names.ts): the skeleton an Image shows while loading
+// gets this class too, and its radius wins over theirs at the same
+// specificity, as the rule of the former styled(Image) did.
+.image {
+  border-radius: 2px;
+}

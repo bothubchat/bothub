@@ -1,8 +1,18 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { Typography } from '@/ui/components/typography';
 import { Skeleton } from '@/ui/components/skeleton';
-import { themeVar } from '@/ui/theme';
+import {
+  checkboxClasses,
+  getCheckboxBlockStyle,
+  getCheckboxClassName,
+  getCheckboxInputClassName,
+  getCheckboxSkeletonProps,
+} from './class-names';
+
+// Checkbox renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for apps that use them directly; they add
+// those classes and no rules of their own.
 
 export type CheckedColor = { $checkedColor?: string };
 
@@ -14,131 +24,67 @@ export interface CheckboxStyledProps {
   $preventScrollOnFocus?: boolean;
 }
 
-export const CheckboxStyled = styled.label<CheckboxStyledProps>`
-  ${({ $preventScrollOnFocus }) =>
-    $preventScrollOnFocus &&
-    css`
-      position: relative;
-    `}
-  display: ${({ $displayFlex }) => ($displayFlex ? 'flex' : 'inline-flex')};
-  align-items: center;
-  gap: 8px;
-  user-select: none;
-  ${({ $disabled }) => {
-    if ($disabled) {
-      return css`
-        cursor: not-allowed;
-      `;
-    }
-
-    return css`
-      cursor: pointer;
-    `;
-  }}
-  ${({ $fullWidth }) =>
-    $fullWidth &&
-    css`
-      width: 100%;
-    `}
-  ${({ $rowReverse }) =>
-    $rowReverse &&
-    css`
-      flex-direction: row-reverse;
-    `}
-`;
-
-export const CheckboxBlock = styled.span<CheckedColor>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  border-radius: 2px;
-  overflow: hidden;
-  cursor: pointer;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  &:hover {
-    border-color: ${({ theme, $checkedColor }) =>
-      $checkedColor || themeVar(theme, 'colors.accent.primary')};
-  }
-
-  svg {
-    visibility: hidden;
-  }
-`;
-
-export const CheckboxBlockSkeleton = styled(Skeleton)<{ $size: number }>`
-  ${({ $size }) => css`
-    width: ${`${$size}px`};
-    height: ${`${$size}px`};
-  `}
-  border-radius: 2px;
-`;
-
-export const CheckboxLabel = styled(Typography).attrs({ variant: 'input-sm' })`
-  display: inline-flex;
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  cursor: inherit;
-`;
-
-export const CheckboxCheckedIcon = styled(CheckSmallIcon).attrs(
-  ({ theme }) => ({
-    fill: themeVar(theme, 'tokens.accentIcon'),
+/** @deprecated Use `Checkbox`. */
+export const CheckboxStyled = styled.label.attrs<CheckboxStyledProps>(
+  ({
+    $disabled,
+    $fullWidth,
+    $rowReverse,
+    $displayFlex,
+    $preventScrollOnFocus,
+  }) => ({
+    className: getCheckboxClassName({
+      displayFlex: $displayFlex,
+      disabled: $disabled,
+      fullWidth: $fullWidth,
+      rowReverse: $rowReverse,
+      preventScrollOnFocus: $preventScrollOnFocus,
+    }),
   }),
 )``;
 
-export const CheckboxInput = styled.input<
+/**
+ * @deprecated Rendered by `Checkbox`; use `Checkbox` with `checkedIcon` and
+ * `checkedColor`. Its component id is the class of the block of a Checkbox
+ * (`bh-checkbox__block`), so `${CheckboxBlock}` in a styled component still
+ * selects it. Called without a template literal, so that
+ * babel-plugin-styled-components doesn't replace the id.
+ */
+export const CheckboxBlock = styled.span
+  .attrs<CheckedColor>(({ $checkedColor }) => ({
+    className: checkboxClasses.block,
+    style: getCheckboxBlockStyle($checkedColor),
+  }))
+  .withConfig({ componentId: checkboxClasses.block })({});
+
+/** @deprecated Use `Checkbox` with `skeleton`. */
+export const CheckboxBlockSkeleton = styled(Skeleton).attrs<{ $size: number }>(
+  ({ $size }) => getCheckboxSkeletonProps($size),
+)``;
+
+/**
+ * The label of a checkbox, a Typography `input-sm`, for a `label` that
+ * isn't a plain string. Its component id is the class Checkbox gives its
+ * own label (`bh-checkbox__label`), so `${CheckboxLabel}` in a styled
+ * component selects both. Called without a template literal, so that
+ * babel-plugin-styled-components doesn't replace the id.
+ */
+export const CheckboxLabel = styled(Typography)
+  .attrs({ variant: 'input-sm', className: checkboxClasses.label })
+  .withConfig({ componentId: checkboxClasses.label })({});
+
+/** @deprecated Rendered by `Checkbox`; use `Checkbox` with `checkedIcon`. */
+export const CheckboxCheckedIcon = styled(CheckSmallIcon).attrs({
+  className: checkboxClasses.icon,
+  defaultColor: undefined,
+})``;
+
+/**
+ * @deprecated Rendered by `Checkbox`; use `Checkbox`. The checked color is
+ * the `$checkedColor` of the CheckboxBlock after it.
+ */
+export const CheckboxInput = styled.input.attrs<
   CheckedColor & { $preventScrollOnFocus?: boolean }
->`
-  width: 0;
-  height: 0;
-  opacity: 0;
-  cursor: pointer;
-  position: absolute;
-
-  ${({ $preventScrollOnFocus }) =>
-    $preventScrollOnFocus &&
-    css`
-      top: 0;
-      left: 0;
-      pointer-events: none;
-    `}
-
-  &:checked + span {
-    ${({ theme, $checkedColor }) => {
-      const color = $checkedColor || themeVar(theme, 'colors.accent.primary');
-      return css`
-        border-color: ${color};
-        background: ${color};
-      `;
-    }}
-    svg {
-      visibility: visible;
-    }
-  }
-  &:checked:not(:disabled) + ${CheckboxBlock}:hover {
-    ${({ theme, $checkedColor }) => {
-      const color = $checkedColor || themeVar(theme, 'colors.accent.strong');
-      return css`
-        border-color: ${color};
-        background: ${color};
-      `;
-    }}
-  }
-  &:disabled + ${CheckboxBlock} {
-    border-color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-    cursor: not-allowed;
-    svg {
-      path {
-        fill: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray6')};
-      }
-    }
-  }
-  &:focus-visible + ${CheckboxBlock} {
-    border-color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
+>(({ $preventScrollOnFocus }) => ({
+  className: getCheckboxInputClassName($preventScrollOnFocus),
+}))``;

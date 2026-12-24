@@ -1,9 +1,12 @@
-// The CSS of Typography first: the chip text is a Typography and the order
-// of their rules stays the one of the former styled(Typography). The
-// module, not the component: a bundler keeps a bare import only of a file
-// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
-// so.
+// The CSS of Typography, Skeleton and Image first: the chip text is a
+// Typography and ChipImage an Image (with a Skeleton while loading), and the
+// order of their rules stays the one of the former styled(Typography) and
+// styled(Image). The modules, not the components: a bundler keeps a bare
+// import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
+import '@/ui/components/skeleton/styles.module.scss';
+import '@/ui/components/image/styles.module.scss';
 import classes from './styles.module.scss';
 import type { ChipVariant } from './types';
 

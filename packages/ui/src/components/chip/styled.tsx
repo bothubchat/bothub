@@ -8,7 +8,7 @@ import { chipClasses, getChipClassName } from './class-names';
 
 // Chip renders plain elements with the classes of `styles.module.scss`. The
 // styled parts below are kept for apps that use them directly; they add
-// those classes and no rules of their own, but ChipImage.
+// those classes and no rules of their own.
 
 export interface ChipStyledProps {
   $variant: ChipVariant;
@@ -25,15 +25,15 @@ export const ChipIncludes = styled(ChipStyled).attrs({
 })``;
 
 /**
- * An image in a chip (`image` or `start` of Chip). Still a styled component
- * with its own rule: the skeleton Image shows while loading sets
- * `border-radius: 0px` in a styled-components rule, which comes after any
- * static CSS of the same specificity. As a styled-components rule declared
- * later, the radius below wins over it as before.
+ * An image in a chip (`image` or `start` of Chip): an 18px Image with the
+ * radius of `bh-chip__image`, its skeleton too. Its component id is that
+ * class, so `${ChipImage}` in a styled component selects it. Called without
+ * a template literal, so that babel-plugin-styled-components doesn't replace
+ * the id.
  */
-export const ChipImage = styled(Image).attrs({ width: 18, height: 18 })`
-  border-radius: 2px;
-`;
+export const ChipImage = styled(Image)
+  .attrs({ width: 18, height: 18, className: chipClasses.image })
+  .withConfig({ componentId: chipClasses.image })({});
 
 /** @deprecated Use `Chip` with a string child. */
 export const ChipText = styled(Typography).attrs({
