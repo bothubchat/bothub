@@ -1,0 +1,10 @@
+// The rules of the former IconStyled. Every icon has a size: Icon sets it
+// inline as `--bothub-icon-size`, already scaled like the px the styled
+// component interpolated, so there is no class per size and a styled()
+// override of `width` or `height` still wins at the same specificity.
+.root {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--bothub-icon-size);
+  height: var(--bothub-icon-size);
+}

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import botAvatar from './assets/bot-avatar.png';
-import { AvatarBg, AvatarImage, AvatarSkeleton, AvatarStyled } from './styled';
 import { AvatarVariant } from './types';
 import { IconProvider } from '../icon';
+import { Skeleton } from '@/ui/components/skeleton';
 import { UserProfileIcon } from '@/ui/icons/user-profile';
+import { scaleValue } from '@/ui/styles/scale/static';
+import classes from './styles.module.scss';
 
 /**
  * Attributes of the image itself (`loading`, `decoding`, `fetchPriority`,
@@ -15,6 +17,17 @@ export interface AvatarProps extends React.ComponentProps<'img'> {
   variant?: AvatarVariant;
   size?: number;
 }
+
+/** The custom property Avatar sets inline for its size (`styles.module.scss`). */
+const sizeProperty = '--bothub-avatar-size';
+
+const AvatarSkeleton = () => (
+  <Skeleton
+    variant="circular"
+    width={40}
+    height={40}
+  />
+);
 
 export const Avatar: React.FC<AvatarProps> = ({
   className,
@@ -31,8 +44,11 @@ export const Avatar: React.FC<AvatarProps> = ({
   referrerPolicy,
   srcSet,
   sizes,
+  // A styled() wrapper with `forwardedAs` picks the element, as it did when
+  // Avatar rendered a styled component.
+  as: Component = 'span',
   ...props
-}) => {
+}: AvatarProps & { as?: React.ElementType }) => {
   const isChildren = React.isValidElement(children);
   const isSkeleton =
     isChildren && (children.type as React.FC).displayName === 'Skeleton';
@@ -47,18 +63,25 @@ export const Avatar: React.FC<AvatarProps> = ({
   const [failedSrc, setFailedSrc] = useState<string>();
   const isImageAvailable = !!src && failedSrc !== src;
 
+  const rootClassName = isChildren
+    ? classes.root
+    : `${classes.root} ${classes.rounded}`;
+  const rootProps = {
+    ...props,
+    className: className ? `${rootClassName} ${className}` : rootClassName,
+    // Scaled like the px the styled component interpolated.
+    style: {
+      [sizeProperty]: scaleValue('width', `${size}px`),
+      ...style,
+    } as React.CSSProperties,
+    'aria-label': alt,
+  };
+
   return isImageAvailable ? (
-    <AvatarStyled
-      {...props}
-      $size={size}
-      $children={isChildren}
-      $variant={variant}
-      className={className}
-      style={style}
-      aria-label={alt}
-    >
+    <Component {...rootProps}>
       {!isSkeleton && !isChildren && (
-        <AvatarImage
+        <img
+          className={classes.image}
           src={src}
           srcSet={srcSet}
           sizes={sizes}
@@ -77,21 +100,10 @@ export const Avatar: React.FC<AvatarProps> = ({
         <IconProvider size={size}>{children}</IconProvider>
       )}
       {isSkeleton && <AvatarSkeleton />}
-    </AvatarStyled>
+    </Component>
   ) : (
-    <AvatarStyled
-      {...props}
-      $size={size}
-      $children={isChildren}
-      $variant={variant}
-      className={className}
-      style={style}
-      aria-label={alt}
-    >
-      <AvatarBg
-        $size={size}
-        $variant={variant}
-      >
+    <Component {...rootProps}>
+      <div className={classes.background}>
         {!isSkeleton && !isChildren && (
           <IconProvider size={size / 2}>
             <UserProfileIcon />
@@ -101,8 +113,8 @@ export const Avatar: React.FC<AvatarProps> = ({
           <IconProvider size={size}>{children}</IconProvider>
         )}
         {isSkeleton && <AvatarSkeleton />}
-      </AvatarBg>
-    </AvatarStyled>
+      </div>
+    </Component>
   );
 };
 

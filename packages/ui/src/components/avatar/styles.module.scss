@@ -1,0 +1,36 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former AvatarStyled, AvatarBg and AvatarImage. The size
+// comes from `--bothub-avatar-size`, set inline on the root by Avatar and
+// already scaled like the px the styled components interpolated.
+.root {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--bothub-avatar-size);
+  height: var(--bothub-avatar-size);
+  overflow: hidden;
+}
+
+// Without an element child (an image or the placeholder).
+.rounded {
+  border-radius: 50%;
+}
+
+.image {
+  display: inline-flex;
+  width: inherit;
+  height: inherit;
+}
+
+// The placeholder behind the default icon, an icon child or the skeleton.
+.background {
+  display: inline-flex;
+  overflow: hidden;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: bh.$tokens-icon-muted;
+  width: var(--bothub-avatar-size);
+  height: var(--bothub-avatar-size);
+}
