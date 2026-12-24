@@ -34,3 +34,11 @@
   width: var(--bothub-avatar-size);
   height: var(--bothub-avatar-size);
 }
+
+// The common sizes as classes that set the same variable, already scaled by
+// the build: most avatars need no inline style. Other sizes are set inline.
+@each $size in (16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96) {
+  .size-#{$size} {
+    --bothub-avatar-size: #{$size}px;
+  }
+}

@@ -1,3 +1,5 @@
+import path from 'path';
+import postcss from 'postcss';
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
@@ -111,11 +113,32 @@ describe('Avatar', () => {
   });
 
   test('the classes are those of the SCSS module', () => {
-    expect(classes).toEqual({
+    expect(classes).toMatchObject({
       root: 'bh-avatar',
       rounded: 'bh-avatar__rounded',
       image: 'bh-avatar__image',
       background: 'bh-avatar__background',
+      'size-40': 'bh-avatar__size-40',
+    });
+  });
+
+  test('a common size is a class that sets the scaled size', async () => {
+    const { compileScss } = await import('../../../build/scss');
+    const { css } = await compileScss(
+      path.join(__dirname, 'styles.module.scss'),
+      path.resolve(__dirname, '../..'),
+    );
+    const sizes: Record<string, string> = {};
+    postcss.parse(css).walkRules(/__size-/, (rule) => {
+      rule.walkDecls('--bothub-avatar-size', ({ value }) => {
+        sizes[rule.selector] = value;
+      });
+    });
+
+    expect(Object.keys(sizes).length).toBeGreaterThan(10);
+    Object.entries(sizes).forEach(([selector, value]) => {
+      const size = selector.replace('.bh-avatar__size-', '');
+      expect(value, selector).toBe(scaleValue('width', `${size}px`));
     });
   });
 
@@ -137,42 +160,45 @@ describe('Avatar', () => {
       ...container.children,
     ];
 
-    expect(image.getAttribute('class')).toBe('bh-avatar bh-avatar__rounded');
+    expect(image.getAttribute('class')).toBe(
+      'bh-avatar bh-avatar__rounded bh-avatar__size-40',
+    );
     expect(image.firstElementChild).toHaveClass('bh-avatar__image');
     expect(placeholder.getAttribute('class')).toBe(
-      'bh-avatar bh-avatar__rounded',
+      'bh-avatar bh-avatar__rounded bh-avatar__size-40',
     );
     expect(placeholder.firstElementChild).toHaveClass('bh-avatar__background');
     expect(bot.firstElementChild?.tagName).toBe('IMG');
-    expect(icon.getAttribute('class')).toBe('bh-avatar');
+    expect(icon.getAttribute('class')).toBe('bh-avatar bh-avatar__size-40');
     expect(icon.firstElementChild).toHaveClass('bh-avatar__background');
-    expect(iconWithSrc.getAttribute('class')).toBe('bh-avatar');
+    expect(iconWithSrc.getAttribute('class')).toBe(
+      'bh-avatar bh-avatar__size-40',
+    );
     expect(iconWithSrc.firstElementChild?.tagName).toBe('svg');
   });
 
-  test('the size is a scaled custom property, the icons follow it', () => {
+  test('a common size is a class, others a scaled custom property; the icons follow it', () => {
     const { container } = customRender(
       <>
         <Avatar size={32} />
         <Avatar size={24}>
           <Gpt4Icon />
         </Avatar>
+        <Avatar size={30} />
       </>,
     );
-    const [placeholder, icon] = [...container.children];
+    const [placeholder, icon, uncommon] = [...container.children];
 
-    expect(getSize(placeholder)).toBe(
-      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 32px)',
+    expect(placeholder).toHaveClass('bh-avatar__size-32');
+    expect(getSize(placeholder)).toBe('');
+    expect(icon).toHaveClass('bh-avatar__size-24');
+    expect(getSize(uncommon)).toBe(
+      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 30px)',
     );
-    expect(getSize(icon)).toBe(scaleValue('width', '24px'));
-    expect(
-      placeholder
-        .querySelector('svg')
-        ?.style.getPropertyValue('--bothub-icon-size'),
-    ).toBe(scaleValue('width', '16px'));
-    expect(
-      icon.querySelector('svg')?.style.getPropertyValue('--bothub-icon-size'),
-    ).toBe(scaleValue('width', '24px'));
+    expect(uncommon.className).toBe('bh-avatar bh-avatar__rounded');
+    // The placeholder icon is half the size, an icon child the whole size.
+    expect(placeholder.querySelector('svg')).toHaveClass('bh-icon__size-16');
+    expect(icon.querySelector('svg')).toHaveClass('bh-icon__size-24');
   });
 
   test('a skeleton child is a round skeleton of 40px', () => {
@@ -223,7 +249,8 @@ describe('Avatar', () => {
     expect(wrapper).toHaveAttribute('id', 'avatar');
     expect(wrapper).toHaveAttribute('aria-label', 'User');
     expect(wrapper.style.opacity).toBe('0.5');
-    expect(getSize(wrapper)).toBe(scaleValue('width', '20px'));
+    expect(wrapper).toHaveClass('bh-avatar__size-20');
+    expect(getSize(wrapper)).toBe('');
     expect(ref.current).toBe(wrapper);
   });
 

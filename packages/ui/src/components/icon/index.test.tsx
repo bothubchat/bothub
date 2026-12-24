@@ -1,3 +1,5 @@
+import path from 'path';
+import postcss from 'postcss';
 import { createRef, memo, Profiler, useState } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
@@ -16,6 +18,7 @@ import {
   IconStyled,
   useIconOrNull,
 } from '.';
+import { getIconSize } from './properties';
 import classes from './styles.module.scss';
 
 const getSize = (element: Element | null | undefined) =>
@@ -132,22 +135,52 @@ describe('icon', () => {
 
   describe('styles', () => {
     test('the classes are those of the SCSS module', () => {
-      expect(classes).toEqual({ root: 'bh-icon' });
+      expect(classes.root).toBe('bh-icon');
+      expect(classes['size-18']).toBe('bh-icon__size-18');
       expect(iconClassName).toBe('bh-icon');
     });
 
-    test('an svg with the icon class, its size scaled in a custom property', () => {
+    test('a common size is a class that sets the scaled size', async () => {
+      const { compileScss } = await import('../../../build/scss');
+      const srcPath = path.resolve(__dirname, '../..');
+      const { css } = await compileScss(
+        path.join(__dirname, 'styles.module.scss'),
+        srcPath,
+      );
+      const sizes: Record<string, string> = {};
+      postcss.parse(css).walkRules(/__size-/, (rule) => {
+        rule.walkDecls('--bothub-icon-size', ({ value }) => {
+          sizes[rule.selector] = value;
+        });
+      });
+
+      expect(Object.keys(sizes).length).toBeGreaterThan(10);
+      Object.entries(sizes).forEach(([selector, value]) => {
+        const size = Number(selector.replace('.bh-icon__size-', ''));
+        expect(value, selector).toBe(getIconSize(size));
+      });
+    });
+
+    test('an svg with the icon and size classes and no inline size', () => {
       const { container } = customRender(<CopyIcon size={24} />);
+      const svg = container.querySelector('svg')!;
+
+      expect(svg.getAttribute('class')).toBe('bh-icon bh-icon__size-24');
+      expect(getSize(svg)).toBe('');
+    });
+
+    test('other sizes are set inline, scaled', () => {
+      const { container } = customRender(<CopyIcon size={25} />);
       const svg = container.querySelector('svg')!;
 
       expect(svg.getAttribute('class')).toBe('bh-icon');
       expect(getSize(svg)).toBe(
-        'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 24px)',
+        'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 25px)',
       );
-      expect(getSize(svg)).toBe(scaleValue('width', '24px'));
+      expect(getSize(svg)).toBe(scaleValue('width', '25px'));
     });
 
-    test('the provider size and the default size go to the custom property', () => {
+    test('the provider size and the default size pick the size', () => {
       const { container } = customRender(
         <>
           <CopyIcon />
@@ -159,22 +192,24 @@ describe('icon', () => {
       );
       const [own, provided, small] = container.querySelectorAll('svg');
 
-      expect(getSize(own)).toBe(scaleValue('width', '18px'));
-      expect(getSize(provided)).toBe(scaleValue('width', '32px'));
+      expect(own).toHaveClass('bh-icon__size-18');
+      expect(provided).toHaveClass('bh-icon__size-32');
+      expect(getSize(provided)).toBe('');
       // ±1px is not scaled, as by BothubStyleSheetManager.
       expect(getSize(small)).toBe('1px');
     });
 
-    test('does not generate a class per size', () => {
+    test('does not generate a class per uncommon size', () => {
       const { container } = customRender(
         <>
-          <CopyIcon size={12} />
-          <CopyIcon size={48} />
+          <CopyIcon size={13} />
+          <CopyIcon size={47} />
         </>,
       );
       const [small, large] = container.querySelectorAll('svg');
 
-      expect(small.getAttribute('class')).toBe(large.getAttribute('class'));
+      expect(small.getAttribute('class')).toBe('bh-icon');
+      expect(large.getAttribute('class')).toBe('bh-icon');
     });
 
     test('passes className, style, DOM props and ref through', () => {
@@ -201,7 +236,8 @@ describe('icon', () => {
       expect(svg.style.opacity).toBe('0.5');
       expect(svg.style.width).toBe('30px');
       expect(svg.style.color).toBe('red');
-      expect(getSize(svg)).toBe(scaleValue('width', '18px'));
+      expect(svg).toHaveClass('bh-icon__size-18');
+      expect(getSize(svg)).toBe('');
       expect(ref.current).toBe(svg);
       expect(onClick).toHaveBeenCalledTimes(1);
     });
@@ -216,8 +252,8 @@ describe('icon', () => {
       );
       const svg = container.querySelector('svg')!;
 
-      expect(svg.getAttribute('class')).toBe('bh-icon custom');
-      expect(getSize(svg)).toBe(scaleValue('width', '20px'));
+      expect(svg.getAttribute('class')).toBe('bh-icon bh-icon__size-20 custom');
+      expect(getSize(svg)).toBe('');
     });
 
     test('a styled() wrapper adds its class and keeps forwardedAs', () => {

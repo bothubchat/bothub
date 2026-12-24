@@ -2,5 +2,26 @@
 // `yarn css:generate`.
 declare const classes: {
   readonly root: string;
+  readonly 'size-10': string;
+  readonly 'size-12': string;
+  readonly 'size-14': string;
+  readonly 'size-16': string;
+  readonly 'size-18': string;
+  readonly 'size-20': string;
+  readonly 'size-22': string;
+  readonly 'size-24': string;
+  readonly 'size-26': string;
+  readonly 'size-28': string;
+  readonly 'size-30': string;
+  readonly 'size-32': string;
+  readonly 'size-34': string;
+  readonly 'size-36': string;
+  readonly 'size-40': string;
+  readonly 'size-44': string;
+  readonly 'size-46': string;
+  readonly 'size-48': string;
+  readonly 'size-50': string;
+  readonly 'size-56': string;
+  readonly 'size-64': string;
 };
 export default classes;

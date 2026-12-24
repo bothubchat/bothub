@@ -1,10 +1,20 @@
-// The rules of the former IconStyled. Every icon has a size: Icon sets it
-// inline as `--bothub-icon-size`, already scaled like the px the styled
-// component interpolated, so there is no class per size and a styled()
-// override of `width` or `height` still wins at the same specificity.
+// The rules of the former IconStyled. Every icon has a size: a `.size-N`
+// class or, for other sizes, Icon sets `--bothub-icon-size` inline, scaled
+// like the px the styled component interpolated. A styled() override of
+// `width` or `height` still wins at the same specificity.
 .root {
   display: inline-flex;
   flex-shrink: 0;
   width: var(--bothub-icon-size);
   height: var(--bothub-icon-size);
+}
+
+// The common sizes as classes that set the same variable, already scaled by
+// the build like `getIconSize()` scales it: most icons need no inline style,
+// so their HTML is shorter and the browser shares the computed style of
+// icons with the same classes. Other sizes are set inline.
+@each $size in (10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 40, 44, 46, 48, 50, 56, 64) {
+  .size-#{$size} {
+    --bothub-icon-size: #{$size}px;
+  }
 }

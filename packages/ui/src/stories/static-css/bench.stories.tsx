@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Avatar } from '@/ui/components/avatar';
 import { Badge, BadgeVariant } from '@/ui/components/badge';
+import { Chip } from '@/ui/components/chip';
+import { Link } from '@/ui/components/link';
+import { Loader } from '@/ui/components/loader';
+import { AIIcon } from '@/ui/icons';
 import { Divider } from '@/ui/components/divider';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Typography, TypographyVariant } from '@/ui/components/typography';
@@ -54,6 +59,47 @@ const cases: Record<string, Case> = {
         key={index}
         width={20 + ((index + tick) % 50)}
         variant={(index + tick) % 2 ? 'rounded' : 'circular'}
+      />
+    )),
+  Icon: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <AIIcon
+        key={index}
+        size={16 + ((index + tick) % 3) * 4}
+      />
+    )),
+  Avatar: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Avatar
+        key={index}
+        size={24 + ((index + tick) % 3) * 8}
+        alt=""
+      />
+    )),
+  Link: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Link
+        key={index}
+        href="/page"
+        style={{ opacity: (tick % 2) + 0.5 }}
+      >
+        link {index}
+      </Link>
+    )),
+  Chip: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Chip
+        key={index}
+        variant={(index + tick) % 2 ? 'default' : 'input'}
+      >
+        chip {index}
+      </Chip>
+    )),
+  Loader: (tick) =>
+    Array.from({ length: COUNT }, (_, index) => (
+      <Loader
+        key={index}
+        className={(index + tick) % 2 ? 'a' : 'b'}
       />
     )),
   Divider: (tick) =>

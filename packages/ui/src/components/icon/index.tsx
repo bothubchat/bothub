@@ -31,6 +31,12 @@ export interface IconProps
  */
 export const iconClassName = classes.root;
 
+const sizeClassNames = classes as Readonly<Record<string, string | undefined>>;
+
+/** The class of a common size (`styles.module.scss`), else undefined. */
+const getSizeClassName = (size: number): string | undefined =>
+  sizeClassNames[`size-${size}`];
+
 // A styled() wrapper with `forwardedAs` picks the element, as it did when
 // Icon rendered a styled component.
 type IconSvgProps = React.ComponentProps<'svg'> & {
@@ -81,6 +87,7 @@ export const Icon: React.FC<IconProps> = ({
   // Parts drawn with `currentColor` take it from the svg: a CSS color, unlike
   // the attributes, may also be a CSS variable
   const color = useIconColors(fill)?.[colorChannel] ?? defaultColor;
+  const sizeClassName = getSizeClassName(size);
   const svgProps: IconSvgProps = {
     ...props,
     width: size,
@@ -88,9 +95,13 @@ export const Icon: React.FC<IconProps> = ({
     ...(fill === 'none' && {
       fill: 'none',
     }),
-    className: className ? `${classes.root} ${className}` : classes.root,
+    className: [classes.root, sizeClassName, className]
+      .filter(Boolean)
+      .join(' '),
     style: {
-      [iconSizeProperty]: getIconSize(size),
+      ...(sizeClassName === undefined && {
+        [iconSizeProperty]: getIconSize(size),
+      }),
       ...style,
       ...(color !== undefined && { color }),
     } as React.CSSProperties,

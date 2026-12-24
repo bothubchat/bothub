@@ -21,6 +21,8 @@ export interface AvatarProps extends React.ComponentProps<'img'> {
 /** The custom property Avatar sets inline for its size (`styles.module.scss`). */
 const sizeProperty = '--bothub-avatar-size';
 
+const sizeClassNames = classes as Readonly<Record<string, string | undefined>>;
+
 const AvatarSkeleton = () => (
   <Skeleton
     variant="circular"
@@ -63,15 +65,24 @@ export const Avatar: React.FC<AvatarProps> = ({
   const [failedSrc, setFailedSrc] = useState<string>();
   const isImageAvailable = !!src && failedSrc !== src;
 
-  const rootClassName = isChildren
-    ? classes.root
-    : `${classes.root} ${classes.rounded}`;
+  const sizeClassName = sizeClassNames[`size-${size}`];
+  const rootClassName = [
+    classes.root,
+    !isChildren && classes.rounded,
+    sizeClassName,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const rootProps = {
     ...props,
-    className: className ? `${rootClassName} ${className}` : rootClassName,
-    // Scaled like the px the styled component interpolated.
+    className: rootClassName,
+    // A common size is a class, others are set inline, scaled like the px
+    // the styled component interpolated.
     style: {
-      [sizeProperty]: scaleValue('width', `${size}px`),
+      ...(sizeClassName === undefined && {
+        [sizeProperty]: scaleValue('width', `${size}px`),
+      }),
       ...style,
     } as React.CSSProperties,
     'aria-label': alt,

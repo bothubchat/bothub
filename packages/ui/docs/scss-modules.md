@@ -13,8 +13,8 @@
 | Typography | `bh-typography`, `__left` / `__center` / `__right`, `__full-width`, `__h1`, `__body-m-medium`, … | `typographyClassName` для селекторов; миксин `getTypographyStyles` экспортируется из корня пакета |
 | Badge | `bh-badge`, `__info` … `__success`, `__brick`, `__skeleton`, `__text`, `__placeholder` | `BadgeText` — styled-обёртка с `componentId: 'bh-badge__text'`; `BadgeStyled`, `BadgeSkeleton` — `@deprecated` |
 | **Волна 1** | | |
-| Icon | `bh-icon` | размер — `--bothub-icon-size` через `style` (`scaleValue`), класса на размер нет; `iconClassName` для селекторов; `IconStyled` — `@deprecated` со старыми правилами |
-| Avatar | `bh-avatar`, `__rounded`, `__image`, `__background` | размер — `--bothub-avatar-size` через `style` |
+| Icon | `bh-icon`, `__size-10` … `__size-64` | частые размеры — классы, которые задают `--bothub-icon-size` (без inline-стиля: короче HTML, браузер делит вычисленный стиль между одинаковыми иконками), остальные — та же переменная через `style` (`scaleValue`); `iconClassName` для селекторов; `IconStyled` — `@deprecated` со старыми правилами |
+| Avatar | `bh-avatar`, `__rounded`, `__image`, `__background`, `__size-16` … `__size-96` | размер — так же, как у Icon: класс для частых размеров, иначе `--bothub-avatar-size` через `style` |
 | Image | `bh-image` и модификаторы размеров, скелетона, скрытия | `ImageImg` — обёртка с `componentId: 'bh-image'` (селектор в nextjs-client); `ImagePicture`, `ImageSource`, `ImageSkeleton` — `@deprecated`. Брейкпоинты `<source media>` остаются в JS (атрибуты HTML) |
 | Loader, ThreeDotsLoader | `bh-loader`, `bh-loader-three-dots-loader` | цвета спиннера — правила CSS вместо атрибутов из `useTheme`; keyframes точек — одни на модуль |
 | Progress | `bh-progress`, `__line`, `__track`, `__filled`, … | |
@@ -45,6 +45,18 @@
 
 - **CSS в `dist` не должен называться `*.module.css`**: Next.js (webpack) и Vite считают такой файл CSS-модулем и переименовывают его классы ещё раз (`styles_bh-typography__h1__3Jf62`), стили не применяются. Плагин выпускает `styles.css`.
 - **Глобальные стили корневых провайдеров** (`:root`-переменные `ThemeProvider`, выключатель масштаба `BothubStyleSheetManager`) — мемоизированные элементы. `createGlobalStyle` в styled-components 6 удаляет и заново вставляет свои правила при каждом рендере (эффект зависит от объекта пропсов), а это пересчёт стилей всей страницы.
+
+## Итог волны 1
+
+| Что проверяли | Результат |
+|---|---|
+| Скриншоты: 378 историй (861 кадр: матрицы 4 групп + обе темы × 3 ширины × кадр анимации), эталон — волна 0 с теми же историями, дважды | 826 кадров совпали сразу; 35 отличий: 28 есть и между эталонами, 7 после паузы 3 с совпадают или тоже шумят между эталонами. Реальных отличий 0 |
+| Chromium, `Static CSS/Bench`, 1000 элементов, маунт / перерисовка с новыми пропсами, мс | Icon 9,4 → 8,3 / 5,8 → 5,0; Avatar 29,8 → 25,6 / 23,4 → 21,8; Chip 13,5 → 9,6 / 11,6 → 6,6; Loader 24,0 → 23,8 / 4,0 → 2,4; Link 6,8 → 5,8 / 7,1 → 8,4 |
+| `yarn test` / `typecheck` / `lint` / `build` | 1060+ тестов, без ошибок |
+
+**Link медленнее при перерисовке, если меняется его inline-стиль** (+1,3 мкс на ссылку): пересчёт `font-size`/`line-height` с выключателем масштаба (три переменные вместо одной у stylis). Маунт быстрее; уйдёт вместе с выключателем в волне 5.
+
+**Inline-размеры — только для редких значений.** Сначала Icon и Avatar задавали размер каждому элементу через `style`: перерисовка 1000 иконок стала 5,8 → 10,3 мс, аватаров 23,4 → 32,7 мс (элементы с уникальным inline-стилем не делят вычисленный стиль), а в HTML каждой иконки добавлялось ~90 байт. Классы частых размеров это исправили. Тот же приём — для любого компонента, который рендерится сотнями.
 
 ## Инструменты
 
