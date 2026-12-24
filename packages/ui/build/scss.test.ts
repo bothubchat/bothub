@@ -12,7 +12,8 @@ import {
   generatePartials,
 } from './generate-scss';
 import { inlineAssets, toDataUri } from './postcss-assets';
-import { compileScss } from './scss';
+import { bothubScale } from './postcss-scale';
+import { compileScss, createViteCssOptions } from './scss';
 
 const srcPath = path.resolve(__dirname, '../src');
 
@@ -130,6 +131,7 @@ describe('scss build', () => {
         ".a { background: url('./assets/grid.svg') no-repeat; }",
         '.b { background: url(data:image/png;base64,AAAA); }',
         '.c { background: url("https://example.com/a.svg"); }',
+        '.d { background: url(__VITE_ASSET__CY7VoZKM__); }',
       ].join('\n'),
       { from: path.join(folder, 'styles.module.scss') },
     );
@@ -176,6 +178,34 @@ describe('scss build', () => {
 
         expect(value, folder).toBe(`url(${JSON.stringify(dataUri)})`);
       }),
+    );
+  });
+
+  test('in Vite the plugins leave CSS other than the package SCSS alone', async () => {
+    const { plugins } = createViteCssOptions(srcPath).postcss;
+    const css = '.a { padding: 12px; background: url("./font.woff2"); }';
+    const process = (from: string) =>
+      postcss(plugins)
+        .process(css, { from })
+        .then((r) => r.css);
+
+    // Storybook's own CSS, normalize.css, KaTeX: as written.
+    expect(await process(path.join(srcPath, '../../../iframe.html'))).toBe(css);
+    expect(
+      await process(path.join(srcPath, '../node_modules/katex/katex.css')),
+    ).toBe(css);
+    expect(await process(path.join(srcPath, 'story-decorator/style.css'))).toBe(
+      css,
+    );
+    // Without `include` (the package build): every file.
+    const scaled = await postcss([bothubScale()]).process(
+      '.a { padding: 12px; }',
+      {
+        from: 'any.css',
+      },
+    );
+    expect(scaled.css).toBe(
+      `.a { padding: ${scaleValue('padding', '12px')}; }`,
     );
   });
 });

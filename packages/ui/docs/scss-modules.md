@@ -12,8 +12,23 @@
 | Skeleton | `bh-skeleton`, `__rounded` / `__circular` / `__rectangular` | размеры и цвета — CSS-переменные из `style`, классов на значение нет |
 | Typography | `bh-typography`, `__left` / `__center` / `__right`, `__full-width`, `__h1`, `__body-m-medium`, … | `typographyClassName` для селекторов; миксин `getTypographyStyles` экспортируется из корня пакета |
 | Badge | `bh-badge`, `__info` … `__success`, `__brick`, `__skeleton`, `__text`, `__placeholder` | `BadgeText` — styled-обёртка с `componentId: 'bh-badge__text'`; `BadgeStyled`, `BadgeSkeleton` — `@deprecated` |
+| **Волна 1** | | |
+| Icon | `bh-icon` | размер — `--bothub-icon-size` через `style` (`scaleValue`), класса на размер нет; `iconClassName` для селекторов; `IconStyled` — `@deprecated` со старыми правилами |
+| Avatar | `bh-avatar`, `__rounded`, `__image`, `__background` | размер — `--bothub-avatar-size` через `style` |
+| Image | `bh-image` и модификаторы размеров, скелетона, скрытия | `ImageImg` — обёртка с `componentId: 'bh-image'` (селектор в nextjs-client); `ImagePicture`, `ImageSource`, `ImageSkeleton` — `@deprecated`. Брейкпоинты `<source media>` остаются в JS (атрибуты HTML) |
+| Loader, ThreeDotsLoader | `bh-loader`, `bh-loader-three-dots-loader` | цвета спиннера — правила CSS вместо атрибутов из `useTheme`; keyframes точек — одни на модуль |
+| Progress | `bh-progress`, `__line`, `__track`, `__filled`, … | |
+| DateBadge | `bh-date-badge`, `__text` | |
+| Chip | `bh-chip`, `__default` / `__input`, `__includes`, `__text` | `ChipStyled`, `ChipIncludes`, `ChipText`, `ChipDeleteButton` — `@deprecated`; **`ChipImage` остаётся styled** (его перекрывает styled-правило скелетона Image) — до волны с Image-скелетоном |
+| Container, Section, Background | `bh-container`, `bh-section`, `bh-background` | картинки — `url()` в SCSS, встраиваются в CSS сборкой |
+| Block | `bh-block` и части | 8 `adaptive()` → `bh.*`, `block/styles.test.tsx` сверяет медиазапросы с `adaptive()`; части — `@deprecated`-обёртки; **`BlockBodyScrollbarWrapper` остаётся styled** (перекрывает styled-правило Scrollbar) — до волны 2 |
+| Main, Form, FormText, FormButtons | `bh-main`, `bh-form`, `__text`, `__buttons` | были самими styled-компонентами, стали обычными: `${Main}` как селектор, `.attrs` и `as` у обёртки больше не работают (в client, admin, nextjs-client таких мест нет), `styled(Form)` работает |
+| Link | `bh-link`, `__left` / `__center` / `__right`, `__full-width` | `as` (роутерные ссылки) работает напрямую и через `forwardedAs` |
+| Breadcrumbs | `bh-breadcrumbs`, `__item`, `__link`, `__separator` | `BreadcrumbsItem` — styled-обёртка с `componentId: 'bh-breadcrumbs__item'` (nextjs-client: `styled(BreadcrumbsItem)`, `.attrs({ component })`) |
+| Stepper, ActionMessage | `bh-stepper`, `bh-action-message` | |
+| Logo, LogoNewYear, LogoHalloween | `bh-logo`, `bh-logo-new-year`, `bh-logo-halloween` | размеры — CSS-переменные через `style` (`scaleValue`); заливки SVG по-прежнему из `useTheme` (зависят от схемы, режима и `isBright`) — компоненты остаются клиентскими |
 
-Typography, Skeleton и Divider не загружают styled-components и рендерятся в React Server Components.
+Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей.
 
 ## Итог волны 0
 
@@ -76,7 +91,7 @@ Typography, Skeleton и Divider не загружают styled-components и р�
 
 ## Тема
 
-- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 10. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 19. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
 - **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, порталы изнутри получают цвета корня.
 - Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
 
@@ -165,7 +180,7 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 | Волна | Компоненты | Оценка |
 |---|---|---|
 | 0. Инфраструктура | конвейер, тема, масштаб, генерация, Divider, Skeleton, Typography, Badge, скрипты | сделано |
-| 1. Листья | Icon (почти каждый компонент), Loader, Container, Section, Block, Link, Chip, DateBadge, Progress, Avatar, Image, FieldLabel, FileSize/FileIcon, Breadcrumbs, Stepper, Background, Main, Form, ActionMessage, Logo* | ~2 нед. |
+| 1. Листья | Icon, Avatar, Image, Loader, Progress, DateBadge, Chip, Container, Section, Block, Main, Background, Form, Link, Breadcrumbs, Stepper, ActionMessage, Logo* (FieldLabel, FileSize, FileIcon своего styled-кода не имеют) | сделано: 4 агента параллельно в своих worktree, по ветке на группу |
 | 2. Интерактивные примитивы | Button (убрать `cachedStyles`), Tooltip, Scrollbar, Checkbox, Radio, Switch, Tab, MenuTabs, ScrollableTabs, Pagination, Accordion, Backdrop/Modal/Drawer, поля, SelectField | ~3–4 нед. |
 | 3. Составные блоки | Header, Banner, Footer, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider/Range*, Menu*, LangSwitcher, ImageFullScreen, DeveloperKey, UploadedFile, Description | ~3–4 нед. |
 | 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, превью тем, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | ~4–6 нед. |

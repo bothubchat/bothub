@@ -76,12 +76,18 @@ export async function compileScss(
 
 /**
  * The `css` options of Vite (Storybook, Vitest) that match `compileScss`:
- * the same class names, the scale and inlined images. Vite compiles Sass
- * itself and resolves `@/ui` through its alias.
+ * the same class names and the scale. Vite compiles Sass itself, resolves
+ * `@/ui` through its alias and handles the images of `url()` itself (a file
+ * or an inline data URI, the same picture), so they aren't inlined here: by
+ * the time PostCSS plugins run, a build has replaced them with placeholders.
  */
 export function createViteCssOptions(srcPath: string) {
+  // Only the package SCSS: Vite runs PostCSS plugins on every CSS file.
+  const include = (file: string) =>
+    file.endsWith('.scss') && !path.relative(srcPath, file).startsWith('..');
+
   return {
     modules: { generateScopedName: createScopedName(srcPath) },
-    postcss: { plugins: [bothubScale(), inlineAssets()] },
+    postcss: { plugins: [bothubScale({ include })] },
   };
 }

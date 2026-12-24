@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import type { PluginCreator } from 'postcss';
 import svgToMiniDataURI from 'mini-svg-data-uri';
+import { getSourceFile, type StaticCssPluginOptions } from './postcss-scale.ts';
 
 const mimeTypes: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -28,7 +29,7 @@ export function toDataUri(file: string): string {
     : `data:${mimeType};base64,${source.toString('base64')}`;
 }
 
-export interface InlineAssetsOptions {
+export interface InlineAssetsOptions extends StaticCssPluginOptions {
   /** Called with every file inlined, e.g. to watch it. */
   onFile?: (file: string) => void;
 }
@@ -46,20 +47,23 @@ export const inlineAssets: PluginCreator<InlineAssetsOptions> = (
 ) => ({
   postcssPlugin: 'bothub-inline-assets',
   OnceExit(root, { result }) {
+    const sourceFile = getSourceFile(root, result);
+    if (options.include && !options.include(sourceFile)) {
+      return;
+    }
+
     root.walkDecls((declaration) => {
       if (!declaration.value.includes('url(')) {
         return;
       }
 
-      const from = (
-        declaration.source?.input.file ??
-        result.opts.from ??
-        ''
-      ).split('?')[0];
+      const from = (declaration.source?.input.file ?? sourceFile).split('?')[0];
       declaration.value = declaration.value.replace(
         urlPattern,
         (match, _quote: string, url: string) => {
-          if (/^(data:|[a-z]+:|\/|#)/i.test(url)) {
+          // Only explicit relative paths: data URIs, URLs, absolute paths
+          // and bundler placeholders stay as they are.
+          if (!/^\.\.?\//.test(url)) {
             return match;
           }
 
