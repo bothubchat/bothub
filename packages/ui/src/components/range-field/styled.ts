@@ -1,162 +1,82 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import React from 'react';
 import Slider, { SliderProps } from 'rc-slider';
 import { Typography } from '@/ui/components/typography';
-import { RangeFieldValue } from './types';
 import { Skeleton } from '@/ui/components/skeleton';
-import { adaptive } from '@/ui/adaptive';
-import { themeVar } from '@/ui/theme';
+import { RangeFieldValue } from './types';
+import {
+  getRangeFieldClassName,
+  getRangeFieldRangeClassName,
+  getRangeFieldThumbClassName,
+  rangeFieldClasses as classes,
+} from './class-names';
+
+// RangeField renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own. The
+// component id of each one is its class, so `${RangeFieldRange}` in a
+// styled component still selects the slider of every RangeField. They are
+// called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the id.
 
 export interface RangeFieldStyledProps {
   $fullWidth: boolean;
   $disabled: boolean;
 }
 
-export const RangeFieldStyled = styled.div<RangeFieldStyledProps>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  z-index: 1;
-  ${({ $fullWidth }) =>
-    !$fullWidth &&
-    css`
-      max-width: 240px;
-    `}
-  ${({ $disabled }) =>
-    $disabled &&
-    css`
-      cursor: not-allowed;
-    `}
-  ${({ $disabled }) =>
-    !$disabled &&
-    css`
-      cursor: default;
-    `}
-`;
+/** @deprecated Use `RangeField`. */
+export const RangeFieldStyled = styled.div
+  .attrs<RangeFieldStyledProps>(({ $fullWidth, $disabled }) => ({
+    className: getRangeFieldClassName($fullWidth, $disabled),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
-export const RangeFieldLabel = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  cursor: inherit;
-  width: 100%;
-`;
+/** The label of a range field: for a `label` node of RangeField. */
+export const RangeFieldLabel = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes.label })
+  .withConfig({ componentId: classes.label })({});
 
-export const RangeFieldFormattedValue = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 400;
-  width: 100%;
-  color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  margin-bottom: 4px;
-`;
-
-export const RangeFieldRange: React.FC<
-  SliderProps<RangeFieldValue> & RangeFieldRangeTrackProps
-> = styled(Slider)`
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 16px;
-  position: relative;
-  &:before {
-    content: '';
-    z-index: -1;
-    position: absolute;
-    top: 0;
-    margin: auto;
-    border-radius: 4px;
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-    height: 8px;
-    width: 100%;
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
-  border-radius: 4px;
-  .custom-track {
-    display: flex;
-    border-radius: 4px 0 0 4px;
-    height: 8px;
-    background: ${({ theme, $disabled }) => {
-      if (!$disabled) {
-        return themeVar(theme, 'colors.accent.primary');
-      }
-      return themeVar(theme, 'colors.grayScale.gray1');
-    }}};
-    ${({ $disabled }) =>
-      $disabled &&
-      css`
-        cursor: not-allowed;
-      `}
-    ${({ $disabled }) =>
-      !$disabled &&
-      css`
-        cursor: pointer;
-      `}
-  }
-`;
-
-export const RangeFieldSkeleton = styled(Skeleton)`
-  width: 100%;
-  height: 16px;
-`;
+/** @deprecated Use `RangeField` with `formatValue`. */
+export const RangeFieldFormattedValue = styled.div
+  .attrs({ className: classes['formatted-value'] })
+  .withConfig({ componentId: classes['formatted-value'] })({});
 
 export interface RangeFieldRangeTrackProps {
   $disabled: boolean;
 }
+
+/**
+ * The rc-slider of a RangeField. It styles the track given the class
+ * `custom-track` (`classNames={{ track: 'custom-track' }}`).
+ *
+ * @deprecated Use `RangeField`.
+ */
+export const RangeFieldRange: React.FC<
+  SliderProps<RangeFieldValue> & RangeFieldRangeTrackProps
+> = styled(Slider)
+  .attrs<RangeFieldRangeTrackProps>(({ $disabled }) => ({
+    className: getRangeFieldRangeClassName($disabled),
+  }))
+  .withConfig({ componentId: classes.range })({});
+
+/** @deprecated Use `RangeField` with `skeleton`. */
+export const RangeFieldSkeleton = styled(Skeleton)
+  .attrs({ className: classes.skeleton })
+  .withConfig({ componentId: classes.skeleton })({});
 
 export interface RangeFieldRangeThumbProps {
   $disabled: boolean;
   $x?: number;
 }
 
-export const RangeFieldRangeThumb = styled.span<RangeFieldRangeThumbProps>`
-  display: inline-flex;
-  position: relative;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: ${({ theme }) => themeVar(theme, 'default.colors.base.white')};
-  outline: none;
-  ${({ $disabled }) =>
-    $disabled &&
-    css`
-      cursor: not-allowed;
-    `}
-  ${({ $disabled }) =>
-    !$disabled &&
-    css`
-      cursor: pointer;
-    `}
-  ${adaptive({
-    merge: true,
-    desktop: css`
-      width: 16px;
-      height: 16px;
-    `,
-    tablet: css`
-      width: 20px;
-      height: 20px;
-    `,
-  })}
-  box-shadow: ${({ theme }) => themeVar(theme, 'tokens.thumbShadow')};
-`;
+/** @deprecated Use `RangeField`. */
+export const RangeFieldRangeThumb = styled.span
+  .attrs<RangeFieldRangeThumbProps>(({ $disabled }) => ({
+    className: getRangeFieldThumbClassName($disabled),
+  }))
+  .withConfig({ componentId: classes.thumb })({});
 
-export const RangeFieldErrorText = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  display: inline-flex;
-  margin-top: 8px;
-  color: ${({ theme }) => themeVar(theme, 'colors.critic')};
-`;
+/** @deprecated Use `RangeField` with an `error`. */
+export const RangeFieldErrorText = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes['error-text'] })
+  .withConfig({ componentId: classes['error-text'] })({});
