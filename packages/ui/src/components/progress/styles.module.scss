@@ -1,0 +1,34 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ProgressStyled, ProgressLine and
+// ProgressLineFilled. The skeleton line is a Skeleton with the `line` class:
+// the Skeleton CSS comes first (index.tsx), these rules win over it.
+.root {
+  display: inline-flex;
+  width: 100%;
+}
+
+// Without `fullWidth`.
+.limited-width {
+  max-width: 294px;
+}
+
+.line {
+  display: inline-flex;
+  width: 100%;
+  height: 5px;
+  border-radius: 10px;
+}
+
+// The line without `skeleton`.
+.track {
+  background: bh.$colors-gray-scale-gray3;
+}
+
+.filled {
+  display: inline-flex;
+  width: 50%;
+  background: bh.$colors-accent-primary;
+  border-radius: 10px;
+  transition: width 0.3s ease-out;
+}
