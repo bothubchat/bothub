@@ -1,8 +1,35 @@
-import { useEffect, useState } from 'react';
-import * as S from './styled';
+import React, { useEffect, useState } from 'react';
 import { Slider } from '../slider';
-import { ScrollableTabsProps } from './types';
+import { Typography } from '../typography';
+import { ScrollableTabsProps, Variant } from './types';
+import classes from './styles.module.scss';
 
+// The classes of the background (`:before`) by the variant and selection.
+const backgroundClassNames: Record<Variant, [idle: string, selected: string]> =
+  {
+    primary: [classes['primary-idle'], classes['primary-selected']],
+    secondary: [classes['secondary-idle'], classes['secondary-selected']],
+  };
+
+// The classes of a tab, as ScrollableTabsTab rendered them.
+const getTabClassName = (
+  variant: Variant,
+  selected: boolean,
+  fullWidth: boolean,
+): string =>
+  [
+    classes.tab,
+    fullWidth && classes['tab-full-width'],
+    classes[variant],
+    backgroundClassNames[variant][selected ? 1 : 0],
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/**
+ * Tabs with icons in a row: in a Slider, or sharing the width with
+ * `fullWidth`. Styled with an SCSS module.
+ */
 export const ScrollableTabs = ({
   tabs,
   variant = 'primary',
@@ -30,13 +57,12 @@ export const ScrollableTabs = ({
     onClick?.(newValue);
   };
 
+  // The element the former styled tab rendered with `as`.
+  const Component: React.ElementType = component;
   const tabsNode = tabs.map(({ id, label, icon, href }) => (
-    <S.ScrollableTabsTab
+    <Component
       key={id}
-      as={component}
-      $variant={variant}
-      $selected={id === selected}
-      $fullWidth={fullWidth}
+      className={getTabClassName(variant, id === selected, !!fullWidth)}
       onClick={() => onTabChange(id)}
       href={component === 'a' ? href : undefined}
       {...(component === 'button'
@@ -45,16 +71,18 @@ export const ScrollableTabs = ({
       data-test={label}
     >
       {icon}
-      <S.ScrollableTabsTabLabel $variant={variant}>
+      <Typography
+        variant={variant === 'primary' ? 'body-l-regular' : 'button-sm'}
+      >
         {label}
-      </S.ScrollableTabsTabLabel>
-    </S.ScrollableTabsTab>
+      </Typography>
+    </Component>
   ));
 
   return (
     <>
       {fullWidth ? (
-        <S.ScrollableTabsFullWidth>{tabsNode}</S.ScrollableTabsFullWidth>
+        <div className={classes.list}>{tabsNode}</div>
       ) : (
         <Slider
           arrowsSize={variant === 'primary' ? 'md' : 'sm'}

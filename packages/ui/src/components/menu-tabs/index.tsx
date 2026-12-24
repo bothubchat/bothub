@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  MenuTabsStyled,
-  MenuTabsList,
-  MenuTabsWrapper,
-  MenuTabsContent,
-  MenuTabsItem,
-  MenuTabsText,
-  MenuTabsLine,
-} from './styled';
+  Scrollbar,
+  ScrollbarShadow,
+  ScrollbarShadowsProps,
+} from '@/ui/components/scrollbar';
+import { Typography } from '@/ui/components/typography';
+// The CSS of Typography first: the label class overrides its color at the
+// same specificity. Its module, not the component: a bundler keeps a bare
+// import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/typography/styles.module.scss';
+import classes from './styles.module.scss';
 
 type MenuTab = {
   label: string;
@@ -20,6 +23,21 @@ interface MenuTabsProps {
   onChangeValue?: (value: string) => void;
 }
 
+// One object for every MenuTabs, so that the Scrollbar context doesn't
+// change when it rerenders. The color is set by the CSS of the root.
+const scrollShadows: ScrollbarShadowsProps = {
+  color: 'var(--bothub-menu-tabs-shadow-color)',
+  left: <ScrollbarShadow side="left" />,
+  right: <ScrollbarShadow side="right" />,
+};
+
+const activeItemClassName = `${classes.item} ${classes['item-active']}`;
+const inactiveItemClassName = `${classes.item} ${classes['item-inactive']}`;
+
+/**
+ * Tabs in a row with a line under the selected one, scrolled horizontally
+ * when they don't fit. Styled with an SCSS module.
+ */
 export const MenuTabs: React.FC<MenuTabsProps> = ({
   tabs,
   defaultTab,
@@ -81,16 +99,26 @@ export const MenuTabs: React.FC<MenuTabsProps> = ({
   }, [selectedIndex, tabs.length]);
 
   return (
-    <MenuTabsStyled>
-      <MenuTabsList>
-        <MenuTabsWrapper>
-          <MenuTabsContent
+    <div className={classes.root}>
+      <div className={classes.list}>
+        <Scrollbar
+          variant="secondary"
+          isHorizontalScrollbar
+          scrollShadows={scrollShadows}
+          className={classes.scrollbar}
+        >
+          <div
             ref={refTabs}
             role="tablist"
+            className={classes.content}
           >
             {tabs.map(({ label, value }) => (
-              <MenuTabsItem
-                $active={value === selectedTab}
+              <div
+                className={
+                  value === selectedTab
+                    ? activeItemClassName
+                    : inactiveItemClassName
+                }
                 key={value}
                 role="tab"
                 tabIndex={0}
@@ -98,13 +126,21 @@ export const MenuTabs: React.FC<MenuTabsProps> = ({
                 onClick={() => handleClick(value)}
                 onKeyDown={(event) => handleKeyDown(event, value)}
               >
-                <MenuTabsText>{label}</MenuTabsText>
-              </MenuTabsItem>
+                <Typography
+                  variant="body-l-medium"
+                  className={classes.text}
+                >
+                  {label}
+                </Typography>
+              </div>
             ))}
-            <MenuTabsLine ref={refTabLine} />
-          </MenuTabsContent>
-        </MenuTabsWrapper>
-      </MenuTabsList>
-    </MenuTabsStyled>
+            <div
+              ref={refTabLine}
+              className={classes.line}
+            />
+          </div>
+        </Scrollbar>
+      </div>
+    </div>
   );
 };

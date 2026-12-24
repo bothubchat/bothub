@@ -31,6 +31,9 @@ export * from './text-area-field';
 export * from './range-field';
 export * from './message';
 export * from './scrollbar';
+// styled-components mixin, a separate module: Scrollbar itself doesn't load
+// it
+export { ScrollbarStyle } from './scrollbar/style';
 export * from './bookmark';
 export * from './sidebar';
 export * from './checkbox';

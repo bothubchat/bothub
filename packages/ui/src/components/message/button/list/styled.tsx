@@ -1,6 +1,9 @@
 import { css, styled } from 'styled-components';
 import { adaptive } from '@/ui/adaptive';
-import { Scrollbar, ScrollbarStyled } from '@/ui/components/scrollbar';
+import {
+  Scrollbar,
+  scrollbarWrapperClassName,
+} from '@/ui/components/scrollbar';
 
 export const MessageButtonsStyled = styled.div`
   display: flex;
@@ -8,7 +11,7 @@ export const MessageButtonsStyled = styled.div`
   margin-top: 8px;
   overflow: auto;
   max-width: 512px;
-  ${ScrollbarStyled} {
+  & .${scrollbarWrapperClassName} {
     width: 100%;
   }
   ${adaptive({

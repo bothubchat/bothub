@@ -1,13 +1,15 @@
 import React from 'react';
+import { Scrollbar } from '@/ui/components/scrollbar';
 import { Typography } from '@/ui/components/typography';
 import { BlockVariant } from './types';
 import {
+  blockClasses,
   getBlockBodyClassName,
   getBlockBodyContentClassName,
   getBlockClassName,
   getBlockHeadClassName,
 } from './class-names';
-import { BlockBodyScrollbarWrapper } from './styled';
+import { blockBodyScrollShadows } from './scroll-shadows';
 
 export interface BlockProps extends React.PropsWithChildren {
   className?: string;
@@ -20,8 +22,7 @@ export interface BlockProps extends React.PropsWithChildren {
 
 /**
  * A dashboard panel: an optional head with the title and a toolbar, and a
- * scrollable body. Styled with an SCSS module, but for the scrollbar
- * (styled.tsx).
+ * scrollable body. Styled with an SCSS module.
  */
 export const Block: React.FC<BlockProps> = ({
   className,
@@ -53,11 +54,15 @@ export const Block: React.FC<BlockProps> = ({
       )}
       <div className={getBlockBodyClassName(isHead)}>
         {background}
-        <BlockBodyScrollbarWrapper>
+        <Scrollbar
+          variant="secondary"
+          scrollShadows={blockBodyScrollShadows}
+          className={blockClasses['body-scrollbar']}
+        >
           <div className={getBlockBodyContentClassName(isHead, fullHeight)}>
             {children}
           </div>
-        </BlockBodyScrollbarWrapper>
+        </Scrollbar>
       </div>
     </div>
   );

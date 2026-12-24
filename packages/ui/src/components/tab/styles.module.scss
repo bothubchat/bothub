@@ -1,0 +1,61 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former TabStyled and TabText, split into classes. A tab
+// has the root class and `.active` or `.inactive`; only an inactive tab
+// reacts to the pointer.
+
+.root {
+  display: inline-flex;
+  outline: none;
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition:
+    border-color 0.3s ease-out,
+    background-color 0.3s ease-out,
+    transform 0.2s ease-out;
+  // `adaptive({ merge: true, desktop, tablet })` over the former
+  // `padding: 0px`.
+  padding: 10px 20px;
+
+  &:focus-visible {
+    outline: 2px solid bh.$colors-accent-primary;
+    outline-offset: 2px;
+  }
+
+  @include bh.tablet {
+    padding: 12px 20px;
+  }
+}
+
+.active {
+  border: 1px solid bh.$colors-accent-primary;
+  background: bh.$colors-accent-primary;
+  cursor: default;
+}
+
+.inactive {
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  background: rgba(0, 0, 0, 0);
+  cursor: pointer;
+
+  &:hover {
+    border-color: bh.$colors-gray-scale-gray3;
+    background-color: bh.$colors-gray-scale-gray3;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+// The text of a string child (Typography `body-m-semibold`): the Typography
+// CSS comes first, these classes win over its color.
+.text {
+  color: bh.$colors-base-white;
+}
+
+.text-active {
+  color: bh.$default-colors-base-white;
+}

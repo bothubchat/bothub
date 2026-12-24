@@ -1,3 +1,8 @@
+// The CSS of Scrollbar first: the body's scrollbar class overrides some of
+// its rules at the same specificity. Its module, not the component: a
+// bundler keeps a bare import only of a file with side effects, and the
+// package marks the compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/scrollbar/styles.module.scss';
 import classes from './styles.module.scss';
 import type { BlockVariant } from './types';
 

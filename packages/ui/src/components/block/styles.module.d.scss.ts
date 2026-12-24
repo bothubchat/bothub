@@ -11,6 +11,7 @@ declare const classes: {
   readonly 'toolbar-buttons': string;
   readonly body: string;
   readonly 'body-head': string;
+  readonly 'body-scrollbar': string;
   readonly content: string;
   readonly 'content-head': string;
   readonly 'content-full-height': string;
