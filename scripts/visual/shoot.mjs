@@ -10,6 +10,12 @@
 //   [--settle=250]           ms to wait after the fonts before a shot
 //   [--concurrency=4]
 //
+// Interactive states: an element with `data-vr-state="hover"` (any of hover,
+// focus, focus-visible, focus-within, active, visited; several separated by
+// spaces) is shot with these pseudo-classes forced, as in the DevTools
+// `:hov` panel. With `data-vr-target="<selector>"` the states are forced on the
+// matching descendants instead, for parts the props don't reach.
+//
 // Chromium: npx playwright-core install chromium
 import http from 'node:http';
 import fs from 'node:fs';
@@ -69,6 +75,50 @@ const context = await browser.newContext({ deviceScaleFactor: 1 });
 const errors = {};
 let done = 0;
 
+// Forces the pseudo-classes of `data-vr-state`; they hold while the returned
+// session is attached.
+async function forceStates(page) {
+  if (!(await page.locator('[data-vr-state]').count())) {
+    return null;
+  }
+  const client = await page.context().newCDPSession(page);
+  await client.send('DOM.enable');
+  await client.send('CSS.enable');
+  const { root } = await client.send('DOM.getDocument', { depth: 0 });
+  const { nodeIds } = await client.send('DOM.querySelectorAll', {
+    nodeId: root.nodeId,
+    selector: '[data-vr-state]',
+  });
+  for (const nodeId of nodeIds) {
+    const { attributes } = await client.send('DOM.getAttributes', { nodeId });
+    const attribute = (name) => {
+      for (let i = 0; i < attributes.length; i += 2) {
+        if (attributes[i] === name) {
+          return attributes[i + 1];
+        }
+      }
+      return undefined;
+    };
+    const states = attribute('data-vr-state').split(/\s+/).filter(Boolean);
+    const target = attribute('data-vr-target');
+    const targets = target
+      ? (
+          await client.send('DOM.querySelectorAll', {
+            nodeId,
+            selector: target,
+          })
+        ).nodeIds
+      : [nodeId];
+    for (const targetId of targets) {
+      await client.send('CSS.forcePseudoState', {
+        nodeId: targetId,
+        forcedPseudoClasses: states,
+      });
+    }
+  }
+  return client;
+}
+
 async function shoot({ story, mode, width, frame }) {
   const page = await context.newPage();
   await page.setViewportSize({ width, height: 800 });
@@ -89,6 +139,11 @@ async function shoot({ story, mode, width, frame }) {
     .catch(() => {});
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(Number(options.settle ?? 250));
+  const states = await forceStates(page);
+  if (states) {
+    // Transitions to the forced states.
+    await page.waitForTimeout(400);
+  }
   if (frame === 'anim500') {
     // CSS animations stopped at the same moment in both builds.
     await page.evaluate(() =>
@@ -99,12 +154,16 @@ async function shoot({ story, mode, width, frame }) {
     );
   }
 
-  const file = path.join(outDir, `${story.id}__${mode}__${width}__${frame}.png`);
+  const file = path.join(
+    outDir,
+    `${story.id}__${mode}__${width}__${frame}.png`,
+  );
   await page.screenshot({
     path: file,
     fullPage: true,
     animations: frame === 'anim500' ? 'allow' : 'disabled',
   });
+  await states?.detach();
   if (pageErrors.length) {
     errors[path.basename(file)] = pageErrors;
   }
