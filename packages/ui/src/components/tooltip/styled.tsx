@@ -1,10 +1,23 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import React from 'react';
 import { animated } from '@react-spring/web';
 import { Typography } from '@/ui/components/typography';
-import { TooltipAlign, TooltipPlacement, TooltipVariant } from './types';
 import { Image } from '@/ui/components/image';
-import { themeVar } from '@/ui/theme';
+import { TooltipAlign, TooltipPlacement, TooltipVariant } from './types';
+import {
+  getTooltipBlockClassName,
+  getTooltipBlockStyle,
+  getTooltipClassName,
+  tooltipClasses,
+} from './class-names';
+
+// Tooltip renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for apps that use them directly; they add
+// those classes and no rules of their own, but TooltipImage. The parts
+// Tooltip renders itself have the class as their component id, so
+// `${TooltipLabel}` and the like in a styled component still select those of
+// Tooltip too. They are called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the id.
 
 export interface TooltipStyledProps {
   $placement: TooltipPlacement;
@@ -13,154 +26,73 @@ export interface TooltipStyledProps {
   ref: React.RefObject<HTMLDivElement>;
 }
 
-export const TooltipStyled = styled(animated.div)<TooltipStyledProps>`
-  display: inline-flex;
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  width: auto;
-  pointer-events: none;
-  user-select: none;
-  ${({ $placement, $inverted }) => {
-    switch ($placement) {
-      case 'center-left':
-        return css`
-          ${$inverted
-            ? css`
-                flex-direction: row-reverse;
-              `
-            : css`
-                flex-direction: row;
-              `}
-        `;
-      case 'center-right':
-        return css`
-          ${$inverted
-            ? css`
-                flex-direction: row;
-              `
-            : css`
-                flex-direction: row-reverse;
-              `}
-        `;
-      default:
-        return css`
-          flex-direction: column;
-        `;
-    }
-  }}
-  z-index: ${({ theme }) => theme.zIndex.tooltip};
-  ${({ $placement, $align }) => {
-    if ($align !== 'auto') {
-      switch ($align) {
-        case 'left':
-          if ($placement !== 'center-right' && $placement !== 'center-left') {
-            return css`
-              align-items: flex-start;
-            `;
-          }
-          return css`
-            align-items: center;
-          `;
-        case 'center':
-          return css`
-            align-items: center;
-          `;
-        case 'right':
-          if ($placement !== 'center-right' && $placement !== 'center-left') {
-            return css`
-              align-items: flex-end;
-            `;
-          }
-          return css`
-            align-items: center;
-          `;
-      }
-    }
-
-    switch ($placement) {
-      case 'top-left':
-        return css`
-          align-items: flex-start;
-        `;
-      case 'top':
-        return css`
-          align-items: center;
-        `;
-      case 'top-right':
-        return css`
-          align-items: flex-end;
-        `;
-      case 'center-left':
-        return css`
-          align-items: center;
-        `;
-      case 'center-right':
-        return css`
-          align-items: center;
-        `;
-    }
-  }}
-`;
+/** @deprecated Use `Tooltip`. */
+export const TooltipStyled = styled(animated.div)
+  .attrs<TooltipStyledProps>(({ $placement, $align, $inverted = false }) => ({
+    className: getTooltipClassName($placement, $align, $inverted),
+  }))
+  .withConfig({ componentId: tooltipClasses.root })({});
 
 export interface TooltipBlockProps {
   $variant: TooltipVariant;
   $contentWidth?: number;
 }
 
-export const TooltipBlock = styled.span<TooltipBlockProps>`
-  display: inline-flex;
-  width: max-content;
-  max-width: ${({ $contentWidth }) => $contentWidth ?? 260}px;
-  padding: 8px;
-  background: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'primary':
-        return themeVar(theme, 'colors.grayScale.gray2');
-      case 'secondary':
-        return themeVar(theme, 'colors.grayScale.gray3');
-    }
-  }};
-  overflow: hidden;
-  border-radius: 6px;
-  box-sizing: border-box;
-`;
+/** @deprecated Use `Tooltip`. */
+export const TooltipBlock = styled.span
+  .attrs<TooltipBlockProps>(({ $variant, $contentWidth, style }) => {
+    const widthStyle = getTooltipBlockStyle($contentWidth);
 
-export const TooltipLabel = styled(Typography).attrs({
-  variant: 'body-s-medium',
-})`
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  width: 100%;
-`;
+    return {
+      className: getTooltipBlockClassName($variant, $contentWidth),
+      style: widthStyle ? { ...style, ...widthStyle } : style,
+    };
+  })
+  .withConfig({ componentId: tooltipClasses.block })({});
 
-export const TooltipMarkdown = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-`;
+/** The text of a tooltip label, a Typography `body-s-medium`. */
+export const TooltipLabel = styled(Typography)
+  .attrs({
+    variant: 'body-s-medium',
+    className: tooltipClasses.label,
+  })
+  .withConfig({ componentId: tooltipClasses.label })({});
 
-export const TooltipLabelBold = styled(Typography).attrs({
-  variant: 'body-s-semibold',
+/** @deprecated Use `Tooltip` with `markdown`. */
+export const TooltipMarkdown = styled.div
+  .attrs({ className: tooltipClasses.markdown })
+  .withConfig({ componentId: tooltipClasses.markdown })({});
+
+/** Bold text in a tooltip label, a Typography `body-s-semibold`. */
+export const TooltipLabelBold = styled(Typography)
+  .attrs({
+    variant: 'body-s-semibold',
+    className: tooltipClasses['label-bold'],
+  })
+  .withConfig({ componentId: tooltipClasses['label-bold'] })({});
+
+/** @deprecated Use `Tooltip` with `markdown`: it renders code so. */
+export const TooltipCode = styled(Typography)
+  .attrs({
+    component: 'code',
+    variant: 'body-s-medium',
+    className: tooltipClasses.code,
+  })
+  .withConfig({ componentId: tooltipClasses.code })({});
+
+/** @deprecated Lay out the label yourself. */
+export const TooltipColumn = styled.div.attrs({
+  className: tooltipClasses.column,
 })``;
 
-export const TooltipCode = styled(Typography).attrs({
-  component: 'code',
-  variant: 'body-s-medium',
-})`
-  display: inline-flex;
-  border-radius: 4px;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-`;
-
-export const TooltipColumn = styled.div`
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-`;
-
+/**
+ * An image in a tooltip label. Still a styled component with its own rule
+ * (TODO(scss)): its radius overrides the `border-radius: 0px` of the Image
+ * skeleton, a rule of the Image module with the same specificity. A
+ * styled-components rule always comes after the static CSS, so it wins as
+ * before; a class of the tooltip module would depend on the order bundlers
+ * put the CSS of two modules in, which Storybook's chunks already reverse.
+ */
 export const TooltipImage = styled(Image)`
   border-radius: 4px;
 `;

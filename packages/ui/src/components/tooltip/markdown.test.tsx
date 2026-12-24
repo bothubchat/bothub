@@ -94,13 +94,29 @@ describe('tooltip markdown', () => {
     fireEvent.mouseEnter(screen.getByRole('button'));
 
     // Plain text while the chunk loads, placed by its height (100 - 20 - 6).
-    expect(screen.getByText('**Bold** and `code`')).not.toBeNull();
+    expect(screen.getByText('**Bold** and `code`')).toHaveClass(
+      'bh-tooltip__label',
+    );
     expect(getTooltip()!.style.top).toBe('74px');
 
     await waitFor(() => {
       expect(screen.getByText('Bold').tagName).toBe('STRONG');
     });
     expect(screen.getByText('code').tagName).toBe('CODE');
+    // The classes the styled parts of the markdown had as component ids
+    expect(screen.getByText('Bold')).toHaveClass(
+      'bh-typography__body-s-semibold',
+      'bh-tooltip__label-bold',
+    );
+    expect(screen.getByText('code')).toHaveClass(
+      'bh-typography__body-s-medium',
+      'bh-tooltip__code',
+    );
+    expect(screen.getByText('Bold').closest('p')).toHaveClass(
+      'bh-typography__body-s-medium',
+      'bh-tooltip__label',
+    );
+    expect(getTooltip()!.querySelector('.bh-tooltip__markdown')).not.toBeNull();
     expect(screen.queryByText('**Bold** and `code`')).toBeNull();
     // Placed again by the height of the markdown (100 - 60 - 6).
     expect(getTooltip()!.style.top).toBe('34px');

@@ -13,9 +13,12 @@ import { createThemeCssVariables, themeVariableName } from './vars';
 export const staticStyleThemePaths: readonly string[] = [
   'colors.accent.primary',
   'colors.accent.primaryLight',
+  'colors.accent.strong',
+  'colors.accent.strongDown',
   'colors.base.black',
   'colors.base.white',
   'colors.critic',
+  'colors.gradient.elite20',
   'colors.grayScale.gray1',
   'colors.grayScale.gray2',
   'colors.grayScale.gray3',
@@ -23,13 +26,17 @@ export const staticStyleThemePaths: readonly string[] = [
   'colors.green',
   'default.colors.base.white',
   'default.colors.grayScale.gray1',
+  'tokens.accentContrast',
   'tokens.badgeBackground',
+  'tokens.buttonPrimaryBackground',
+  'tokens.buttonPrimaryText',
   'tokens.iconMuted',
   'tokens.interfaceText',
   'tokens.skeletonFrom',
   'tokens.skeletonTo',
   'tokens.surfaceRaised',
   'tokens.textSecondary',
+  'tokens.textStrong',
 ];
 
 /** The CSS variables of `staticStyleThemePaths`. */
