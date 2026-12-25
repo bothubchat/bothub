@@ -1,0 +1,21 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SidebarListChatsStyled, split into classes.
+.root {
+  display: flex;
+  width: 100%;
+  min-height: 100px;
+  flex-direction: column;
+  gap: 4px;
+
+  // The attribute of the sidebar box (../collapsed.ts).
+  [data-sidebar-collapsed] & {
+    gap: 8px;
+  }
+}
+
+// A chat is dragged over the list.
+.over {
+  background: bh.$tokens-accent-primary-light-alpha40;
+  border-radius: 8px;
+}

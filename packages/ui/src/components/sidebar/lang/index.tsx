@@ -1,29 +1,43 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  SidebarLangDropdownContent,
-  SidebarLangDropdownStyled,
-  SidebarLangDropdownToggler,
-  SidebarLangDropdownTogglerArrow,
-  SidebarLangDropdownTogglerIcon,
-  SidebarLangDropdownTogglerText,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { SidebarLangDropdownProvider } from './context';
 import { IconProvider } from '@/ui/components/icon';
-import { useTheme } from '@/ui/theme';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import { LanguageIcon } from '@/ui/icons/language';
+import { sidebarIconColors } from '../icon-colors';
+import {
+  getSidebarLangDropdownTogglerClassName,
+  sidebarLangDropdownClasses,
+} from './class-names';
 
 export interface SidebarLangDropdownProps
-  extends React.ComponentProps<typeof SidebarLangDropdownStyled> {
+  extends React.ComponentPropsWithRef<'div'> {
   lang: string;
+  /** The element to render, like the styled component the root was. */
+  as?: React.ElementType;
 }
 
+// Not reaching the DOM, as when the root was a styled component.
+type SidebarLangDropdownElementProps = Omit<
+  SidebarLangDropdownProps,
+  'lang' | 'children' | 'className' | 'as'
+> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/**
+ * The language of the interface in the head of the sidebar, with the list of
+ * the others. Styled with an SCSS module.
+ */
 export const SidebarLangDropdown: React.FC<SidebarLangDropdownProps> = ({
   lang,
   children,
+  className,
+  as: Component = 'div',
   ...props
 }) => {
-  const theme = useTheme();
-
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -65,37 +79,55 @@ export const SidebarLangDropdown: React.FC<SidebarLangDropdownProps> = ({
     config: { duration: 150 },
   });
 
+  const elementProps: SidebarLangDropdownElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+
   return (
     <SidebarLangDropdownProvider setIsOpen={setIsOpen}>
-      <SidebarLangDropdownStyled
-        {...props}
+      <Component
+        {...elementProps}
+        className={
+          className
+            ? `${sidebarLangDropdownClasses.root} ${className}`
+            : sidebarLangDropdownClasses.root
+        }
         ref={dropdownRef}
       >
-        <IconProvider fill={theme.colors.base.white}>
-          <SidebarLangDropdownToggler
-            $open={isOpen}
+        <IconProvider fill={sidebarIconColors.white}>
+          {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+          <button
+            className={getSidebarLangDropdownTogglerClassName(isOpen)}
             onClick={handleToggle}
           >
-            <SidebarLangDropdownTogglerIcon />
-            <SidebarLangDropdownTogglerText>
+            <LanguageIcon
+              size={18}
+              className={sidebarLangDropdownClasses['toggler-icon']}
+            />
+            <Typography className={sidebarLangDropdownClasses['toggler-text']}>
               {lang}
-            </SidebarLangDropdownTogglerText>
-            <SidebarLangDropdownTogglerArrow
+            </Typography>
+            <ArrowDownIcon
+              size={16}
+              className={sidebarLangDropdownClasses['toggler-arrow']}
               style={{
                 transform: isOpen ? 'rotateZ(-180deg)' : 'rotateZ(0)',
               }}
             />
-          </SidebarLangDropdownToggler>
+          </button>
         </IconProvider>
         {dropdownTransition(
           (style, item) =>
             item && (
-              <SidebarLangDropdownContent style={style}>
+              <animated.div
+                className={sidebarLangDropdownClasses.content}
+                style={style}
+              >
                 {children}
-              </SidebarLangDropdownContent>
+              </animated.div>
             ),
         )}
-      </SidebarLangDropdownStyled>
+      </Component>
     </SidebarLangDropdownProvider>
   );
 };

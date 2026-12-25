@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { MenuIcon } from '@/ui/icons/menu';
-import { SidebarMenuStyled, SidebarMenuList } from './styled';
+import { getSidebarMenuListClassName, sidebarMenuClasses } from './class-names';
 import { useSidebar } from '../context';
 import { SidebarMenuProvider } from './context';
 import { useOnClickOutside } from '@/ui/utils';
 
+/**
+ * The menu of the pages in the head of the sidebar: a popup of the open
+ * sidebar, a column of icons in the collapsed one. Styled with an SCSS
+ * module.
+ */
 export const SidebarMenu = ({ children }: { children: React.ReactNode }) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const { isOpen: sidebarOpen } = useSidebar();
@@ -50,7 +55,10 @@ export const SidebarMenu = ({ children }: { children: React.ReactNode }) => {
   });
 
   return (
-    <SidebarMenuStyled ref={sidebarRef}>
+    <div
+      className={sidebarMenuClasses.root}
+      ref={sidebarRef}
+    >
       <Button
         size="small"
         onClick={handleToggle}
@@ -62,18 +70,18 @@ export const SidebarMenu = ({ children }: { children: React.ReactNode }) => {
         {menuTransition(
           (style, item) =>
             item && (
-              <SidebarMenuList
+              <animated.ul
+                className={getSidebarMenuListClassName(sidebarOpen)}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
-                $isOpen={sidebarOpen}
                 style={style}
               >
                 {children}
-              </SidebarMenuList>
+              </animated.ul>
             ),
         )}
       </SidebarMenuProvider>
-    </SidebarMenuStyled>
+    </div>
   );
 };
 

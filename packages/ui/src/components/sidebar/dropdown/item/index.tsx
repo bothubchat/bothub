@@ -1,29 +1,55 @@
 import { IconProvider } from '@/ui/components/icon';
-import { SidebarDropdownItemStyled, SidebarDropdownItemText } from '../styled';
-import { useTheme } from '@/ui/theme';
+import { Typography } from '@/ui/components/typography';
+import { sidebarIconColors } from '../../icon-colors';
+import { sidebarDropdownClasses } from '../class-names';
 
 type SidebarDropdownItemProps = {
   icon?: React.ReactNode;
 } & React.HTMLAttributes<HTMLButtonElement>;
 
-export const SidebarDropdownItem: React.FC<SidebarDropdownItemProps> = ({
-  icon,
-  ...props
-}) => {
-  const theme = useTheme();
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>): void => {
-    e.preventDefault();
-    e.stopPropagation();
+// What a styled() wrapper passes on besides the props of an item: with
+// `forwardedAs` it picks the element as `as`, like it did when the item was a
+// styled component. `forwardedAs` and `theme` never reached the DOM.
+type SidebarDropdownItemElementProps =
+  React.HTMLAttributes<HTMLButtonElement> & {
+    forwardedAs?: unknown;
+    theme?: unknown;
   };
 
+const handleClick = (e: React.MouseEvent<HTMLButtonElement>): void => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+/** An action of SidebarListActions. Styled with an SCSS module. */
+export const SidebarDropdownItem: React.FC<SidebarDropdownItemProps> = ({
+  icon,
+  className,
+  children,
+  as: Component = 'button',
+  ...props
+}: SidebarDropdownItemProps & { as?: React.ElementType }) => {
+  const elementProps: SidebarDropdownItemElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+
   return (
-    <SidebarDropdownItemStyled
+    <Component
       onClick={handleClick}
-      {...props}
+      {...elementProps}
+      className={
+        className
+          ? `${sidebarDropdownClasses.item} ${className}`
+          : sidebarDropdownClasses.item
+      }
     >
-      <IconProvider fill={theme.colors.grayScale.gray1}>{icon}</IconProvider>
-      <SidebarDropdownItemText>{props.children}</SidebarDropdownItemText>
-    </SidebarDropdownItemStyled>
+      <IconProvider fill={sidebarIconColors.gray1}>{icon}</IconProvider>
+      <Typography
+        variant="body-m-regular"
+        component="span"
+      >
+        {children}
+      </Typography>
+    </Component>
   );
 };

@@ -1,22 +1,12 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useSidebarEdit } from '../context';
 import { isInCollapsedSidebar } from '../collapsed';
-import {
-  SidebarChatStyled,
-  SidebarChatName,
-  SidebarChatIconStyled,
-  SidebarChatDraggbleButton,
-  SidebarChatDragHandle,
-  SidebarChatBox,
-  SidebarChatPromtLine,
-  SidebarChatLoadingText,
-  SidebarChatOpenOnly,
-  SidebarChatCollapsedOnly,
-} from './styled';
 import { Tooltip, TooltipConsumer } from '@/ui/components/tooltip';
+import { Typography } from '@/ui/components/typography';
 import { IconProvider } from '@/ui/components/icon';
-import { CheckCircleIcon, DragDotIcon } from '@/ui/icons';
+import { CheckCircleIcon, DragDotIcon, SidebarChatIcon } from '@/ui/icons';
 import { SidebarChatSkeleton } from './skeleton';
+import { activeRowClassName, sidebarChatClasses } from './class-names';
 
 export interface SidebarChatDefaultProps
   extends React.HTMLAttributes<HTMLDivElement | HTMLButtonElement> {
@@ -42,13 +32,23 @@ type ProgressStyle = React.CSSProperties & {
   '--sidebar-chat-progress': string;
 };
 
+// What a styled() wrapper passes on besides the props of a row: with
+// `forwardedAs` it picks the element as `as`, like it did when the row was a
+// styled component. `forwardedAs` and `theme` never reached the DOM.
+type SidebarChatElementProps = React.HTMLAttributes<HTMLElement> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+const defaultIcon = <SidebarChatIcon />;
+
 const isTruncated = (element: Element) =>
   element.scrollWidth > element.clientWidth;
 
 /**
  * A chat in the sidebar. It doesn't read whether the sidebar is collapsed:
  * the collapsed look comes from CSS, so collapsing neither remounts nor
- * re-renders the rows.
+ * re-renders the rows. Styled with an SCSS module.
  */
 export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
   id,
@@ -64,8 +64,10 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
   progressAriaLabel,
   onMouseEnter,
   onMouseLeave,
+  className,
+  as: Component = 'div',
   ...props
-}) => {
+}: SidebarChatDefaultProps & { as?: React.ElementType }) => {
   const { isEdit } = useSidebarEdit();
   const { attributes, listeners, setNodeRef } = useDraggable({
     disabled: !isEdit || skeleton,
@@ -79,7 +81,11 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
     return <SidebarChatSkeleton />;
   }
 
-  const chatIcon = icon || <SidebarChatIconStyled />;
+  const elementProps: SidebarChatElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const rowClassName = active ? activeRowClassName : sidebarChatClasses.root;
+  const chatIcon = icon || defaultIcon;
   const hasProgress =
     !!promtQueue &&
     typeof progress?.max === 'number' &&
@@ -98,55 +104,70 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
     >
       <TooltipConsumer>
         {(rowTooltip) => (
-          <SidebarChatBox
-            {...props}
-            $active={active}
+          <Component
+            {...elementProps}
+            className={
+              className ? `${rowClassName} ${className}` : rowClassName
+            }
             aria-current={active ? 'page' : undefined}
-            onMouseEnter={(event) => {
+            onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
               onMouseEnter?.(event);
               // The icon of a collapsed row needs the name next to it
               if (isInCollapsedSidebar(event.currentTarget)) {
                 rowTooltip.handleTooltipMouseEnter(event);
               }
             }}
-            onMouseLeave={(event) => {
+            onMouseLeave={(event: React.MouseEvent<HTMLDivElement>) => {
               onMouseLeave?.(event);
               rowTooltip.handleTooltipMouseLeave(event);
             }}
           >
-            <SidebarChatStyled ref={setNodeRef}>
+            <div
+              className={sidebarChatClasses.row}
+              ref={setNodeRef}
+            >
               {isEdit ? (
-                <SidebarChatDragHandle
+                <div
+                  className={sidebarChatClasses['drag-handle']}
                   {...attributes}
                   {...listeners}
                   aria-label={dragAriaLabel}
                 >
                   <IconProvider size={18}>
-                    <SidebarChatDraggbleButton>
+                    <span className={sidebarChatClasses['drag-icon']}>
                       <DragDotIcon />
-                    </SidebarChatDraggbleButton>
-                    <SidebarChatCollapsedOnly>
+                    </span>
+                    <div className={sidebarChatClasses['collapsed-only']}>
                       {chatIcon}
-                    </SidebarChatCollapsedOnly>
+                    </div>
                   </IconProvider>
-                  <SidebarChatName>{name}</SidebarChatName>
-                </SidebarChatDragHandle>
+                  <Typography
+                    className={sidebarChatClasses.name}
+                    variant="body-m-medium"
+                    component="p"
+                  >
+                    {name}
+                  </Typography>
+                </div>
               ) : (
                 <>
                   <IconProvider size={18}>
                     {promtQueue ? (
                       <>
-                        <SidebarChatOpenOnly>
+                        <div className={sidebarChatClasses['open-only']}>
                           {progressMax > 0 && !isProgressDone && (
-                            <SidebarChatLoadingText>
+                            <Typography
+                              variant="body-s-medium"
+                              component="p"
+                            >
                               {percent}%
-                            </SidebarChatLoadingText>
+                            </Typography>
                           )}
                           {isProgressDone && <CheckCircleIcon />}
-                        </SidebarChatOpenOnly>
-                        <SidebarChatCollapsedOnly>
+                        </div>
+                        <div className={sidebarChatClasses['collapsed-only']}>
                           {chatIcon}
-                        </SidebarChatCollapsedOnly>
+                        </div>
                       </>
                     ) : (
                       chatIcon
@@ -159,7 +180,10 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
                   >
                     <TooltipConsumer>
                       {(nameTooltip) => (
-                        <SidebarChatName
+                        <Typography
+                          className={sidebarChatClasses.name}
+                          variant="body-m-medium"
+                          component="p"
                           onPointerEnter={(event) => {
                             // Only a cut off name needs a tooltip
                             if (
@@ -172,17 +196,24 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
                           onPointerLeave={nameTooltip.handleTooltipMouseLeave}
                         >
                           {name}
-                        </SidebarChatName>
+                        </Typography>
                       )}
                     </TooltipConsumer>
                   </Tooltip>
-                  <SidebarChatOpenOnly>{actions}</SidebarChatOpenOnly>
+                  <div className={sidebarChatClasses['open-only']}>
+                    {actions}
+                  </div>
                 </>
               )}
-              {isEdit && <SidebarChatOpenOnly>{checkbox}</SidebarChatOpenOnly>}
-            </SidebarChatStyled>
+              {isEdit && (
+                <div className={sidebarChatClasses['open-only']}>
+                  {checkbox}
+                </div>
+              )}
+            </div>
             {hasProgress && (
-              <SidebarChatPromtLine
+              <div
+                className={sidebarChatClasses.progress}
                 style={
                   {
                     '--sidebar-chat-progress': `${percent}%`,
@@ -191,7 +222,7 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
                 aria-label={progressAriaLabel}
               />
             )}
-          </SidebarChatBox>
+          </Component>
         )}
       </TooltipConsumer>
     </Tooltip>

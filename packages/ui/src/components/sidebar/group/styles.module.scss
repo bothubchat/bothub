@@ -1,0 +1,138 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of SidebarGroup, of its skeleton and
+// of SidebarGroupsList, split into classes.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 8px;
+  user-select: none;
+}
+
+// A chat is dragged over the group.
+.over {
+  background: bh.$tokens-accent-primary-light-alpha40;
+  border-radius: 8px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px;
+  height: fit-content;
+  position: relative;
+  transition: all 0.15s ease-in-out;
+  border-radius: 8px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    border-radius: 8px;
+    top: 0;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    transition: all 0.15s ease-in-out;
+  }
+
+  &:hover {
+    background: bh.$tokens-accent-primary-light-alpha50;
+  }
+}
+
+.head-active::before {
+  border-left: 3px solid bh.$colors-accent-primary;
+}
+
+// A react-spring element: its opacity and scale are animated inline.
+.list {
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 8px;
+}
+
+.list-skeleton {
+  gap: 4px;
+}
+
+// A Typography `body-l-medium`.
+.name {
+  display: block;
+  width: 100%;
+  z-index: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// An Icon: its CSS comes first (class-names.ts). It turns at once: the
+// transition of the styled part was invalid, browsers dropped it.
+.arrow {
+  transform: rotate(0deg);
+}
+
+.arrow-open {
+  transform: rotate(180deg);
+}
+
+// The folder of a group in the collapsed sidebar.
+.button {
+  display: flex;
+  background: none;
+  outline: none;
+  flex-grow: 1;
+  padding: 0;
+  max-height: 42px;
+  aspect-ratio: 1/1;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+// The head of a skeleton group, a Typography `body-l-medium`.
+.skeleton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  height: fit-content;
+}
+
+// Skeleton elements: its CSS comes first (class-names.ts).
+.skeleton-name {
+  height: 23px;
+}
+
+.skeleton-icon {
+  aspect-ratio: 1/1;
+  width: 23px;
+  height: 23px;
+}
+
+// SidebarGroupsList: with `$isSidebarOpen` its padding comes from the prop,
+// without it follows the attribute of the sidebar box (../collapsed.ts).
+.groups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groups-list-open {
+  padding-right: 8px;
+}
+
+.groups-list-auto {
+  padding-right: 8px;
+
+  [data-sidebar-collapsed] & {
+    padding-right: 0;
+  }
+}

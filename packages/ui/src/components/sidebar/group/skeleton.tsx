@@ -1,12 +1,7 @@
 import { PropsWithChildren } from 'react';
-import {
-  SidebarGroupStyled,
-  SidebarGroupList,
-  SidebarGroupSkeletonStyled,
-  SidebarGroupIconSkeleton,
-  SidebarGroupSkeletonContainer,
-  SidebarGroupButton,
-} from './styled';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import { sidebarGroupClasses, skeletonListClassName } from './class-names';
 import { useSidebar } from '../context';
 
 export const SidebarGroupSkeleton: React.FC<PropsWithChildren> = ({
@@ -16,24 +11,25 @@ export const SidebarGroupSkeleton: React.FC<PropsWithChildren> = ({
 
   if (!sidebarOpen) {
     return (
-      <SidebarGroupStyled>
-        <SidebarGroupButton>
-          <SidebarGroupIconSkeleton />
-        </SidebarGroupButton>
-      </SidebarGroupStyled>
+      <div className={sidebarGroupClasses.root}>
+        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        <button className={sidebarGroupClasses.button}>
+          <Skeleton className={sidebarGroupClasses['skeleton-icon']} />
+        </button>
+      </div>
     );
   }
   return (
-    <SidebarGroupStyled>
-      <SidebarGroupSkeletonContainer>
-        <SidebarGroupIconSkeleton />
-        <SidebarGroupSkeletonStyled />
-      </SidebarGroupSkeletonContainer>
-      {!!children && (
-        <SidebarGroupList $isSidebarOpen={sidebarOpen}>
-          {children}
-        </SidebarGroupList>
-      )}
-    </SidebarGroupStyled>
+    <div className={sidebarGroupClasses.root}>
+      <Typography
+        className={sidebarGroupClasses.skeleton}
+        component="div"
+        variant="body-l-medium"
+      >
+        <Skeleton className={sidebarGroupClasses['skeleton-icon']} />
+        <Skeleton className={sidebarGroupClasses['skeleton-name']} />
+      </Typography>
+      {!!children && <div className={skeletonListClassName}>{children}</div>}
+    </div>
   );
 };

@@ -1,178 +1,114 @@
 import { styled } from 'styled-components';
-import { Scrollbar, ScrollbarShadow } from '@/ui/components/scrollbar';
+import { Scrollbar } from '@/ui/components/scrollbar';
 import { Divider } from '@/ui/components/divider';
-import { getSidebarWidth } from './resize-animation';
+import {
+  getSidebarBodyScrollbarClassName,
+  getSidebarClassName,
+  getSidebarDividerClassName,
+  getSidebarHeadClassName,
+  getSidebarToolbarClassName,
+  getSidebarTopClassName,
+  getSidebarWrapperClassName,
+  sidebarClasses,
+} from './class-names';
+import { sidebarScrollShadows } from './scroll-shadows';
 
-/**
- * The sidebar box. On desktop its width changes at once; the moving edge is
- * animated with transforms (see `animateSidebarResize`), so the page is laid
- * out once per toggle instead of on every frame.
- */
-export const SidebarStyled = styled.div<{
-  $isOpen: boolean;
-  $isHide: boolean;
-  $isOpenOnTablet: boolean;
-}>`
-  display: flex;
-  max-height: 100vh;
-  flex-direction: column;
-  height: 100%;
-  width: ${({ $isOpen, $isHide }) => getSidebarWidth($isOpen, $isHide)}px;
-  border-radius: 18px;
-  overflow: hidden;
-  @media (max-width: ${({ theme }) => theme.dashboard.tablet.maxWidth}) {
-    width: 460px;
-    transform: translateX(
-      ${({ $isOpenOnTablet }) => ($isOpenOnTablet ? '0' : 'calc(-100% - 16px)')}
-    );
-    transition: transform 0.3s ease-in-out;
-  }
-  @media (max-width: ${({ theme }) => theme.dashboard.mobile.maxWidth}) {
-    width: 100%;
-    border-radius: 0;
-  }
-`;
+// Sidebar renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept because the package exports them (no app
+// uses them): they add those classes and no rules of their own, and their
+// component id is the class of the part, so `${SidebarPanel}` in a styled
+// component selects the panel of every Sidebar. Called without a template
+// literal, so that babel-plugin-styled-components doesn't replace the ids.
 
-/** The visible panel inside the sidebar box */
-export const SidebarPanel = styled.div`
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  padding: 20px 0;
-  background: ${({ theme }) => theme.colors.grayScale.gray4};
-  border-radius: inherit;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarStyled = styled.div
+  .attrs<{
+    $isOpen: boolean;
+    $isHide: boolean;
+    $isOpenOnTablet: boolean;
+  }>(({ $isOpen, $isHide, $isOpenOnTablet }) => ({
+    className: getSidebarClassName($isOpen, $isHide, $isOpenOnTablet),
+  }))
+  .withConfig({ componentId: sidebarClasses.root })({});
 
-export const SidebarTop = styled.div<{
-  $isOpen: boolean;
-}>`
-  ${({ $isOpen }) => $isOpen && 'margin: 0 16px;'}
-  height: fit-content;
-  padding-bottom: 16px;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarPanel = styled.div
+  .attrs({ className: sidebarClasses.panel })
+  .withConfig({ componentId: sidebarClasses.panel })({});
 
-export const SidebarContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  padding-bottom: 20px;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarTop = styled.div
+  .attrs<{ $isOpen: boolean }>(({ $isOpen }) => ({
+    className: getSidebarTopClassName($isOpen),
+  }))
+  .withConfig({ componentId: sidebarClasses.top })({});
 
-export const SidebarBottom = styled.div`
-  display: flex;
-  padding: 0 16px;
-  height: fit-content;
-  &:empty {
-    display: none;
-  }
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarContent = styled.div
+  .attrs({ className: sidebarClasses.content })
+  .withConfig({ componentId: sidebarClasses.content })({});
 
-export const SidebarWrapper = styled.div<{
-  $isScrollable: boolean;
-  $isOpen: boolean;
-}>`
-  display: flex;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  margin: 0 16px;
-  padding-right: ${({ $isScrollable, $isOpen }) =>
-    $isScrollable && $isOpen ? 20 : 26}px;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarBottom = styled.div
+  .attrs({ className: sidebarClasses.bottom })
+  .withConfig({ componentId: sidebarClasses.bottom })({});
 
-export const SidebarBodyScrollbarWrapper = styled(Scrollbar).attrs(
-  ({ theme }) => ({
+/** @deprecated Use `Sidebar`. */
+export const SidebarWrapper = styled.div
+  .attrs<{ $isScrollable: boolean; $isOpen: boolean }>(
+    ({ $isScrollable, $isOpen }) => ({
+      className: getSidebarWrapperClassName($isScrollable, $isOpen),
+    }),
+  )
+  .withConfig({ componentId: sidebarClasses.wrapper })({});
+
+/** @deprecated Use `Sidebar`. */
+export const SidebarBodyScrollbarWrapper = styled(Scrollbar)
+  .attrs<{ $isOpen: boolean }>(({ $isOpen }) => ({
     variant: 'secondary',
     size: 6,
-    scrollShadows: {
-      size: 90,
-      color: theme.colors.grayScale.gray4,
-      top: <ScrollbarShadow side="top" />,
-      bottom: <ScrollbarShadow side="bottom" />,
-    },
-  }),
-)<{ $isOpen: boolean }>`
-  position: relative;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  ${({ $isOpen }) =>
-    !$isOpen &&
-    `
-    scrollbar-width: none;
-    padding-right: 6px;
-  `}
-`;
+    scrollShadows: sidebarScrollShadows,
+    className: getSidebarBodyScrollbarClassName($isOpen),
+  }))
+  .withConfig({ componentId: sidebarClasses['body-scrollbar'] })({});
 
-export const SidebarToolbar = styled.div<{
-  $isOpen: boolean;
-}>`
-  display: flex;
-  height: fit-content;
-  ${({ $isOpen }) => !$isOpen && 'margin-top: 20px;'}
-  flex-direction: ${({ $isOpen }) => ($isOpen ? 'row' : 'column-reverse')};
-  gap: 20px;
-  justify-content: space-between;
-  align-items: center;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarToolbar = styled.div
+  .attrs<{ $isOpen: boolean }>(({ $isOpen }) => ({
+    className: getSidebarToolbarClassName($isOpen),
+  }))
+  .withConfig({ componentId: sidebarClasses.toolbar })({});
 
-export const SidebarButtons = styled.div`
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarButtons = styled.div
+  .attrs({ className: sidebarClasses.buttons })
+  .withConfig({ componentId: sidebarClasses.buttons })({});
 
-export const SidebarHead = styled.div<{
-  $isOpen: boolean;
-}>`
-  position: relative;
-  display: grid;
-  ${({ $isOpen }) => $isOpen && 'grid-template-columns: 1fr auto auto;'}
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-  @media (max-width: ${({ theme }) => theme.dashboard.tablet.maxWidth}) {
-    display: none;
-  }
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarHead = styled.div
+  .attrs<{ $isOpen: boolean }>(({ $isOpen }) => ({
+    className: getSidebarHeadClassName($isOpen),
+  }))
+  .withConfig({ componentId: sidebarClasses.head })({});
 
-export const SidebarDivider = styled(Divider)<{
-  $isOpen: boolean;
-}>`
-  margin: 0 auto;
-  margin-top: 16px;
-  width: ${({ $isOpen }) => ($isOpen ? `width: 100%` : `calc(100% - 32px)`)};
-  background: ${({ theme }) => theme.colors.grayScale.gray2};
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarDivider = styled(Divider)
+  .attrs<{ $isOpen: boolean }>(({ $isOpen }) => ({
+    className: getSidebarDividerClassName($isOpen),
+  }))
+  .withConfig({ componentId: sidebarClasses.divider })({});
 
-export const SidebarBoxContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 0 16px;
-  margin-bottom: 16px;
-  &:empty {
-    display: none;
-  }
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarBoxContainer = styled.div
+  .attrs({ className: sidebarClasses['box-container'] })
+  .withConfig({ componentId: sidebarClasses['box-container'] })({});
 
-export const SidebarSearchBox = styled.div`
-  display: flex;
-  margin-top: 16px;
-  &:empty {
-    display: none;
-  }
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarSearchBox = styled.div
+  .attrs({ className: sidebarClasses['search-box'] })
+  .withConfig({ componentId: sidebarClasses['search-box'] })({});
 
-export const SidebarToggleBox = styled.div`
-  @media (max-width: ${({ theme }) => theme.dashboard.tablet.maxWidth}) {
-    display: none;
-  }
-`;
+/** @deprecated Use `Sidebar`. */
+export const SidebarToggleBox = styled.div
+  .attrs({ className: sidebarClasses['toggle-box'] })
+  .withConfig({ componentId: sidebarClasses['toggle-box'] })({});

@@ -1,0 +1,204 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of a chat row and of its skeleton,
+// split into classes. `.root` is the row (SidebarChatBox): one element for
+// both sidebar states, a row with the name when the sidebar is open and a
+// square icon button when it is collapsed. The collapsed look comes from the
+// attribute of the sidebar box (../collapsed.ts), so collapsing doesn't
+// touch the rows.
+
+.root {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  border-radius: 8px;
+  flex-direction: column;
+  padding: 8px;
+  min-height: 38px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    border-radius: 8px;
+    top: 0;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    transition: all 0.15s ease-in-out;
+  }
+
+  &:hover {
+    background: bh.$tokens-accent-primary-light-alpha50;
+
+    &::before {
+      border-left: 3px solid bh.$colors-accent-primary;
+    }
+  }
+}
+
+.active {
+  background: bh.$tokens-accent-primary-light-alpha50;
+}
+
+.root {
+  [data-sidebar-collapsed] & {
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    max-height: 42px;
+    min-height: 0;
+    aspect-ratio: 1/1;
+    padding: 0;
+    border: 1px solid bh.$colors-gray-scale-gray3;
+
+    &:hover {
+      background: none;
+
+      &::before {
+        border-left: none;
+      }
+    }
+  }
+}
+
+.active {
+  [data-sidebar-collapsed] &:hover {
+    background: bh.$tokens-accent-primary-light-alpha50;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Rendered in both states, shown only in the open sidebar.
+.open-only {
+  display: contents;
+
+  [data-sidebar-collapsed] & {
+    display: none;
+  }
+}
+
+// Rendered in both states, shown only in the collapsed sidebar.
+.collapsed-only {
+  display: none;
+
+  [data-sidebar-collapsed] & {
+    display: contents;
+  }
+}
+
+.progress {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  margin-top: 8px;
+  background: bh.$colors-gray-scale-gray3;
+
+  &::before {
+    content: '';
+    position: absolute;
+    border-radius: 8px;
+    top: 0;
+    left: 0px;
+    // Set inline: a variable instead of a class per percent.
+    width: var(--sidebar-chat-progress, 0%);
+    height: 100%;
+    transition: all 0.15s ease-in-out;
+    background: bh.$colors-premium-gradient;
+  }
+
+  [data-sidebar-collapsed] & {
+    display: none;
+  }
+}
+
+// A Typography `body-m-medium`.
+.name {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 1;
+  text-overflow: ellipsis;
+
+  // Out of sight but still names the row for screen readers.
+  [data-sidebar-collapsed] & {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+// The name of a skeleton row holds its skeletons.
+.name-skeleton {
+  display: flex;
+  align-items: center;
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+
+  [data-sidebar-collapsed] & {
+    flex: none;
+    cursor: inherit;
+  }
+}
+
+// The dots of the drag handle.
+.drag-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: grab;
+
+  [data-sidebar-collapsed] & {
+    display: none;
+  }
+}
+
+// The skeletons are Skeleton elements: its CSS comes first (class-names.ts).
+.skeleton-icon {
+  aspect-ratio: 1/1;
+  display: flex;
+  width: 20px;
+  height: 20px;
+
+  @include bh.mobile {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.skeleton-name {
+  margin-left: 8px;
+}
+
+// The skeleton of a row in the collapsed sidebar.
+.skeleton-button {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  flex-grow: 1;
+  max-height: 42px;
+  user-select: all;
+  background: none;
+  outline: none;
+  padding: 0;
+  aspect-ratio: 1/1;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+}

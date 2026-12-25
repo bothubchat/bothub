@@ -1,0 +1,36 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SidebarUserInfoAvatarStyled, an Avatar (its CSS
+// comes first, index.tsx): a ring in the color of the tariff around it.
+.root {
+  position: relative;
+
+  // The mask leaves only the border of the pseudo-element.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0) border-box;
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+  }
+}
+
+.free::before {
+  border: 2px solid bh.$colors-gray-scale-gray2;
+}
+
+.basic::before {
+  border: 2px solid bh.$colors-accent-primary;
+}
+
+.premium::before {
+  border: 2px solid transparent;
+  background: bh.$colors-premium-gradient border-box;
+}

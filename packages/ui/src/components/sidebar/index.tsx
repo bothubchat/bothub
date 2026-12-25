@@ -8,23 +8,19 @@ import React, {
 import { useTheme } from '@/ui/theme';
 import { useIsomorphicLayoutEffect } from '@/ui/utils/useIsomorphicLayoutEffect';
 import {
-  SidebarBodyScrollbarWrapper,
-  SidebarBottom,
-  SidebarButtons,
-  SidebarContent,
-  SidebarHead,
-  SidebarStyled,
-  SidebarToolbar,
-  SidebarTop,
-  SidebarWrapper,
-  SidebarDivider,
-  SidebarBoxContainer,
-  SidebarSearchBox,
-  SidebarToggleBox,
-  SidebarPanel,
-} from './styled';
+  getSidebarBodyScrollbarClassName,
+  getSidebarClassName,
+  getSidebarDividerClassName,
+  getSidebarHeadClassName,
+  getSidebarToolbarClassName,
+  getSidebarTopClassName,
+  getSidebarWrapperClassName,
+  sidebarClasses,
+} from './class-names';
+import { sidebarScrollShadows } from './scroll-shadows';
 import { SidebarProvider } from './context';
-import { ScrollbarRef } from '../scrollbar';
+import { Divider } from '../divider';
+import { Scrollbar, ScrollbarRef } from '../scrollbar';
 import { animateSidebarResize, getSidebarWidth } from './resize-animation';
 
 export type SidebarOpenEventHandler = (open: boolean) => unknown;
@@ -52,6 +48,11 @@ export interface SidebarProps extends React.PropsWithChildren {
   'aria-label'?: string;
 }
 
+/**
+ * The sidebar of the dashboard: a column on desktop that opens and
+ * collapses, a drawer on a tablet, the whole screen on a phone. Styled with
+ * an SCSS module.
+ */
 export const Sidebar: React.FC<SidebarProps> = ({
   open,
   defaultOpen = true,
@@ -148,6 +149,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
   }, [ref.current?.element]);
 
+  const rootClassName = getSidebarClassName(isOpen, isHide, isOpenOnTablet);
+
   return (
     <SidebarProvider
       isOpen={isOpen}
@@ -156,12 +159,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       setIsEdit={setIsEdit}
       setIsOpen={setIsOpen}
     >
-      <SidebarStyled
+      <div
         style={style}
-        $isOpenOnTablet={isOpenOnTablet}
-        $isHide={isHide}
-        $isOpen={isOpen}
-        className={className}
+        className={className ? `${rootClassName} ${className}` : rootClassName}
         id={id}
         aria-label={ariaLabel}
         aria-hidden={isHide || undefined}
@@ -169,50 +169,60 @@ export const Sidebar: React.FC<SidebarProps> = ({
         data-sidebar-collapsed={isOpen ? undefined : ''}
         ref={rootRef}
       >
-        <SidebarPanel ref={panelRef}>
-          <SidebarTop $isOpen={isOpen}>
-            <SidebarHead $isOpen={isOpen}>
+        <div
+          className={sidebarClasses.panel}
+          ref={panelRef}
+        >
+          <div className={getSidebarTopClassName(isOpen)}>
+            <div className={getSidebarHeadClassName(isOpen)}>
               {isOpen && logo}
               {isOpen && lang}
               {!isOpen && toggle}
               {menu}
-            </SidebarHead>
-            {!isOpen && <SidebarDivider $isOpen={isOpen} />}
-            <SidebarToolbar $isOpen={isOpen}>
-              <SidebarButtons>
+            </div>
+            {!isOpen && (
+              <Divider className={getSidebarDividerClassName(isOpen)} />
+            )}
+            <div className={getSidebarToolbarClassName(isOpen)}>
+              <div className={sidebarClasses.buttons}>
                 {buttons}
                 {buttonsModal}
-              </SidebarButtons>
-              {isOpen && <SidebarToggleBox>{toggle}</SidebarToggleBox>}
-            </SidebarToolbar>
-            {isOpen && <SidebarSearchBox>{search}</SidebarSearchBox>}
-            <SidebarDivider $isOpen={isOpen} />
-          </SidebarTop>
-          <SidebarContent>
-            <SidebarWrapper
-              $isScrollable={isScrolling}
-              $isOpen={isOpen}
-            >
-              <SidebarBodyScrollbarWrapper
+              </div>
+              {isOpen && (
+                <div className={sidebarClasses['toggle-box']}>{toggle}</div>
+              )}
+            </div>
+            {isOpen && (
+              <div className={sidebarClasses['search-box']}>{search}</div>
+            )}
+            <Divider className={getSidebarDividerClassName(isOpen)} />
+          </div>
+          <div className={sidebarClasses.content}>
+            <div className={getSidebarWrapperClassName(isScrolling, isOpen)}>
+              <Scrollbar
                 ref={ref}
-                $isOpen={isOpen}
+                className={getSidebarBodyScrollbarClassName(isOpen)}
+                variant="secondary"
+                size={6}
+                scrollShadows={sidebarScrollShadows}
               >
                 {children}
-              </SidebarBodyScrollbarWrapper>
-            </SidebarWrapper>
-          </SidebarContent>
+              </Scrollbar>
+            </div>
+          </div>
           {isOpen && (
-            <SidebarBoxContainer>
+            <div className={sidebarClasses['box-container']}>
               {!isEdit && banner}
               {isEdit && deleteButton}
-            </SidebarBoxContainer>
+            </div>
           )}
-          <SidebarBottom>{user}</SidebarBottom>
-        </SidebarPanel>
-      </SidebarStyled>
+          <div className={sidebarClasses.bottom}>{user}</div>
+        </div>
+      </div>
     </SidebarProvider>
   );
 };
+
 export * from './user-info';
 export * from './styled';
 export * from './context';

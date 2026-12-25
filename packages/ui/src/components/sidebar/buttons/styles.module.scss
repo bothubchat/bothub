@@ -1,0 +1,72 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SidebarButtonsStyled (`.root`) and of the buttons
+// of the sidebar, Button elements: its CSS comes first (class-names.ts).
+
+.root {
+  display: flex;
+  flex-direction: row;
+  transition: all 0.3s;
+  width: 100%;
+  gap: 12px;
+}
+
+.collapsed {
+  flex-direction: column;
+
+  @include bh.dashboard-tablet {
+    flex-direction: row;
+  }
+}
+
+// Every button has a class of its own, the selector of its styled part. The
+// ones without rules look like a Button; the others give their icons another
+// color, by `variant`.
+
+.delete-button {
+  /* SidebarDeleteButton */
+}
+
+.create-chat-button {
+  /* SidebarCreateChatButton */
+}
+
+.add-group-button {
+  /* SidebarAddGroupButton */
+}
+
+.add-group-button-secondary {
+  background: bh.$tokens-surface-secondary;
+
+  svg path {
+    stroke: bh.$colors-accent-primary;
+  }
+}
+
+.edit-button {
+  /* SidebarEditButton */
+}
+
+.edit-button-secondary svg path {
+  stroke: bh.$colors-gray-scale-gray1;
+}
+
+.edit-button-primary svg path {
+  stroke: bh.$default-colors-base-white;
+}
+
+.search-button {
+  /* SidebarSearchButton */
+}
+
+.search-button-secondary svg path {
+  fill: bh.$colors-gray-scale-gray1;
+}
+
+.search-button-primary svg path {
+  fill: bh.$default-colors-base-white;
+}
+
+.sort-button {
+  /* SidebarSortButton */
+}
