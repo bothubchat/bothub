@@ -3,16 +3,16 @@ import {
   SelectFieldDataItem,
   SelectFieldSize,
 } from '@/ui/components/select-field';
-import {
-  SelectFieldCollapseIconSide,
-  SelectFieldCollapseOptionArrow,
-  SelectFieldCollapseOptionBody,
-  SelectFieldCollapseOptionHead,
-  SelectFieldCollapseOptionHeadSide,
-  SelectFieldCollapseOptionStyled,
-  SelectFieldCollapseOptionText,
-} from './styled';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import {
+  getSelectFieldCollapseClassName,
+  getSelectFieldCollapseHeadClassName,
+  getSelectFieldCollapseHeadSideClassName,
+  getSelectFieldCollapseIconSideClassName,
+  selectFieldCollapseClasses as classes,
+} from './class-names';
 import { useTheme } from '@/ui/theme';
 import { SelectFieldOptionClickEventHandler } from '../types';
 
@@ -70,19 +70,18 @@ export const SelectFieldCollapseOption = ({
   const label = typeof item === 'string' ? item : (item.label ?? item.value);
 
   return (
-    <SelectFieldCollapseOptionStyled
+    <div
       {...props}
-      $size={size}
+      className={getSelectFieldCollapseClassName(size)}
       data-test={label}
     >
-      <SelectFieldCollapseOptionHead
-        $disabled={isDisabled}
-        $size={size}
+      <div
+        className={getSelectFieldCollapseHeadClassName(size, isDisabled)}
         {...(!isDisabled && {
           onClick: onCollapseClick,
         })}
       >
-        <SelectFieldCollapseOptionHeadSide $size={size}>
+        <div className={getSelectFieldCollapseHeadSideClassName(size)}>
           {typeof item === 'object' && item.icon && (
             <IconProvider
               size={size === 'large' ? 24 : 16}
@@ -92,30 +91,32 @@ export const SelectFieldCollapseOption = ({
             </IconProvider>
           )}
           {typeof label === 'string' && label && label.length && (
-            <SelectFieldCollapseOptionText
-              $size={size}
-              $bold={typeof item === 'object' && item.bold}
+            <Typography
+              variant={size === 'large' ? 'body-m-semibold' : 'input-sm'}
+              className={
+                typeof item === 'object' && item.bold
+                  ? classes['text-bold']
+                  : undefined
+              }
             >
               {label}
-            </SelectFieldCollapseOptionText>
+            </Typography>
           )}
           {typeof label !== 'string' && label && label}
-        </SelectFieldCollapseOptionHeadSide>
-        <SelectFieldCollapseIconSide $size={size}>
+        </div>
+        <div className={getSelectFieldCollapseIconSideClassName(size)}>
           {icon || (
-            <SelectFieldCollapseOptionArrow
+            <ArrowDownIcon
+              size={16}
+              className={classes.arrow}
               style={{
                 transform: isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)',
               }}
             />
           )}
-        </SelectFieldCollapseIconSide>
-      </SelectFieldCollapseOptionHead>
-      {isOpen && (
-        <SelectFieldCollapseOptionBody>
-          {children}
-        </SelectFieldCollapseOptionBody>
-      )}
-    </SelectFieldCollapseOptionStyled>
+        </div>
+      </div>
+      {isOpen && <div>{children}</div>}
+    </div>
   );
 };

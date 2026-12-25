@@ -1,0 +1,70 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of LangSwitcher, split into classes.
+// The SelectField, Typography, Button and Icon CSS comes first
+// (class-names.ts): the selects, texts, button and arrow are those
+// components with a class of this module.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  position: relative;
+}
+
+// An animated element of react-spring: its opacity and scale are inline.
+.list {
+  position: absolute;
+  margin-top: 40px;
+  right: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  row-gap: 16px;
+  column-gap: 8px;
+  transform-origin: top center;
+  flex-direction: column;
+  width: fit-content;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray4;
+}
+
+// A Typography `body-m-semibold`.
+.item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+// A Typography `body-s-medium`.
+.label {
+  width: max-content;
+}
+
+// A SelectField: the background of its trigger (its first child).
+.input {
+  min-width: 160px;
+
+  & > *:first-child {
+    background: bh.$colors-gray-scale-gray7;
+  }
+}
+
+// A `text` Button.
+.button {
+  white-space: nowrap;
+}
+
+// The arrow icon of the button.
+.icon {
+  pointer-events: none;
+  transition: transform 0.2s ease-in-out;
+  transform: rotateZ(0);
+}
+
+.icon-open {
+  transform: rotateZ(-180deg);
+}
