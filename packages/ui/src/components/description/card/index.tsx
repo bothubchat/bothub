@@ -1,36 +1,44 @@
 import React, { useCallback } from 'react';
-import {
-  DescriptionCardBackground,
-  DescriptionCardBackgroundWrapper,
-  DescriptionCardBorderWrapper,
-  DescriptionCardContent,
-  DescriptionCardStyled,
-  DescriptionCardText,
-  DescriptionCardTitle,
-  DescriptionCardTertiaryTitle,
-  DescriptionCardTertiaryText,
-} from './styled';
-import { TDescriptionCard, DescriptionCardVariant } from './types';
+import { Typography } from '@/ui/components/typography';
 import { LinksIcon } from '@/ui/icons/links';
-import { useTheme } from '@/ui/theme';
+import { TDescriptionCard, DescriptionCardVariant } from './types';
+import {
+  descriptionCardClasses as classes,
+  getDescriptionCardBackgroundClassName,
+  getDescriptionCardBackgroundWrapperClassName,
+  getDescriptionCardBorderWrapperClassName,
+  getDescriptionCardClassName,
+  getDescriptionCardContentClassName,
+} from './class-names';
 
 export interface DescriptionCardProps
-  extends Omit<
-    React.ComponentProps<typeof DescriptionCardStyled>,
-    'title' | '$variant'
-  > {
+  extends Omit<React.ComponentPropsWithRef<'div'>, 'title'> {
   icon?: React.ReactNode;
   title?: React.ReactNode | string;
   text?: React.ReactNode | string;
   variant?: DescriptionCardVariant;
   descriptionCardType?: TDescriptionCard;
   children?: React.ReactNode;
+  /** @deprecated Has no effect: use `descriptionCardType`. */
+  $descriptionCardType?: TDescriptionCard;
 }
+
+// What a styled() wrapper may pass on besides the card props: with
+// `forwardedAs` it picks the element as `as`, like it did when the card was a
+// styled component. `theme` and `forwardedAs` never reached the DOM.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
 
 const HOVER_X = '--description-card-hover-x';
 const HOVER_Y = '--description-card-hover-y';
-const HOVER_POSITION = `var(${HOVER_X}, 0px) var(${HOVER_Y}, 0px)`;
 
+/**
+ * A card with a title, a text and children, lit around the pointer (but the
+ * `tertiary` variant). Styled with an SCSS module.
+ */
 export const DescriptionCard: React.FC<DescriptionCardProps> = ({
   icon = <LinksIcon />,
   title,
@@ -38,10 +46,9 @@ export const DescriptionCard: React.FC<DescriptionCardProps> = ({
   text,
   children,
   variant = 'main',
+  className,
   ...props
 }) => {
-  const theme = useTheme();
-
   // The pointer position goes to CSS variables instead of state, so moving
   // the mouse does not rerender the card.
   const { onMouseMove, onMouseLeave } = props;
@@ -67,73 +74,90 @@ export const DescriptionCard: React.FC<DescriptionCardProps> = ({
     [onMouseLeave],
   );
 
+  const {
+    as: Component = 'div',
+    ...elementProps
+  }: typeof props & StyledComponentProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  delete elementProps.$descriptionCardType;
+  const classNames = getDescriptionCardClassName(variant, descriptionCardType);
+  const isTertiary = variant === 'tertiary';
+
   return (
-    <DescriptionCardStyled
-      {...props}
-      $variant={variant}
-      $descriptionCardType={descriptionCardType}
+    <Component
+      {...elementProps}
+      className={className ? `${classNames} ${className}` : classNames}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      <DescriptionCardBorderWrapper
-        $variant={variant}
-        style={
-          variant !== 'tertiary'
-            ? {
-                background: `radial-gradient(100% 100% at ${HOVER_POSITION}, ${theme.colors.accent.primary}, rgba(0, 0, 0, 0.0))`,
-              }
-            : {}
-        }
+      <div
+        className={getDescriptionCardBorderWrapperClassName(
+          variant,
+          !isTertiary,
+        )}
       >
-        <DescriptionCardBackgroundWrapper
-          $variant={variant}
-          style={
-            variant !== 'tertiary'
-              ? {
-                  background: `radial-gradient(80% 70% at ${HOVER_POSITION}, rgba(28, 100, 242, 0.38) 9.34%, rgba(0, 0, 0, 0.00) 100%), #121825`,
-                }
-              : {}
-          }
+        <div
+          className={getDescriptionCardBackgroundWrapperClassName(!isTertiary)}
         >
-          {variant === 'tertiary' && (
-            <DescriptionCardBackground $variant={variant} />
+          {isTertiary && (
+            <div className={getDescriptionCardBackgroundClassName(variant)} />
           )}
 
-          <DescriptionCardContent $variant={variant}>
-            {variant === 'tertiary' && icon}
-            {variant !== 'tertiary' &&
+          <div className={getDescriptionCardContentClassName(variant)}>
+            {isTertiary && icon}
+            {!isTertiary &&
               (typeof title === 'string' ? (
-                <DescriptionCardTitle>{title}</DescriptionCardTitle>
-              ) : (
-                title
-              ))}
-            {variant === 'tertiary' &&
-              (typeof title === 'string' ? (
-                <DescriptionCardTertiaryTitle>
+                <Typography
+                  variant="body-xl-semibold"
+                  component="h3"
+                  className={classes.title}
+                >
                   {title}
-                </DescriptionCardTertiaryTitle>
+                </Typography>
               ) : (
                 title
               ))}
-            {variant !== 'tertiary' &&
+            {isTertiary &&
+              (typeof title === 'string' ? (
+                <Typography
+                  variant="body-m-semibold"
+                  className={classes['tertiary-title']}
+                >
+                  {title}
+                </Typography>
+              ) : (
+                title
+              ))}
+            {!isTertiary &&
               (typeof text === 'string' ? (
-                <DescriptionCardText>{text}</DescriptionCardText>
+                <Typography
+                  variant="body-m-regular"
+                  component="p"
+                  className={classes.text}
+                >
+                  {text}
+                </Typography>
               ) : (
                 text
               ))}
-            {variant === 'tertiary' &&
+            {isTertiary &&
               (typeof text === 'string' ? (
-                <DescriptionCardTertiaryText>
+                <Typography
+                  variant="body-m-regular"
+                  component="p"
+                  className={classes['tertiary-text']}
+                >
                   {text}
-                </DescriptionCardTertiaryText>
+                </Typography>
               ) : (
                 text
               ))}
             {children}
-          </DescriptionCardContent>
-        </DescriptionCardBackgroundWrapper>
-      </DescriptionCardBorderWrapper>
-    </DescriptionCardStyled>
+          </div>
+        </div>
+      </div>
+    </Component>
   );
 };
 

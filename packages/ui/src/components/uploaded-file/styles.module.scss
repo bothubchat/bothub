@@ -1,0 +1,152 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former UploadedFile* styled parts, split into classes:
+// the root has a `variant` class (`primary` / `secondary`) and
+// `full-width`; the status chip text, the progress bar and the progress
+// value have classes for their status.
+.root {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  transition: height 0.2s;
+}
+
+.primary {
+  padding: 12px 16px;
+  gap: 10px;
+  background-color: bh.$tokens-gray4-alpha75;
+  border: bh.$tokens-uploaded-file-border;
+}
+
+.secondary {
+  width: 430px;
+  padding: 14px 16px;
+  gap: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background-color: bh.$colors-base-black;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.icon {
+  display: flex;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background-color: bh.$colors-base-black;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+}
+
+// The Typography parts: the Typography CSS comes first (class-names.ts),
+// their colors win over its own.
+.size {
+  color: bh.$tokens-text-tertiary;
+  text-transform: uppercase;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border-radius: 10px;
+  padding: 2px 8px;
+  background-color: bh.$colors-gray-scale-gray4;
+}
+
+// A Typography `body-s-medium`; without a `done` or `error` status it keeps
+// the Typography color. The base class has no rules: the selector of
+// `${UploadedFileStatusChipText}`.
+.status-chip-text {
+  /* UploadedFileStatusChipText */
+}
+
+.status-chip-text-done {
+  color: bh.$colors-accent-primary;
+}
+
+.status-chip-text-error {
+  color: bh.$colors-critic;
+}
+
+// A Button: its rules have no `:disabled` opacity of their own.
+.delete-button:disabled {
+  opacity: 0.4;
+}
+
+.close-icon path {
+  fill: bh.$colors-gray-scale-gray1;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// A Progress with `fullWidth`: its line and the filled part. More specific
+// than the Progress rules, as the former styled(Progress) was.
+.progress-bar {
+  & > div {
+    height: 6px;
+    border-radius: 4px;
+    background-color: bh.$colors-gray-scale-gray2;
+
+    & > div {
+      border-radius: 4px;
+      background: bh.$colors-gradient-elite;
+    }
+  }
+}
+
+.progress-bar-primary > div > div {
+  background: bh.$colors-gradient-light;
+}
+
+.progress-bar-paused > div > div {
+  background: bh.$colors-gray-scale-gray1;
+}
+
+.progress-bar-error > div > div {
+  background: bh.$colors-critic;
+}
+
+// The spinner of a `loading` secondary file in the light mode (a class from
+// `theme.mode`: in the dark mode its path keeps its gradient, which no
+// token can express).
+.loader-icon-light path {
+  fill: bh.$colors-base-white;
+}
+
+.progress-value {
+  flex: 0 0 fit-content;
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.progress-value-max {
+  color: bh.$colors-accent-primary-light;
+}
+
+.progress-value-error {
+  color: bh.$colors-critic;
+}

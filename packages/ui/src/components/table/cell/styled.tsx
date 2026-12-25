@@ -1,43 +1,31 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
-import { TableCellSize } from './types';
 import { Skeleton } from '@/ui/components/skeleton';
-import { themeVar } from '@/ui/theme';
+import { TableCellSize } from './types';
+import { getTableCellClassName, tableCellClasses } from './class-names';
+
+// TableCell renders a plain `td` with the classes of `styles.module.scss`.
+// The styled parts below are kept for code that uses them directly: they
+// add those classes and no rules of their own, and their component id is
+// their class, so `${TableCellStyled}` in a styled component selects the
+// cells of TableCell too. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the ids.
 
 export interface TableCellStyledProps {
   $size: TableCellSize;
 }
 
-export const TableCellStyled = styled.td<TableCellStyledProps>`
-  background: ${({ theme }) => themeVar(theme, 'colors.base.black')};
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  text-align: center;
-  box-sizing: border-box;
-  ${({ $size }) => {
-    switch ($size) {
-      case 'sm':
-        return css`
-          padding: 14px 20px;
-        `;
-      case 'md':
-        return css`
-          padding: 23px;
-          width: 215px;
-          min-width: 120px;
-        `;
-    }
-  }}
-`;
+/** @deprecated Use `TableCell`. */
+export const TableCellStyled = styled.td
+  .attrs<TableCellStyledProps>(({ $size }) => ({
+    className: getTableCellClassName($size),
+  }))
+  .withConfig({ componentId: tableCellClasses.root })({});
 
-export const TableCellText = styled(Typography).attrs({
-  variant: 'body-s-medium',
-})`
-  display: inline-flex;
-  align-items: center;
-  white-space: pre-wrap;
-  text-align: center;
-  gap: 8px;
-  vertical-align: bottom;
-`;
+/** The text of a cell, for children that aren't a plain string. */
+export const TableCellText = styled(Typography)
+  .attrs({ variant: 'body-s-medium', className: tableCellClasses.text })
+  .withConfig({ componentId: tableCellClasses.text })({});
 
+/** The skeleton of a cell's text (the client app renders it). */
 export const TableCellSkeleton = styled(Skeleton).attrs({ width: 90 })``;

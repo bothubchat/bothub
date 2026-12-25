@@ -1,0 +1,91 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former DeveloperKeyWrapper (`.root`), DeveloperKeyContent
+// (`.content`), DeveloperKeyStyled (`.key`), DeveloperKeyValue (`.value`)
+// and DeveloperKeyDeleteButton (`.delete-button`), split into classes: a
+// skeleton key and its delete button get the `-skeleton` modifier, the other
+// ones the `-interactive` one with their :hover / :focus / :active rules.
+.root {
+  display: flex;
+  width: 100%;
+  max-width: 1000px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: bh.$colors-gray-scale-gray3;
+  padding: 18px 16px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.key-skeleton {
+  cursor: progress;
+}
+
+.key-interactive {
+  cursor: pointer;
+
+  &:hover {
+    border-color: bh.$colors-accent-primary;
+  }
+
+  &:focus {
+    border-color: bh.$colors-accent-primary;
+    cursor: default;
+  }
+}
+
+// A Typography `body-m-medium`: the Typography CSS comes first (index.tsx),
+// the color wins over its own.
+.value {
+  text-overflow: ellipsis;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: bh.$default-colors-gray-scale-gray1;
+  user-select: none;
+}
+
+.delete-button {
+  all: unset;
+  margin: 0;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.05s ease-in-out;
+}
+
+.delete-button-interactive {
+  &:hover {
+    cursor: pointer;
+    filter: brightness(1.2);
+  }
+
+  &:active {
+    opacity: 0.6;
+    transform: translateY(1px);
+  }
+}
+
+.delete-button-skeleton {
+  &:hover {
+    cursor: progress;
+  }
+}

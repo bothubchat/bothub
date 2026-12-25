@@ -1,0 +1,57 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former DeveloperKeysStyled (`.root`), DeveloperKeysHeader
+// (`.header`), DeveloperKeysIcon (`.icon`), DeveloperKeyList (`.items`, its
+// margin and gap were ranges of the dashboard `adaptive()`) and
+// DeveloperKeysButtons (`.buttons`).
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+// A 50px GearIcon: the Icon module sets none of these properties.
+.icon {
+  padding: 10px;
+  border-radius: 8px;
+  border: bh.$colors-gray-scale-gray1 1px solid;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+
+  @include bh.dashboard-desktop {
+    margin: 20px 0px;
+    gap: 20px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    margin: 18px 0px;
+    gap: 18px;
+  }
+
+  @include bh.dashboard-mobile {
+    margin: 14px 0px;
+    gap: 14px;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+}

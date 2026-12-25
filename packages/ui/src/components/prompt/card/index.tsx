@@ -1,15 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
-import {
-  PromptCardContent,
-  PromptCardCopyIcon,
-  PromptCardStyled,
-  PromptCardText,
-} from './styled';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
 import { useTheme } from '@/ui/theme';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { CopyIcon } from '@/ui/icons/copy';
+import classes from './styles.module.scss';
 
 export type PromptCardCopyEventHandler = (prompt: string) => unknown;
 
@@ -20,6 +16,9 @@ export interface PromptCardProps {
   onCopy?: PromptCardCopyEventHandler;
 }
 
+/**
+ * A prompt that is copied on click. Styled with an SCSS module.
+ */
 export const PromptCard: React.FC<PromptCardProps> = ({
   className,
   tabIndex = 0,
@@ -48,25 +47,27 @@ export const PromptCard: React.FC<PromptCardProps> = ({
     markCopied();
   }, [onCopy, children, isCopied, markCopied]);
 
+  const Icon = isCopied ? CheckSmallIcon : CopyIcon;
+
   return (
-    <PromptCardStyled
-      className={className}
+    <div
+      className={className ? `${classes.root} ${className}` : classes.root}
       tabIndex={tabIndex}
       onFocus={handleFocus}
       onBlur={handleBlur}
       onClick={handleClick}
     >
-      <PromptCardContent>
+      <div className={classes.content}>
         <IconProvider
           size={24}
           fill={
             isFocus ? theme.colors.accent.primaryLight : theme.colors.base.white
           }
         >
-          <PromptCardCopyIcon as={isCopied ? CheckSmallIcon : CopyIcon} />
+          <Icon />
         </IconProvider>
-        <PromptCardText>{children}</PromptCardText>
-      </PromptCardContent>
-    </PromptCardStyled>
+        <Typography variant="body-m-regular">{children}</Typography>
+      </div>
+    </div>
   );
 };
