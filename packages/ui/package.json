@@ -42,6 +42,7 @@
   "sideEffects": [
     "**/*.css",
     "**/*.css.js",
+    "**/*.scss.js",
     "**/styles/css-modules.js"
   ],
   "peerDependencies": {

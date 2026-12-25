@@ -12,10 +12,12 @@ const moduleImportPattern = /^import '@\/ui\/([^']+\.module\.scss)';$/gm;
 /**
  * SCSS of the package: one `styles.css` in dist with the CSS of every module,
  * in the order of `src/styles/css-modules.ts` (a module that overrides the
- * rules of another comes after it, css-order.ts). That file becomes the
- * import of `styles.css`, and the package's `index.js` imports it first, so
- * an app gets all the CSS with the package, in one order. Every `*.scss`
- * module becomes a module that exports its class names only.
+ * rules of another comes after it, css-order.ts). Every `*.scss` module
+ * becomes a module that imports that file and exports its class names, and
+ * `css-modules.ts` becomes its import too (first in the package's
+ * `index.js`): whatever an app uses brings all the CSS, in one order. Not
+ * only `index.js`: webpack skips a barrel without side effects when only its
+ * re-exports are used, and its imports with it.
  *
  * One file, not a CSS file per module: bundlers don't keep the order of CSS
  * imported by different modules once they split the code into chunks, and a
@@ -59,9 +61,13 @@ export function scss(srcPath: string): Plugin {
       cssByModule.set(id, css);
 
       return {
-        code: `export default ${JSON.stringify(classes)};\n`,
+        code: [
+          `import ${JSON.stringify(cssImportPrefix + cssFileName)};`,
+          `export default ${JSON.stringify(classes)};`,
+          '',
+        ].join('\n'),
         map: { mappings: '' },
-        moduleSideEffects: false,
+        moduleSideEffects: true,
       };
     },
     generateBundle() {
