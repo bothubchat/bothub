@@ -8,13 +8,13 @@ import { staticStyleThemePaths } from './static-styles';
 
 const srcPath = join(__dirname, '..');
 
-const listModules = (folder: string): string[] =>
+const listFiles = (folder: string, pattern: RegExp): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(folder, entry.name);
     if (entry.isDirectory()) {
-      return listModules(entryPath);
+      return listFiles(entryPath, pattern);
     }
-    return entry.name.endsWith('.module.scss') ? [entryPath] : [];
+    return pattern.test(entry.name) ? [entryPath] : [];
   });
 
 // `bh.$colors-gray-scale-gray2` and `var(--bothub-colors-gray-scale-gray2)`
@@ -33,7 +33,7 @@ const readThemeVariables = (source: string): string[] => [
 describe('static style theme variables', () => {
   test('the root provider sets every variable the SCSS modules read', () => {
     const used = new Set(
-      listModules(srcPath).flatMap((file) =>
+      listFiles(srcPath, /\.module\.scss$/).flatMap((file) =>
         readThemeVariables(readFileSync(file, 'utf8')),
       ),
     );
@@ -42,6 +42,23 @@ describe('static style theme variables', () => {
     expect([...used].sort()).toEqual(
       staticStyleThemePaths.map(themeVariableName).sort(),
     );
+  });
+
+  test('it sets every variable the components read in JS (the fill of an icon)', () => {
+    const used = new Set(
+      listFiles(join(srcPath, 'components'), /(?<!\.test|\.stories)\.tsx?$/)
+        .flatMap((file) => [
+          ...readFileSync(file, 'utf8').matchAll(
+            /themeVariableName\(\s*'([^']+)'/g,
+          ),
+        ])
+        .map(([, path]) => path),
+    );
+
+    expect(used.size).toBeGreaterThan(1);
+    expect(
+      [...used].filter((path) => !staticStyleThemePaths.includes(path)),
+    ).toEqual([]);
   });
 
   test('every listed path is a theme variable', () => {

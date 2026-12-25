@@ -1,4 +1,11 @@
-import { ThemePreviewScreenVersion } from './styled';
+import classes from './styles.module.scss';
+
+// The picture of each screen: CSS shows the one of the current width.
+const screenClassNames = {
+  desktop: `${classes.root} ${classes.desktop}`,
+  tablet: `${classes.root} ${classes.tablet}`,
+  mobile: `${classes.root} ${classes.mobile}`,
+};
 
 export interface ThemePreviewProps {
   colors: {
@@ -22,7 +29,7 @@ export interface ThemePreviewProps {
 
 export const ThemePreview: React.FC<ThemePreviewProps> = ({ colors }) => (
   <>
-    <ThemePreviewScreenVersion $screen="desktop">
+    <span className={screenClassNames.desktop}>
       <svg
         width="750px"
         height="450px"
@@ -380,8 +387,8 @@ export const ThemePreview: React.FC<ThemePreviewProps> = ({ colors }) => (
           stroke={colors.assistant.text}
         />
       </svg>
-    </ThemePreviewScreenVersion>
-    <ThemePreviewScreenVersion $screen="tablet">
+    </span>
+    <span className={screenClassNames.tablet}>
       <svg
         width="762px"
         height="400px"
@@ -707,8 +714,8 @@ export const ThemePreview: React.FC<ThemePreviewProps> = ({ colors }) => (
           stroke={colors.message.text}
         />
       </svg>
-    </ThemePreviewScreenVersion>
-    <ThemePreviewScreenVersion $screen="mobile">
+    </span>
+    <span className={screenClassNames.mobile}>
       <svg
         width="343px"
         height="400px"
@@ -883,6 +890,6 @@ export const ThemePreview: React.FC<ThemePreviewProps> = ({ colors }) => (
           stroke={colors.message.text}
         />
       </svg>
-    </ThemePreviewScreenVersion>
+    </span>
   </>
 );

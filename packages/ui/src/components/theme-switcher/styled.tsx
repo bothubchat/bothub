@@ -1,75 +1,45 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { ThemeSwitcherMode } from './types';
-import { themeVar } from '@/ui/theme';
+import {
+  getThemeSwitcherItemBackgroundClassName,
+  themeSwitcherClasses,
+} from './class-names';
 
-export const ThemeSwitcherStyled = styled.div`
-  display: inline-flex;
-  width: fit-content;
-  overflow: hidden;
-  align-items: center;
-  cursor: pointer;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border: none;
-  border-radius: 200px;
-  padding: 2px;
-`;
+// ThemeSwitcher renders plain elements with the classes of
+// `styles.module.scss`. The parts below are exported from the package, no app
+// uses them: they add those classes and no rules of their own, and their
+// component id is the class of the part, so `${ThemeSwitcherItem}` in a
+// styled component selects the items of a ThemeSwitcher too. Called without a
+// template literal, so that babel-plugin-styled-components doesn't replace
+// the ids.
 
-export const ThemeSwitcherList = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  position: relative;
-`;
+/** @deprecated Use `ThemeSwitcher`. */
+export const ThemeSwitcherStyled = styled.div.withConfig({
+  componentId: themeSwitcherClasses.root,
+})({});
 
-export const ThemeSwitcherItem = styled.button`
-  all: unset;
-  display: inline-flex;
-  position: relative;
-  border-radius: 12px;
-  width: 100%;
-  padding: 6px;
-`;
+/** @deprecated Use `ThemeSwitcher`. */
+export const ThemeSwitcherList = styled.span.withConfig({
+  componentId: themeSwitcherClasses.list,
+})({});
+
+/** @deprecated Use `ThemeSwitcher`. */
+export const ThemeSwitcherItem = styled.button.withConfig({
+  componentId: themeSwitcherClasses.item,
+})({});
 
 export interface ThemeSwitcherItemBackgroundProps {
   $mode: ThemeSwitcherMode;
 }
 
-export const ThemeSwitcherItemBackground = styled.span<ThemeSwitcherItemBackgroundProps>`
-  display: inline-flex;
-  position: absolute;
-  top: 0px;
-  bottom: 0px;
-  left: 0px;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  border-radius: 50%;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  ${({ $mode }) => {
-    switch ($mode) {
-      case 'light':
-        return css`
-          left: 20px;
-        `;
-      case 'dark':
-        return css`
-          left: 50%;
-        `;
-      case 'system':
-        return css`
-          left: calc(100% - 21px);
-        `;
-    }
-  }};
-  transform: translateX(-50%);
-  transition: all 0.2s ease-out;
-`;
+/** @deprecated Use `ThemeSwitcher`. */
+export const ThemeSwitcherItemBackground = styled.span
+  .attrs<ThemeSwitcherItemBackgroundProps>(({ $mode }) => ({
+    className: getThemeSwitcherItemBackgroundClassName($mode),
+  }))
+  .withConfig({ componentId: themeSwitcherClasses['item-background'] })({});
 
-export const ThemeSwitcherItemContent = styled.span`
-  display: inline-flex;
-  position: relative;
-  padding: 4px;
-  width: 100%;
-  justify-content: center;
-`;
+/** @deprecated Use `ThemeSwitcher`. */
+export const ThemeSwitcherItemContent = styled.span.withConfig({
+  componentId: themeSwitcherClasses['item-content'],
+})({});

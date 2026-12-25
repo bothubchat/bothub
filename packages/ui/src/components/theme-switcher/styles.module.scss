@@ -1,0 +1,69 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ThemeSwitcher.
+
+.root {
+  display: inline-flex;
+  width: fit-content;
+  overflow: hidden;
+  align-items: center;
+  cursor: pointer;
+  background: bh.$colors-gray-scale-gray3;
+  border: none;
+  border-radius: 200px;
+  padding: 2px;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+}
+
+// A button.
+.item {
+  all: unset;
+  display: inline-flex;
+  position: relative;
+  border-radius: 12px;
+  width: 100%;
+  padding: 6px;
+}
+
+// The circle under the current item, moved by `left`: a class per mode.
+.item-background {
+  display: inline-flex;
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 50%;
+  background: bh.$colors-gray-scale-gray4;
+  transform: translateX(-50%);
+  transition: all 0.2s ease-out;
+}
+
+.item-background-light {
+  left: 20px;
+}
+
+.item-background-dark {
+  left: 50%;
+}
+
+.item-background-system {
+  left: calc(100% - 21px);
+}
+
+.item-content {
+  display: inline-flex;
+  position: relative;
+  padding: 4px;
+  width: 100%;
+  justify-content: center;
+}

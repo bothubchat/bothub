@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { IconProvider } from '@/ui/components/icon';
 import { IInputMessageFile } from './types';
-import { ChipImage } from '@/ui/components/chip';
+import { Chip, ChipImage } from '@/ui/components/chip';
 import {
   AttachFileIcon,
   PdfIcon,
@@ -9,12 +9,8 @@ import {
   WordIcon,
   XlsIcon,
 } from '@/ui/icons';
-import {
-  InputMessageFile,
-  InputMessageFilesMenuBox,
-  InputMessageFilesStyled,
-  InputMessageFilesTriggerButton,
-} from './styled';
+import { inputMessageClasses as classes } from './class-names';
+import { Button } from '../button';
 import { Menu } from '../menu';
 import { Typography } from '../typography';
 import { getFileKeys, isImageFileName, withLivePreviewUrl } from './utils';
@@ -89,7 +85,8 @@ const InputMessageFileChip: React.FC<InputMessageFileChipProps> = ({
   const isImage = Boolean(file.previewUrl) && isImageFileName(file.name);
 
   return (
-    <InputMessageFile
+    <Chip
+      variant="input"
       start={<IconProvider size={18}>{getFileIcon(file)}</IconProvider>}
       isImage={isImage}
       {...(isImage &&
@@ -102,7 +99,7 @@ const InputMessageFileChip: React.FC<InputMessageFileChipProps> = ({
       deleteAriaLabel={deleteFileAriaLabel}
     >
       {file.name.length > 20 ? `...${file.name.slice(-20)}` : file.name}
-    </InputMessageFile>
+    </Chip>
   );
 };
 
@@ -115,7 +112,7 @@ export const InputMessageFiles: React.FC<InputMessageFilesProps> = memo(
     const keys = getFileKeys(files);
 
     return (
-      <InputMessageFilesStyled>
+      <div className={classes.files}>
         {files.slice(0, VISIBLE_FILES_COUNT).map((file, index) => (
           <InputMessageFileChip
             key={keys[index]}
@@ -127,14 +124,17 @@ export const InputMessageFiles: React.FC<InputMessageFilesProps> = memo(
         {files.length > VISIBLE_FILES_COUNT && (
           <Menu
             trigger={
-              <InputMessageFilesTriggerButton variant="text">
+              <Button
+                variant="text"
+                className={classes['files-trigger']}
+              >
                 <Typography variant="body-s-medium">
                   +{files.length - VISIBLE_FILES_COUNT}
                 </Typography>
-              </InputMessageFilesTriggerButton>
+              </Button>
             }
           >
-            <InputMessageFilesMenuBox>
+            <div className={classes['files-menu']}>
               {files.slice(VISIBLE_FILES_COUNT).map((file, index) => (
                 <InputMessageFileChip
                   key={keys[index + VISIBLE_FILES_COUNT]}
@@ -143,10 +143,10 @@ export const InputMessageFiles: React.FC<InputMessageFilesProps> = memo(
                   {...chipProps}
                 />
               ))}
-            </InputMessageFilesMenuBox>
+            </div>
           </Menu>
         )}
-      </InputMessageFilesStyled>
+      </div>
     );
   },
 );

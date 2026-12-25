@@ -1,0 +1,422 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of InputMessage, split into classes
+// (class-names.ts picks them). The Typography and Button CSS comes first
+// (class-names.ts): the warnings, the recording time, the texts of the
+// edited message and three of the buttons are those components with a class
+// of this module, which overrides some of their rules at the same
+// specificity.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background: bh.$tokens-surface-raised;
+  box-shadow: 0 10px 30px bh.$tokens-surface-raised-shadow;
+  width: 100%;
+  padding: 12px 12px 10px;
+  max-width: bh.$dashboard-chat-container-width;
+  box-sizing: border-box;
+  overflow: visible;
+  cursor: text;
+  outline: none;
+
+  @include bh.mobile {
+    padding: 10px 10px 8px;
+  }
+}
+
+// Not `disabled`: only then the field has a :hover rule.
+.interactive:hover {
+  border-color: bh.$colors-accent-primary;
+}
+
+// The textarea has the focus. A disabled field doesn't get this class.
+.active {
+  border-color: bh.$colors-accent-primary;
+}
+
+// There is nothing to type into: `textAreaDisabled` or a voice is being
+// recorded. A disabled field doesn't get this class either.
+.read-only {
+  cursor: default;
+}
+
+.disabled {
+  background: bh.$colors-gray-scale-gray3;
+  cursor: not-allowed;
+}
+
+// Files are dragged over the field.
+.drag-active {
+  opacity: 0.85;
+}
+
+.content {
+  width: 100%;
+  gap: 10px;
+  display: grid;
+  grid-template-areas: 'input input input' 'configure . buttons';
+  grid-auto-rows: min-content;
+  // Кнопки слева сжимаются, если места мало: отправка всегда на виду
+  grid-template-columns: minmax(0, max-content) 1fr max-content;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+// Над полем: кадры видео, референсы и другое, что относится к сообщению
+.header {
+  width: 100%;
+  cursor: default;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  grid-area: input;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  grid-area: buttons;
+}
+
+// Buttons
+
+// Круглые кнопки поля — свои, не Button: он красит пути иконок заливкой, а
+// иконки здесь контурные. Класс общий, свои правила кнопок идут ниже.
+.round-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  font: inherit;
+  cursor: pointer;
+
+  svg {
+    pointer-events: none;
+  }
+}
+
+// With the element: a reset an app loads after this CSS styles typed
+// buttons (normalize.css: `[type='button']:-moz-focusring`).
+button.round-button:focus-visible {
+  outline: 2px solid bh.$tokens-border-focus;
+  outline-offset: 2px;
+}
+
+.upload {
+  display: inline-flex;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background: none;
+  color: bh.$tokens-text-default;
+
+  &:hover {
+    background: bh.$tokens-hover-overlay;
+  }
+}
+
+// The button stays enabled for a click, the file input is disabled.
+.upload-button-disabled {
+  cursor: default;
+  opacity: 0.5;
+
+  &:hover {
+    background: none;
+  }
+}
+
+// Send, and stop in its place while an answer is generated.
+.send-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: bh.$tokens-button-primary-background;
+  color: bh.$tokens-button-primary-text;
+
+  &:disabled {
+    background: bh.$colors-gray-scale-gray2;
+    color: bh.$colors-gray-scale-gray1;
+    cursor: default;
+  }
+
+  // Отправка идёт: лоадер на цвете кнопки, серый заблокированной почти не виден
+  &[aria-busy='true'] {
+    background: bh.$tokens-button-primary-background;
+    color: bh.$tokens-button-primary-text;
+  }
+}
+
+.voice-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background-color: transparent;
+  color: bh.$tokens-text-default;
+  position: relative;
+  z-index: 0;
+
+  &:disabled {
+    color: bh.$colors-gray-scale-gray1;
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: bh.$tokens-hover-overlay;
+  }
+
+  // The glow of a recording, faded in and out.
+  &::before {
+    content: '';
+    height: 140%;
+    width: 140%;
+    position: absolute;
+    top: -20%;
+    left: -20%;
+    background-color: bh.$colors-critic;
+    opacity: 0;
+    filter: blur(18px);
+    z-index: -1;
+    transition: opacity 300ms ease-out;
+  }
+}
+
+.voice-button-recording {
+  background-color: bh.$colors-critic;
+  color: bh.$default-colors-base-white;
+
+  &:hover:not(:disabled) {
+    background-color: bh.$colors-critic;
+  }
+
+  &::before {
+    opacity: 1;
+  }
+}
+
+// Pause and resume a recording: a `text` Button, over its padding.
+.voice-pause-button {
+  padding: 10px;
+  margin-left: 10px;
+}
+
+// The recording
+
+.voice-record {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes blink {
+  from {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.voice-record-dot {
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  background: bh.$colors-critic;
+  border-radius: 50%;
+  animation: blink 1s ease-in-out infinite;
+}
+
+// A Typography `body-s-medium`.
+.voice-record-time {
+  cursor: default;
+}
+
+// Files
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  cursor: default;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+// The trigger of the menu with the rest of the files: a `text` Button that
+// doesn't move when pressed.
+.files-trigger {
+  transform: none !important;
+}
+
+.files-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// The recorded voices, `.files` too.
+.voice-files {
+  width: 100%;
+}
+
+.voice-track {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+// A `text` Button without hover colors of its own.
+.voice-delete-button:hover svg path {
+  fill: bh.$colors-accent-primary;
+}
+
+// Warnings
+
+// A Typography `body-m-regular` with an icon.
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: bh.$colors-accent-primary-light;
+}
+
+// Пустой остаётся в дереве доступности, но не занимает места и не добавляет gap
+.status:empty {
+  position: absolute;
+}
+
+// The edited message
+
+.edit {
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  align-items: center;
+}
+
+.edit-content {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.edit-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// A Typography `body-l-regular`.
+.edit-title {
+  color: bh.$colors-accent-primary;
+}
+
+.edit-texts {
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+}
+
+// A Typography `body-m-regular`.
+.edit-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: bh.$tokens-ink-light;
+}
+
+// The names of its files, `.edit-text` too.
+.edit-files {
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.edit-close {
+  margin: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// The field
+
+.text-area {
+  display: flex;
+  height: auto;
+  width: 100%;
+  min-height: 48px;
+  max-height: 270px;
+  background: none;
+  outline: none;
+  resize: none;
+  border: none;
+  color: bh.$colors-base-white;
+  flex-shrink: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 22px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+
+  // The browser sizes the field to its text: use-input does not measure it,
+  // and the inline height it sets for other browsers does not apply.
+  @supports (field-sizing: content) {
+    field-sizing: content;
+    height: auto !important;
+  }
+
+  &::placeholder {
+    color: bh.$colors-gray-scale-gray1;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include bh.mobile {
+    font-size: 16px;
+  }
+}
+
+.text-area-disabled {
+  color: bh.$colors-gray-scale-gray1;
+  cursor: not-allowed;
+}
