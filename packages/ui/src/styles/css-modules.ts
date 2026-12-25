@@ -8,7 +8,6 @@
 import '@/ui/components/backdrop/styles.module.scss';
 import '@/ui/components/background/styles.module.scss';
 import '@/ui/components/container/styles.module.scss';
-import '@/ui/components/divider/styles.module.scss';
 import '@/ui/components/link/styles.module.scss';
 import '@/ui/components/loader/styles.module.scss';
 import '@/ui/components/loader/three-dots-loader/styles.module.scss';
@@ -33,6 +32,7 @@ import '@/ui/components/typography/styles.module.scss';
 import '@/ui/components/block/styles.module.scss';
 import '@/ui/components/breadcrumbs/styles.module.scss';
 import '@/ui/components/date-badge/styles.module.scss';
+import '@/ui/components/divider/styles.module.scss';
 import '@/ui/components/dropzone-field/styles.module.scss';
 import '@/ui/components/form/styles.module.scss';
 import '@/ui/components/menu-tabs/styles.module.scss';

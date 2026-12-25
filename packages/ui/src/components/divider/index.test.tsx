@@ -2,6 +2,7 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { ServerStyleSheet } from 'styled-components';
+import { Typography } from '@/ui/components/typography';
 import { Divider } from '.';
 import classes from './styles.module.scss';
 
@@ -44,6 +45,18 @@ describe('divider', () => {
       root: 'bh-divider',
       container: 'bh-divider__container',
     });
+  });
+
+  test('colors a Typography child, whose CSS comes first', () => {
+    const { getByText } = render(
+      <Divider>
+        <Typography variant="body-s-regular">or</Typography>
+      </Divider>,
+    );
+
+    expect(getComputedStyle(getByText('or')).color).toBe(
+      'var(--bothub-colors-gray-scale-gray1)',
+    );
   });
 
   test('renders no styled-components CSS', () => {

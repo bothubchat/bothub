@@ -64,6 +64,8 @@ describe('scss build', () => {
     before('skeleton/styles.module.scss', 'image/styles.module.scss');
     before('button/styles.module.scss', 'adaptive-button/styles.module.scss');
     before('typography/styles.module.scss', 'badge/styles.module.scss');
+    // Divider colors its children (a Typography) with `& *`.
+    before('typography/styles.module.scss', 'divider/styles.module.scss');
   });
 
   test('the theme constants are the same in every theme', () => {
