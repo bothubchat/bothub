@@ -1,66 +1,71 @@
 import React from 'react';
-import {
-  SidebarAvatarSkeleton,
-  SidebarUserAvatarBox,
-  SidebarUserBox,
-  SidebarUserCaps,
-  SidebarUserInfo,
-  SidebarUserName,
-  SidebarUserStyled,
-  SidebarUserTextBox,
-} from './styled';
 import { useSidebar } from '../context';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Button } from '@/ui/components/button';
 import { LogoutIcon } from '@/ui/icons';
 import { Typography } from '@/ui/components/typography';
-import { useTheme } from '@/ui/theme';
+import { sidebarIconColors } from '../icon-colors';
+import { sidebarUserClasses } from './class-names';
+
+const avatarSkeleton = (
+  <Skeleton
+    className={sidebarUserClasses['avatar-skeleton']}
+    variant="circular"
+    width={40}
+    height={40}
+  />
+);
 
 export const SidebarUserSkeleton: React.FC = () => {
   const { isOpen } = useSidebar();
-  const theme = useTheme();
 
   if (!isOpen) {
-    return <SidebarAvatarSkeleton />;
+    return avatarSkeleton;
   }
 
   return (
-    <SidebarUserStyled>
-      <SidebarUserBox>
-        <SidebarUserInfo>
-          <SidebarUserAvatarBox>
-            <SidebarAvatarSkeleton />
-          </SidebarUserAvatarBox>
-          <SidebarUserTextBox>
-            <SidebarUserName>
+    <div className={sidebarUserClasses.root}>
+      <div className={sidebarUserClasses.box}>
+        <div className={sidebarUserClasses.info}>
+          <div className={sidebarUserClasses['avatar-box']}>
+            {avatarSkeleton}
+          </div>
+          <div className={sidebarUserClasses['text-box']}>
+            <Typography
+              className={sidebarUserClasses.name}
+              variant="body-m-semibold"
+            >
               <Skeleton
                 width={100}
                 height={20}
               />
-            </SidebarUserName>
-            <SidebarUserCaps>
+            </Typography>
+            <Typography
+              className={sidebarUserClasses.caps}
+              variant="body-m-medium"
+            >
               <Skeleton
                 width={150}
                 height={20}
               />
-            </SidebarUserCaps>
-          </SidebarUserTextBox>
-        </SidebarUserInfo>
+            </Typography>
+          </div>
+        </div>
         <Button
           disabled
           variant="text"
         >
           <LogoutIcon
-            fill={theme.colors.grayScale.gray1}
+            fill={sidebarIconColors.gray1}
             size={18}
           />
         </Button>
-      </SidebarUserBox>
+      </div>
       <Button disabled>
         <Typography variant="button-sm">
           <Skeleton />
         </Typography>
       </Button>
-    </SidebarUserStyled>
+    </div>
   );
 };

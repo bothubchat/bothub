@@ -68,8 +68,8 @@ export interface ThemeProviderProps extends React.PropsWithChildren {
   /**
    * With `cssVariables`, styles get one theme object whatever the current
    * theme is, so switching the theme re-renders only components that read it
-   * in JS (`useTheme`). Library styles read colors through CSS variables;
-   * the sidebar still reads them directly until it is rebuilt.
+   * in JS (`useTheme`). Library styles read colors only through CSS
+   * variables.
    */
   stableTheme?: boolean;
 }

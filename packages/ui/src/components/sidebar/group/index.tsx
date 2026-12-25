@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import { useDroppable } from '@dnd-kit/core';
 import {
-  SidebarArrowDownIcon,
-  SidebarGroupBox,
-  SidebarGroupButton,
-  SidebarGroupList,
-  SidebarGroupName,
-  SidebarGroupStyled,
-} from './styled';
+  getSidebarGroupArrowClassName,
+  getSidebarGroupClassName,
+  getSidebarGroupHeadClassName,
+  sidebarGroupClasses,
+} from './class-names';
 import { useSidebar } from '../context';
-import { FolderIcon, LoaderCircularGradientIcon } from '@/ui/icons';
+import {
+  ArrowDownIcon,
+  FolderIcon,
+  LoaderCircularGradientIcon,
+} from '@/ui/icons';
 import { SidebarGroupSkeleton } from './skeleton';
 import { Tooltip, TooltipConsumer } from '@/ui/components/tooltip';
+import { Typography } from '@/ui/components/typography';
 
 export interface SidebarGroupDefaultProps {
   name: string;
@@ -39,6 +42,10 @@ export type SidebarGroupProps = (
 ) &
   React.PropsWithChildren;
 
+/**
+ * A group of chats in the sidebar that opens and closes, a drop target of the
+ * chats dragged in the edit mode. Styled with an SCSS module.
+ */
 export const SidebarGroup: React.FC<SidebarGroupProps> = ({
   children,
   ...props
@@ -108,7 +115,7 @@ export const SidebarGroup: React.FC<SidebarGroupProps> = ({
 
   if (!sidebarOpen) {
     return (
-      <SidebarGroupStyled>
+      <div className={sidebarGroupClasses.root}>
         <Tooltip
           label={props.name}
           placement="center-right"
@@ -116,39 +123,41 @@ export const SidebarGroup: React.FC<SidebarGroupProps> = ({
         >
           <TooltipConsumer>
             {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-              <SidebarGroupButton
+              // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+              <button
+                className={sidebarGroupClasses.button}
                 onMouseEnter={handleTooltipMouseEnter}
                 onMouseLeave={handleTooltipMouseLeave}
                 onClick={handleOpen}
               >
                 <FolderIcon size={18} />
-              </SidebarGroupButton>
+              </button>
             )}
           </TooltipConsumer>
         </Tooltip>
         {listTransition(
           (style, item) =>
             item && (
-              <SidebarGroupList
-                $isSidebarOpen={sidebarOpen}
+              <animated.div
+                className={sidebarGroupClasses.list}
                 style={style}
               >
                 {children}
-              </SidebarGroupList>
+              </animated.div>
             ),
         )}
-      </SidebarGroupStyled>
+      </div>
     );
   }
 
   return (
-    <SidebarGroupStyled
+    <div
       id={props.id}
       ref={setNodeRef}
-      $isOver={isOver}
+      className={getSidebarGroupClassName(isOver)}
     >
-      <SidebarGroupBox
-        $active={props.active}
+      <div
+        className={getSidebarGroupHeadClassName(props.active)}
         onClick={handleOpen}
       >
         {props.loading ? (
@@ -167,25 +176,35 @@ export const SidebarGroup: React.FC<SidebarGroupProps> = ({
         >
           <TooltipConsumer>
             {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-              <SidebarGroupName
+              <Typography
+                className={sidebarGroupClasses.name}
+                variant="body-l-medium"
+                component="p"
                 onPointerEnter={handleTooltipMouseEnter}
                 onPointerLeave={handleTooltipMouseLeave}
                 ref={ref}
               >
                 {props.name}
-              </SidebarGroupName>
+              </Typography>
             )}
           </TooltipConsumer>
         </Tooltip>
-        <SidebarArrowDownIcon $isOpen={open} />
+        <ArrowDownIcon className={getSidebarGroupArrowClassName(open)} />
         {!isEdit && props.actions}
         {isEdit && props.checkbox}
-      </SidebarGroupBox>
+      </div>
       {listTransition(
         (style, item) =>
-          item && <SidebarGroupList style={style}>{children}</SidebarGroupList>,
+          item && (
+            <animated.div
+              className={sidebarGroupClasses.list}
+              style={style}
+            >
+              {children}
+            </animated.div>
+          ),
       )}
-    </SidebarGroupStyled>
+    </div>
   );
 };
 

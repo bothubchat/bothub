@@ -1,31 +1,31 @@
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
 import { useSidebar } from '../context';
-import {
-  SidebarChatStyled,
-  SidebarChatIconSkeleton,
-  SidebarChatName,
-  SidebarChatSkeleton as SidebarChatSkeletonStyled,
-  SidebarChatButton,
-  SidebarChatBox,
-} from './styled';
+import { sidebarChatClasses, skeletonNameClassName } from './class-names';
 
 export const SidebarChatSkeleton: React.FC = () => {
   const { isOpen: sidebarOpen } = useSidebar();
 
   if (sidebarOpen) {
     return (
-      <SidebarChatBox>
-        <SidebarChatStyled>
-          <SidebarChatName $skeleton>
-            <SidebarChatIconSkeleton />
-            <SidebarChatSkeletonStyled />
-          </SidebarChatName>
-        </SidebarChatStyled>
-      </SidebarChatBox>
+      <div className={sidebarChatClasses.root}>
+        <div className={sidebarChatClasses.row}>
+          <Typography
+            className={skeletonNameClassName}
+            variant="body-m-medium"
+            component="p"
+          >
+            <Skeleton className={sidebarChatClasses['skeleton-icon']} />
+            <Skeleton className={sidebarChatClasses['skeleton-name']} />
+          </Typography>
+        </div>
+      </div>
     );
   }
   return (
-    <SidebarChatButton>
-      <SidebarChatIconSkeleton />
-    </SidebarChatButton>
+    // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+    <button className={sidebarChatClasses['skeleton-button']}>
+      <Skeleton className={sidebarChatClasses['skeleton-icon']} />
+    </button>
   );
 };

@@ -4,7 +4,10 @@
  */
 export const SIDEBAR_COLLAPSED_ATTRIBUTE = 'data-sidebar-collapsed';
 
-/** For styles: `${inCollapsedSidebar} & { ... }` */
+/**
+ * The selector of a collapsed sidebar. The SCSS modules of the rows write it
+ * out: `[data-sidebar-collapsed] & { ... }`.
+ */
 export const inCollapsedSidebar = `[${SIDEBAR_COLLAPSED_ATTRIBUTE}]`;
 
 export const isInCollapsedSidebar = (element: Element): boolean =>

@@ -3,161 +3,128 @@ import { Typography } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { LogoutIcon } from '@/ui/icons/logout';
 import { Skeleton } from '@/ui/components/skeleton';
+import { getTariffBadgeTextClassName, sidebarUserClasses } from './class-names';
 
-export const SidebarAvatarSkeleton = styled(Skeleton).attrs({
-  variant: 'circular',
-  width: 40,
-  height: 40,
-})``;
+// SidebarUser renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept because the package
+// exports them: they add those classes and no rules of their own, and their
+// component id is the class of the part, so `${SidebarUserName}` in a styled
+// component selects it. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the ids.
+
+/** @deprecated Use `SidebarUserSkeleton`. */
+export const SidebarAvatarSkeleton = styled(Skeleton)
+  .attrs({
+    variant: 'circular',
+    width: 40,
+    height: 40,
+    className: sidebarUserClasses['avatar-skeleton'],
+  })
+  .withConfig({ componentId: sidebarUserClasses['avatar-skeleton'] })({});
 
 export interface SidebarUserInfoStyledProps {
   $open: boolean;
 }
 
-export const SidebarUserStyled = styled.div`
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  gap: 16px;
-  width: 100%;
-  padding: 16px;
-  background: ${({ theme }) => theme.colors.grayScale.gray4};
-  border: 1px solid ${({ theme }) => theme.colors.grayScale.gray2};
-  border-radius: 18px;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserStyled = styled.div
+  .attrs({ className: sidebarUserClasses.root })
+  .withConfig({ componentId: sidebarUserClasses.root })({});
 
-export const SidebarUserBox = styled.div`
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  width: 100%;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserBox = styled.div
+  .attrs({ className: sidebarUserClasses.box })
+  .withConfig({ componentId: sidebarUserClasses.box })({});
 
-export const SidebarUserInfo = styled.div`
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  cursor: pointer;
-`;
-export const SidebarUserBoxAvatar = styled.div`
-  display: flex;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserInfo = styled.div
+  .attrs({ className: sidebarUserClasses.info })
+  .withConfig({ componentId: sidebarUserClasses.info })({});
 
-export const SidebarUserAvatarBox = styled.div`
-  padding: 0 5px;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserBoxAvatar = styled.div
+  .attrs({ className: sidebarUserClasses['box-avatar'] })
+  .withConfig({ componentId: sidebarUserClasses['box-avatar'] })({});
 
-export const SidebarUserTextBox = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserAvatarBox = styled.div
+  .attrs({ className: sidebarUserClasses['avatar-box'] })
+  .withConfig({ componentId: sidebarUserClasses['avatar-box'] })({});
 
-export const SidebarUserName = styled(Typography).attrs({
-  variant: 'body-m-semibold',
-})`
-  white-space: nowrap;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserTextBox = styled.div
+  .attrs({ className: sidebarUserClasses['text-box'] })
+  .withConfig({ componentId: sidebarUserClasses['text-box'] })({});
 
-export const SidebarUserCaps = styled(Typography).attrs({
-  variant: 'body-m-medium',
-})`
-  white-space: nowrap;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserName = styled(Typography)
+  .attrs({
+    variant: 'body-m-semibold',
+    className: sidebarUserClasses.name,
+  })
+  .withConfig({ componentId: sidebarUserClasses.name })({});
 
-export const SidebarUserInfoTariff = styled(Typography).attrs({
-  variant: 'body-m-medium',
-  component: 'span',
-})`
-  display: inline-flex;
-  color: ${({ theme }) => theme.default.colors.base.white};
-  background: ${({ theme }) =>
-    theme.mode === 'light'
-      ? theme.colors.grayScale.gray2
-      : theme.colors.grayScale.gray1};
-  padding: 4px 8px;
-  border-radius: 10px;
-  margin-top: 14px;
-  justify-content: center;
-  width: 100%;
-  cursor: default;
-`;
+/** @deprecated Use `SidebarUser`. */
+export const SidebarUserCaps = styled(Typography)
+  .attrs({
+    variant: 'body-m-medium',
+    className: sidebarUserClasses.caps,
+  })
+  .withConfig({ componentId: sidebarUserClasses.caps })({});
 
-export const SidebarUserInfoUpdateTariffButton = styled.button`
-  all: unset;
-  display: flex;
-  justify-content: start;
-  flex-shrink: 1;
-  align-items: center;
-  border-radius: 8px;
-  padding: 6px 18px 6px 6px;
-  box-shadow: inset 0 1px 1px 0 #ffffff60;
-  background: linear-gradient(90deg, #00247d 15%, #1c64f2 100%);
-  &:hover {
-    filter: brightness(0.8);
-    cursor: pointer;
-  }
-  &:active {
-    filter: brightness(0.7);
-    transform: translateY(1px);
-  }
-  transition: all 0.2s ease-out;
-  user-select: none;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-`;
+/** The tariff of the user, a label. */
+export const SidebarUserInfoTariff = styled(Typography)
+  .attrs({
+    variant: 'body-m-medium',
+    component: 'span',
+    className: sidebarUserClasses.tariff,
+  })
+  .withConfig({ componentId: sidebarUserClasses.tariff })({});
 
-export const SidebarUserInfoUpdateTariffButtonText = styled(Typography).attrs({
-  variant: 'body-m-medium',
-})`
-  color: ${({ theme }) => theme.default.colors.base.white};
-  white-space: nowrap;
-  margin-inline: auto;
-`;
+/**
+ * The `updateTariff` of a SidebarUser: a button with a
+ * SidebarUserInfoUpdateTariffBadge and a
+ * SidebarUserInfoUpdateTariffButtonText.
+ */
+export const SidebarUserInfoUpdateTariffButton = styled.button
+  .attrs({ className: sidebarUserClasses['update-tariff-button'] })
+  .withConfig({ componentId: sidebarUserClasses['update-tariff-button'] })({});
 
-export const SidebarUserInfoUpdateTariffBadge = styled.div`
-  padding: 2px 8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 8px;
-  background-color: ${({ theme }) => theme.default.colors.base.white};
-`;
+export const SidebarUserInfoUpdateTariffButtonText = styled(Typography)
+  .attrs({
+    variant: 'body-m-medium',
+    className: sidebarUserClasses['update-tariff-button-text'],
+  })
+  .withConfig({
+    componentId: sidebarUserClasses['update-tariff-button-text'],
+  })({});
+
+export const SidebarUserInfoUpdateTariffBadge = styled.div
+  .attrs({ className: sidebarUserClasses['update-tariff-badge'] })
+  .withConfig({ componentId: sidebarUserClasses['update-tariff-badge'] })({});
 
 export interface SidebarUserInfoUpdateTariffBadgeTextProps {
   children?: string;
 }
 
-export const SidebarUserInfoUpdateTariffBadgeText = styled(Typography).attrs({
-  variant: 'body-m-semibold',
-})<SidebarUserInfoUpdateTariffBadgeTextProps>`
-  color: transparent;
-  background: ${({ children, theme }) => {
-    switch (children?.toUpperCase()) {
-      case 'FREE':
-        return theme.default.colors.grayScale.gray1;
-      case 'BASIC':
-        return theme.default.colors.accent.primary;
-      case 'PREMIUM':
-      default:
-        return theme.default.colors.premiumGradient;
-    }
-  }};
-  background-clip: text;
-`;
+/** The name of a tariff in its color. */
+export const SidebarUserInfoUpdateTariffBadgeText = styled(Typography)
+  .attrs<SidebarUserInfoUpdateTariffBadgeTextProps>(({ children }) => ({
+    variant: 'body-m-semibold',
+    className: getTariffBadgeTextClassName(children),
+  }))
+  .withConfig({
+    componentId: sidebarUserClasses['update-tariff-badge-text'],
+  })({});
 
-export const SidebarUserInfoLogoutButton = styled(Button).attrs(() => ({
-  variant: 'text',
-  iconSize: 18,
-  children: <LogoutIcon />,
-}))`
-  svg path {
-    fill: ${({ theme }) => theme.colors.critic} !important;
-  }
-  &:hover {
-    svg path {
-      fill: ${({ theme }) => theme.colors.critic} !important;
-    }
-  }
-`;
+const logoutIcon = <LogoutIcon />;
+
+/** The `logout` of a SidebarUser: a Button of the `text` variant. */
+export const SidebarUserInfoLogoutButton = styled(Button)
+  .attrs({
+    variant: 'text',
+    iconSize: 18,
+    children: logoutIcon,
+    className: sidebarUserClasses['logout-button'],
+  })
+  .withConfig({ componentId: sidebarUserClasses['logout-button'] })({});

@@ -66,6 +66,11 @@ export const themeTokenDefinitions = {
     light: (theme) => theme.colors.base.black,
     dark: (theme) => theme.colors.grayScale.gray4,
   },
+  // The label of the tariff in the sidebar, under white text in both modes
+  surfaceTariff: {
+    light: (theme) => theme.colors.grayScale.gray2,
+    dark: (theme) => theme.colors.grayScale.gray1,
+  },
   hoverOverlay: {
     light: () => 'rgba(0, 0, 0, 0.05)',
     dark: () => 'rgba(255, 255, 255, 0.05)',
@@ -124,6 +129,10 @@ export const themeTokenDefinitions = {
     colorToRgba(theme.colors.accent.primary, 0.2),
   accentPrimaryAlpha35: (theme) =>
     colorToRgba(theme.colors.accent.primary, 0.35),
+  accentPrimaryLightAlpha40: (theme) =>
+    colorToRgba(theme.colors.accent.primaryLight, 0.4),
+  accentPrimaryLightAlpha50: (theme) =>
+    colorToRgba(theme.colors.accent.primaryLight, 0.5),
 
   // Borders
   borderSecondary: {

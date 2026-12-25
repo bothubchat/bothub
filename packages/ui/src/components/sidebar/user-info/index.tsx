@@ -1,15 +1,7 @@
 import React from 'react';
+import { Typography } from '@/ui/components/typography';
 import { useSidebar } from '../context';
-import {
-  SidebarUserAvatarBox,
-  SidebarUserBox,
-  SidebarUserBoxAvatar,
-  SidebarUserCaps,
-  SidebarUserInfo,
-  SidebarUserName,
-  SidebarUserStyled,
-  SidebarUserTextBox,
-} from './styled';
+import { sidebarUserClasses } from './class-names';
 
 export interface SidebarUserInfoProps {
   avatar?: React.ReactNode;
@@ -23,6 +15,10 @@ export interface SidebarUserInfoProps {
   onClick?: React.MouseEventHandler;
 }
 
+/**
+ * The user at the bottom of the sidebar: the avatar alone in the collapsed
+ * one, unless `alwaysOpen`. Styled with an SCSS module.
+ */
 export const SidebarUser: React.FC<SidebarUserInfoProps> = ({
   avatar,
   name,
@@ -35,35 +31,48 @@ export const SidebarUser: React.FC<SidebarUserInfoProps> = ({
   onClick,
 }) => {
   const { isOpen } = useSidebar();
+  // The link around the user (or the avatar alone), without `linkAs` a div.
+  const LinkComponent = (linkAs ?? 'div') as React.ElementType;
+
   if (!alwaysOpen && !isOpen) {
     return (
-      <SidebarUserBoxAvatar
-        as={linkAs}
+      <LinkComponent
+        className={sidebarUserClasses['box-avatar']}
         to={to}
       >
         {avatar}
-      </SidebarUserBoxAvatar>
+      </LinkComponent>
     );
   }
 
   return (
-    <SidebarUserStyled>
-      <SidebarUserBox>
-        <SidebarUserInfo
-          as={linkAs}
+    <div className={sidebarUserClasses.root}>
+      <div className={sidebarUserClasses.box}>
+        <LinkComponent
+          className={sidebarUserClasses.info}
           to={to}
           onClick={onClick}
         >
-          <SidebarUserAvatarBox>{avatar}</SidebarUserAvatarBox>
-          <SidebarUserTextBox>
-            <SidebarUserName>{name}</SidebarUserName>
-            <SidebarUserCaps>{caps}</SidebarUserCaps>
-          </SidebarUserTextBox>
-        </SidebarUserInfo>
+          <div className={sidebarUserClasses['avatar-box']}>{avatar}</div>
+          <div className={sidebarUserClasses['text-box']}>
+            <Typography
+              className={sidebarUserClasses.name}
+              variant="body-m-semibold"
+            >
+              {name}
+            </Typography>
+            <Typography
+              className={sidebarUserClasses.caps}
+              variant="body-m-medium"
+            >
+              {caps}
+            </Typography>
+          </div>
+        </LinkComponent>
         {logout}
-      </SidebarUserBox>
+      </div>
       {updateTariff}
-    </SidebarUserStyled>
+    </div>
   );
 };
 

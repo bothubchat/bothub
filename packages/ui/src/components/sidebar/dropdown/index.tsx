@@ -1,24 +1,36 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  SidebarDropdownContent,
-  SidebarDropdownList,
-  SidebarDropdownStyled,
-  SidebarDropdownToggler,
-  SidebarDropdownTogglerIcon,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { SidebarDropdownProvider } from './context';
 import { IconProvider } from '@/ui/components/icon';
-import { useTheme } from '@/ui/theme';
+import { MenuDotIcon } from '@/ui/icons/menu-dot';
+import { sidebarIconColors } from '../icon-colors';
+import { sidebarDropdownClasses } from './class-names';
 
 export interface SidebarDropdownProps
-  extends React.ComponentProps<typeof SidebarDropdownStyled> {}
+  extends React.ComponentPropsWithRef<'div'> {
+  /** The element to render, like the styled component the root was. */
+  as?: React.ElementType;
+}
 
+// Not reaching the DOM, as when the root was a styled component.
+type SidebarDropdownElementProps = Omit<
+  SidebarDropdownProps,
+  'children' | 'className' | 'as'
+> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/**
+ * The menu of the actions with a chat or a group of the sidebar. Styled with
+ * an SCSS module.
+ */
 export const SidebarListActions: React.FC<SidebarDropdownProps> = ({
   children,
+  className,
+  as: Component = 'div',
   ...props
 }) => {
-  const theme = useTheme();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -73,24 +85,39 @@ export const SidebarListActions: React.FC<SidebarDropdownProps> = ({
     },
   });
 
+  const elementProps: SidebarDropdownElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+
   return (
     <SidebarDropdownProvider setIsOpen={setIsOpen}>
-      <SidebarDropdownStyled
-        {...props}
+      <Component
+        {...elementProps}
+        className={
+          className
+            ? `${sidebarDropdownClasses.root} ${className}`
+            : sidebarDropdownClasses.root
+        }
         ref={dropdownRef}
       >
-        <SidebarDropdownToggler
+        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        <button
+          className={sidebarDropdownClasses.toggler}
           ref={buttonRef}
           onClick={handleToggle}
         >
-          <IconProvider fill={theme.colors.base.white}>
-            <SidebarDropdownTogglerIcon />
+          <IconProvider fill={sidebarIconColors.white}>
+            <MenuDotIcon
+              size={18}
+              className={sidebarDropdownClasses['toggler-icon']}
+            />
           </IconProvider>
-        </SidebarDropdownToggler>
+        </button>
         {dropdownTransition(
           (style, item) =>
             item && (
-              <SidebarDropdownContent
+              <animated.div
+                className={sidebarDropdownClasses.content}
                 style={{
                   ...style,
                   top: contentPosition.bottom,
@@ -98,11 +125,11 @@ export const SidebarListActions: React.FC<SidebarDropdownProps> = ({
                 }}
                 ref={contentRef}
               >
-                <SidebarDropdownList>{children}</SidebarDropdownList>
-              </SidebarDropdownContent>
+                <div className={sidebarDropdownClasses.list}>{children}</div>
+              </animated.div>
             ),
         )}
-      </SidebarDropdownStyled>
+      </Component>
     </SidebarDropdownProvider>
   );
 };

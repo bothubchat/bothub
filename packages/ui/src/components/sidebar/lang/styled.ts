@@ -1,98 +1,62 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import React from 'react';
 import { animated, AnimatedProps } from '@react-spring/web';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import { LanguageIcon } from '@/ui/icons/language';
 import { Typography } from '../../typography';
+import {
+  getSidebarLangDropdownTogglerClassName,
+  sidebarLangDropdownClasses,
+} from './class-names';
 
-export const SidebarLangDropdownStyled = styled.div`
-  z-index: ${({ theme }) => theme.zIndex.header + 1};
-`;
+// SidebarLangDropdown renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept because the package
+// exports them: they add those classes and no rules of their own, and their
+// component id is the class of the part, so `${SidebarLangDropdownList}` in
+// a styled component selects it. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the ids.
 
-export const SidebarLangDropdownTogglerIcon = styled(LanguageIcon).attrs({
-  size: 18,
-})`
-  pointer-events: none;
-`;
+/** @deprecated Use `SidebarLangDropdown`. */
+export const SidebarLangDropdownStyled = styled.div
+  .attrs({ className: sidebarLangDropdownClasses.root })
+  .withConfig({ componentId: sidebarLangDropdownClasses.root })({});
 
-export const SidebarLangDropdownTogglerText = styled(Typography)`
-  text-transform: uppercase;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
-  pointer-events: none;
-`;
+/** @deprecated Use `SidebarLangDropdown`. */
+export const SidebarLangDropdownTogglerIcon = styled(LanguageIcon)
+  .attrs({
+    size: 18,
+    className: sidebarLangDropdownClasses['toggler-icon'],
+  })
+  .withConfig({ componentId: sidebarLangDropdownClasses['toggler-icon'] })({});
 
-export const SidebarLangDropdownTogglerArrow = styled(ArrowDownIcon).attrs({
-  size: 16,
-})`
-  pointer-events: none;
-  transition: transform 0.2s ease-in-out;
-`;
+/** @deprecated Use `SidebarLangDropdown`. */
+export const SidebarLangDropdownTogglerText = styled(Typography)
+  .attrs({ className: sidebarLangDropdownClasses['toggler-text'] })
+  .withConfig({ componentId: sidebarLangDropdownClasses['toggler-text'] })({});
 
-export const SidebarLangDropdownToggler = styled.button<{ $open: boolean }>`
-  display: flex;
-  background: none;
-  border: none;
-  outline: none;
-  align-items: center;
-  cursor: pointer;
-  gap: 6px;
-  transform-origin: top center;
-  transition:
-    opacity 0.15s ease-out,
-    transform 0.15s ease-out;
-  &:hover {
-    > ${SidebarLangDropdownTogglerIcon} > path {
-      fill: ${({ theme }) => theme.colors.accent.primary};
-    }
-    > ${SidebarLangDropdownTogglerText} {
-      color: ${({ theme }) => theme.colors.accent.primary};
-    }
-    > ${SidebarLangDropdownTogglerArrow} > path {
-      stroke: ${({ theme }) => theme.colors.accent.primary};
-    }
-  }
-  ${({ $open }) =>
-    $open &&
-    css`
-      > ${SidebarLangDropdownTogglerIcon} > path {
-        fill: ${({ theme }) => theme.colors.accent.primary};
-      }
-      > ${SidebarLangDropdownTogglerText} {
-        color: ${({ theme }) => theme.colors.accent.primary};
-      }
-      > ${SidebarLangDropdownTogglerArrow} > path {
-        stroke: ${({ theme }) => theme.colors.accent.primary};
-      }
-    `}
-`;
+/** @deprecated Use `SidebarLangDropdown`. */
+export const SidebarLangDropdownTogglerArrow = styled(ArrowDownIcon)
+  .attrs({
+    size: 16,
+    className: sidebarLangDropdownClasses['toggler-arrow'],
+  })
+  .withConfig({ componentId: sidebarLangDropdownClasses['toggler-arrow'] })({});
 
+/** @deprecated Use `SidebarLangDropdown`. */
+export const SidebarLangDropdownToggler = styled.button
+  .attrs<{ $open: boolean }>(({ $open }) => ({
+    className: getSidebarLangDropdownTogglerClassName($open),
+  }))
+  .withConfig({ componentId: sidebarLangDropdownClasses.toggler })({});
+
+/** @deprecated Use `SidebarLangDropdown`. */
 export const SidebarLangDropdownContent: React.FC<
   AnimatedProps<React.ComponentProps<'div'>>
-> = styled(animated.div)`
-  display: flex;
-  position: absolute;
-  transform-origin: top center;
-`;
+> = styled(animated.div)
+  .attrs({ className: sidebarLangDropdownClasses.content })
+  .withConfig({ componentId: sidebarLangDropdownClasses.content })({});
 
-export const SidebarLangDropdownList = styled.ul`
-  display: flex;
-  flex-direction: column;
-  border: 1px solid
-    ${({ theme }) =>
-      theme.mode === 'light'
-        ? theme.colors.grayScale.gray3
-        : theme.colors.grayScale.gray2};
-  border-radius: 8px;
-  overflow: hidden;
-  list-style: none;
-  background: ${({ theme }) =>
-    theme.mode === 'light'
-      ? theme.colors.grayScale.gray4
-      : theme.colors.grayScale.gray3};
-  width: 80px;
-  padding: 10px 16px;
-  box-sizing: border-box;
-  margin-block-start: 16px;
-`;
+/** The list of SidebarLangDropdownItem in a SidebarLangDropdown. */
+export const SidebarLangDropdownList = styled.ul
+  .attrs({ className: sidebarLangDropdownClasses.list })
+  .withConfig({ componentId: sidebarLangDropdownClasses.list })({});
