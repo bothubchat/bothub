@@ -28,6 +28,7 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "vitest run --config packages/ui/e2e/vitest.config.ts",
     "coverage": "vitest run --coverage"
   },
   "devDependencies": {

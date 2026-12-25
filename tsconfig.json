@@ -37,6 +37,7 @@
     "./scripts/publish.ts",
     "./scripts/build.ts",
     "./packages/*/tests",
+    "./packages/*/e2e",
     "./packages/*/vitest.config.ts",
     "tests.setup.ts",
     "commitlint.config.ts"
