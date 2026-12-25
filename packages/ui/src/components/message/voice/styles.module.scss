@@ -1,0 +1,102 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MessageVoice* styled parts, split into classes
+// (class-names.ts picks them).
+
+.root {
+  display: inline-flex;
+  border-radius: 10px 10px 0px 0px;
+  padding: 1px 0px;
+  width: min-content;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.audio {
+  display: none;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.main-loading {
+  cursor: progress;
+}
+
+// A `text` Button: its CSS comes first (class-names.ts), the cursor wins
+// over its own.
+.toggle-button {
+  cursor: inherit;
+}
+
+.waves {
+  display: flex;
+  flex-shrink: 0;
+  width: 145px;
+  height: 36px;
+}
+
+.wave {
+  fill: bh.$tokens-voice-wave;
+}
+
+// In a message with a color of its own.
+.wave-colored {
+  fill: bh.$default-colors-base-white;
+}
+
+// Played part of the wave: scaled from the left by --voice-progress (0..1),
+// so playback changes only a CSS variable instead of the width.
+.wave-played {
+  fill: bh.$tokens-voice-wave-played;
+  transform: scaleX(var(--voice-progress, 0));
+  transform-origin: 0 0;
+  transition: transform 0.25s ease-out;
+}
+
+// The Typography parts: the Typography CSS comes first (class-names.ts),
+// their colors win over its own.
+.duration {
+  user-select: none;
+}
+
+.duration-message {
+  color: bh.$tokens-voice-message-text;
+}
+
+.duration-input {
+  color: bh.$tokens-voice-input-text;
+}
+
+.text {
+  width: 100%;
+  color: bh.$tokens-user-message-text;
+}
+
+// The selected text, by the color of the message.
+.text-default::selection {
+  background: bh.$tokens-accent-contrast;
+  color: bh.$tokens-message-accent-default;
+}
+
+.text-green::selection {
+  background: bh.$default-colors-base-white;
+  color: bh.$colors-gpt3;
+}
+
+.text-purple::selection {
+  background: bh.$default-colors-base-white;
+  color: bh.$colors-gpt4;
+}
+
+// Any other color, set inline as `--bothub-message-voice-color`.
+.text-custom::selection {
+  background: bh.$default-colors-base-white;
+  color: var(--bothub-message-voice-color);
+}

@@ -1,0 +1,528 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MessageVideo* styled parts, split into classes
+// (class-names.ts picks them): `-visible`, `-ended`, `-full-screen` … are
+// the branches of a part on the state of the player. Every rule keeps the
+// specificity it had: one class, two for a part inside another. Where two
+// classes set the same property, the one that won in the styled component
+// comes later in this file. The timeline, the volume and the speed menu have
+// modules of their own.
+//
+// The progress comes from the --video-progress and --video-buffered
+// variables (0..1) that the player sets on its element: timeupdate changes
+// neither classes nor rules.
+
+// Over the video the colors stay the same in the light mode:
+// `$default-colors-…`.
+$white: bh.$default-colors-base-white;
+$black: bh.$default-colors-base-black;
+
+// The proportions of a video until its metadata says otherwise:
+// VIDEO_DEFAULT_ASPECT of utils.ts (a string: Sass would round the number).
+$default-aspect: '1.7777777777777777';
+
+@function alpha($color, $percent) {
+  @return color-mix(in srgb, #{$color} $percent, transparent);
+}
+
+@mixin fade {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin focus-outline($offset: 2px) {
+  outline: 2px solid bh.$colors-accent-primary-light;
+  outline-offset: $offset;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The buttons of the player. Their focus rings have `button` in the
+// selector: in Firefox normalize.css outlines a focused button at the
+// specificity of `.button:focus-visible` (`[type='button']:-moz-focusring`),
+// and an app may load it after the package's CSS.
+.button {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: $white;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: alpha($white, 14%);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  @include bh.touch {
+    width: 44px;
+    height: 44px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+button.button:focus-visible {
+  @include focus-outline;
+}
+
+// Not on touch devices: they have the buttons of `.center`.
+.button-desktop {
+  @include bh.touch {
+    display: none;
+  }
+}
+
+.speed-button {
+  width: auto;
+  min-width: 40px;
+  padding: 0 10px;
+
+  @include bh.touch {
+    width: auto;
+    min-width: 44px;
+  }
+}
+
+// The Typography parts: the Typography CSS comes first (class-names.ts),
+// their rules win over its own.
+.speed-text {
+  color: $white;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.time {
+  flex-shrink: 0;
+  padding: 0 6px;
+  color: $white;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 40px 12px 8px;
+  background: linear-gradient(to top, alpha($black, 85%), transparent);
+  @include fade;
+}
+
+.controls-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.controls-full-screen {
+  gap: 6px;
+  padding: 80px 24px 16px;
+
+  .bar {
+    gap: 8px;
+  }
+
+  .button {
+    width: 48px;
+    height: 48px;
+  }
+
+  .speed-button {
+    width: auto;
+    min-width: 48px;
+    padding: 0 12px;
+  }
+}
+
+// On touch the time row goes above the timeline. After the fullscreen class:
+// it wins there too.
+.controls {
+  @include bh.touch {
+    flex-direction: column-reverse;
+    gap: 0;
+    padding: 32px 4px 0;
+  }
+}
+
+// Play and ±10 s in the middle: only on touch devices.
+.center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  transform: translateY(calc(-50% - 16px));
+  @include fade;
+
+  @include bh.touch {
+    display: flex;
+  }
+}
+
+.center-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// A `.button`.
+.center-play {
+  width: 56px;
+  height: 56px;
+  border: 1px solid alpha($white, 20%);
+  background: alpha($black, 55%);
+
+  @include bh.touch {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.big-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: bh.$colors-accent-primary;
+  color: bh.$tokens-accent-icon;
+  box-shadow: 0 8px 28px alpha($black, 45%);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: scale(1.06);
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  @include bh.mobile {
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+button.big-play:focus-visible {
+  @include focus-outline(3px);
+}
+
+// A Typography `body-xs-medium`.
+.badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: alpha($black, 72%);
+  color: $white;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+// Darkens the frame at the end and, on touch, under the shown controls.
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: alpha($black, 45%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.shade-ended {
+  opacity: 1;
+}
+
+.shade-controls {
+  @include bh.touch {
+    opacity: 1;
+  }
+}
+
+.replay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  transform: translate(-50%, calc(-50% - 16px));
+  border: 1px solid alpha($white, 24%);
+  border-radius: 999px;
+  background: alpha($black, 60%);
+  color: $white;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: alpha($black, 78%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+button.replay:focus-visible {
+  @include focus-outline;
+}
+
+// A Typography `body-m-semibold`.
+.replay-text {
+  color: $white;
+}
+
+.spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 4px solid alpha($white, 25%);
+  border-top-color: $white;
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2400ms;
+  }
+}
+
+// A thin progress line while the controls are hidden.
+.mini-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 2px;
+  background: alpha($white, 24%);
+  @include fade;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: scaleX(var(--video-progress, 0));
+    transform-origin: left;
+    background: bh.$colors-accent-primary;
+  }
+}
+
+.mini-progress-visible {
+  opacity: 1;
+}
+
+.error {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid bh.$tokens-divider;
+  border-radius: inherit;
+  background: bh.$tokens-surface-elevated;
+  text-align: center;
+}
+
+.error-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: alpha(bh.$colors-critic, 14%);
+}
+
+.error-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+// A Typography `body-m-semibold`.
+.error-title {
+  color: bh.$tokens-text-default;
+  text-align: center;
+}
+
+// A Typography `body-s-regular`.
+.error-description {
+  color: bh.$tokens-text-secondary;
+  text-align: center;
+}
+
+// A Skeleton.
+.skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: $black;
+}
+
+// Fits the video into 640 × 480 by its proportions from --video-aspect. The
+// limit is a max-width without percentages: it also caps the width a
+// shrink-to-fit message bubble takes from the player.
+.root {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(640px, calc(480px * var(--video-aspect, #{$default-aspect})));
+  aspect-ratio: var(--video-aspect, #{$default-aspect});
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 12px;
+  background: $black;
+  color: $white;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include focus-outline;
+  }
+
+  // Keyboard focus inside keeps the controls on screen.
+  &:focus-visible .controls,
+  &:focus-visible .center {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:focus-visible .mini-progress,
+  &:focus-visible .badge {
+    opacity: 0;
+  }
+
+  // Apart from the rules above: a browser without :has() drops only these.
+  &:has(:focus-visible) .controls,
+  &:has(:focus-visible) .center {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &:has(:focus-visible) .mini-progress,
+  &:has(:focus-visible) .badge {
+    opacity: 0;
+  }
+}
+
+.cursor-hidden {
+  cursor: none;
+}
+
+.full-screen {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+// After the fullscreen class: it wins there too, as in the styled component
+// (its media queries came after all its plain declarations).
+.root {
+  @include bh.mobile {
+    max-width: calc(70vh * var(--video-aspect, #{$default-aspect}));
+  }
+}

@@ -310,7 +310,8 @@ describe('themeVar paths in the components', () => {
     };
     walk(sourceRoot);
 
-    expect(paths.size).toBeGreaterThan(50);
+    // The scan finds the calls; they go as components move to SCSS modules.
+    expect(paths.size).toBeGreaterThan(10);
     const missing = [...paths].filter(
       (path) => typeof themeVar(standardDark, path) !== 'string',
     );

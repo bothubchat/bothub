@@ -393,6 +393,52 @@ export const derivedThemeTokenDefinitions = {
       ? theme.default.colors.base.black
       : theme.default.colors.base.white;
   },
+  // The play button of a voice message and of a voice in the input
+  voiceMessageIcon: (theme) => {
+    if (theme.scheme !== 'standard') {
+      return theme.colors.grayScale.gray4;
+    }
+    return theme.mode === 'dark'
+      ? theme.default.colors.base.white
+      : theme.default.colors.accent.primary;
+  },
+  voiceInputIcon: (theme) => {
+    if (theme.scheme === 'standard') {
+      return '#A4C1FA';
+    }
+    return isBright(theme.colors.grayScale.gray4)
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primary;
+  },
+  // The wave of a voice message and its played part
+  voiceWave: (theme) => {
+    if (theme.scheme === 'standard') {
+      return '#A4C1FA';
+    }
+    return theme.bright ||
+      (isCustom(theme) && isBright(theme.colors.custom.message.user.background))
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primaryLight;
+  },
+  voiceWavePlayed: (theme) =>
+    theme.mode === 'dark'
+      ? theme.default.colors.base.white
+      : theme.colors.accent.primaryLight,
+  // The button that shows the text of a voice: its tile and what is on it
+  voiceTextIcon: (theme) => {
+    if (theme.scheme === 'standard') {
+      return theme.mode === 'dark'
+        ? theme.colors.accent.primary
+        : theme.colors.accent.primaryLight;
+    }
+    return theme.bright
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primaryLight;
+  },
+  voiceTextIconGlyph: (theme) =>
+    theme.scheme === 'standard'
+      ? theme.default.colors.base.white
+      : theme.default.colors.base.black,
 } satisfies Record<string, DerivedThemeTokenDefinition>;
 
 export type ThemeTokenName =

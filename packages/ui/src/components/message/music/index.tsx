@@ -1,21 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  MessageMusicAudio,
-  MessageMusicContent,
-  MessageMusicControlButton,
-  MessageMusicCover,
-  MessageMusicCoverImage,
-  MessageMusicIconBadge,
-  MessageMusicMeta,
-  MessageMusicPlayerRow,
-  MessageMusicSkeleton,
-  MessageMusicSlider,
-  MessageMusicSliderWrap,
-  MessageMusicStyled,
-  MessageMusicTime,
-  MessageMusicTitle,
-} from './styled';
+import Slider from 'rc-slider';
+import { Button } from '@/ui/components/button';
 import { IconProvider } from '@/ui/components/icon';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
 import { useTheme } from '@/ui/theme';
 import { formatSeconds } from '@/ui/utils';
 import { MusicNoteIcon } from '@/ui/icons/music-note';
@@ -23,6 +11,13 @@ import { PlayButtonIcon } from '@/ui/icons/play-button';
 import { PauseButtonIcon } from '@/ui/icons/pause-button';
 import { useMessage } from '../context';
 import { useMediaPlayback } from '../use-media-playback';
+import {
+  getMusicClassName,
+  getMusicSkeletonClassName,
+  getMusicSliderClassName,
+  getMusicTextClassNames,
+  musicClasses as classes,
+} from './class-names';
 
 export interface MessageMusicProps extends React.ComponentProps<'div'> {
   src: string;
@@ -33,6 +28,15 @@ export interface MessageMusicProps extends React.ComponentProps<'div'> {
   refreshSrc?: () => void;
 }
 
+// What a styled() wrapper may pass on besides the div props: with
+// `forwardedAs` it picks the root element as `as`, like it did when
+// MessageMusic rendered a styled root. `theme` never reached the DOM.
+type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
+
+/**
+ * A music player: the cover, the title, the time and a slider. Styled with
+ * an SCSS module; `className`, `style` and the other props go to the root.
+ */
 export const MessageMusic: React.FC<MessageMusicProps> = ({
   src,
   coverSrc,
@@ -40,6 +44,7 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
   title,
   checkAlive,
   refreshSrc,
+  className,
   ...props
 }) => {
   const theme = useTheme();
@@ -146,24 +151,33 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
   const iconFill =
     variant === 'assistant'
       ? theme.colors.base.white
-      : theme.bright || (theme.scheme === 'standard' && theme.mode === 'light')
-        ? theme.default.colors.base.black
-        : theme.default.colors.base.white;
+      : theme.tokens.userMessageText;
 
   const playLabel = isPlayed ? 'Pause' : 'Play';
   const timeLabel = `${formatSeconds(currentTime)} / ${formatSeconds(duration)}`;
   const sliderMax = duration > 0 ? duration : 1;
   const sliderDisabled = isLoading || duration <= 0;
 
+  const rootClassName = getMusicClassName(hasCover);
+  const textClassNames = getMusicTextClassNames(variant);
+  const {
+    as: Component = 'div',
+    ...elementProps
+  }: typeof props & StyledComponentProps = props;
+  delete elementProps.theme;
+
   return (
-    <MessageMusicStyled
-      {...props}
-      $hasCover={hasCover}
+    <Component
+      {...elementProps}
+      className={className ? `${rootClassName} ${className}` : rootClassName}
       role="group"
       aria-label={title ? `Music: ${title}` : 'Music player'}
     >
-      <MessageMusicAudio
+      {/* A generated song has no captions. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <audio
         ref={audioRef}
+        className={classes.audio}
         src={src}
         preload="metadata"
         onPlay={() => setIsPlayed(true)}
@@ -175,41 +189,51 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
         onEnded={handleEnded}
       />
       {showSkeleton ? (
-        <MessageMusicSkeleton $hasCover={Boolean(coverSrc)} />
+        <Skeleton
+          variant="rounded"
+          className={getMusicSkeletonClassName(Boolean(coverSrc))}
+        />
       ) : (
         <>
           {hasCover ? (
-            <MessageMusicCover>
-              <MessageMusicCoverImage
+            <div className={classes.cover}>
+              <img
+                className={classes['cover-image']}
                 src={coverSrc}
                 alt={title || 'Track cover'}
                 onError={() => setCoverError(true)}
               />
-            </MessageMusicCover>
+            </div>
           ) : (
-            <MessageMusicIconBadge aria-hidden>
+            <div
+              className={classes['icon-badge']}
+              aria-hidden
+            >
               <IconProvider
                 size={48}
                 fill={theme.colors.grayScale.gray1}
               >
                 <MusicNoteIcon />
               </IconProvider>
-            </MessageMusicIconBadge>
+            </div>
           )}
-          <MessageMusicContent>
+          <div className={classes.content}>
             {title && (
-              <MessageMusicMeta>
-                <MessageMusicTitle
-                  $variant={variant}
+              <div className={classes.meta}>
+                <Typography
+                  variant="body-m-medium"
+                  className={textClassNames.title}
                   title={title}
                 >
                   {title}
-                </MessageMusicTitle>
-              </MessageMusicMeta>
+                </Typography>
+              </div>
             )}
-            <MessageMusicPlayerRow>
-              <MessageMusicControlButton
+            <div className={classes['player-row']}>
+              <Button
                 variant="secondary"
+                className={classes['control-button']}
+                disableHoverColor
                 disabled={isLoading}
                 aria-label={playLabel}
                 aria-pressed={isPlayed}
@@ -221,31 +245,32 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
                 >
                   {isPlayed ? <PauseButtonIcon /> : <PlayButtonIcon />}
                 </IconProvider>
-              </MessageMusicControlButton>
+              </Button>
 
-              <MessageMusicTime
-                $variant={variant}
+              <Typography
+                variant="body-s-medium"
+                className={textClassNames.time}
                 aria-live="off"
               >
                 {timeLabel}
-              </MessageMusicTime>
-            </MessageMusicPlayerRow>
-            <MessageMusicSliderWrap>
-              <MessageMusicSlider
+              </Typography>
+            </div>
+            <div className={classes['slider-wrap']}>
+              <Slider
+                className={getMusicSliderClassName(sliderDisabled)}
                 min={0}
                 max={sliderMax}
                 step={0.1}
                 value={Math.min(currentTime, sliderMax)}
                 disabled={sliderDisabled}
-                $disabled={sliderDisabled}
                 ariaLabelForHandle={playLabel}
                 onChange={handleSliderChange}
                 onChangeComplete={handleSliderChangeComplete}
               />
-            </MessageMusicSliderWrap>
-          </MessageMusicContent>
+            </div>
+          </div>
         </>
       )}
-    </MessageMusicStyled>
+    </Component>
   );
 };
