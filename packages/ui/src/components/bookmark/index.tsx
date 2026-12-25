@@ -1,6 +1,9 @@
 import React, { useCallback, useRef } from 'react';
-import { BookmarkCloseButton, BookmarkName, BookmarkStyled } from './styled';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import { Button } from '@/ui/components/button';
+import { CloseIcon } from '@/ui/icons/close';
+import { bookmarkClasses, getBookmarkClassName } from './class-names';
 
 export interface BookmarkDefaultProps extends React.PropsWithChildren {
   active?: boolean;
@@ -19,6 +22,11 @@ export type BookmarkProps = (BookmarkDefaultProps | BookmarkSkeletonProps) & {
   closeAriaLabel?: string;
 };
 
+// One element for every close button: a memoized Button with the same props
+// isn't rendered again.
+const closeIcon = <CloseIcon />;
+
+/** A tab of the bookmark bar. Styled with an SCSS module. */
 export const Bookmark: React.FC<BookmarkProps> = ({
   className,
   closeAriaLabel,
@@ -49,24 +57,32 @@ export const Bookmark: React.FC<BookmarkProps> = ({
     },
     [onClose],
   );
+  const classNames = getBookmarkClassName(isActive, props.skeleton ?? false);
+
   return (
-    <BookmarkStyled
-      $active={isActive}
-      $skeleton={props.skeleton}
-      className={className}
+    <span
+      className={className ? `${classNames} ${className}` : classNames}
       onClick={handleClick}
       onAuxClick={handleWheelClick}
     >
-      <BookmarkName>
+      <Typography
+        variant="body-m-semibold"
+        component="span"
+        className={bookmarkClasses.name}
+      >
         {!props.skeleton && props.children}
         {props.skeleton && <Skeleton width={80} />}
-      </BookmarkName>
+      </Typography>
       {!props.skeleton && !props.disableClose && (
-        <BookmarkCloseButton
+        <Button
           ref={closeButtonRef}
+          variant="text"
+          iconSize={14}
           aria-label={closeAriaLabel}
           onClick={props.onClose}
-        />
+        >
+          {closeIcon}
+        </Button>
       )}
       {props.skeleton && (
         <Skeleton
@@ -74,7 +90,7 @@ export const Bookmark: React.FC<BookmarkProps> = ({
           height={18}
         />
       )}
-    </BookmarkStyled>
+    </span>
   );
 };
 

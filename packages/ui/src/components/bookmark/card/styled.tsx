@@ -1,110 +1,84 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { EditIcon } from '@/ui/icons/edit';
-import { adaptive } from '@/ui/adaptive';
-import { themeVar } from '@/ui/theme';
+import {
+  bookmarkCardClasses,
+  getBookmarkCardClassName,
+  getBookmarkCardLineClassName,
+  getBookmarkCardLineStyle,
+} from './class-names';
+
+// BookmarkCard renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for compatibility:
+// they add those classes and no rules of their own. The parts that go into
+// the `actions` of a card have the class as their component id, so
+// `${BookmarkCardActions}` still selects them; called without a template
+// literal, so that babel-plugin-styled-components doesn't replace the id.
 
 export interface BookmarkCardStyledProps {
   $skeleton: boolean;
 }
 
-export const BookmarkCardStyled = styled.div<BookmarkCardStyledProps>`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border-radius: 14px;
-  overflow: hidden;
-  background: ${({ theme }) => themeVar(theme, 'tokens.surfaceTertiary')};
-  box-shadow: ${({ theme }) => themeVar(theme, 'tokens.cardShadow')};
-  cursor: ${({ $skeleton }) => ($skeleton ? 'progress' : 'pointer')};
-  ${() => css`
-    ${BookmarkCardActions} {
-      visibility: hidden;
-    }
-    &:hover {
-      ${BookmarkCardActions} {
-        visibility: visible;
-      }
-    }
-  `}
-  ${() =>
-    adaptive({
-      variant: 'dashboard',
-      desktop: css`
-        max-width: 314px;
-      `,
-      tablet: css`
-        max-width: 341px;
-      `,
-      mobile: css`
-        max-width: 343px;
-      `,
-      touch: css`
-        ${BookmarkCardActions} {
-          visibility: visible !important;
-        }
-      `,
-    })}
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardStyled = styled.div.attrs<BookmarkCardStyledProps>(
+  ({ $skeleton }) => ({
+    className: getBookmarkCardClassName($skeleton),
+  }),
+)``;
 
-export const BookmarkCardContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardContent = styled.div.attrs({
+  className: bookmarkCardClasses.content,
+})``;
 
 export interface BookmrakCardLineProps {
   $color?: string;
   $skeleton: boolean;
 }
 
-export const BookmrakCardLine = styled.div<BookmrakCardLineProps>`
-  display: flex;
-  width: 100%;
-  height: 37px;
-  background: ${({ theme, $skeleton, $color }) => {
-    if ($skeleton) {
-      return themeVar(theme, 'colors.grayScale.gray1');
-    }
+/**
+ * @deprecated Use `BookmarkCard`. With `as={Skeleton}` it was the line of a
+ * skeleton card.
+ */
+export const BookmrakCardLine = styled.div.attrs<BookmrakCardLineProps>(
+  ({ $skeleton, $color, style }) => ({
+    className: getBookmarkCardLineClassName($skeleton),
+    style: $skeleton
+      ? style
+      : { ...style, ...getBookmarkCardLineStyle($color) },
+  }),
+)``;
 
-    return $color ?? themeVar(theme, 'colors.accent.primary');
-  }};
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardMain = styled.div.attrs({
+  className: bookmarkCardClasses.main,
+})``;
 
-export const BookmarkCardMain = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 14px;
-  box-sizing: border-box;
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardHead = styled.div.attrs({
+  className: bookmarkCardClasses.head,
+})``;
 
-export const BookmarkCardHead = styled.div`
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardBody = styled.div.attrs({
+  className: bookmarkCardClasses.body,
+})``;
 
-export const BookmarkCardBody = styled.div`
-  display: flex;
-  width: 100%;
-  margin-top: 14px;
-`;
-
+/** @deprecated Use `BookmarkCard` with a `name`. */
 export const BookmarkCardName = styled(Typography).attrs({
   variant: 'body-m-semibold',
-})`
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
+  className: bookmarkCardClasses.name,
+})``;
 
-export const BookmarkCardActions = styled.div`
-  display: flex;
-  gap: 14px;
-`;
+/**
+ * The `actions` of a card: shown while the card is hovered (always on a touch
+ * screen).
+ */
+export const BookmarkCardActions = styled.div
+  .attrs({ className: bookmarkCardClasses.actions })
+  .withConfig({ componentId: bookmarkCardClasses.actions })({});
 
 export const BookmarkCardAction = styled(Button).attrs({
   variant: 'text',
@@ -119,14 +93,12 @@ export const BookmarkCardDeleteAction = styled(BookmarkCardAction).attrs({
   children: <CloseIcon />,
 })``;
 
-export const BookmarkCardChats = styled.div`
-  display: flex;
-  width: 100%;
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardChats = styled.div.attrs({
+  className: bookmarkCardClasses.chats,
+})``;
 
-export const BookmarkCardChatList = styled.div`
-  display: flex;
-  width: 100%;
-  gap: 8px;
-  flex-direction: column;
-`;
+/** @deprecated Use `BookmarkCard`. */
+export const BookmarkCardChatList = styled.div.attrs({
+  className: bookmarkCardClasses['chat-list'],
+})``;

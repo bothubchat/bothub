@@ -1,239 +1,118 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Progress } from '@/ui/components/progress';
 import { Button } from '@/ui/components/button';
-import { adaptive } from '@/ui/adaptive';
-import { themeVar } from '@/ui/theme';
+import { referralCardClasses } from './class-names';
 
-export const ReferralCardStyled = styled.div`
-  display: flex;
-  width: 100%;
-  background: ${({ theme }) => themeVar(theme, 'tokens.surfaceElevated')};
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border-radius: 14px;
-  overflow: hidden;
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      max-width: 1328px;
-    `,
-    tablet: css`
-      max-width: 706px;
-    `,
-    mobile: css`
-      max-width: 100%;
-    `,
-  })}
-`;
+// ReferralCard renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for compatibility:
+// they add those classes and no rules of their own. The parts the apps put
+// into a card (the table, the withdraw button) have the class as their
+// component id, so `${ReferralCardTableCell}` still selects them; called
+// without a template literal, so that babel-plugin-styled-components doesn't
+// replace the ids.
 
-export const ReferralCardContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardStyled = styled.div.attrs({
+  className: referralCardClasses.root,
+})``;
 
-export const ReferralCardTop = styled.div`
-  display: flex;
-  width: 100%;
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      align-items: center;
-    `,
-    tablet: css`
-      flex-direction: column;
-    `,
-    mobile: css`
-      flex-direction: column;
-    `,
-  })}
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardContent = styled.div.attrs({
+  className: referralCardClasses.content,
+})``;
 
-export const ReferralCardMain = styled.div`
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardTop = styled.div.attrs({
+  className: referralCardClasses.top,
+})``;
 
-export const ReferralCardAI = styled.div`
-  display: flex;
-  align-items: center;
-  height: 100%;
-  box-sizing: border-box;
-  border-right: 1px solid
-    ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      padding: 28px;
-    `,
-    tablet: css`
-      padding: 30px 32px;
-    `,
-    mobile: css`
-      padding: 34px 18px;
-    `,
-  })}
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardMain = styled.div.attrs({
+  className: referralCardClasses.main,
+})``;
 
+/** @deprecated Use `ReferralCard` with `aiName`. */
+export const ReferralCardAI = styled.div.attrs({
+  className: referralCardClasses.ai,
+})``;
+
+/** @deprecated Use `ReferralCard` with `aiName`. */
 export const ReferralCardAIName = styled(Typography).attrs({
   variant: 'body-xl-semibold',
-})`
-  white-space: pre-wrap;
-  text-align: center;
-`;
+  className: referralCardClasses['ai-name'],
+})``;
 
-export const ReferralCardInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  box-sizing: border-box;
-  width: 100%;
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      padding: 28px;
-    `,
-    tablet: css`
-      padding: 23px 28px;
-    `,
-    mobile: css`
-      padding: 16px 18px;
-    `,
-  })}
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardInfo = styled.div.attrs({
+  className: referralCardClasses.info,
+})``;
 
+/** @deprecated Use `ReferralCard`. */
 export const ReferralCardName = styled(Typography).attrs({
   variant: 'body-m-medium',
 })``;
 
+/** @deprecated Use `ReferralCard` with `capsReward`. */
 export const ReferralRewardName = styled(Typography).attrs({
   variant: 'body-s-regular',
-})`
-  display: flex;
-  margin-bottom: 10px;
-`;
+  className: referralCardClasses['reward-name'],
+})``;
 
-export const ReferralCardPrice = styled.div`
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  margin-top: 16px;
-`;
+/** @deprecated Use `ReferralCard` with `price` or `capsReward`. */
+export const ReferralCardPrice = styled.div.attrs({
+  className: referralCardClasses.price,
+})``;
 
+/** @deprecated Use `ReferralCard` with `price` or `capsReward`. */
 export const ReferralCardPriceProgress = styled(Progress).attrs({
   fullWidth: true,
 })``;
 
-export const ReferralCardPriceRange = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-  gap: 8px;
-  min-width: 0;
-`;
+/** @deprecated Use `ReferralCard` with `price` or `capsReward`. */
+export const ReferralCardPriceRange = styled.div.attrs({
+  className: referralCardClasses['price-range'],
+})``;
 
+/** @deprecated Use `ReferralCard` with `price` or `capsReward`. */
 export const ReferralCardPriceRangeText = styled(Typography).attrs({
   variant: 'body-m-regular',
-})`
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-`;
+  className: referralCardClasses['price-range-text'],
+})``;
 
-export const ReferralCardTable = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  row-gap: 16px;
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      padding: 24px;
-    `,
-    tablet: css`
-      padding: 18px 28px;
-    `,
-    mobile: css`
-      padding: 14px 16px;
-    `,
-  })}
-  ${adaptive(({ theme }) => ({
-    variant: 'dashboard',
-    merge: true,
-    tablet: css`
-      border-top: 1px solid ${themeVar(theme, 'colors.grayScale.gray3')};
-    `,
-  }))}
-`;
+/** The table of a card (its children): rows of a head cell and a cell. */
+export const ReferralCardTable = styled.div
+  .attrs({ className: referralCardClasses.table })
+  .withConfig({ componentId: referralCardClasses.table })({});
 
-export const ReferralCardTableRow = styled.div`
-  display: flex;
-  ${adaptive({
-    variant: 'dashboard',
-    tablet: css`
-      justify-content: space-between;
-    `,
-  })}
-  @media (max-width: 600px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-`;
+export const ReferralCardTableRow = styled.div
+  .attrs({ className: referralCardClasses['table-row'] })
+  .withConfig({ componentId: referralCardClasses['table-row'] })({});
 
-export const ReferralCardTableCell = styled(Typography).attrs({
-  variant: 'body-m-medium',
-})`
-  display: inline-flex;
-  width: 100%;
-  --skeleton-width: 340px;
-`;
+export const ReferralCardTableCell = styled(Typography)
+  .attrs({
+    variant: 'body-m-medium',
+    className: referralCardClasses['table-cell'],
+  })
+  .withConfig({ componentId: referralCardClasses['table-cell'] })({});
 
-export const ReferralCardTableHeadCell = styled(ReferralCardTableCell)`
-  width: 330px;
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  --skeleton-width: 200px;
-`;
+/** A ReferralCardTableCell with the label of a row. */
+export const ReferralCardTableHeadCell = styled(ReferralCardTableCell)
+  .attrs({ className: referralCardClasses['table-head-cell'] })
+  .withConfig({ componentId: referralCardClasses['table-head-cell'] })({});
 
-export const ReferralCardBottom = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-  border-top: 1px solid
-    ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  ${adaptive({
-    variant: 'dashboard',
-    desktop: css`
-      padding: 24px 28px;
-    `,
-    tablet: css`
-      padding: 18px 28px;
-    `,
-    mobile: css`
-      padding: 14px 16px;
-    `,
-  })}
-  @media (max-width: 600px) {
-    gap: 14px;
-    flex-direction: column;
-  }
-`;
+/** @deprecated Use `ReferralCard`. */
+export const ReferralCardBottom = styled.div.attrs({
+  className: referralCardClasses.bottom,
+})``;
 
-export const ReferralCardWithdrawButton = styled(Button)`
-  @media (max-width: 600px) {
-    width: 100%;
-  }
-`;
+/** The `withdraw` button of a card: full width on a phone. */
+export const ReferralCardWithdrawButton = styled(Button)
+  .attrs({ className: referralCardClasses['withdraw-button'] })
+  .withConfig({ componentId: referralCardClasses['withdraw-button'] })({});
 
+/** @deprecated Use `ReferralCard` with `dateCreated`. */
 export const ReferralCardDateCreated = styled(Typography).attrs({
   variant: 'body-m-medium',
-})`
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-`;
+  className: referralCardClasses['date-created'],
+})``;

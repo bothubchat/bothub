@@ -1,0 +1,276 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of BlackFridayBanner, split into
+// classes: each part has a class for `$variant` (`dashboard`, `main`) with
+// the media queries of its `adaptive()` block.
+
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 60px 40px;
+  background: bh.$default-colors-gray-scale-gray7;
+  border-radius: 24px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.dashboard {
+  @include bh.dashboard-desktop {
+    height: 374px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    height: 306px;
+  }
+
+  @include bh.dashboard-mobile {
+    align-items: flex-start;
+    padding: 40px 34px;
+  }
+}
+
+.main {
+  @include bh.tablet-only {
+    padding: 28px 40px;
+  }
+
+  @include bh.mobile {
+    gap: 10px;
+    height: 300px;
+    align-items: flex-start;
+    padding: 32px 34px;
+  }
+}
+
+.gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 19, 38, 0.5) 0%,
+    rgba(28, 100, 242, 0.5) 100%
+  );
+  width: 100%;
+  height: 100%;
+}
+
+.background-text {
+  position: absolute;
+  display: flex;
+  white-space: pre-wrap;
+  flex-direction: column;
+  margin: auto;
+  left: 0;
+  right: 0;
+  top: -35px;
+  bottom: 0;
+  opacity: 0.1;
+  z-index: 1;
+  color: bh.$default-colors-base-white;
+  overflow: hidden;
+  text-transform: uppercase;
+  font-family: inherit;
+  font-size: 200px;
+  font-weight: 900;
+  line-height: 145px;
+  text-align: center;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+}
+
+.background-text-dashboard {
+  @include bh.dashboard-desktop {
+    top: 42px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    top: 49px;
+    font-size: 143px;
+    line-height: 104px;
+  }
+
+  @include bh.dashboard-mobile {
+    display: none;
+  }
+}
+
+.background-text-main {
+  @include bh.tablet-only {
+    top: -2px;
+    font-size: 143px;
+    line-height: 104px;
+  }
+
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+.wave {
+  position: absolute;
+  display: none;
+  width: 100%;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.wave-dashboard {
+  @include bh.dashboard-mobile {
+    height: 100%;
+    display: block;
+  }
+}
+
+.wave-main {
+  @include bh.mobile {
+    display: block;
+  }
+}
+
+// The picture of each width: one image per breakpoint, the others hidden.
+.background {
+  display: none;
+  position: absolute;
+  height: 100%;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+}
+
+.background-dashboard-desktop {
+  @include bh.dashboard-desktop {
+    display: block;
+    right: clamp(-13.75rem, -80rem + 100vw, 0rem);
+  }
+}
+
+.background-dashboard-tablet {
+  @include bh.dashboard-tablet-only {
+    right: clamp(-18.75rem, -53.125rem + 100vw, 0rem);
+    display: block;
+  }
+}
+
+.background-dashboard-mobile {
+  @include bh.dashboard-mobile {
+    display: block;
+    top: 75px;
+    right: auto;
+    left: 20px;
+    scale: 1.5;
+  }
+}
+
+.background-main-desktop {
+  @include bh.desktop {
+    display: block;
+    left: 600px;
+  }
+}
+
+.background-main-tablet {
+  @include bh.tablet-only {
+    display: block;
+    left: 450px;
+  }
+}
+
+.background-main-mobile {
+  @include bh.mobile {
+    display: block;
+    right: clamp(-7.813rem, -24.554rem + 71.429vw, 0rem);
+  }
+}
+
+.container {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  white-space: pre-wrap;
+  align-items: flex-start;
+  gap: 20px;
+  flex-direction: column;
+  color: bh.$default-colors-base-white;
+}
+
+// `adaptive({ merge: true })`: the desktop style has no media query.
+.container-dashboard {
+  flex-direction: column;
+
+  @include bh.dashboard-tablet {
+    gap: 10px;
+  }
+}
+
+.container-main {
+  @include bh.tablet-only {
+    flex-direction: column;
+  }
+
+  @include bh.mobile {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+}
+
+// Typography `banner-h3-black`: its CSS comes first.
+.title {
+  font-family: inherit;
+  font-size: 44px;
+  text-transform: uppercase;
+  font-weight: 900;
+  line-height: 40px;
+  text-align: left;
+}
+
+.title-dashboard {
+  @include bh.dashboard-desktop {
+    font-size: 64px;
+    line-height: 60px;
+  }
+}
+
+.description {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24.2px;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+}
+
+.description-dashboard {
+  @include bh.dashboard-tablet-only {
+    font-size: 16px;
+    line-height: 20px;
+  }
+}
+
+.description-main {
+  @include bh.desktop {
+    max-width: 245px;
+  }
+
+  @include bh.tablet-only {
+    max-width: 171px;
+    font-size: 16px;
+    line-height: 20px;
+  }
+}
+
+// Typography `body-xl-semibold`.
+.text {
+  line-height: 28px;
+  text-align: left;
+  width: max-content;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+}

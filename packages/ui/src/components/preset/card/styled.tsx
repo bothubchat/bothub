@@ -1,114 +1,87 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { EditIcon } from '@/ui/icons/edit';
 import { StarIcon } from '@/ui/icons/star';
 import { Badge } from '@/ui/components/badge';
-import { adaptive } from '@/ui/adaptive';
 import { LoaderCircularGradientIcon } from '@/ui/icons/loader-circular-gradient';
-import { themeVar } from '@/ui/theme';
+import {
+  getPresetCardClassName,
+  getPresetCardDescriptionClassName,
+  getPresetCardLineClassName,
+  getPresetCardLineStyle,
+  presetCardClasses,
+} from './class-names';
+
+// PresetCard renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for compatibility: they add those classes
+// and no rules of their own. The parts that go into the props of a card
+// (`actions`, `categories`) have the class as their component id, so
+// `${PresetCardActions}` still selects them; called without a template
+// literal, so that babel-plugin-styled-components doesn't replace the ids.
 
 export interface PresetCardStyledProps {
   $skeleton: boolean;
   $loading: boolean;
 }
 
-export const PresetCardStyled = styled.div<PresetCardStyledProps>`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 427px;
-  border-radius: 14px;
-  overflow: hidden;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  box-sizing: border-box;
-  cursor: ${({ $skeleton, $loading }) => {
-    if ($skeleton || $loading) {
-      return 'progress';
-    }
+/** @deprecated Use `PresetCard`. */
+export const PresetCardStyled = styled.div.attrs<PresetCardStyledProps>(
+  ({ $skeleton, $loading }) => ({
+    className: getPresetCardClassName($skeleton, $loading),
+  }),
+)``;
 
-    return 'pointer';
-  }};
-  ${({ $skeleton }) => css`
-    ${PresetCardActions} {
-      visibility: hidden;
-    }
-    ${!$skeleton &&
-    css`
-      &:hover {
-        ${PresetCardActions} {
-          visibility: visible;
-        }
-      }
-      ${adaptive({
-        touch: css`
-          ${PresetCardActions} {
-            visibility: visible;
-          }
-        `,
-      })}
-    `}
-  `}
-`;
-
-export const PresetCardContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-grow: 3;
-`;
+/** @deprecated Use `PresetCard`. */
+export const PresetCardContent = styled.div.attrs({
+  className: presetCardClasses.content,
+})``;
 
 export interface PresetCardLineProps {
   $skeleton: boolean;
   $color?: string;
 }
 
-export const PresetCardLine = styled.div<PresetCardLineProps>`
-  display: flex;
-  flex-shrink: 0;
-  width: 100%;
-  height: 37px;
-  background: ${({ theme, $skeleton, $color }) => {
-    if ($skeleton) {
-      return themeVar(theme, 'colors.grayScale.gray1');
-    }
+/**
+ * @deprecated Use `PresetCard`. With `as={Skeleton}` it was the line of a
+ * skeleton card.
+ */
+export const PresetCardLine = styled.div.attrs<PresetCardLineProps>(
+  ({ $skeleton, $color, style }) => ({
+    className: getPresetCardLineClassName($skeleton),
+    style: $skeleton ? style : { ...style, ...getPresetCardLineStyle($color) },
+  }),
+)``;
 
-    return $color ?? themeVar(theme, 'colors.accent.primary');
-  }};
-`;
+/** @deprecated Use `PresetCard`. */
+export const PresetCardMain = styled.div.attrs({
+  className: presetCardClasses.main,
+})``;
 
-export const PresetCardMain = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-grow: 3;
-  width: 100%;
-  padding: 14px;
-  box-sizing: border-box;
-`;
+/** @deprecated Use `PresetCard`. */
+export const PresetCardTop = styled.div.attrs({
+  className: presetCardClasses.top,
+})``;
 
-export const PresetCardTop = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  flex-grow: 3;
-`;
+/** @deprecated Use `PresetCard`. */
+export const PresetCardNameActions = styled.div.attrs({
+  className: presetCardClasses['name-actions'],
+})``;
 
-export const PresetCardNameActions = styled.div`
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-`;
-
+/** @deprecated Use `PresetCard` with a string `name`. */
 export const PresetCardName = styled(Typography).attrs({
   variant: 'body-m-semibold',
   component: 'span',
 })``;
 
-export const PresetCardActions = styled.div`
-  display: flex;
-  gap: 14px;
-`;
+/**
+ * The `actions` of a card: shown while the card is hovered (always on a touch
+ * screen).
+ */
+export const PresetCardActions = styled.div
+  .attrs({ className: presetCardClasses.actions })
+  .withConfig({ componentId: presetCardClasses.actions })({});
 
 export const PresetCardAction = styled(Button).attrs({
   variant: 'text',
@@ -131,34 +104,25 @@ export interface PresetCardDescriptionProps {
   $skeleton?: boolean;
 }
 
-export const PresetCardDescription = styled(Typography).attrs({
+/** @deprecated Use `PresetCard` with a string `description`. */
+export const PresetCardDescription = styled(
+  Typography,
+).attrs<PresetCardDescriptionProps>(({ $skeleton }) => ({
   variant: 'body-m-regular',
-})<PresetCardDescriptionProps>`
-  margin-top: 14px;
-  ${({ $skeleton }) =>
-    $skeleton &&
-    css`
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    `}
-`;
+  className: getPresetCardDescriptionClassName($skeleton ?? false),
+}))``;
 
-export const PresetCardCategories = styled.div`
-  display: flex;
-  width: 100%;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  border-top: 1px solid
-    ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  padding-top: 12px;
-`;
+/** The `categories` of a card. */
+export const PresetCardCategories = styled.div
+  .attrs({ className: presetCardClasses.categories })
+  .withConfig({ componentId: presetCardClasses.categories })({});
 
-export const PresetCardCategory = styled(Badge).attrs({ variant: 'blue' })`
-  cursor: inherit;
-`;
+/** A category in PresetCardCategories: a `blue` Badge. */
+export const PresetCardCategory = styled(Badge)
+  .attrs({ variant: 'blue', className: presetCardClasses.category })
+  .withConfig({ componentId: presetCardClasses.category })({});
 
+/** @deprecated Use `PresetCard` with `loading`. */
 export const PresetCardLoader = styled(LoaderCircularGradientIcon).attrs({
   size: 18,
 })``;

@@ -1,17 +1,19 @@
-import { styled } from 'styled-components';
-import { Typography } from '@/ui/components/typography';
-import phones from './assets/phone.webp';
+@use '@/ui/styles/scss' as bh;
 
-export const BothubAppBannerContainer = styled.div`
+// The rules of the former styled parts of BothubAppBanner, in their order.
+// `.root` is the link (the former BothubAppBannerStyled).
+
+.container {
   display: flex;
   align-items: center;
   height: inherit;
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+  @include bh.mobile {
     align-items: flex-end;
   }
-`;
+}
 
-export const BothubAppBannerBackgroundGradient = styled.div`
+.gradient {
   position: absolute;
   top: 0;
   left: 0;
@@ -23,6 +25,7 @@ export const BothubAppBannerBackgroundGradient = styled.div`
     #1c64f2 -0.39%,
     rgba(212, 28, 242, 0.5) 99.61%
   );
+
   &::after {
     content: '';
     position: absolute;
@@ -38,6 +41,7 @@ export const BothubAppBannerBackgroundGradient = styled.div`
     transition: all 0.3s ease-in-out;
     opacity: 0;
   }
+
   &::before {
     content: '';
     position: absolute;
@@ -49,7 +53,8 @@ export const BothubAppBannerBackgroundGradient = styled.div`
     background: #000000;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+    @include bh.mobile {
       opacity: 1;
       background: linear-gradient(
         180deg,
@@ -58,12 +63,9 @@ export const BothubAppBannerBackgroundGradient = styled.div`
       );
     }
   }
-`;
+}
 
-export const BothubAppBannerImage = styled.img.attrs({
-  src: phones,
-  alt: 'phones',
-})`
+.image {
   position: relative;
   margin-left: 33px;
   z-index: 1;
@@ -72,48 +74,52 @@ export const BothubAppBannerImage = styled.img.attrs({
   height: inherit;
   user-select: none;
   transition: transform 0.3s ease-in-out;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+
+  @include bh.tablet {
     margin-left: 30px;
   }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+  @include bh.mobile {
     display: none;
   }
-`;
+}
 
-export const BothubAppBannerStyled = styled.a`
+.root {
   overflow: hidden;
   display: flex;
   position: relative;
   border-radius: 24px;
   width: 100%;
   height: 222px;
+
   &:hover {
-    ${BothubAppBannerImage} {
+    & .image {
       transform: scale(1.05);
     }
-    ${BothubAppBannerBackgroundGradient} {
+
+    & .gradient {
       &::before {
-        @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+        @include bh.mobile {
           opacity: 1;
         }
       }
+
       &:after {
         opacity: 1;
       }
     }
   }
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+
+  @include bh.tablet {
     height: 180px;
   }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+  @include bh.mobile {
     height: 343px;
   }
-`;
+}
 
-export const BothubAppBannerBackgroundImage = styled.img.attrs({
-  src: phones,
-  alt: 'phones',
-})`
+.background-image {
   display: none;
   position: absolute;
   width: 120%;
@@ -122,46 +128,45 @@ export const BothubAppBannerBackgroundImage = styled.img.attrs({
   top: -100%;
   height: 200%;
   object-fit: cover;
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+  @include bh.mobile {
     display: block;
   }
-`;
+}
 
-export const BothubAppBannerBackgroundShadow = styled.div`
+.background-shadow {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-`;
+}
 
-export const BothubAppBannerContent = styled.div`
+.content {
   position: relative;
   display: flex;
   flex-direction: column;
   padding: 34px;
   gap: 8px;
   z-index: 1;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+
+  @include bh.tablet {
     padding: 18px 30px 18px 24px;
   }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+
+  @include bh.mobile {
     padding: 14px;
   }
-`;
+}
 
-export const BothubAppBannerTitle = styled(Typography).attrs({
-  variant: 'banner-h3-black',
-  component: 'p',
-})`
+// Typography `banner-h3-black`: its CSS comes first.
+.title {
   font-family: 'Inter', sans-serif;
   text-transform: uppercase;
   margin: 0;
-`;
+}
 
-export const BothubAppBannerDescription = styled(Typography).attrs({
-  variant: 'body-m-medium',
-  component: 'p',
-})`
+// Typography `body-m-medium`.
+.description {
   margin: 0;
-`;
+}
