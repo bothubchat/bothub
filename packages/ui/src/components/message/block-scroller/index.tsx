@@ -1,15 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollbarProvider, ScrollbarShadow } from '@/ui/components/scrollbar';
 import {
-  ScrollbarContent,
-  ScrollbarProvider,
-  ScrollbarShadow,
-  ScrollbarShadows,
-  ScrollbarStyled,
-} from '@/ui/components/scrollbar';
+  getScrollbarClassName,
+  getScrollbarWrapperClassName,
+  scrollbarClasses,
+} from '@/ui/components/scrollbar/class-names';
 import { getHorizontalEdges, HorizontalEdges, isSameEdges } from './utils';
 
 const SHADOW_SIZE = 60;
 const SCROLLBAR_SIZE = 6;
+
+const wrapperClassName = getScrollbarWrapperClassName('auto');
+// A size with a class of its own: no inline style
+const scrollerClassName = getScrollbarClassName({
+  variant: 'secondary',
+  size: SCROLLBAR_SIZE,
+  disabled: false,
+  overflow: 'auto',
+});
 
 export interface MessageBlockScrollerProps extends React.PropsWithChildren {
   color: string;
@@ -59,17 +67,14 @@ export const MessageBlockScroller: React.FC<MessageBlockScrollerProps> = ({
   }, [updateEdges]);
 
   return (
-    <ScrollbarStyled $overflow="auto">
-      <ScrollbarContent
+    <div className={wrapperClassName}>
+      <div
         ref={scrollerRef}
-        $variant="secondary"
-        $size={SCROLLBAR_SIZE}
-        $disabled={false}
-        $overflow="auto"
+        className={scrollerClassName}
         onScroll={updateEdges}
       >
         {children}
-      </ScrollbarContent>
+      </div>
       {(edges.left || edges.right) && (
         <ScrollbarProvider
           scrollbarSize={SCROLLBAR_SIZE}
@@ -81,12 +86,12 @@ export const MessageBlockScroller: React.FC<MessageBlockScrollerProps> = ({
           isTop={false}
           isBottom={false}
         >
-          <ScrollbarShadows>
+          <div className={scrollbarClasses.shadows}>
             <ScrollbarShadow side="left" />
             <ScrollbarShadow side="right" />
-          </ScrollbarShadows>
+          </div>
         </ScrollbarProvider>
       )}
-    </ScrollbarStyled>
+    </div>
   );
 };

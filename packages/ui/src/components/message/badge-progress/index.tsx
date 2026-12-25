@@ -1,14 +1,9 @@
 import React from 'react';
-import {
-  MessageBadgeProgressStyled,
-  MessageBadgeProgressStyledProps,
-} from './styled';
 import { useMessage } from '../context';
-import { BadgeProgressColor } from '@/ui/components/badge';
+import { BadgeProgress, BadgeProgressColor } from '@/ui/components/badge';
 
-export type MessageBadgeProgressProps = Omit<
-  React.ComponentProps<typeof MessageBadgeProgressStyled>,
-  keyof MessageBadgeProgressStyledProps
+export type MessageBadgeProgressProps = React.ComponentProps<
+  typeof BadgeProgress
 >;
 
 export const MessageBadgeProgress: React.FC<MessageBadgeProgressProps> = ({
@@ -40,7 +35,7 @@ export const MessageBadgeProgress: React.FC<MessageBadgeProgressProps> = ({
   }
 
   return (
-    <MessageBadgeProgressStyled
+    <BadgeProgress
       {...props}
       color={badgeColor}
     />

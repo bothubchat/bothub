@@ -1,4 +1,8 @@
-import * as S from '../styled';
+import { Typography } from '@/ui/components/typography';
+import {
+  getMessageActionsOptionClassName,
+  messageActionsClasses as classes,
+} from '../class-names';
 
 export const MenuOption = ({
   children,
@@ -12,13 +16,32 @@ export const MenuOption = ({
   disabled?: boolean;
   onClick?: () => void;
 }) => (
-  <S.MessageActionsMenuModalOption
+  <button
     type="button"
     role="menuitem"
-    $active={active}
+    className={getMessageActionsOptionClassName(active)}
     disabled={disabled}
     onClick={onClick}
   >
     {children}
-  </S.MessageActionsMenuModalOption>
+  </button>
+);
+
+/** Содержимое пункта: значок и подпись */
+export const MenuOptionContent = ({
+  icon,
+  children,
+}: {
+  icon: React.ReactNode;
+  children?: React.ReactNode;
+}) => (
+  <div className={classes['option-content']}>
+    {icon}
+    <Typography
+      variant="body-m-regular"
+      className={classes['option-text']}
+    >
+      {children}
+    </Typography>
+  </div>
 );

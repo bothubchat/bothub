@@ -1,23 +1,19 @@
 import React, { ReactNode, useEffect, useMemo, useRef } from 'react';
+import { Avatar } from '@/ui/components/avatar';
+import { Typography } from '@/ui/components/typography';
 import {
-  MessageAttachments,
-  MessageBlock,
-  MessageBlockBottomPanel,
-  MessageBlockMeta,
-  MessageBlockTransaction,
-  MessageBlockContent,
-  MessageBlockWrapper,
-  MessageContent,
-  MessageName,
-  MessageSender,
-  MessageStyled,
-  MessageStyledWrapper,
-  MessageTop,
-  MessageAvatar,
-  MessageStyledWithBottomPanel,
-  MessageButtonsStyled,
-  MessageAvatarWrapper,
-} from './styled';
+  getMessageAvatarWrapperClassName,
+  getMessageBackgroundStyle,
+  getMessageBlockClassName,
+  getMessageBottomPanelClassName,
+  getMessageClassNames,
+  getMessageColor,
+  getMessageNameClassName,
+  getMessageWrapperClassName,
+  hasMessageColorClass,
+  MESSAGE_AVATAR_SIZE,
+  messageClasses as classes,
+} from './class-names';
 import {
   MessageActionEventHandler,
   MessageCodeCopyEventHandler,
@@ -29,7 +25,7 @@ import {
 import { Loader } from '@/ui/components/loader';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';
-import { colorToRgba, useEventCallback } from '@/ui/utils';
+import { useEventCallback } from '@/ui/utils';
 import { MessageProvider } from './context';
 import { MessageComponentsProps, MessageParagraph } from './components';
 import { MessageMarkdown } from './markdown';
@@ -245,40 +241,7 @@ const MessageBase: React.FC<MessageProps> = ({
     [colorProp],
   );
 
-  const hexColor = useMemo(() => {
-    switch (variant) {
-      case 'user':
-        switch (color) {
-          case 'default':
-            if (theme.scheme === 'custom') {
-              return theme.colors.custom.message.user.background;
-            }
-            if (theme.scheme === 'standard') {
-              return theme.mode === 'dark'
-                ? theme.colors.accent.primary
-                : colorToRgba(theme.colors.accent.primaryLight, 0.2);
-            }
-            return theme.colors.accent.primary;
-          case 'green':
-            return theme.colors.gpt3;
-          case 'purple':
-            return theme.colors.gpt4;
-          default:
-            return color;
-        }
-      case 'assistant':
-        switch (color) {
-          case 'default':
-            return theme.tokens.borderSecondary;
-          case 'green':
-            return theme.colors.gpt3;
-          case 'purple':
-            return theme.colors.gpt4;
-          default:
-            return color;
-        }
-    }
-  }, [variant, color, theme]);
+  const classNames = getMessageClassNames(variant);
 
   return (
     <MessageProvider
@@ -289,57 +252,63 @@ const MessageBase: React.FC<MessageProps> = ({
       // Stays undefined without a handler, as before.
       onCodeCopy={onCodeCopy && handleCodeCopy}
     >
-      <MessageStyledWrapper
-        $variant={variant}
-        $forkSelected={forkSelected}
+      <div
         ref={messageRef}
+        className={getMessageWrapperClassName(variant, forkSelected)}
       >
-        <MessageStyledWithBottomPanel $variant={variant}>
-          <MessageStyled
-            $variant={variant}
-            className={className}
+        <div className={classNames.column}>
+          <div
+            className={
+              className ? `${classNames.root} ${className}` : classNames.root
+            }
             data-date={timestamp}
           >
-            <MessageContent $variant={variant}>
+            <div className={classNames.content}>
               {name && (
-                <MessageTop $variant={variant}>
+                <div className={classNames.top}>
                   {typeof name === 'string' && (
-                    <MessageSender>
-                      <MessageName
-                        $color={color}
-                        $variant={variant}
+                    <div className={classes.sender}>
+                      <Typography
+                        variant="body-m-regular"
+                        className={getMessageNameClassName(color, variant)}
                       >
                         {name}
-                      </MessageName>
+                      </Typography>
                       {tags}
-                    </MessageSender>
+                    </div>
                   )}
                   {typeof name !== 'string' && <div />}
-                </MessageTop>
+                </div>
               )}
               {typeof name !== 'string' && name}
-              <MessageAvatarWrapper
-                $variant={variant}
-                $hasName={!!name}
+              <div
+                className={getMessageAvatarWrapperClassName(variant, !!name)}
               >
-                <MessageAvatar>{avatar}</MessageAvatar>
-              </MessageAvatarWrapper>
+                <Avatar
+                  size={MESSAGE_AVATAR_SIZE}
+                  className={classes.avatar}
+                >
+                  {avatar}
+                </Avatar>
+              </div>
 
               {attachments && (
-                <MessageAttachments $variant={variant}>
-                  {attachments}
-                </MessageAttachments>
+                <div className={classNames.attachments}>{attachments}</div>
               )}
-              <MessageBlockWrapper>
-                <MessageBlock
-                  $variant={variant}
-                  $hexColor={hexColor}
-                  $skeleton={skeleton}
+              <div className={classes['block-wrapper']}>
+                <div
+                  className={getMessageBlockClassName(color, variant)}
+                  // Only a bubble with a color of its own has a style
+                  style={
+                    variant === 'user' && !hasMessageColorClass(color)
+                      ? getMessageBackgroundStyle(color)
+                      : undefined
+                  }
                 >
-                  <MessageBlockScroller color={hexColor}>
-                    <MessageBlockContent
+                  <MessageBlockScroller color={getMessageColor(color, variant)}>
+                    <div
                       ref={messageBlockContentRef}
-                      $variant={variant}
+                      className={classes['block-content']}
                       // По нему пузырь без содержимого узнаёт, что он пуст
                       data-message-content
                     >
@@ -377,13 +346,12 @@ const MessageBase: React.FC<MessageProps> = ({
                         )}
                         {after}
                       </>
-                    </MessageBlockContent>
+                    </div>
                   </MessageBlockScroller>
-                </MessageBlock>
-              </MessageBlockWrapper>
-              <MessageBlockBottomPanel
-                $variant={variant}
-                $inFlow={!!buttons}
+                </div>
+              </div>
+              <div
+                className={getMessageBottomPanelClassName(variant, !!buttons)}
               >
                 {!skeleton && !hideActions && (
                   <MessageActions
@@ -440,31 +408,27 @@ const MessageBase: React.FC<MessageProps> = ({
                 />
                 {/* Стоимость — одним блоком с действиями, время — у края */}
                 {transaction && (
-                  <MessageBlockTransaction
-                    $variant={variant}
-                    {...(variant === 'user' && { 'data-message-reveal': true })}
+                  <div
+                    className={classNames.blockTransaction}
+                    data-message-reveal={variant === 'user' || undefined}
                   >
                     {transaction}
-                  </MessageBlockTransaction>
+                  </div>
                 )}
-                <MessageBlockMeta $variant={variant}>
+                <div className={classNames.meta}>
                   <MessageTimestamp
                     // Пометка «изменено» стоит только у своих сообщений
                     edited={variant === 'user' && edited}
                     editedText={editedText}
                     time={timestamp}
                   />
-                </MessageBlockMeta>
-              </MessageBlockBottomPanel>
-            </MessageContent>
-          </MessageStyled>
-          {buttons && (
-            <MessageButtonsStyled $variant={variant}>
-              {buttons}
-            </MessageButtonsStyled>
-          )}
-        </MessageStyledWithBottomPanel>
-      </MessageStyledWrapper>
+                </div>
+              </div>
+            </div>
+          </div>
+          {buttons && <div className={classNames.buttons}>{buttons}</div>}
+        </div>
+      </div>
     </MessageProvider>
   );
 };
@@ -475,6 +439,7 @@ Message.displayName = 'Message';
 
 export * from './types';
 export * from './styled';
+export * from './mixin';
 export { ActionButton as MessageActionButton } from './actions/action-button';
 export * from './context';
 export * from './list';

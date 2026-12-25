@@ -1,5 +1,9 @@
-import { TimestampStyled, TimestampText } from './styled';
 import { useMessage } from '../context';
+import { messageClasses } from '../class-names';
+import classes from './styles.module.scss';
+
+/** Время под пузырём пользователя видно по наведению, пометка — всегда */
+const revealedTextClassName = `${classes.text} ${messageClasses.reveal}`;
 
 export interface MessageTimestampProps {
   time?: string | number;
@@ -29,17 +33,17 @@ export const MessageTimestamp = ({
   const isRevealed = variant === 'user';
 
   return (
-    <TimestampStyled>
+    <div className={classes.root}>
       {time && (
-        <TimestampText
-          $reveal={isRevealed}
-          {...(isRevealed && { 'data-message-reveal': true })}
+        <span
+          className={isRevealed ? revealedTextClassName : classes.text}
+          data-message-reveal={isRevealed || undefined}
         >
           {formatTime(time)}
-        </TimestampText>
+        </span>
       )}
       {/* Пометка стоит у края: скрытое до наведения время её не сдвигает */}
-      {label && <TimestampText>{label}</TimestampText>}
-    </TimestampStyled>
+      {label && <span className={classes.text}>{label}</span>}
+    </div>
   );
 };

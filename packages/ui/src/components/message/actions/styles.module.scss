@@ -1,0 +1,233 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of the actions under a message, split
+// into classes: `.root` is the row, `.menu` the "more" button with its menu
+// (`.modal`), `.option` an item of the menu, `.button` a button of the row.
+
+$button-size: 32px;
+// Under a bubble the row is lower: it stands in the gap between messages.
+$button-size-compact: 28px;
+// A phone needs a larger target under a finger.
+$button-size-mobile: 40px;
+$menu-gap: 4px;
+$buttons-gap: 2px;
+
+// The row of the actions with the "more" button. It shrinks when the line is
+// tight, which shows that some of the actions have to go to the menu. It is
+// never narrower than one button.
+.root {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: $buttons-gap;
+  color: bh.$tokens-message-actions-text;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+}
+
+// Under a bubble the row also has the `reveal` class of Message.
+.user {
+  min-width: $button-size-compact;
+}
+
+.assistant {
+  min-width: $button-size;
+
+  @include bh.mobile {
+    min-width: $button-size-mobile;
+  }
+}
+
+// The actions themselves, without the "more" button.
+.list {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: $buttons-gap;
+  min-width: 0;
+  // Until the row is measured again, an extra button is cut off instead of
+  // covering its neighbours.
+  overflow: hidden;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.menu {
+  flex: none;
+  position: relative;
+  display: flex;
+}
+
+// The menu: a side by the inversion (`-below` or `-above`), and `-right` or
+// `-left` for where it opens to.
+.modal {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: max-content;
+  max-width: 280px;
+  padding: 4px;
+  max-height: min(320px, calc(100vh - 32px));
+  overflow-y: auto;
+  border-radius: 10px;
+  background-color: bh.$tokens-surface-raised;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  // `default.colors.base.black` with an opacity of 0.45, the same in every
+  // theme.
+  box-shadow: 0 16px 40px #0e0c1573;
+  color: bh.$tokens-text-strong;
+  z-index: 10;
+}
+
+.modal-below {
+  top: calc(100% + #{$menu-gap});
+}
+
+.modal-above {
+  bottom: calc(100% + #{$menu-gap});
+}
+
+.modal-right {
+  left: 0;
+}
+
+.modal-left {
+  right: 0;
+}
+
+.option {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px 0 8px;
+  border-radius: 7px;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: bh.$tokens-hover-overlay;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  @include bh.mobile {
+    min-height: 44px;
+  }
+}
+
+// The pressed state of an action that went to the menu: a given rating.
+.option.option-active svg {
+  color: bh.$colors-accent-primary-light;
+}
+
+// Between the actions that went to the menu and its own items.
+.divider {
+  flex: none;
+  height: 1px;
+  margin: 3px 6px;
+  background: bh.$colors-gray-scale-gray2;
+}
+
+.option-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  svg {
+    flex-shrink: 0;
+    color: bh.$tokens-text-secondary;
+  }
+}
+
+// The text of an item (Typography `body-m-regular`): the Typography CSS
+// comes first, this class wins over its font.
+.option-text {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+// A button of the row: an icon on a transparent rounded square.
+.button {
+  all: unset;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+
+  &:hover:not(:disabled) {
+    background-color: bh.$tokens-hover-overlay;
+    color: bh.$tokens-text-strong;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+// `button`: in Firefox normalize.css outlines a focused button at the
+// specificity of `.button:focus-visible` (`[type='button']:-moz-focusring`),
+// and an app may load it after the package's CSS.
+button.button:focus-visible {
+  outline: 2px solid bh.$tokens-border-focus;
+  outline-offset: -2px;
+}
+
+// `all: unset` resets the appearance as well. normalize.css
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
+// would bring it back when an app loads it after the package's CSS.
+button.option,
+button.button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.button-regular {
+  width: $button-size;
+  height: $button-size;
+
+  @include bh.mobile {
+    width: $button-size-mobile;
+    height: $button-size-mobile;
+    border-radius: 10px;
+  }
+}
+
+.button-compact {
+  width: $button-size-compact;
+  height: $button-size-compact;
+}
+
+// The pressed state: a given rating, a selected message. It keeps its color
+// under the pointer.
+.button-active {
+  color: bh.$colors-accent-primary-light;
+
+  &:hover:not(:disabled) {
+    color: bh.$colors-accent-primary-light;
+  }
+}

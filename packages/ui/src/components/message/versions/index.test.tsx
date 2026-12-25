@@ -2,6 +2,7 @@ import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
 import { customRender } from '@/ui/tests';
 import { MessageVersions } from '.';
+import classes from './styles.module.scss';
 
 const renderVersions = (version: number, totalVersions = 3) => {
   const onNextVersion = vi.fn();
@@ -59,5 +60,22 @@ describe('MessageVersions', () => {
     const { container } = customRender(<MessageVersions id="message-1" />);
 
     expect(container.textContent).toBe('');
+  });
+
+  test('has the classes of its module', () => {
+    const { container, prev, next } = renderVersions(2);
+    const root = container.firstElementChild!;
+
+    expect(root.className).toBe('bh-message-versions');
+    expect([...root.children].map(({ className }) => className)).toEqual([
+      classes['switch-button'],
+      classes.pagination,
+      classes['switch-button'],
+    ]);
+    expect(prev.firstElementChild!.className).toBe(classes['prev-icon']);
+    expect(next.firstElementChild!.tagName).toBe('svg');
+    expect(
+      [...root.children[1].children].map(({ className }) => className),
+    ).toEqual([classes.text, classes.text, classes.text]);
   });
 });

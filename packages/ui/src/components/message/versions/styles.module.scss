@@ -1,0 +1,79 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of the versions of a message in the
+// row of its actions: two arrows with "2 / 3" between them.
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: bh.$tokens-text-secondary;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+}
+
+.pagination {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  align-items: center;
+  min-width: 30px;
+}
+
+.text {
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.switch-button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+
+  &:hover:not(:disabled) {
+    background-color: bh.$tokens-hover-overlay;
+    color: bh.$tokens-text-strong;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+// `all: unset` resets the appearance as well. normalize.css
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
+// would bring it back when an app loads it after the package's CSS.
+button.switch-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+// `button`: in Firefox normalize.css outlines a focused button at the
+// specificity of `.switch-button:focus-visible`
+// (`[type='button']:-moz-focusring`), and an app may load it after the
+// package's CSS.
+button.switch-button:focus-visible {
+  outline: 2px solid bh.$tokens-border-focus;
+  outline-offset: -2px;
+}
+
+.prev-icon {
+  display: flex;
+  transform: rotate(180deg);
+}

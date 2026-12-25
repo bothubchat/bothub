@@ -1,7 +1,7 @@
-import * as S from './styled';
 import { ChevronRightLineIcon } from '@/ui/icons/chevron-right-line';
 
 import { MessageVariant, MessageVersionEventHandler } from '../types';
+import classes from './styles.module.scss';
 
 const ICON_SIZE = 14;
 
@@ -40,28 +40,30 @@ export const MessageVersions = ({
   };
 
   return (
-    <S.MessageVersionsStyled>
-      <S.MessageVersionsSwitchButton
+    <div className={classes.root}>
+      <button
         type="button"
+        className={classes['switch-button']}
         disabled={version === 1}
         onClick={handlePrev}
       >
-        <S.MessageVersionsPrevIcon>
+        <span className={classes['prev-icon']}>
           <ChevronRightLineIcon size={ICON_SIZE} />
-        </S.MessageVersionsPrevIcon>
-      </S.MessageVersionsSwitchButton>
-      <S.MessageVersionsPagination>
-        <S.MessageVersionsText>{version}</S.MessageVersionsText>
-        <S.MessageVersionsText>/</S.MessageVersionsText>
-        <S.MessageVersionsText>{totalVersions}</S.MessageVersionsText>
-      </S.MessageVersionsPagination>
-      <S.MessageVersionsSwitchButton
+        </span>
+      </button>
+      <div className={classes.pagination}>
+        <span className={classes.text}>{version}</span>
+        <span className={classes.text}>/</span>
+        <span className={classes.text}>{totalVersions}</span>
+      </div>
+      <button
         type="button"
+        className={classes['switch-button']}
         disabled={version === totalVersions}
         onClick={handleNext}
       >
         <ChevronRightLineIcon size={ICON_SIZE} />
-      </S.MessageVersionsSwitchButton>
-    </S.MessageVersionsStyled>
+      </button>
+    </div>
   );
 };

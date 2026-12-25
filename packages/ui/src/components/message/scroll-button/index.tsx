@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import {
-  MessageListScrollButton,
-  MessageListArrowNarrowDownIcon,
-} from './styled';
-
+import { ArrowNarrowDownIcon } from '@/ui/icons/arrow-narrow-down';
 import { ScrollbarRef } from '@/ui/components/scrollbar';
+import classes from './styles.module.scss';
+
+const visibleClassName = `${classes.root} ${classes.visible}`;
 
 interface IScrollButton {
   scrollbarRef: React.RefObject<ScrollbarRef | null>;
@@ -59,15 +58,18 @@ export const ScrollButton: React.FC<IScrollButton> = ({ scrollbarRef }) => {
   const visible = !isAtBottom && isScrollable;
 
   return (
-    <MessageListScrollButton
-      $visible={visible}
+    <button
+      className={visible ? visibleClassName : classes.root}
       aria-hidden={!visible || undefined}
       tabIndex={visible ? undefined : -1}
       onClick={handleScrollToBottom}
       type="button"
       data-test="scroll-button"
     >
-      <MessageListArrowNarrowDownIcon size={18} />
-    </MessageListScrollButton>
+      <ArrowNarrowDownIcon
+        size={18}
+        className={classes.icon}
+      />
+    </button>
   );
 };
