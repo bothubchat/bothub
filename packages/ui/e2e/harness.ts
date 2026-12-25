@@ -31,6 +31,11 @@ export interface OpenStoryOptions {
   settled?: boolean;
   /** The date and the time in the page, for a story that shows them. */
   now?: string;
+  /**
+   * For a story with pictures from other sites: every request there gets the
+   * same picture, whether the machine is online or not.
+   */
+  offline?: boolean;
 }
 
 export type OpenStory = (
@@ -47,12 +52,23 @@ declare global {
     __STORYBOOK_PREVIEW__: {
       storyStoreValue: {
         args: { get(storyId: string): Record<string, unknown> };
+        /** Any other story of the build, with its component and args. */
+        loadStory(options: { storyId: string }): Promise<{
+          component: unknown;
+          initialArgs: Record<string, unknown>;
+          originalStoryFn(): unknown;
+        }>;
       };
     };
     // The calls recorded by `handleArg`: `name` or `name(value)`.
     e2eCalls?: string[];
+    // Runs the timeouts kept by `holdTimeouts`.
+    e2eReleaseTimeouts?: () => void;
   }
 }
+
+/** What `offline` answers: a picture wider than high, in three colors. */
+const offlineImage = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#c2410c"/><rect width="100" height="200" fill="#0f766e"/><circle cx="200" cy="100" r="60" fill="#fde68a"/></svg>`;
 
 const lightThemeGlobals = '&globals=backgrounds.value:!hex(FFFFFF)';
 
@@ -198,11 +214,97 @@ export const takeCalls = (page: Page): Promise<string[]> =>
     return calls;
   });
 
+/**
+ * Keeps the timeouts of one delay, started from now on, from firing: to look
+ * at a state that ends by itself (a copied icon, the controls of a video).
+ * Returns a function that runs them and stops keeping new ones.
+ */
+export const holdTimeouts = async (
+  page: Page,
+  delay: number,
+): Promise<() => Promise<void>> => {
+  await page.evaluate((heldDelay) => {
+    const { setTimeout: originalSet, clearTimeout: originalClear } = window;
+    const held = new Map<number, () => void>();
+    let nextId = -1;
+    const patched = window as unknown as {
+      setTimeout(callback: () => void, timeout?: number): number;
+      clearTimeout(id?: number): void;
+    };
+    patched.setTimeout = (callback, timeout) => {
+      if (timeout !== heldDelay) {
+        return originalSet(callback, timeout);
+      }
+      held.set(nextId, callback);
+      nextId -= 1;
+      return nextId + 1;
+    };
+    patched.clearTimeout = (id) => {
+      if (id === undefined || !held.delete(id)) {
+        originalClear(id);
+      }
+    };
+    window.e2eReleaseTimeouts = () => {
+      window.setTimeout = originalSet;
+      window.clearTimeout = (id) => {
+        if (typeof id !== 'number' || !held.delete(id)) {
+          originalClear(id);
+        }
+      };
+      held.forEach((callback) => callback());
+      held.clear();
+    };
+  }, delay);
+  return () => page.evaluate(() => window.e2eReleaseTimeouts?.());
+};
+
+/**
+ * Stops a story that streams its text: every interval of the page, at the
+ * very moment `isReached` becomes true for the root of the story. It is
+ * called in the page after every change of the DOM.
+ */
+export const stopWhen = <Arg extends string | number>(
+  page: Page,
+  isReached: (root: HTMLElement, arg: Arg) => boolean,
+  arg: Arg,
+): Promise<void> =>
+  page.evaluate(
+    ([source, value]) =>
+      new Promise<void>((resolve) => {
+        const root = document.querySelector<HTMLElement>('#storybook-root')!;
+        // Playwright passes functions as their source only at the top level.
+        // eslint-disable-next-line @typescript-eslint/no-implied-eval, no-new-func
+        const check = new Function(`return ${source}`)() as (
+          element: HTMLElement,
+          arg: unknown,
+        ) => boolean;
+        const observer = new MutationObserver(() => {
+          if (!check(root, value)) {
+            return;
+          }
+          observer.disconnect();
+          const last = window.setInterval(() => {}, 1e6);
+          for (let id = 1; id <= last; id += 1) {
+            window.clearInterval(id);
+          }
+          resolve();
+        });
+        observer.observe(root, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      }),
+    [isReached.toString(), arg] as const,
+  );
+
+type Pseudo = '::before' | '::after' | '::placeholder' | '::selection';
+
 /** Computed styles of an element or of its pseudo-element. */
 export const getStyles = <Property extends string>(
   locator: Locator,
   properties: readonly Property[],
-  pseudo?: '::before' | '::after' | '::placeholder',
+  pseudo?: Pseudo,
 ): Promise<Record<Property, string>> =>
   locator.evaluate(
     (element, [names, pseudoElement]) => {
@@ -218,7 +320,7 @@ export const getStyles = <Property extends string>(
 export const getStyle = async (
   locator: Locator,
   property: string,
-  pseudo?: '::before' | '::after' | '::placeholder',
+  pseudo?: Pseudo,
 ): Promise<string> => (await getStyles(locator, [property], pseudo))[property];
 
 export interface Box {
@@ -276,11 +378,14 @@ export const hasFocus = (locator: Locator): Promise<boolean> =>
  */
 const checkpointProperties = [
   'align-items',
+  'align-self',
   'animation-duration',
   'animation-iteration-count',
   'animation-play-state',
+  'appearance',
   'aspect-ratio',
   'backdrop-filter',
+  'background-clip',
   'background-color',
   'background-image',
   'background-position',
@@ -291,12 +396,14 @@ const checkpointProperties = [
   'border-bottom-right-radius',
   'border-bottom-style',
   'border-bottom-width',
+  'border-collapse',
   'border-left-color',
   'border-left-style',
   'border-left-width',
   'border-right-color',
   'border-right-style',
   'border-right-width',
+  'border-spacing',
   'border-top-color',
   'border-top-left-radius',
   'border-top-right-radius',
@@ -305,13 +412,16 @@ const checkpointProperties = [
   'bottom',
   'box-shadow',
   'box-sizing',
+  'clip-path',
   'color',
   'column-gap',
   'content',
   'cursor',
   'display',
+  'field-sizing',
   'fill',
   'filter',
+  'flex-basis',
   'flex-direction',
   'flex-grow',
   'flex-shrink',
@@ -319,25 +429,41 @@ const checkpointProperties = [
   'font-family',
   'font-size',
   'font-style',
+  'font-variant-numeric',
   'font-weight',
+  'grid-column-end',
+  'grid-column-start',
+  'grid-row-end',
+  'grid-row-start',
+  'grid-template-areas',
+  'grid-template-columns',
   'height',
+  'isolation',
   'justify-content',
+  'justify-items',
+  'justify-self',
   'left',
   'letter-spacing',
   'line-height',
+  'list-style-type',
   'margin-bottom',
   'margin-left',
   'margin-right',
   'margin-top',
+  'mask-image',
   'max-height',
   'max-width',
   'min-height',
   'min-width',
+  'object-fit',
+  'object-position',
   'opacity',
+  'order',
   'outline-color',
   'outline-offset',
   'outline-style',
   'outline-width',
+  'overflow-wrap',
   'overflow-x',
   'overflow-y',
   'padding-bottom',
@@ -347,19 +473,25 @@ const checkpointProperties = [
   'pointer-events',
   'position',
   'right',
+  'rotate',
   'row-gap',
+  'scale',
+  'scrollbar-width',
   'stroke',
   'text-align',
   'text-decoration-line',
   'text-overflow',
   'text-transform',
   'top',
+  'touch-action',
   'transform',
+  'transform-origin',
   'transition-delay',
   'transition-duration',
   'transition-property',
   'transition-timing-function',
   'user-select',
+  'vertical-align',
   'visibility',
   'white-space',
   'width',
@@ -503,6 +635,7 @@ const createStoryOpener =
       args,
       settled = true,
       now,
+      offline = false,
     } = {},
   ) => {
     const page = await browser.newPage({
@@ -518,6 +651,19 @@ const createStoryOpener =
     page.on('pageerror', (error) => pageErrors.push(`${id}: ${error}`));
     if (now !== undefined) {
       await page.clock.setFixedTime(now);
+    }
+    if (offline) {
+      await page.route(
+        (url) =>
+          url.protocol.startsWith('http') &&
+          url.origin !== inject('storybookUrl'),
+        (route) =>
+          route.fulfill({
+            contentType: 'image/svg+xml',
+            headers: { 'access-control-allow-origin': '*' },
+            body: offlineImage,
+          }),
+      );
     }
     await page.goto(
       `${inject('storybookUrl')}/iframe.html?id=${id}&viewMode=story${
