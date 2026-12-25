@@ -1,0 +1,81 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderUserInfoStyled, HeaderUserInfoHead,
+// HeaderUserInfoInfo, HeaderUserInfoInfoText, HeaderUserInfoArrow,
+// HeaderUserInfoBody and HeaderUserInfoList (HeaderUserInfoAvatar,
+// HeaderUserInfoName and HeaderUserInfoTokens had none). The arrow is an
+// ArrowDownIcon: the Icon CSS comes first (class-names.ts). `-in-menu`:
+// inside the menu of a header.
+
+// A react-spring element, as it was.
+.head {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 14px;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 6px;
+  background: bh.$tokens-surface-elevated;
+  transition: background 0.3s ease-out;
+
+  &:hover {
+    background: bh.$colors-gray-scale-gray3;
+  }
+}
+
+.head-in-menu {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.root {
+  user-select: none;
+}
+
+.root-in-menu {
+  width: 100%;
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.info-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.arrow {
+  pointer-events: none;
+  transition: transform 0.15s ease-in-out;
+}
+
+// A react-spring element: its opacity and transform are animated inline,
+// and the width of the head is set inline when it opens.
+.body {
+  display: flex;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 6px;
+  background: bh.$colors-gray-scale-gray4;
+  margin-top: 14px;
+  padding: 14px 0px;
+  width: 170px;
+  transform-origin: top center;
+}
+
+.body-bar {
+  position: absolute;
+}
+
+// The list of HeaderUserInfoItem apps put into the body.
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}

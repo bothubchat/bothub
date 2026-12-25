@@ -1,27 +1,39 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  HeaderLangDropdownContent,
-  HeaderLangDropdownStyled,
-  HeaderLangDropdownToggler,
-  HeaderLangDropdownTogglerArrow,
-  HeaderLangDropdownTogglerIcon,
-  HeaderLangDropdownTogglerText,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { HeaderLangDropdownProvider } from './context';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import { LanguageIcon } from '@/ui/icons/language';
 import { useTheme } from '@/ui/theme';
 import { useDropdownDismiss } from '@/ui/utils';
+import {
+  getHeaderLangDropdownContentClassName,
+  getHeaderLangDropdownTogglerClassName,
+  headerLangDropdownClasses,
+} from './class-names';
 
 export interface HeaderLangDropdownProps
-  extends React.ComponentProps<typeof HeaderLangDropdownStyled> {
+  extends React.ComponentPropsWithRef<'div'> {
   lang: string;
   children?: React.ReactNode;
+  /** The element to render, like the styled component the root was. */
+  as?: React.ElementType;
 }
+
+// Not reaching the DOM, as when the root was a styled component.
+type HeaderLangDropdownElementProps = Omit<
+  HeaderLangDropdownProps,
+  'lang' | 'children' | 'as'
+> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
 
 export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
   lang,
   children,
+  as: Component = 'div',
   ...props
 }) => {
   const theme = useTheme();
@@ -55,40 +67,50 @@ export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
     config: { duration: 150 },
   });
 
+  const elementProps: HeaderLangDropdownElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+
   return (
     <HeaderLangDropdownProvider setIsOpen={setIsOpen}>
-      <HeaderLangDropdownStyled
-        {...props}
+      <Component
+        {...elementProps}
         ref={dropdownRef}
       >
         <IconProvider fill={theme.colors.base.white}>
-          <HeaderLangDropdownToggler
-            $open={isOpen}
+          {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+          <button
+            className={getHeaderLangDropdownTogglerClassName(isOpen)}
             onClick={handleToggle}
           >
-            <HeaderLangDropdownTogglerIcon />
-            <HeaderLangDropdownTogglerText>
+            <LanguageIcon
+              size={18}
+              className={headerLangDropdownClasses['toggler-icon']}
+            />
+            <Typography className={headerLangDropdownClasses['toggler-text']}>
               {lang}
-            </HeaderLangDropdownTogglerText>
-            <HeaderLangDropdownTogglerArrow
+            </Typography>
+            <ArrowDownIcon
+              size={16}
+              className={headerLangDropdownClasses['toggler-arrow']}
               style={{
                 transform: isOpen ? 'rotateZ(-180deg)' : 'rotateZ(0)',
               }}
             />
-          </HeaderLangDropdownToggler>
+          </button>
         </IconProvider>
         {dropdownTransition(
           (style, item) =>
             item && (
-              <HeaderLangDropdownContent
-                $open={isOpen}
+              <animated.div
+                className={getHeaderLangDropdownContentClassName(isOpen)}
                 style={style}
               >
                 {children}
-              </HeaderLangDropdownContent>
+              </animated.div>
             ),
         )}
-      </HeaderLangDropdownStyled>
+      </Component>
     </HeaderLangDropdownProvider>
   );
 };

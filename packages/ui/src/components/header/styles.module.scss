@@ -1,0 +1,201 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderStyled, HeaderOffset, HeaderContent,
+// HeaderContainer, HeaderContainerContent, HeaderLeft, HeaderCenter,
+// HeaderRight and HeaderLogoLink. `variant` is a class of the header and
+// of its content: `dashboard` for both `dashboard` and `admin`, `admin` on
+// top of it. The media queries are the strings `adaptive()` rendered.
+
+.root {
+  z-index: bh.$z-index-header;
+  width: 100%;
+}
+
+// `adaptive({ merge: true })`: the height up to each width.
+.main {
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  height: bh.$header-height;
+
+  @include bh.mobile {
+    height: bh.$header-mobile-height;
+  }
+}
+
+.dashboard {
+  position: relative;
+  height: bh.$dashboard-header-height;
+
+  @include bh.dashboard-tablet {
+    height: bh.$dashboard-header-tablet-height;
+    z-index: bh.$z-index-modal;
+  }
+
+  @include bh.dashboard-mobile {
+    height: bh.$dashboard-header-mobile-height;
+  }
+}
+
+.admin {
+  @include bh.dashboard-mobile {
+    padding: 0;
+  }
+}
+
+// The space a fixed `main` header takes.
+.offset {
+  display: flex;
+  min-width: bh.$mobile-min-width;
+  width: 100%;
+  height: bh.$header-height;
+
+  @include bh.mobile {
+    height: bh.$header-mobile-height;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: inherit;
+  z-index: bh.$z-index-header;
+}
+
+.content-main {
+  border-bottom: 1px solid bh.$colors-gray-scale-gray3;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  background-color: rgba(18, 24, 37, 0.4);
+}
+
+// `adaptive({ variant: 'dashboard' })` without `merge`: ranges.
+.content-dashboard {
+  transition: background-color 0.3s;
+  background-color: bh.$colors-gray-scale-gray4;
+
+  @include bh.dashboard-desktop {
+    border-radius: 17px;
+    padding: 0px 26.5px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    border-radius: 17px;
+    padding: 0px 18px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 0px 16px;
+  }
+}
+
+.content-admin {
+  @include bh.dashboard-mobile {
+    border-radius: 18px;
+  }
+}
+
+// A Container (or a disabled one, without its own class). The Container
+// CSS comes first (class-names.ts).
+.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: inherit;
+  position: relative;
+}
+
+// The three layouts of the header: each is shown in its range only. The
+// `-desktop`, `-tablet` and `-mobile` classes show a layout in a range;
+// the `admin` header shows its tablet layout on mobile too.
+.container-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: inherit;
+  box-sizing: border-box;
+  position: relative;
+
+  @include bh.dashboard-desktop {
+    display: none;
+    justify-content: space-between;
+  }
+
+  @include bh.dashboard-tablet-only {
+    display: none;
+    border-radius: 0;
+    padding: 8px;
+    justify-content: space-between;
+    z-index: bh.$z-index-modal;
+  }
+
+  @include bh.dashboard-mobile {
+    display: none;
+    border-radius: 0;
+    padding: 8px;
+    justify-content: space-between;
+    z-index: bh.$z-index-modal;
+  }
+}
+
+.container-content-desktop {
+  @include bh.dashboard-desktop {
+    display: flex;
+  }
+}
+
+.container-content-tablet {
+  @include bh.dashboard-tablet-only {
+    display: flex;
+  }
+}
+
+.container-content-mobile {
+  @include bh.dashboard-mobile {
+    display: flex;
+  }
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 18px;
+
+  @include bh.dashboard-tablet-only {
+    flex: 1;
+  }
+}
+
+.center {
+  display: flex;
+  align-items: center;
+
+  @include bh.dashboard-tablet-only {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  @include bh.dashboard-tablet-only {
+    gap: 8px;
+    flex: 1;
+    justify-content: end;
+  }
+}
+
+.logo-link {
+  display: inline-flex;
+  transition: 0.35s opacity;
+
+  &:hover {
+    opacity: 0.7;
+  }
+}

@@ -1,0 +1,46 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderUserStyled: in the header bar it is hidden
+// on mobile, in the menu of a header everywhere else. `-main` and
+// `-dashboard` are the header variant (its breakpoints, ranges).
+
+.root {
+  display: flex;
+  align-items: center;
+}
+
+.bar-main {
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+.bar-dashboard {
+  @include bh.dashboard-mobile {
+    display: none;
+  }
+}
+
+.in-menu {
+  width: 100%;
+}
+
+.in-menu-main {
+  @include bh.desktop {
+    display: none;
+  }
+
+  @include bh.tablet-only {
+    display: none;
+  }
+}
+
+.in-menu-dashboard {
+  @include bh.dashboard-desktop {
+    display: none;
+  }
+
+  @include bh.dashboard-tablet-only {
+    display: none;
+  }
+}

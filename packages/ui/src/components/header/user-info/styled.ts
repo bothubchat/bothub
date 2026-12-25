@@ -1,98 +1,81 @@
 import React from 'react';
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { animated } from '@react-spring/web';
 import { Typography } from '@/ui/components/typography';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import { Avatar } from '@/ui/components/avatar';
-import { themeVar } from '@/ui/theme';
+import {
+  getHeaderUserInfoBodyClassName,
+  getHeaderUserInfoClassName,
+  getHeaderUserInfoHeadClassName,
+  headerUserInfoClasses,
+} from './class-names';
+
+// HeaderUserInfo renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own.
 
 export interface HeaderUserInfoHeadProps {
   $inMenu: boolean;
 }
 
+/** @deprecated Use `HeaderUserInfo`. */
 export const HeaderUserInfoHead: React.FC<
   React.ComponentProps<'div'> & HeaderUserInfoHeadProps
-> = styled(animated.div)`
-  display: flex;
-  cursor: pointer;
-  align-items: center;
-  gap: 22px;
-  padding: 8px 14px;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border-radius: 6px;
-  background: ${({ theme }) => themeVar(theme, 'tokens.surfaceElevated')};
-  transition: background 0.3s ease-out;
-  ${({ $inMenu }) =>
-    $inMenu &&
-    css`
-      width: 100%;
-      justify-content: space-between;
-    `}
-  &:hover {
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  }
-`;
+> = styled(animated.div).attrs<HeaderUserInfoHeadProps>(({ $inMenu }) => ({
+  className: getHeaderUserInfoHeadClassName($inMenu),
+}))``;
 
-export const HeaderUserInfoStyled = styled.div<{ $inMenu: boolean }>`
-  user-select: none;
-  ${({ $inMenu }) =>
-    $inMenu &&
-    css`
-      width: 100%;
-    `}
-`;
+/** @deprecated Use `HeaderUserInfo`. */
+export const HeaderUserInfoStyled = styled.div.attrs<{ $inMenu: boolean }>(
+  ({ $inMenu }) => ({ className: getHeaderUserInfoClassName($inMenu) }),
+)``;
 
-export const HeaderUserInfoInfo = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
+/** @deprecated Use `HeaderUserInfo`. */
+export const HeaderUserInfoInfo = styled.div.attrs({
+  className: headerUserInfoClasses.info,
+})``;
 
+/** The avatar of a HeaderUserInfo: an Avatar of 32px. */
 export const HeaderUserInfoAvatar = styled(Avatar).attrs({ size: 32 })``;
 
-export const HeaderUserInfoInfoText = styled.span`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-`;
+/** @deprecated Use `HeaderUserInfo`. */
+export const HeaderUserInfoInfoText = styled.span.attrs({
+  className: headerUserInfoClasses['info-text'],
+})``;
 
+/** @deprecated Use `HeaderUserInfo`. */
 export const HeaderUserInfoName = styled(Typography).attrs({
   variant: 'body-s-medium',
 })``;
 
+/** @deprecated Use `HeaderUserInfo`. */
 export const HeaderUserInfoTokens = styled(Typography).attrs({
   variant: 'body-xs-regular',
 })``;
 
-export const HeaderUserInfoArrow = styled(ArrowDownIcon)`
-  pointer-events: none;
-  transition: transform 0.15s ease-in-out;
-`;
+/** @deprecated Use `HeaderUserInfo`. */
+export const HeaderUserInfoArrow = styled(ArrowDownIcon).attrs({
+  className: headerUserInfoClasses.arrow,
+})``;
 
 export interface HeaderUserInfoBodyProps {
   $inMenu: boolean;
 }
 
-export const HeaderUserInfoBody = styled(animated.div)<HeaderUserInfoBodyProps>`
-  display: flex;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border-radius: 6px;
-  background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  margin-top: 14px;
-  padding: 14px 0px;
-  width: 170px;
-  transform-origin: top center;
-  ${({ $inMenu }) =>
-    !$inMenu &&
-    css`
-      position: absolute;
-    `}
-`;
+/** @deprecated Use `HeaderUserInfo`. */
+export const HeaderUserInfoBody = styled(
+  animated.div,
+).attrs<HeaderUserInfoBodyProps>(({ $inMenu }) => ({
+  className: getHeaderUserInfoBodyClassName($inMenu),
+}))``;
 
-export const HeaderUserInfoList = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  width: 100%;
-`;
+/**
+ * The list of HeaderUserInfoItem in a HeaderUserInfo. Its component id is
+ * its class (`bh-header-user-info__list`), so `${HeaderUserInfoList}` in a
+ * styled component selects it. Called without a template literal, so that
+ * babel-plugin-styled-components doesn't replace the id.
+ */
+export const HeaderUserInfoList = styled.div
+  .attrs({ className: headerUserInfoClasses.list })
+  .withConfig({ componentId: headerUserInfoClasses.list })({});
