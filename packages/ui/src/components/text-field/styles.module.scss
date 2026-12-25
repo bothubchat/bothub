@@ -94,11 +94,11 @@
 
 // The icons of an enabled field; a disabled or skeleton block had no fill
 // rule at all.
-.block:where(:not(.block-disabled, .block-skeleton)) > svg path {
+.block:where(:not(.block-disabled):not(.block-skeleton)) > svg path {
   fill: bh.$colors-gray-scale-gray1;
 }
 
-.block:where(:not(.block-disabled, .block-skeleton)):where(
+.block:where(:not(.block-disabled):not(.block-skeleton)):where(
     :focus-within,
     .block-focus
   )

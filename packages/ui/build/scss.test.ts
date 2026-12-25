@@ -119,6 +119,32 @@ describe('scss build', () => {
     }
   });
 
+  test('no selectors that the browsers of the apps cannot parse', async () => {
+    // client and admin build for Chrome 87, Firefox 78 and Safari 14: there a
+    // rule with `:has()` or a list in `:not()` is dropped, and screenshots in
+    // a current Chromium don't show it. `:not(.a):not(.b)` is the same.
+    const allowed = [
+      // As in the former styled component: only a focus outline is lost.
+      'components/file-field/styles.module.scss',
+    ];
+    const found: string[] = [];
+    await Promise.all(
+      orderCssModules(srcPath).map(async (module) => {
+        const file = path.relative(srcPath, module).split(path.sep).join('/');
+        const { css } = await compileScss(module, srcPath);
+        postcss.parse(css).walkRules(({ selector }) => {
+          if (
+            /:not\([^()]*,/.test(selector) ||
+            (selector.includes(':has(') && !allowed.includes(file))
+          ) {
+            found.push(`${file}: ${selector}`);
+          }
+        });
+      }),
+    );
+    expect(found).toEqual([]);
+  });
+
   test('the theme constants are the same in every theme', () => {
     expect(findThemesWithOtherConstants()).toEqual([]);
   });

@@ -94,7 +94,9 @@
 // :where keeps the specificity of the former `&:hover` (a class and the
 // pseudo-class): the rule existed only without an error, disabled state
 // and skeleton.
-.input:where(:not(.input-error, .input-disabled, .input-skeleton)):hover {
+.input:where(
+    :not(.input-error):not(.input-disabled):not(.input-skeleton)
+  ):hover {
   border-color: bh.$colors-accent-primary;
 }
 

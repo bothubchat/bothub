@@ -505,7 +505,7 @@ describe('SelectField styles', () => {
       rules[
         indexOf(
           rules,
-          '.bh-select-field__input:where(:not(.bh-select-field__input-error, .bh-select-field__input-disabled, .bh-select-field__input-skeleton)):hover',
+          '.bh-select-field__input:where(:not(.bh-select-field__input-error):not(.bh-select-field__input-disabled):not(.bh-select-field__input-skeleton)):hover',
         )
       ][1],
     ).toBe('border-color:var(--bothub-colors-accent-primary)');

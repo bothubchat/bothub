@@ -74,7 +74,9 @@
 
 // Only a block without an error that is enabled and loaded had a hover
 // rule; :where keeps the specificity of `.block:hover`.
-.block:where(:not(.block-error, .block-disabled, .block-skeleton)):hover {
+.block:where(
+    :not(.block-error):not(.block-disabled):not(.block-skeleton)
+  ):hover {
   border-color: bh.$colors-accent-primary;
 }
 
