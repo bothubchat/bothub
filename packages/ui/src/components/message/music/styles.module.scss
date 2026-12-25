@@ -1,0 +1,294 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MessageMusic* styled parts, split into classes
+// (class-names.ts picks them). A player with a cover is narrower than one
+// without: `with-cover` / `without-cover`; the mobile rules of the player
+// win over both, they come later.
+
+.with-cover {
+  align-items: stretch;
+  max-width: 480px;
+
+  @include bh.tablet-only {
+    max-width: 420px;
+  }
+}
+
+.without-cover {
+  align-items: center;
+  max-width: 720px;
+
+  @include bh.tablet-only {
+    max-width: 100%;
+  }
+}
+
+.root {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  padding: 12px;
+  border-radius: 12px;
+
+  @include bh.mobile {
+    max-width: 100%;
+    padding: 10px;
+    gap: 10px;
+  }
+}
+
+.audio {
+  display: none;
+}
+
+// The cover, or a badge with a note instead of it.
+.cover {
+  position: relative;
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: bh.$colors-gray-scale-gray3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @include bh.mobile {
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+  }
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.icon-badge {
+  position: relative;
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: bh.$colors-gray-scale-gray3;
+
+  @include bh.mobile {
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+// The Typography parts: the Typography CSS comes first (class-names.ts),
+// their rules win over its own.
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  line-height: 1.3;
+}
+
+.time {
+  opacity: 0.7;
+  user-select: none;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// The color of both, by the message.
+.text-assistant {
+  color: bh.$colors-base-white;
+}
+
+.text-user {
+  color: bh.$tokens-user-music-text;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+// A `secondary` Button: its CSS comes first (class-names.ts), the radius,
+// the shrink and the transition win over its own.
+.control-button {
+  max-width: 38px;
+  max-height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition:
+    transform 160ms ease-out,
+    opacity 160ms ease-out;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      transform: scale(1.06);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+.slider-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 48px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+// The rc-slider element, with the classes rc-slider gives its parts; it
+// positions them inline, hence `!important`.
+.slider {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  touch-action: none;
+
+  &,
+  & * {
+    box-sizing: border-box;
+  }
+
+  :global(.rc-slider-rail) {
+    position: absolute !important;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 12px !important;
+    border-radius: 6px;
+    background: bh.$colors-gray-scale-gray3 !important;
+  }
+
+  :global(.rc-slider-track) {
+    position: absolute !important;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 12px !important;
+    border-radius: 6px;
+    opacity: 0.7;
+    background: bh.$colors-gradient-elite !important;
+    cursor: pointer;
+  }
+
+  :global(.rc-slider-handle) {
+    position: absolute !important;
+    top: 50%;
+    z-index: 1;
+    opacity: 1 !important;
+    border: none !important;
+    border-radius: 50%;
+    width: 14px !important;
+    height: 14px !important;
+    margin-top: -7px !important;
+    background: bh.$default-colors-base-white !important;
+    box-shadow: none;
+    outline: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus,
+    &:active {
+      opacity: 1 !important;
+      box-shadow: none;
+      border: none !important;
+    }
+  }
+
+  :global(.rc-slider-handle-dragging) {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+.slider-disabled {
+  :global(.rc-slider-track) {
+    background: bh.$colors-gray-scale-gray1 !important;
+    cursor: not-allowed;
+  }
+
+  :global(.rc-slider-handle) {
+    background: bh.$colors-gray-scale-gray1 !important;
+    cursor: not-allowed;
+  }
+}
+
+// A Skeleton of the size of the player: its CSS comes first
+// (class-names.ts), the width and the height win over its own.
+.skeleton {
+  width: 100%;
+}
+
+.skeleton-with-cover {
+  max-width: 480px;
+  height: 120px;
+
+  @include bh.tablet-only {
+    max-width: 420px;
+  }
+
+  @include bh.mobile {
+    max-width: 100%;
+    height: 96px;
+  }
+}
+
+.skeleton-without-cover {
+  max-width: 720px;
+  height: 64px;
+
+  @include bh.tablet-only {
+    max-width: 100%;
+  }
+
+  @include bh.mobile {
+    max-width: 100%;
+    height: 72px;
+  }
+}

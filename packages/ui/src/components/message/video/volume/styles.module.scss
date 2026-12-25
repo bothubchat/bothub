@@ -1,0 +1,104 @@
+@use '@/ui/styles/scss' as bh;
+
+// The mute button of the player (a `.button` of its module) with a slider.
+
+// Over the video the colors stay the same in the light mode:
+// `$default-colors-…`.
+$white: bh.$default-colors-base-white;
+$white-alpha30: color-mix(in srgb, #{$white} 30%, transparent);
+
+.root {
+  display: flex;
+  align-items: center;
+}
+
+// Opens on hover and focus; touch devices have their own volume keys.
+.slider {
+  display: flex;
+  align-items: center;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 200ms ease-out,
+    opacity 200ms ease-out;
+
+  .root:hover &,
+  .root:focus-within & {
+    width: 80px;
+    opacity: 1;
+  }
+
+  @include bh.touch {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The fill comes from the --video-volume variable (a percentage), set
+// inline.
+.input {
+  width: 64px;
+  height: 20px;
+  margin: 0 8px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      $white var(--video-volume, 100%),
+      $white-alpha30 var(--video-volume, 100%)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border: none;
+    border-radius: 50%;
+    background: $white;
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: $white-alpha30;
+  }
+
+  &::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: $white;
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: $white;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px bh.$colors-accent-primary-light;
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px bh.$colors-accent-primary-light;
+  }
+}

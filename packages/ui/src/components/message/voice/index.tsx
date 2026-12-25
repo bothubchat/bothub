@@ -1,24 +1,21 @@
 import React, { memo, useCallback, useId, useRef, useState } from 'react';
-import {
-  MessageVoiceAudio,
-  MessageVoiceDurationText,
-  MessageVoiceHideTextIcon,
-  MessageVoiceMain,
-  MessageVoicePauseIcon,
-  MessageVoicePlayIcon,
-  MessageVoiceShowTextIcon,
-  MessageVoiceStyled,
-  MessageVoiceText,
-  MessageVoiceToggleButton,
-  MessageVoiceToggleTextButton,
-  MessageVoiceWaves,
-  StyledRect,
-} from './styled';
+import { Button } from '@/ui/components/button';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
+import { PauseButtonIcon } from '@/ui/icons/pause-button';
+import { PlayButtonIcon } from '@/ui/icons/play-button';
+import { TextHideIcon } from '@/ui/icons/text-hide';
+import { TextReadIcon } from '@/ui/icons/text-read';
 import { useTheme } from '@/ui/theme';
-import { isBright, formatSeconds } from '@/ui/utils';
+import { formatSeconds } from '@/ui/utils';
 import { useMessage } from '../context';
 import { useMediaPlayback } from '../use-media-playback';
+import {
+  getVoiceDurationClassName,
+  getVoiceMainClassName,
+  getVoiceTextProps,
+  voiceClasses as classes,
+} from './class-names';
 
 export type MessageVoiceVariant = 'input' | 'message';
 
@@ -72,6 +69,16 @@ const MessageVoiceWaveClip: React.FC<MessageVoiceWaveClipProps> = memo(
   ),
 );
 
+// What a styled() wrapper may pass on besides the div props: with
+// `forwardedAs` it picks the root element as `as`, like it did when
+// MessageVoice rendered a styled root. `theme` never reached the DOM.
+type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
+
+/**
+ * A voice message: the wave, the time and the text of the voice (its
+ * children). Styled with an SCSS module; `className`, `style` and the other
+ * props go to the root.
+ */
 export const MessageVoice: React.FC<MessageVoiceProps> = ({
   height = 36,
   src,
@@ -83,6 +90,7 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
   refreshSrc,
   disableTranscription,
   variant = 'message',
+  className,
   children,
   ...props
 }) => {
@@ -194,10 +202,30 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
     [isTextShowed],
   );
 
+  const isInput = variant === 'input';
+  const isDefaultColor = color === 'default';
+  // In the input the icon of a message with a color of its own keeps the
+  // color of the icon itself.
+  const inputIconFill = isDefaultColor
+    ? theme.tokens.voiceInputIcon
+    : undefined;
+
+  const {
+    as: Component = 'div',
+    ...elementProps
+  }: typeof props & StyledComponentProps = props;
+  delete elementProps.theme;
+
   return (
-    <MessageVoiceStyled {...props}>
-      <MessageVoiceAudio
+    <Component
+      {...elementProps}
+      className={className ? `${classes.root} ${className}` : classes.root}
+    >
+      {/* Its text is shown by the button on the right. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <audio
         ref={audioRef}
+        className={classes.audio}
         src={src}
         onPlay={() => setIsPlayed(true)}
         onPause={() => setIsPlayed(false)}
@@ -206,41 +234,27 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
       />
-      <MessageVoiceMain
-        $loading={isLoading}
+      <div
+        className={getVoiceMainClassName(isLoading)}
         tabIndex={tabIndex}
       >
-        <MessageVoiceToggleButton onClick={handleToggle}>
+        <Button
+          variant="text"
+          iconSize={36}
+          className={classes['toggle-button']}
+          disableHoverColor
+          onClick={handleToggle}
+        >
           <IconProvider
-            {...(variant === 'message' &&
-              (theme.scheme !== 'standard'
-                ? {
-                    fill: theme.colors.grayScale.gray4,
-                  }
-                : {
-                    fill:
-                      theme.mode === 'dark'
-                        ? theme.default.colors.base.white
-                        : theme.default.colors.accent.primary,
-                  }))}
-            {...(variant === 'input' &&
-              color === 'default' && {
-                fill:
-                  theme.scheme === 'standard'
-                    ? '#A4C1FA'
-                    : isBright(theme.colors.grayScale.gray4)
-                      ? theme.colors.accent.strongDown
-                      : theme.colors.accent.primary,
-              })}
-            {...(variant === 'input' && {
-              size: 22,
-            })}
+            size={isInput ? 22 : undefined}
+            fill={isInput ? inputIconFill : theme.tokens.voiceMessageIcon}
           >
-            {isPlayed ? <MessageVoicePauseIcon /> : <MessageVoicePlayIcon />}
+            {isPlayed ? <PauseButtonIcon /> : <PlayButtonIcon />}
           </IconProvider>
-        </MessageVoiceToggleButton>
-        <MessageVoiceWaves
+        </Button>
+        <svg
           ref={wavesRef}
+          className={classes.waves}
           width={WAVES_WIDTH}
           height={height}
           viewBox={`0 0 ${WAVES_WIDTH} ${height}`}
@@ -249,32 +263,17 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
         >
           <g clipPath={`url(#${voiceId}_clip)`}>
             <rect
+              className={
+                isDefaultColor ? classes.wave : classes['wave-colored']
+              }
               width={WAVES_WIDTH}
               height={height}
-              {...{
-                fill:
-                  color === 'default'
-                    ? theme.scheme === 'standard'
-                      ? '#A4C1FA'
-                      : theme.bright ||
-                          (theme.scheme === 'custom' &&
-                            isBright(
-                              theme.colors.custom.message.user.background,
-                            ))
-                        ? theme.colors.accent.strongDown
-                        : theme.colors.accent.primaryLight
-                    : theme.default.colors.base.white,
-              }}
             />
             {currentTime !== null && (
-              <StyledRect
+              <rect
+                className={classes['wave-played']}
                 width={WAVES_WIDTH}
                 height={height}
-                fill={
-                  theme.mode === 'dark'
-                    ? theme.default.colors.base.white
-                    : theme.colors.accent.primaryLight
-                }
               />
             )}
           </g>
@@ -285,42 +284,39 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
               height={height}
             />
           </defs>
-        </MessageVoiceWaves>
-        <MessageVoiceDurationText $variant={variant}>
+        </svg>
+        <Typography
+          variant="body-s-medium"
+          className={getVoiceDurationClassName(variant)}
+        >
           {currentTime !== null && formatSeconds(currentTime)}
           {currentTime === null &&
             formatSeconds(Number.isFinite(duration) ? duration : 0)}
-        </MessageVoiceDurationText>
+        </Typography>
         {!disableTranscription && (
-          <MessageVoiceToggleTextButton onClick={handleTextToggle}>
+          <Button
+            variant="text"
+            iconSize={30}
+            disableHoverColor
+            onClick={handleTextToggle}
+          >
             <IconProvider
-              fill={
-                theme.scheme === 'standard'
-                  ? theme.mode === 'dark'
-                    ? theme.colors.accent.primary
-                    : theme.colors.accent.primaryLight
-                  : theme.bright
-                    ? theme.colors.accent.strongDown
-                    : theme.colors.accent.primaryLight
-              }
-              stroke={
-                theme.scheme === 'standard'
-                  ? theme.default.colors.base.white
-                  : theme.default.colors.base.black
-              }
+              fill={theme.tokens.voiceTextIcon}
+              stroke={theme.tokens.voiceTextIconGlyph}
             >
-              {isTextShowed ? (
-                <MessageVoiceHideTextIcon />
-              ) : (
-                <MessageVoiceShowTextIcon />
-              )}
+              {isTextShowed ? <TextHideIcon /> : <TextReadIcon />}
             </IconProvider>
-          </MessageVoiceToggleTextButton>
+          </Button>
         )}
-      </MessageVoiceMain>
+      </div>
       {!disableTranscription && isTextShowed && children && (
-        <MessageVoiceText $messageColor={color}>{children}</MessageVoiceText>
+        <Typography
+          variant="body-m-regular"
+          {...getVoiceTextProps(color)}
+        >
+          {children}
+        </Typography>
       )}
-    </MessageVoiceStyled>
+    </Component>
   );
 };

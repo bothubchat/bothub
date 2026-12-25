@@ -128,6 +128,14 @@ describe('scss build', () => {
       // As in the former styled components: only focus colors are lost.
       'components/file-field/styles.module.scss':
         /:has\(input:focus-visible\)$/,
+      // As in the former styled components: rules of their own next to those
+      // for `:focus-visible` and `:focus-within`, which every browser has.
+      // Without them only the focus ring of the thumb is lost and the
+      // controls hide while the focus is on one of them.
+      'components/message/video/styles.module.scss':
+        /^\.bh-message-video:has\(:focus-visible\) \.bh-message-video__(controls|mini-progress), \.bh-message-video:has\(:focus-visible\) \.bh-message-video__(center|badge)$/,
+      'components/message/video/timeline/styles.module.scss':
+        /^\.bh-message-video-timeline:has\(:focus-visible\) \.bh-message-video-timeline__thumb$/,
       'components/text-field/styles.module.scss':
         /^\.[\w-]+:where\((:hover, )?:focus-within\)( > svg path)?$/,
     };

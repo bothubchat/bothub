@@ -1,18 +1,11 @@
+import { messageFileTints as TINTS } from './tints';
+
 export interface MessageFileKind {
   /** Надпись в плитке файла: расширение заглавными */
   label: string;
   /** Цвет надписи и её подложки */
   tint: string;
 }
-
-// Цвета типов из макета: читаются на тёмной и на светлой карточке
-const TINTS = {
-  pdf: '#FF8A8A',
-  document: '#8DB2FF',
-  table: '#6EE7B7',
-  slides: '#FDBA74',
-  other: '#9CA3AF',
-};
 
 const TINT_BY_EXTENSION: Record<string, string> = {
   pdf: TINTS.pdf,

@@ -1,0 +1,172 @@
+@use '@/ui/styles/scss' as bh;
+
+// The timeline: a native range input on top of the drawn rail, so dragging,
+// touch, keys and screen readers work without code of our own. Progress
+// comes from the --video-progress and --video-buffered variables (0..1) of
+// the player, the pointer from --video-hover (0..1) of the timeline: neither
+// timeupdate nor a pointer move changes classes or rules.
+
+// Over the video the colors stay the same in the light mode:
+// `$default-colors-…`.
+$white: bh.$default-colors-base-white;
+$black: bh.$default-colors-base-black;
+
+@function alpha($color, $percent) {
+  @return color-mix(in srgb, #{$color} $percent, transparent);
+}
+
+.root {
+  --video-hover: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  margin: 0 4px;
+  touch-action: none;
+}
+
+.full-screen {
+  height: 28px;
+  margin: 0 8px;
+}
+
+.rail {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: alpha($white, 24%);
+  transition: transform 150ms ease-out;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+  }
+
+  &::before {
+    transform: scaleX(var(--video-buffered, 0));
+    background: alpha($white, 40%);
+  }
+
+  &::after {
+    transform: scaleX(var(--video-progress, 0));
+    background: bh.$colors-accent-primary;
+  }
+
+  .root:hover &,
+  .root:focus-within &,
+  .root[data-scrubbing='true'] & {
+    transform: scaleY(1.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--video-progress, 0) * 100%);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: $white;
+  box-shadow: 0 1px 4px alpha($black, 45%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+  pointer-events: none;
+
+  .root:hover &,
+  .root:focus-within &,
+  .root[data-scrubbing='true'] & {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  // A rule of its own: a browser without :has() drops only the ring.
+  .root:has(:focus-visible) & {
+    box-shadow: 0 0 0 3px bh.$colors-accent-primary-light;
+  }
+
+  @include bh.touch {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// A Typography `body-xs-medium`: the Typography CSS comes first
+// (class-names.ts). The text is written straight to the element on pointer
+// moves.
+.preview {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: clamp(20px, calc(var(--video-hover) * 100%), calc(100% - 20px));
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: alpha($black, 92%);
+  color: $white;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+  pointer-events: none;
+
+  &:empty {
+    display: none;
+  }
+
+  .root[data-scrubbing='true'] & {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .root:hover & {
+      opacity: 1;
+    }
+  }
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+
+  // A thin thumb: the click position maps to the time along the whole rail.
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1px;
+    height: 100%;
+  }
+
+  &::-moz-range-thumb {
+    width: 1px;
+    height: 100%;
+    border: none;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
