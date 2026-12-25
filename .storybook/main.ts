@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path';
 import type { StorybookConfig } from '@storybook/react-vite';
 import { mergeConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
-import { createViteCssOptions } from '../packages/ui/build/scss.ts';
+import {
+  createViteCssOptions,
+  scssBundle,
+} from '../packages/ui/build/scss.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -27,6 +30,10 @@ export const config: StorybookConfig = {
     return mergeConfig(baseConfig, {
       // The class names and the scale of the package build.
       css: createViteCssOptions(srcPath),
+      // The package's SCSS as its build styles it: one stylesheet in the order
+      // of styles/css-modules.ts (imported by preview.ts), class names only
+      // in the modules.
+      plugins: [scssBundle(srcPath)],
       resolve: {
         alias: {
           '@/ui': srcPath,

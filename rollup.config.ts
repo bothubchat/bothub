@@ -121,7 +121,7 @@ export function createConfig({
         // `import "react-markdown"` / `import "@react-spring/web"`. Packages
         // without a `sideEffects` flag (@react-spring/web) are then loaded and
         // run by every page that has a Button or an icon. Only external CSS
-        // (KaTeX, the compiled SCSS of our components) is imported for its
+        // (KaTeX, the package's styles.css) is imported for its
         // side effects, other external imports are dropped. Our own modules
         // keep the default: styled components register their CSS in import
         // order, and it must not change.

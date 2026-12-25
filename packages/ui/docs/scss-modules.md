@@ -63,13 +63,15 @@
 | Где | Что |
 |---|---|
 | `packages/ui/build/scss.ts` | `compileScss()`: Sass → CSS Modules (`postcss-modules`) → масштаб. Тот же конвейер для Storybook и Vitest — `createViteCssOptions()` |
-| `packages/ui/build/rollup-scss.ts` | Rollup-плагин: каждый `*.scss` становится `.css` рядом с модулем в `dist` (`components/badge/styles.css`; не `*.module.css`: webpack и Vite заново переименовали бы классы такого файла) и модулем `styles.module.scss.js`, который импортирует этот CSS и экспортирует имена классов |
+| `packages/ui/build/rollup-scss.ts` | Rollup-плагин: весь CSS пакета — один `dist/styles.css`, модули в порядке `src/styles/css-modules.ts`; `index.js` пакета импортирует его первым. Модуль `*.scss` становится `styles.module.scss.js`, который только экспортирует имена классов. Не `*.module.css`: webpack и Vite заново переименовали бы классы такого файла |
+| `packages/ui/build/css-order.ts`, `src/styles/css-modules.ts` | Порядок CSS модулей (см. «Порядок CSS»). `yarn css:generate` записывает список, тест проверяет, что он актуален и что каждый модуль идёт после тех, чьи правила перекрывает |
+| `scssBundle()` в `packages/ui/build/scss.ts` | Vite-плагин Storybook: так же, как сборка пакета, — классы в модулях, весь CSS одним файлом в том же порядке (`preview.ts` импортирует `css-modules.ts`) |
 | `packages/ui/build/class-names.ts` | Имена классов: `bh-<папка компонента>` для `.root`, `bh-<папка>__<класс>` для остальных. Одинаковые во всех сборках |
 | `packages/ui/build/postcss-scale.ts` | Масштаб (см. ниже) |
 | `packages/ui/build/postcss-assets.ts` | Картинки из `url('./assets/x.svg')` (путь от файла модуля) встраиваются в CSS data URI — та же строка, что давал импорт картинки в styled-шаблон. Картинка приходит с CSS компонента (кешируется вместе с ним) и не попадает в JS. Не передавать картинки через `style`: data URI оказался бы в HTML каждого элемента |
 | `packages/ui/build/generate-scss.ts` | `yarn css:generate`: партиалы `src/styles/scss` из TS-темы и `*.module.d.scss.ts` с именами классов каждого модуля. `build/scss.test.ts` проверяет, что файлы актуальны |
 | `src/styles/scss/_index.scss` | `@use '@/ui/styles/scss' as bh;` — цвета и токены, брейкпоинты, константы темы, типографика |
-| `packages/ui/package.json`, `sideEffects` | `**/*.scss.js`: бандлер приложения не выбросит импорт скомпилированного модуля |
+| `packages/ui/package.json` | `sideEffects`: `**/*.css` (`styles.css`); `exports`: `./styles.css` — для явного импорта в точке входа приложения |
 | `rollup.config.ts`, `external` | `react/jsx-runtime`: собственная CommonJS-копия JSX-рантайма в `dist/_virtual` ломала серверные компоненты в `next dev` (находка пилота) |
 | `tsconfig.json` | `allowArbitraryExtensions` (типы `*.module.d.scss.ts`), `allowImportingTsExtensions` (`packages/ui/build` импортирует с расширениями: `.storybook/main.ts` загружает его загрузчиком ES-модулей Node) |
 | `packages/ui/vitest.config.ts` | `test.css.include` для `*.module.scss` и `classNameStrategy: 'scoped'`: тесты видят настоящие классы |
@@ -146,24 +148,26 @@ calc((1vh + var(--bothub-ui-scale-on, 0) * (var(--bothub-vh, 1vh) - 1vh)) * 100)
 - **Селектор `${Component}` в styled-шаблоне → `.${className}`.** У компонента без styled-components нет `styledComponentId`, подстановка компонента сломает CSS. Экспортировать класс (`typographyClassName`) и писать `& .${typographyClassName}` — специфичность та же (0,2,0).
 - **Публичные styled-части**, которыми пользуются приложения (`BadgeText` в client: `${BadgeText} { … }`), остаются тонкими styled-обёртками без своих правил: добавляют класс из модуля, а `componentId` равен этому классу. Вызов без шаблонной строки, иначе babel-plugin-styled-components заменит id. Остальные — `@deprecated`.
 - **Миксины для styled-шаблонов приложений** (`getTypographyStyles`, 23 вызова) остаются styled-миксинами в отдельном модуле, экспортируются из корня пакета, а не из `index` компонента: иначе компонент тянет styled-components и не работает в серверных компонентах.
-- **Порядок CSS между компонентами.** Если модуль перекрывает правила другого переведённого компонента при той же специфичности (Badge — цвет Typography и радиус Skeleton), сначала импортируются их модули: `import '@/ui/components/typography/styles.module.scss'` (см. `badge/class-names.ts`). Именно модули: голый импорт компонента бандлер выбросит, у него нет побочных эффектов по `sideEffects`.
+- **Порядок CSS между компонентами.** Если модуль перекрывает правила другого переведённого компонента при той же специфичности (Badge — цвет Typography и радиус Skeleton), это объявляется голым импортом его модуля: `import '@/ui/components/typography/styles.module.scss'` (см. `badge/class-names.ts`). По этим импортам и по импортам компонентов (компонент перекрывает то, что рендерит) `yarn css:generate` строит порядок модулей в `src/styles/css-modules.ts`, и весь CSS пакета собирается одним файлом в этом порядке.
 - **Ветки по `theme.mode`** уже стали токенами; новые цвета — токен в `theme/tokens.ts` и путь в `staticStyleThemePaths`.
 
-## Порядок CSS и перекрытия в приложениях
+## Порядок CSS
 
-Правило библиотеки и правило обёртки `styled(Component)` имеют одинаковую специфичность (0,1,0), побеждает то, что в документе позже. styled-components вставляет `<style data-styled>` в конец `<head>`.
+**Один файл.** Бандлеры не сохраняют порядок CSS, импортированного разными модулями, когда разбивают код на чанки. Rollup поднимает импорт общего чанка выше собственных модулей чанка: в сборке, где Image попал в общий чанк, его CSS загружался раньше CSS Skeleton, хотя `image/class-names.ts` импортирует модуль Skeleton первым. В Storybook (Vite) CSS-модули ещё и считаются модулями без побочных эффектов, и голые импорты для порядка просто выбрасывались: CSS Image оказывался после CSS Tooltip, который его перекрывает. Поэтому пакет отдаёт весь CSS одним `dist/styles.css` в порядке `css-modules.ts`, а `index.js` пакета импортирует его до всех компонентов. Все приложения импортируют кит из корня пакета, так что CSS приходит сам. Цена — CSS всех компонентов сразу: сейчас 129 КБ без сжатия (длинные `calc()` выключателя масштаба), 11,6 КБ gzip, кешируется одним файлом.
+
+**Перекрытия приложений.** Правило библиотеки и правило обёртки `styled(Component)` имеют одинаковую специфичность (0,1,0), побеждает то, что в документе позже. styled-components вставляет `<style data-styled>` в конец `<head>` во время работы, а `styles.css` приходит с чанком, в котором `index.js` пакета:
 
 | Где | CSS библиотеки | Перекрытие приложения |
 |---|---|---|
-| Next.js App Router: SSR и клиентская навигация | `<link>` маршрутов всегда перед `style[data-styled]` | побеждает |
-| Vite dev, Vite production в основном чанке | раньше | побеждает |
-| Vite production, компонент впервые приходит с ленивым чанком | `<link>` чанка добавляется после `style[data-styled]` | **проигрывает** |
+| Next.js App Router: SSR и клиентская навигация | `<link>` перед `style[data-styled]` | побеждает |
+| client (Vite): кит целиком в `vendor-ui`, статическом чанке точки входа | `<link>` в HTML | побеждает |
+| Vite: кит импортируется только из ленивых чанков | `<link>` добавится после `style[data-styled]` | **проигрывает** — импортировать `@bothub-chat/ui/styles.css` в точке входа |
 
-Для Vite-приложений (client, admin) — `target` у `BothubStyleSheetManager` (пропсы уходят в `StyleSheetManager`): стили styled-components в элементе в конце `<body>`, они всегда позже любых `<link>`. Проверить регидратацию, если есть SSR. Точечная альтернатива — `&&` в перекрытии. Каскадные слои не подходят, пока у приложений есть сбросы без слоя (normalize, `a { color }`, `* {}`): они перебивали бы стили в слое.
+Каскадные слои не подходят, пока у приложений есть сбросы без слоя (normalize, `a { color }`, `* {}`): они перебивали бы стили в слое.
 
 ## Что меняется у потребителей
 
-- CSS подключается сам: модуль компонента импортирует `styles.module.scss.js`, тот — свой `.css`. Webpack (Next.js) и Rollup (Vite) берут CSS только использованных компонентов, в порядке импортов.
+- CSS подключается сам: `index.js` пакета импортирует `styles.css` (весь CSS библиотеки, один файл). Отдельные компоненты свой CSS не импортируют.
 - **SSR на Vite**: Node не загружает `.css`, нужен `ssr.noExternal: ['@bothub-chat/ui']` (в client уже есть из-за `katex.min.css`). **Vitest**: `server.deps.inline: [/@bothub-chat\/ui/]` (в nextjs-client и admin есть). **Jest**: `moduleNameMapper` для `\.css$`.
 - Классы читаемые и стабильные (`bh-badge__text`): на них можно опираться в перекрытиях и e2e. Меняются только при переименовании класса в модуле.
 - `react/jsx-runtime` теперь берётся из приложения.
@@ -202,7 +206,7 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 
 ## Открытые вопросы
 
-1. Перекрытия в ленивых чанках Vite: `target` в `BothubStyleSheetManager` или `&&`.
+1. ~~Перекрытия в ленивых чанках Vite~~: решено одним `styles.css` с точкой входа пакета (см. «Порядок CSS»). Приложению, которое импортирует кит только из ленивых чанков, — `import '@bothub-chat/ui/styles.css'` в точке входа.
 2. Публичный экспорт для приложений: `@bothub-chat/ui/scss` (партиалы) и PostCSS-плагин. Next.js принимает плагины в `postcss.config` только строкой и заменяет свой конфиг целиком (autoprefixer подключать самим), так что плагину нужен отдельный вход пакета, загружаемый `require`.
 3. Когда удалить `BadgeStyled` и `BadgeSkeleton`.
 4. Когда переведено большинство компонентов, `staticStyleThemePaths` разрастётся до всех переменных: тогда проще всегда задавать полный набор.

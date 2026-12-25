@@ -3,6 +3,8 @@
 // only of a file with side effects, and the package marks the compiled SCSS
 // (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
+// And of Image: the image class overrides the radius of its skeleton.
+import '@/ui/components/image/styles.module.scss';
 import type React from 'react';
 import { scaleValue } from '@/ui/styles/scale/static';
 import classes from './styles.module.scss';

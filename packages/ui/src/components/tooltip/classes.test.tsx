@@ -51,6 +51,7 @@ describe('tooltip classes', () => {
       markdown: 'bh-tooltip__markdown',
       code: 'bh-tooltip__code',
       column: 'bh-tooltip__column',
+      image: 'bh-tooltip__image',
     });
   });
 
@@ -249,13 +250,28 @@ describe('tooltip classes', () => {
     expect(screen.getByText('code').tagName).toBe('CODE');
     expect(screen.getByText('code')).toHaveClass('bh-tooltip__code');
     expect(screen.getByTestId('column')).toHaveClass('bh-tooltip__column');
-    // TooltipImage keeps its styled-components rule (styled.tsx)
-    expect(screen.getByAltText('Image')).toHaveClass('bh-image');
-    expect(
-      [...screen.getByAltText('Image').classList].some(
-        (name) => !name.startsWith('bh-'),
-      ),
-    ).toBe(true);
+    expect(screen.getByAltText('Image')).toHaveClass(
+      'bh-image',
+      'bh-tooltip__image',
+    );
+  });
+
+  test('TooltipImage rounds the Image skeleton, whose CSS comes first', () => {
+    const { container } = customRender(
+      <TooltipImage
+        src="image.png"
+        alt="Image"
+        width={40}
+        height={40}
+        loading="skeleton"
+      />,
+    );
+    const skeleton = container.querySelector<HTMLElement>('.bh-skeleton')!;
+
+    expect(skeleton).toHaveClass('bh-image__skeleton', 'bh-tooltip__image');
+    expect(getComputedStyle(skeleton).borderRadius).toBe(
+      scaleValue('border-radius', '4px'),
+    );
   });
 
   test('renders no styled-components CSS', () => {

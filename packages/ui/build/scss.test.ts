@@ -6,8 +6,10 @@ import { describe, expect, test } from 'vitest';
 import { typographyVariantStyles } from '../src/components/typography/variants';
 import { scaleValue } from '../src/styles/scale/static';
 import { createScopedName } from './class-names';
+import { listBareModuleImports, orderCssModules } from './css-order';
 import {
   findThemesWithOtherConstants,
+  generateCssModulesIndex,
   generateModuleTypeFiles,
   generatePartials,
 } from './generate-scss';
@@ -27,12 +29,41 @@ describe('scss build', () => {
     const files = [
       ...generatePartials(srcPath),
       ...(await generateModuleTypeFiles(srcPath)),
+      generateCssModulesIndex(srcPath),
     ];
 
     expect(files.length).toBeGreaterThan(3);
     files.forEach(([filePath, content]) => {
       expect(readFileSync(filePath, 'utf8'), filePath).toBe(content);
     });
+  });
+
+  test('the CSS of a module comes after the modules it overrides', () => {
+    const order = orderCssModules(srcPath);
+    const position = (module: string) => order.indexOf(module);
+    const module = (file: string) => path.join(srcPath, 'components', file);
+    const before = (first: string, second: string) =>
+      expect(position(module(first)), `${first} before ${second}`).toBeLessThan(
+        position(module(second)),
+      );
+
+    // Every module once.
+    expect(new Set(order).size).toBe(order.length);
+    expect(order.length).toBeGreaterThan(40);
+    // The bare imports of a module hold.
+    const imports = listBareModuleImports(srcPath);
+    expect(imports.length).toBeGreaterThan(20);
+    imports.forEach(([first, second]) => {
+      expect(
+        position(first),
+        `${path.relative(srcPath, first)} before ${path.relative(srcPath, second)}`,
+      ).toBeLessThan(position(second));
+    });
+    // So do the imports of a component that renders another: Image over the
+    // radius of Skeleton, AdaptiveButton over the padding of Button.
+    before('skeleton/styles.module.scss', 'image/styles.module.scss');
+    before('button/styles.module.scss', 'adaptive-button/styles.module.scss');
+    before('typography/styles.module.scss', 'badge/styles.module.scss');
   });
 
   test('the theme constants are the same in every theme', () => {

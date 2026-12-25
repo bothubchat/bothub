@@ -16,5 +16,6 @@ declare const classes: {
   readonly markdown: string;
   readonly code: string;
   readonly column: string;
+  readonly image: string;
 };
 export default classes;

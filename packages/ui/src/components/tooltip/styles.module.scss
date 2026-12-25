@@ -99,3 +99,10 @@
   align-items: center;
   gap: 8px;
 }
+
+// TooltipImage: an Image in a label, rounded. Overrides the `border-radius:
+// 0px` of the Image skeleton at the same specificity, whose CSS comes first
+// (class-names.ts).
+.image {
+  border-radius: 4px;
+}

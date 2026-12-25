@@ -35,13 +35,14 @@
       "default": "./dist/index.js"
     },
     "./components/*": "./dist/components/*",
+    "./styles.css": "./dist/styles.css",
     "./fonts/*": "./fonts/*",
     "./utils/*": "./dist/utils/*"
   },
   "sideEffects": [
     "**/*.css",
     "**/*.css.js",
-    "**/*.scss.js"
+    "**/styles/css-modules.js"
   ],
   "peerDependencies": {
     "react": "^19",

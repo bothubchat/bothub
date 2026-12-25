@@ -13,7 +13,7 @@ import {
 
 // Tooltip renders plain elements with the classes of `styles.module.scss`.
 // The styled parts below are kept for apps that use them directly; they add
-// those classes and no rules of their own, but TooltipImage. The parts
+// those classes and no rules of their own. The parts
 // Tooltip renders itself have the class as their component id, so
 // `${TooltipLabel}` and the like in a styled component still select those of
 // Tooltip too. They are called without a template literal, so that
@@ -85,14 +85,7 @@ export const TooltipColumn = styled.div.attrs({
   className: tooltipClasses.column,
 })``;
 
-/**
- * An image in a tooltip label. Still a styled component with its own rule
- * (TODO(scss)): its radius overrides the `border-radius: 0px` of the Image
- * skeleton, a rule of the Image module with the same specificity. A
- * styled-components rule always comes after the static CSS, so it wins as
- * before; a class of the tooltip module would depend on the order bundlers
- * put the CSS of two modules in, which Storybook's chunks already reverse.
- */
-export const TooltipImage = styled(Image)`
-  border-radius: 4px;
-`;
+/** An image in a tooltip label, rounded. */
+export const TooltipImage = styled(Image)
+  .attrs({ className: tooltipClasses.image })
+  .withConfig({ componentId: tooltipClasses.image })({});
