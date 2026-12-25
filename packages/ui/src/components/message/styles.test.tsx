@@ -12,6 +12,7 @@ import {
 import { describe, expect, test } from 'vitest';
 import { adaptive } from '@/ui/adaptive';
 import { standardDark, THEMES, withThemeCssVariablesFlag } from '@/ui/theme';
+import { chatWidthProperty } from '@/ui/theme/chat-width';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { colorToRgba } from '@/ui/utils';
 import { messageRevealOnHover } from './mixin';
@@ -306,7 +307,10 @@ describe('the constants of the Message styles', () => {
 
     expect(
       readCascade(list.css, `.${list.classes.container}`)['']['max-width'],
-    ).toBe(scaleValue('max-width', standardDark.dashboard.chat.containerWidth));
+    ).toBe(
+      // Set inline from the theme, theme/chat-width.ts.
+      `var(${chatWidthProperty}, ${scaleValue('max-width', standardDark.dashboard.chat.containerWidth)})`,
+    );
     expect(
       readCascade(button.css, `.${button.classes.root}`)['']['z-index'],
     ).toBe(String(standardDark.zIndex.header));
