@@ -1,26 +1,16 @@
+import React from 'react';
 import { Radio } from '@/ui/components/radio';
-import {
-  TariffCardStyled,
-  TariffCardStyledContent,
-  TariffCardContainer,
-  TariffCardDescription,
-  TariffCardLabel,
-  TariffCardCapsBadge,
-  TariffCardCapsContainer,
-  TariffCardCapsText,
-  TariffCardContainerPrice,
-  TariffCardPrice,
-  TariffCardCurrency,
-  TariffCardEnterpriseButtonContainer,
-  TariffCardIsPopular,
-  TariffCardIsPopularText,
-  TariffCardIsPopularContainer,
-  TariffCardStarUnfilledIcon,
-  TariffCardBackground,
-  TariffCardDiscount,
-  TariffCardButtonContainer,
-} from './styled';
+import { Typography } from '@/ui/components/typography';
+import { Badge } from '@/ui/components/badge';
+import { StarUnfilledIcon } from '@/ui/icons/star-unfilled';
 import { TariffType } from './types';
+import {
+  getTariffCardClassName,
+  getTariffCardContentClassName,
+  getTariffCardLabelClassName,
+  getTariffCardRootClassName,
+  tariffCardClasses as classes,
+} from './class-names';
 
 type TariffCardCommonProps = {
   label: string;
@@ -56,6 +46,11 @@ type TariffCardEnterpriseProps = {
   extraText: string;
   button: React.ReactNode;
 };
+
+// A click on the button of a button card doesn't reach the card.
+const stopPropagation = (event: React.MouseEvent) => event.stopPropagation();
+
+/** A tariff to choose. Styled with an SCSS module. */
 export const TariffCard: React.FC<
   TariffCardProps | TariffCardEnterpriseProps
 > = (props) => {
@@ -70,74 +65,114 @@ export const TariffCard: React.FC<
     props.variant === 'ENTERPRISE' ? 'button' : (props.control ?? 'radio');
   const selected =
     props.variant !== 'ENTERPRISE' && control === 'radio' && !!props.selected;
+  const popular = props.variant === 'PREMIUM' && !!props.popularText;
 
   return (
-    <TariffCardIsPopular
-      $active={props.variant === 'PREMIUM' && !!props.popularText}
-      $variant={props.variant}
+    <div
+      className={getTariffCardRootClassName(props.variant, popular)}
       data-test={props.variant}
     >
       {props.variant === 'PREMIUM' && !!props.popularText && (
-        <TariffCardIsPopularContainer>
-          <TariffCardStarUnfilledIcon
+        <div className={classes['popular-container']}>
+          <StarUnfilledIcon
             fill="#fff"
             size={16}
+            className={classes.star}
           />
-          <TariffCardIsPopularText>{props.popularText}</TariffCardIsPopularText>
-        </TariffCardIsPopularContainer>
+          <Typography
+            variant="body-s-medium"
+            component="p"
+            className={classes['popular-text']}
+          >
+            {props.popularText}
+          </Typography>
+        </div>
       )}
-      <TariffCardBackground>
-        <TariffCardStyled
+      <div className={classes.background}>
+        <div
+          className={getTariffCardClassName({
+            variant: props.variant,
+            active: selected,
+            clickable:
+              props.variant !== 'ENTERPRISE' &&
+              (control === 'radio' || !!props.onClick),
+          })}
           onClick={handleClick}
-          $variant={props.variant}
-          $active={selected}
-          $clickable={
-            props.variant !== 'ENTERPRISE' &&
-            (control === 'radio' || !!props.onClick)
-          }
         >
-          <TariffCardStyledContent
-            $variant={props.variant}
-            $control={control}
+          <div
+            className={getTariffCardContentClassName(
+              props.variant === 'ENTERPRISE' || control === 'button',
+            )}
           >
             {props.variant !== 'ENTERPRISE' && control === 'radio' && (
               <Radio checked={selected} />
             )}
-            <TariffCardContainer>
-              <TariffCardLabel $color={props.variant}>
+            <div>
+              <Typography
+                variant="body-xl-semibold"
+                component="h3"
+                className={getTariffCardLabelClassName(props.variant)}
+              >
                 {props.label}
-              </TariffCardLabel>
-              <TariffCardCapsContainer>
-                <TariffCardCapsText>{props.extraText}</TariffCardCapsText>
+              </Typography>
+              <div className={classes['caps-container']}>
+                <Typography variant="body-s-medium">
+                  {props.extraText}
+                </Typography>
                 {props.variant !== 'ENTERPRISE' && (
-                  <TariffCardCapsBadge color="blue">{`${props.caps} Caps`}</TariffCardCapsBadge>
+                  <Badge color="blue">{`${props.caps} Caps`}</Badge>
                 )}
-              </TariffCardCapsContainer>
-            </TariffCardContainer>
+              </div>
+            </div>
             {props.variant !== 'ENTERPRISE' && (
-              <TariffCardContainerPrice>
-                <TariffCardPrice>{props.price} </TariffCardPrice>
-                <TariffCardCurrency>{props.currency}</TariffCardCurrency>
-              </TariffCardContainerPrice>
+              <div className={classes['price-container']}>
+                <Typography
+                  variant="body-xxl-semibold"
+                  component="span"
+                >
+                  {props.price}{' '}
+                </Typography>
+                <Typography
+                  variant="body-l-semibold"
+                  component="span"
+                >
+                  {props.currency}
+                </Typography>
+              </div>
             )}
             {props.variant === 'ENTERPRISE' && (
-              <TariffCardEnterpriseButtonContainer>
+              <div className={classes['enterprise-button-container']}>
                 {props.button}
-              </TariffCardEnterpriseButtonContainer>
+              </div>
             )}
-          </TariffCardStyledContent>
-          <TariffCardDescription>{props.description}</TariffCardDescription>
+          </div>
+          <Typography
+            variant="body-m-medium"
+            component="p"
+            className={classes.description}
+          >
+            {props.description}
+          </Typography>
           {props.variant !== 'ENTERPRISE' && props.control === 'button' && (
-            <TariffCardButtonContainer onClick={(e) => e.stopPropagation()}>
+            <div
+              className={classes['button-container']}
+              onClick={stopPropagation}
+            >
               {props.button}
-            </TariffCardButtonContainer>
+            </div>
           )}
           {props.variant !== 'ENTERPRISE' && props.discount && (
-            <TariffCardDiscount>{props.discount}</TariffCardDiscount>
+            <Typography
+              variant="body-s-medium"
+              component="p"
+              className={classes.discount}
+            >
+              {props.discount}
+            </Typography>
           )}
-        </TariffCardStyled>
-      </TariffCardBackground>
-    </TariffCardIsPopular>
+        </div>
+      </div>
+    </div>
   );
 };
 

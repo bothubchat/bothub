@@ -1,0 +1,245 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of TariffCard, split into classes.
+// `.root` is the outer element (the former TariffCardIsPopular), `.card` the
+// card itself (TariffCardStyled).
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+// The area of TariffList each variant takes.
+.free {
+  grid-area: FREE;
+}
+
+.basic {
+  grid-area: BASIC;
+}
+
+.premium {
+  grid-area: PREMIUM;
+}
+
+.deluxe {
+  grid-area: DELUXE;
+}
+
+.elite {
+  grid-area: ELITE;
+}
+
+.enterprise {
+  grid-area: ENTERPRISE;
+}
+
+// A PREMIUM card with `popularText`: a gradient frame with the text above
+// the card.
+.popular {
+  background: bh.$colors-gradient-premium;
+  padding: 2px 3px;
+  border-radius: 21px;
+
+  @include bh.tablet {
+    border-radius: 19px;
+  }
+
+  @include bh.mobile {
+    border-radius: 15px;
+  }
+}
+
+.popular-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  padding-bottom: 6px;
+  gap: 8px;
+}
+
+.star path {
+  fill: #fff;
+}
+
+// Typography `body-s-medium`.
+.popular-text {
+  color: bh.$default-colors-base-white;
+  text-align: center;
+}
+
+.background {
+  width: 100%;
+  height: 100%;
+  background-color: bh.$colors-gray-scale-gray4;
+  border-radius: 20px;
+
+  @include bh.tablet {
+    border-radius: 18px;
+  }
+
+  @include bh.mobile {
+    border-radius: 14px;
+  }
+}
+
+.card {
+  position: relative;
+  z-index: 2;
+  border-radius: 20px;
+  background-color: bh.$colors-gray-scale-gray7;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  cursor: default;
+  padding: 20px 34px;
+  transition: background 0.3s ease;
+
+  @include bh.tablet {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  @include bh.mobile {
+    padding: 20px 14px;
+    border-radius: 14px;
+  }
+}
+
+// A radio card, or a button card with `onClick`.
+.clickable {
+  cursor: pointer;
+}
+
+// Not ENTERPRISE, not selected.
+.hoverable:hover {
+  background: bh.$tokens-accent-primary-alpha20;
+}
+
+// A selected radio card.
+.active {
+  background: bh.$colors-gradient-elite20;
+  pointer-events: none;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+
+  @include bh.mobile {
+    gap: 10px;
+  }
+}
+
+// ENTERPRISE or a button card: no radio.
+.content-without-radio {
+  grid-template-columns: 1fr auto;
+}
+
+.price-container {
+  white-space: nowrap;
+}
+
+// Typography `body-xl-semibold`: the text shows the background of its
+// variant. A gradient is a `background-image`, a color a `background-color`
+// (the styled component set both to the same value; the browser dropped the
+// invalid one).
+.label {
+  background-clip: text;
+  -webkit-background-clip: text;
+  width: fit-content;
+  -webkit-text-fill-color: transparent;
+  background-color: bh.$colors-base-white;
+}
+
+.label-basic {
+  background-color: bh.$colors-accent-primary;
+}
+
+.label-premium {
+  background-image: bh.$colors-gradient-premium;
+  background-color: transparent;
+}
+
+.label-deluxe {
+  background-image: bh.$colors-gradient-deluxe;
+  background-color: transparent;
+}
+
+.label-elite {
+  background-image: bh.$colors-gradient-elite;
+  background-color: transparent;
+}
+
+.label-enterprise {
+  background-image: bh.$colors-gradient-enterprise;
+  background-color: transparent;
+}
+
+.caps-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+}
+
+// Typography `body-m-medium`.
+.description {
+  margin-top: 16px;
+}
+
+// The `button` of a button card: shown while the card is hovered or has the
+// focus, never on a screen without hover.
+.button-container {
+  margin-top: auto;
+  padding-top: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  .card:hover &,
+  .card:focus-within & {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.enterprise-button-container {
+  height: 100%;
+}
+
+// TariffCardEnterpriseButton: a `primary-transparent` Button link. The Button
+// CSS comes first, this class wins over its opacity and background.
+.enterprise-button {
+  opacity: 1;
+  pointer-events: all;
+  background: bh.$colors-gradient-enterprise;
+  margin-left: auto;
+}
+
+.arrow {
+  rotate: -45deg;
+}
+
+// Typography `body-s-medium`.
+.discount {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+  padding: 2px 16px;
+  color: bh.$default-colors-base-white;
+  border-radius: 0px 14px 0px 14px;
+  background: bh.$colors-gradient-elite;
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ReferralList, ReferralsButtons, ReferralsStyled } from './styled';
+import { referralsClasses as classes } from './class-names';
 
 export interface ReferralsProps extends React.PropsWithChildren {
   className?: string;
@@ -7,19 +7,20 @@ export interface ReferralsProps extends React.PropsWithChildren {
   empty?: React.ReactNode;
 }
 
+/** The list of the referral programs. Styled with an SCSS module. */
 export const Referrals: React.FC<ReferralsProps> = ({
   className,
   create,
   empty,
   children,
 }) => (
-  <ReferralsStyled className={className}>
+  <div className={className ? `${classes.root} ${className}` : classes.root}>
     {React.Children.toArray(children).length === 0 && empty}
     {React.Children.toArray(children).length !== 0 && (
-      <ReferralList>{children}</ReferralList>
+      <div className={classes.list}>{children}</div>
     )}
-    <ReferralsButtons>{create}</ReferralsButtons>
-  </ReferralsStyled>
+    <div className={classes.buttons}>{create}</div>
+  </div>
 );
 
 export * from './styled';

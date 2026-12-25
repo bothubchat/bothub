@@ -1,11 +1,12 @@
 import React, { useCallback } from 'react';
-import {
-  UserTariffBadgeSkeleton,
-  UserTariffBadgeStyled,
-  UserTariffBadgeText,
-} from './styled';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
 import { useTooltip } from '@/ui/components/tooltip/context';
 import { UserTariff } from './types';
+import {
+  getUserTariffBadgeClassName,
+  userTariffBadgeClasses,
+} from './class-names';
 
 export interface UserTariffBadgeProps
   extends Omit<React.ComponentProps<'div'>, 'children'> {
@@ -13,9 +14,22 @@ export interface UserTariffBadgeProps
   tariff?: UserTariff;
 }
 
+// What a styled() wrapper passes on besides the div props: with
+// `forwardedAs` it picks the element as `as`, like it did when the badge
+// rendered a styled component; `theme` never reached the DOM.
+type UserTariffBadgeRootProps = Omit<
+  React.ComponentProps<'div'>,
+  'children'
+> & {
+  as?: React.ElementType;
+  theme?: unknown;
+};
+
+/** The tariff of a user. Styled with an SCSS module. */
 export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
   skeleton = false,
   tariff,
+  className,
   ...props
 }) => {
   const { handleTooltipMouseEnter, handleTooltipMouseLeave } = useTooltip();
@@ -36,19 +50,34 @@ export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
     [onMouseLeave, handleTooltipMouseLeave],
   );
 
+  const { as: Component = 'div', ...elementProps }: UserTariffBadgeRootProps =
+    props;
+  delete elementProps.theme;
+  const classNames = getUserTariffBadgeClassName(skeleton, tariff);
+
   return (
-    <UserTariffBadgeStyled
-      $skeleton={skeleton}
-      {...props}
+    <Component
+      {...elementProps}
+      className={className ? `${classNames} ${className}` : classNames}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      $tariff={tariff}
     >
-      {skeleton && <UserTariffBadgeSkeleton />}
-      {(!skeleton || !tariff) && (
-        <UserTariffBadgeText>{tariff?.toLowerCase()}</UserTariffBadgeText>
+      {skeleton && (
+        <Skeleton
+          width={60}
+          height={12}
+          className={userTariffBadgeClasses.placeholder}
+        />
       )}
-    </UserTariffBadgeStyled>
+      {(!skeleton || !tariff) && (
+        <Typography
+          variant="body-m-medium"
+          className={userTariffBadgeClasses.text}
+        >
+          {tariff?.toLowerCase()}
+        </Typography>
+      )}
+    </Component>
   );
 };
 

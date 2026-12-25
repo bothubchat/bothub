@@ -1,0 +1,70 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of BannerMiniBlackFriday. The root
+// also had `opacity: 0px`, which isn't valid CSS: browsers dropped it.
+.root {
+  width: 100%;
+  height: 80px;
+  position: relative;
+  background: bh.$default-colors-gray-scale-gray7;
+  padding: 16px 20px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 19, 38, 0.5) 0%,
+    rgba(28, 100, 242, 0.5) 100%
+  );
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.wave {
+  position: absolute;
+  right: 0px;
+  bottom: 0px;
+  min-height: 100%;
+  width: 100%;
+  user-select: none;
+}
+
+.percent {
+  position: absolute;
+  right: -20px;
+  bottom: 0px;
+  height: 100%;
+  user-select: none;
+}
+
+.content {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: bh.$default-colors-base-white;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+}
+
+// Typography `body-s-regular`: its CSS comes first.
+.text {
+  color: bh.$default-colors-base-white;
+}

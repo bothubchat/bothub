@@ -1,0 +1,31 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ReferralCardLink.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+
+  &:focus {
+    cursor: default;
+  }
+}
+
+// Typography `body-m-medium`: its CSS comes first.
+.text {
+  color: bh.$colors-accent-primary;
+  max-width: 288px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  // `mobile.minWidth` of the theme; no breakpoint mixin has it.
+  @media (max-width: 400px) {
+    max-width: 228px;
+  }
+}
+
+.icon {
+  pointer-events: none;
+}

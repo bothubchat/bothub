@@ -1,18 +1,23 @@
-import { styled } from 'styled-components';
+@use '@/ui/styles/scss' as bh;
 
-export const TariffListStyled = styled.form`
+// The rules of the former TariffListStyled: a grid with an area per tariff
+// (TariffCard sets its `grid-area`), one column below 768px.
+.root {
   display: grid;
   grid-template-rows: repeat(3, 1fr);
   grid-template-columns: repeat(2, 1fr);
   grid-template-areas: 'FREE DELUXE' 'BASIC ELITE' 'PREMIUM ENTERPRISE';
   gap: 20px;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+
+  @include bh.tablet {
     gap: 18px;
   }
+
+  // Not a theme breakpoint.
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(6, 1fr);
     grid-template-areas: 'FREE' 'BASIC' 'PREMIUM' 'DELUXE' 'ELITE' 'ENTERPRISE';
     gap: 14px;
   }
-`;
+}
