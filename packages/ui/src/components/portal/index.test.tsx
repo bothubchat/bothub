@@ -3,6 +3,7 @@ import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { ServerStyleSheet, styled } from 'styled-components';
+import { ThemeProvider, standardDark, standardLight } from '@/ui/theme';
 import { Portal, PortalElement, portalClassName, portalId } from '.';
 import classes from './styles.module.scss';
 
@@ -137,6 +138,46 @@ describe('portal', () => {
     } finally {
       target.remove();
     }
+  });
+
+  test('inside a nested ThemeProvider the children get its variables', () => {
+    const gray2 = '--bothub-colors-gray-scale-gray2';
+    const { container } = render(
+      <ThemeProvider>
+        <PortalElement />
+        <Portal>
+          <span data-testid="root" />
+        </Portal>
+        <ThemeProvider mode="light">
+          <Portal>
+            <span data-testid="light" />
+          </Portal>
+          <ThemeProvider mode="dark">
+            <Portal>
+              <span data-testid="dark-again" />
+            </Portal>
+          </ThemeProvider>
+        </ThemeProvider>
+      </ThemeProvider>,
+    );
+    const portal = container.querySelector(`#${portalId}`)!;
+    const wrapperOf = (testId: string) =>
+      portal.querySelector(`[data-testid="${testId}"]`)!.parentElement!;
+
+    // Under the root: no wrapper, the variables of :root.
+    expect(wrapperOf('root')).toBe(portal);
+    // Under a nested provider: a display: contents wrapper with the variables
+    // it changes, like the provider's own wrapper.
+    const light = wrapperOf('light');
+    expect(light.getAttribute('data-bothub-theme')).toBe('');
+    expect(light.style.display).toBe('contents');
+    expect(light.style.getPropertyValue(gray2)).toBe(
+      standardLight.colors.grayScale.gray2,
+    );
+    // Two levels down: what differs from the root, so the root's value again.
+    expect(wrapperOf('dark-again').style.getPropertyValue(gray2)).toBe(
+      standardDark.colors.grayScale.gray2,
+    );
   });
 
   test('renders no styled-components CSS', () => {

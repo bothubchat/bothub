@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
+import ts from 'typescript';
 
 /*
  * The order of the package's CSS. A module may override the rules of
@@ -10,11 +11,12 @@ import path from 'path';
  * modules), so the package ships all its CSS as one file in this order.
  *
  * - A bare import of a module (`import
- *   '@/ui/components/typography/styles.module.scss'`) puts that module
- *   before the modules of the importing file's folder. It must hold.
+ *   '@/ui/components/typography/styles.module.scss'`, or a relative path)
+ *   puts that module before the modules of the importing file's folder. It
+ *   must hold.
  * - An import of another component (`@/ui/components/scrollbar`,
- *   `../scrollbar`, `@/ui/icons/…`) puts that component's modules before
- *   them too: a
+ *   `../scrollbar`, `@/ui/icons/…`; not `import type`) puts that
+ *   component's modules before them too: a
  *   component overrides what it renders. Components that import each other
  *   (Button and Tooltip) are ordered by the bare imports between them only.
  * - Otherwise by path.
@@ -22,9 +24,6 @@ import path from 'path';
 
 const sourcePattern = /\.tsx?$/;
 const skippedPattern = /\.(test|stories|d)\.|\.d\.[^.]+\.ts$/;
-const bareModuleImport =
-  /^import '@\/ui\/(components\/[^']+\.module\.scss)';$/gm;
-const importSpecifier = /from '([^']+)'/g;
 
 function listFiles(folder: string, pattern: RegExp): string[] {
   return readdirSync(folder, { withFileTypes: true })
@@ -47,20 +46,70 @@ const componentOf = (srcPath: string, file: string): string | undefined => {
   return root === 'components' ? component : undefined;
 };
 
-/** The component an import specifier of `file` points to, if any. */
-const importedComponent = (
+/** The file an import specifier of `file` points to, inside src. */
+const resolveSpecifier = (
   srcPath: string,
   file: string,
   specifier: string,
 ): string | undefined => {
   if (specifier.startsWith('@/ui/')) {
-    return componentOf(srcPath, path.join(srcPath, specifier.slice(5)));
+    return path.join(srcPath, specifier.slice('@/ui/'.length));
   }
   if (specifier.startsWith('.')) {
-    return componentOf(srcPath, path.resolve(path.dirname(file), specifier));
+    return path.resolve(path.dirname(file), specifier);
   }
   return undefined;
 };
+
+/**
+ * The imports of a source file: the SCSS modules it imports bare (absolute
+ * paths) and the specifiers of the rest, without type-only imports.
+ */
+function parseImports(
+  srcPath: string,
+  file: string,
+): { bareModules: string[]; specifiers: string[] } {
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    false,
+    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+  const bareModules: string[] = [];
+  const specifiers: string[] = [];
+  source.statements.forEach((statement) => {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    ) {
+      return;
+    }
+    const specifier = statement.moduleSpecifier.text;
+    const clause = statement.importClause;
+    if (!clause) {
+      if (specifier.endsWith('.module.scss')) {
+        const module = resolveSpecifier(srcPath, file, specifier);
+        if (!module) {
+          throw new Error(`${file}: can't resolve ${specifier}`);
+        }
+        bareModules.push(module);
+      }
+      return;
+    }
+    const typeOnly =
+      clause.isTypeOnly ||
+      (!clause.name &&
+        clause.namedBindings !== undefined &&
+        ts.isNamedImports(clause.namedBindings) &&
+        clause.namedBindings.elements.length > 0 &&
+        clause.namedBindings.elements.every((element) => element.isTypeOnly));
+    if (!typeOnly) {
+      specifiers.push(specifier);
+    }
+  });
+  return { bareModules, specifiers };
+}
 
 /** Every SCSS module of the package, in the order of their CSS. */
 export function orderCssModules(srcPath: string): string[] {
@@ -107,18 +156,20 @@ export function orderCssModules(srcPath: string): string[] {
       if (!owned) {
         return;
       }
-      const source = readFileSync(file, 'utf8');
+      const { bareModules, specifiers } = parseImports(srcPath, file);
       const ownComponent = componentOf(srcPath, file);
 
-      [...source.matchAll(bareModuleImport)].forEach(([, module]) => {
-        const modulePath = path.join(srcPath, module);
-        if (!strong.has(modulePath)) {
-          throw new Error(`${file}: no SCSS module ${module}`);
+      bareModules.forEach((module) => {
+        if (!strong.has(module)) {
+          throw new Error(
+            `${file}: no SCSS module ${path.relative(srcPath, module)}`,
+          );
         }
-        addEdges(strong, [modulePath], owned);
+        addEdges(strong, [module], owned);
       });
-      [...source.matchAll(importSpecifier)].forEach(([, specifier]) => {
-        const component = importedComponent(srcPath, file, specifier);
+      specifiers.forEach((specifier) => {
+        const target = resolveSpecifier(srcPath, file, specifier);
+        const component = target && componentOf(srcPath, target);
         if (component && component !== ownComponent) {
           addEdges(weak, modulesByComponent.get(component) ?? [], owned);
         }
@@ -217,11 +268,8 @@ export function listBareModuleImports(srcPath: string): [string, string][] {
       const owned = listFiles(path.dirname(file), /\.module\.scss$/).filter(
         (module) => path.dirname(module) === path.dirname(file),
       );
-      return [...readFileSync(file, 'utf8').matchAll(bareModuleImport)].flatMap(
-        ([, module]) =>
-          owned.map(
-            (after) => [path.join(srcPath, module), after] as [string, string],
-          ),
+      return parseImports(srcPath, file).bareModules.flatMap((module) =>
+        owned.map((after) => [module, after] as [string, string]),
       );
     });
 }

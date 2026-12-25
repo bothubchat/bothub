@@ -1,5 +1,12 @@
 // @vitest-environment node
-import { readFileSync } from 'fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
+import { tmpdir } from 'os';
 import path from 'path';
 import postcss from 'postcss';
 import { describe, expect, test } from 'vitest';
@@ -71,6 +78,45 @@ describe('scss build', () => {
     );
     // Divider colors its children (a Typography) with `& *`.
     before('typography/styles.module.scss', 'divider/styles.module.scss');
+  });
+
+  test('the order follows relative bare imports and skips type imports', () => {
+    const fixture = mkdtempSync(path.join(tmpdir(), 'bothub-css-order-'));
+    const write = (file: string, content = '') => {
+      mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+      writeFileSync(path.join(fixture, file), content);
+    };
+    try {
+      ['aaa', 'bbb', 'ccc', 'yyy', 'zzz'].forEach((name) =>
+        write(`components/${name}/styles.module.scss`, '.root {}'),
+      );
+      // A relative bare import puts zzz before aaa.
+      write('components/aaa/index.tsx', "import '../zzz/styles.module.scss';");
+      // A type-only import makes no edge: ccc stays before yyy by path.
+      write(
+        'components/ccc/index.tsx',
+        "import type { Y } from '../yyy';\nimport { type Z } from '../yyy';",
+      );
+      // An import of what it renders puts yyy before bbb.
+      write('components/bbb/index.tsx', "import { Y } from '../yyy';");
+
+      expect(
+        orderCssModules(fixture).map((module) =>
+          path.basename(path.dirname(module)),
+        ),
+      ).toEqual(['ccc', 'yyy', 'bbb', 'zzz', 'aaa']);
+      expect(listBareModuleImports(fixture)).toEqual([
+        [
+          path.join(fixture, 'components/zzz/styles.module.scss'),
+          path.join(fixture, 'components/aaa/styles.module.scss'),
+        ],
+      ]);
+
+      write('components/aaa/index.tsx', "import 'x/styles.module.scss';");
+      expect(() => orderCssModules(fixture)).toThrow(/can't resolve/);
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
+    }
   });
 
   test('the theme constants are the same in every theme', () => {
@@ -244,6 +290,27 @@ describe('scss build', () => {
     );
     expect(scaled.css).toBe(
       `.a { padding: ${scaleValue('padding', '12px')}; }`,
+    );
+  });
+
+  test('in Vite a CSS module of a dependency gets a hashed name', () => {
+    const { generateScopedName } = createViteCssOptions(srcPath).modules;
+    const dependencyModule = path.join(
+      srcPath,
+      '../node_modules/some-lib/button.module.css',
+    );
+
+    expect(
+      generateScopedName(
+        'root',
+        path.join(srcPath, 'components/x/styles.module.scss'),
+      ),
+    ).toBe('bh-x');
+    expect(generateScopedName('root', dependencyModule)).toMatch(
+      /^root_[0-9a-f]{8}$/,
+    );
+    expect(generateScopedName('root', `${dependencyModule}?used`)).toBe(
+      generateScopedName('root', dependencyModule),
     );
   });
 });

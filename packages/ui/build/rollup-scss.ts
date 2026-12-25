@@ -27,6 +27,9 @@ const moduleImportPattern = /^import '@\/ui\/([^']+\.module\.scss)';$/gm;
  */
 export function scss(srcPath: string): Plugin {
   const indexFile = path.join(srcPath, 'styles/css-modules.ts');
+  // Kept between the builds of `rollup --watch`: a module that didn't change
+  // comes from rollup's cache without `transform`. A module that left the
+  // graph is skipped in `generateBundle`.
   const cssByModule = new Map<string, string>();
   let order: string[] = [];
 
@@ -36,10 +39,6 @@ export function scss(srcPath: string): Plugin {
       return source.startsWith(cssImportPrefix)
         ? { id: source, external: true }
         : null;
-    },
-    buildStart() {
-      cssByModule.clear();
-      order = [];
     },
     async transform(code, id) {
       if (id === indexFile) {
@@ -71,12 +70,14 @@ export function scss(srcPath: string): Plugin {
       };
     },
     generateBundle() {
-      if (!order.length) {
+      const moduleIds = new Set(this.getModuleIds());
+      if (!order.length || !moduleIds.has(indexFile)) {
         this.error(`${indexFile} isn't imported: no CSS of the modules`);
       }
-      const unordered = [...cssByModule.keys()].filter(
-        (module) => !order.includes(module),
+      const modules = [...cssByModule.keys()].filter((module) =>
+        moduleIds.has(module),
       );
+      const unordered = modules.filter((module) => !order.includes(module));
       if (unordered.length) {
         this.error(
           `Not in ${indexFile} (yarn css:generate): ${unordered.join(', ')}`,
@@ -86,7 +87,7 @@ export function scss(srcPath: string): Plugin {
         type: 'asset',
         fileName: cssFileName,
         source: order
-          .filter((module) => cssByModule.has(module))
+          .filter((module) => modules.includes(module))
           .map(
             (module) =>
               `/* ${path.relative(srcPath, module).split(path.sep).join('/')} */\n${cssByModule.get(module)}`,

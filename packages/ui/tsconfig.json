@@ -21,6 +21,9 @@
     "isolatedModules": true,
     // `styles.module.d.scss.ts`: the class names of an SCSS module
     "allowArbitraryExtensions": true,
+    // packages/ui/build imports with extensions (tests under src import it):
+    // .storybook/main.ts loads it in Node's own ES module loader
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "importHelpers": true,
     "paths": {

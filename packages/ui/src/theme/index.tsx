@@ -14,6 +14,7 @@ import {
 } from './vars';
 import { createStaticStyleCssVariables } from './static-styles';
 import { ThemeValueContext } from './hook';
+import { NestedThemeStyleContext } from './nested';
 
 export const StorybookGlobalStyle = createGlobalStyle`
   body {
@@ -28,11 +29,13 @@ const ThemeCssVariablesStyle = createGlobalStyle<{ $declarations: string }>`
 `;
 
 // The CSS variables of the outer ThemeProvider. The outermost one sets them
-// on :root, so portals get them too: every color and token with
-// `cssVariables`, else the ones the static styles (SCSS modules) read, which
-// always read colors through them. A nested provider sets the ones its theme
-// changes on a `display: contents` wrapper of its children, while its styled
-// components keep literal colors.
+// on :root: every color and token with `cssVariables`, else the ones the
+// static styles (SCSS modules) read, which always read colors through them.
+// A nested provider sets the ones its theme changes on a `display: contents`
+// wrapper of its children, while its styled components keep literal colors.
+// A Portal inside it renders outside the wrapper, so it repeats every
+// variable that differs from the root's on a wrapper of its own
+// (NestedThemeStyleContext).
 const ThemeVariablesContext = React.createContext<Record<
   string,
   string
@@ -82,6 +85,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
     children,
   }) => {
     const outerVariables = useContext(ThemeVariablesContext);
+    const outerNestedStyle = useContext(NestedThemeStyleContext);
     const isNested = outerVariables !== null;
     const withCssVariables = cssVariables && !isNested;
 
@@ -140,6 +144,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
       [outerVariables, variables],
     );
 
+    // For portals: what differs from the root, through every nested provider.
+    const portalThemeStyle = useMemo(
+      () =>
+        nestedVariablesStyle && {
+          ...outerNestedStyle,
+          ...nestedVariablesStyle,
+        },
+      [outerNestedStyle, nestedVariablesStyle],
+    );
+
     // The same element while the variables don't change: a global style
     // re-inserts its rules whenever it renders (styled-components re-runs its
     // effect for new props), and that restyles the whole page.
@@ -153,22 +167,24 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
 
     return (
       <ThemeVariablesContext.Provider value={variables}>
-        <ThemeValueContext.Provider value={themeValue}>
-          <StyledThemeProvider theme={styleTheme}>
-            {variablesStyle}
-            {nestedVariablesStyle ? (
-              <div
-                data-bothub-theme=""
-                style={nestedVariablesStyle}
-              >
-                {children}
-              </div>
-            ) : (
-              children
-            )}
-            {sbMode && <StorybookGlobalStyle />}
-          </StyledThemeProvider>
-        </ThemeValueContext.Provider>
+        <NestedThemeStyleContext.Provider value={portalThemeStyle}>
+          <ThemeValueContext.Provider value={themeValue}>
+            <StyledThemeProvider theme={styleTheme}>
+              {variablesStyle}
+              {nestedVariablesStyle ? (
+                <div
+                  data-bothub-theme=""
+                  style={nestedVariablesStyle}
+                >
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
+              {sbMode && <StorybookGlobalStyle />}
+            </StyledThemeProvider>
+          </ThemeValueContext.Provider>
+        </NestedThemeStyleContext.Provider>
       </ThemeVariablesContext.Provider>
     );
   },

@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -83,12 +84,20 @@ export async function compileScss(
  * the time PostCSS plugins run, a build has replaced them with placeholders.
  */
 export function createViteCssOptions(srcPath: string) {
+  const inPackage = (file: string) =>
+    !path.relative(srcPath, file.split('?')[0]).startsWith('..');
   // Only the package SCSS: Vite runs PostCSS plugins on every CSS file.
-  const include = (file: string) =>
-    file.endsWith('.scss') && !path.relative(srcPath, file).startsWith('..');
+  const include = (file: string) => file.endsWith('.scss') && inPackage(file);
+  const packageScopedName = createScopedName(srcPath);
+  // Vite applies it to every CSS module, a dependency's too: those get
+  // hashed names.
+  const generateScopedName = (local: string, file: string) =>
+    inPackage(file)
+      ? packageScopedName(local, file)
+      : `${local}_${createHash('sha256').update(file.split('?')[0]).digest('hex').slice(0, 8)}`;
 
   return {
-    modules: { generateScopedName: createScopedName(srcPath) },
+    modules: { generateScopedName },
     postcss: { plugins: [bothubScale({ include })] },
   };
 }

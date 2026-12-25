@@ -5,6 +5,7 @@ import React, {
   useSyncExternalStore,
 } from 'react';
 import ReactDOM from 'react-dom';
+import { useNestedThemeStyle } from '@/ui/theme/nested';
 import { portalClassName, portalId } from './element';
 
 export interface PortalProps extends React.PropsWithChildren {
@@ -20,6 +21,7 @@ const findPortalElement = (): Element | null =>
   document.getElementById(portalId);
 
 export const Portal: React.FC<PortalProps> = ({ children, ...props }) => {
+  const nestedThemeStyle = useNestedThemeStyle();
   // `false` on the server and while hydrating, `true` in a regular client
   // render, so a client mount doesn't need an extra render to find the target.
   const isClient = useSyncExternalStore(
@@ -59,7 +61,20 @@ export const Portal: React.FC<PortalProps> = ({ children, ...props }) => {
     return null;
   }
 
-  return ReactDOM.createPortal(children, element);
+  // Inside a nested ThemeProvider: its colors, not the root's.
+  return ReactDOM.createPortal(
+    nestedThemeStyle ? (
+      <div
+        data-bothub-theme=""
+        style={nestedThemeStyle}
+      >
+        {children}
+      </div>
+    ) : (
+      children
+    ),
+    element,
+  );
 };
 
 export * from './element';

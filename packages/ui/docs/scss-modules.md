@@ -37,7 +37,7 @@
 | Checkbox, Radio, Switch, Pagination, SwitcherSelect | `bh-checkbox`, `bh-radio`, `bh-switch`, `bh-pagination`, `bh-switcher-select` | `checkedColor` — единственный inline-стиль Checkbox; галочка красится модулем (`tokens.accentIcon`). `CheckboxLabel` — обёртка (admin, nextjs-client) |
 | Accordion | `bh-accordion` и части | части — обёртки с `componentId` = класс: client собирает свой аккордеон из них и пишет `${AccordionHead}[aria-expanded='true'] + ${AccordionBody}` |
 | Chip (картинка) | `bh-chip__image` | остаток волны 1 |
-| Portal, Backdrop, Modal, ModalWindow, Drawer | `bh-portal`, `bh-backdrop`, `bh-modal`, `bh-modal-modal-window`, `bh-drawer` | `PortalElement` — обычный `div` с классом и `id="bothub_portal"`; Portal ищет `.bh-portal`, затем `#bothub_portal`. Оверлеи рисуются в портале и внутри вложенного `ThemeProvider` берут цвета корня (в приложениях такого нет) |
+| Portal, Backdrop, Modal, ModalWindow, Drawer | `bh-portal`, `bh-backdrop`, `bh-modal`, `bh-modal-modal-window`, `bh-drawer` | `PortalElement` — обычный `div` с классом и `id="bothub_portal"`; Portal ищет `.bh-portal`, затем `#bothub_portal`. Внутри вложенного `ThemeProvider` Portal оборачивает детей в такую же `display: contents`-обёртку с его переменными (см. «Тема») |
 | TextField, TextAreaField, FileField, DropzoneField, RangeField | `bh-text-field`, `bh-text-area-field`, `bh-file-field`, `bh-dropzone-field`, `bh-range-field` | состояния через `:where(:not(.state))` — специфичность прежняя. Используемые приложениями части (`TextFieldLabel`, `TextFieldErrorText`, `TextAreaFieldBlock`, `TextAreaFieldTextArea`, `FileFieldLabel`) — обёртки; `styled(Slider)` в RangeField — это rc-slider, переведён |
 
 Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей. Компоненты волны 2 интерактивные (хуки, контексты), то есть клиентские; их совместимые styled-обёртки пока загружают styled-components — до удаления `@deprecated`-частей.
@@ -136,7 +136,8 @@
 ## Тема
 
 - **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 42. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
-- **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, порталы изнутри получают цвета корня.
+- **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, и `div` недопустим прямо внутри `<table>`, `<tbody>`, `<tr>`, `<ul>`, `<p>`, `<svg>`: вложенный провайдер ставить снаружи таких элементов. Portal рендерит вне обёртки, поэтому внутри вложенного провайдера оборачивает детей в свою с каждой переменной, которая отличается от корня (`NestedThemeStyleContext`, `theme/nested.ts`): модалки и подсказки берут цвета вложенной темы, как раньше из контекста.
+- **Обычный `ThemeProvider` из styled-components** переменных не задаёт: SCSS-компоненты внутри него — в цветах приложения. В библиотеке так сделано превью `ThemeButton` (`theme-schemes`): его Tooltip теперь в цветах текущей темы, а не превью. Исправить при переводе theme-schemes (волна 4), вложенным `ThemeProvider` пакета.
 - Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
 
 ## Масштаб
@@ -154,7 +155,7 @@ max(calc(…), var(--bothub-ui-font-size-min, 0px))
 calc((1vh + var(--bothub-ui-scale-on, 0) * (var(--bothub-vh, 1vh) - 1vh)) * 100)
 ```
 
-`BothubStyleSheetManager` ставит на `:root` `--bothub-ui-scale-on: 1`, а для `main` ещё `--bothub-ui-font-size-min` / `--bothub-ui-line-height-min` (записаны как `calc(12 * 1px)`, чтобы их не переписал собственный плагин менеджера). Для `vh` своей переменной нет: её значение `var(--bothub-vh)` испортил бы тот же плагин (он заменяет каждое `-vh`, имена переменных тоже).
+`BothubStyleSheetManager` ставит на `:root` `--bothub-ui-scale-on: 1`, а для `main` ещё `--bothub-ui-font-size-min` / `--bothub-ui-line-height-min` (записаны как `calc(12 * 1px)`, чтобы их не переписал собственный плагин менеджера). Переменные на `:root` общие для страницы, поэтому вариант один на страницу: второй менеджер с другим вариантом перекроет первый для статического CSS всей страницы (stylis-плагины работали по поддереву). В приложениях менеджер один. Для `vh` своей переменной нет: её значение `var(--bothub-vh)` испортил бы тот же плагин (он заменяет каждое `-vh`, имена переменных тоже).
 
 `styles/scale/static.test.ts` для обоих плагинов, шести значений `--bothub-scale` и `--bothub-vh` (заданной и нет) вычисляет итоговые px и сравнивает с тем, что дают stylis-плагины. Без менеджера значения остаются как написаны.
 
