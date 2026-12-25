@@ -64,3 +64,12 @@ npx tsx packages/ui/e2e/compare.ts <a> <b> <out> --noise=<a2>
 - **Ожидание** — `settle(page)`: шрифты и картинки загружены, переходы и конечные анимации закончились, DOM (react-spring пишет стили на каждом кадре) и прокрутка не меняются 10 кадров. `checkpoint()` вызывает его сам. Пауз на фиксированное время нет.
 - **Состояние у родителя.** `setArgs(page, { open: true })` меняет пропсы истории, как панель Controls. `handleArg(page, 'onClose', { open: false })` передаёт обработчик, который ведёт себя как родитель управляемого компонента и записывает вызовы для `takeCalls(page)`.
 - **`checkpoint(name, locator)`** — на каждое новое состояние; имя уникально в пределах файла. Для `body` снимается всё окно вместе с порталом.
+
+## Firefox
+
+```sh
+npx playwright-core install firefox   # один раз; системные библиотеки: install-deps
+E2E_BROWSER=firefox STORYBOOK_DIR=<сборка> yarn test:e2e
+```
+
+Нужен для того, чего нет в Chromium (`:-moz-focusring`, `app-reset.e2e.ts`). 13 тестов падают в Firefox и на `develop`, и на ветке: они рассчитаны на шаг колеса мыши, видимые полосы прокрутки и округление Chromium. Прогон в Firefox — это сравнение двух сборок: список упавших должен совпасть.
