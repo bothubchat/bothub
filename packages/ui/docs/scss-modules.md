@@ -27,8 +27,20 @@
 | Breadcrumbs | `bh-breadcrumbs`, `__item`, `__link`, `__separator` | `BreadcrumbsItem` — styled-обёртка с `componentId: 'bh-breadcrumbs__item'` (nextjs-client: `styled(BreadcrumbsItem)`, `.attrs({ component })`) |
 | Stepper, ActionMessage | `bh-stepper`, `bh-action-message` | |
 | Logo, LogoNewYear, LogoHalloween | `bh-logo`, `bh-logo-new-year`, `bh-logo-halloween` | размеры — CSS-переменные через `style` (`scaleValue`); заливки SVG по-прежнему из `useTheme` (зависят от схемы, режима и `isBright`) — компоненты остаются клиентскими |
+| **Волна 2** | | |
+| Button | `bh-button`, вариант, `__interactive` / `__inactive`, размеры, `__rounded`, `__full-width`, `__colored`, `__outline-light`, `__label` | `cachedStyles` больше не нужен; keyframes обводки — одна пара на вариант, цвет из переменных темы. `ButtonText` — обёртка с `componentId: 'bh-button__label'` (client: `${ButtonText}`, nextjs-client рендерит её), `ButtonStyled` — `@deprecated`, но `componentId: 'bh-button'`. Правила светлой темы у `primary-outline` — класс по `theme.mode`: в тёмной теме правила нет, токеном это не выразить |
+| AdaptiveButton | `bh-adaptive-button` | `adaptive()` → `bh.mobile`, `bh.desktop` + `bh.tablet-only` |
+| Tooltip | `bh-tooltip` и части, `bh-tooltip-arrow` | позиционирование по-прежнему из JS; `contentWidth` — `--bothub-tooltip-content-width` (`scaleValue`). `TooltipLabel`, `TooltipLabelBold`, `TooltipImage` — обёртки с `componentId` = класс; остальные части — `@deprecated` |
+| Scrollbar, ScrollbarShadow | `bh-scrollbar` (прокручиваемый элемент), `__wrapper`, `__shadows`, `__size-0/5/6`, `bh-scrollbar-shadow` | частые размеры — классы, остальные — `--bothub-scrollbar-size` через `style`. `ScrollbarStyled`, `ScrollbarContent`, `ScrollbarShadows` — обёртки (nextjs-client: `> ${ScrollbarContent}`); миксин `ScrollbarStyle` — из корня пакета |
+| Tab, Tabs, MenuTabs, ScrollableTabs | `bh-tab`, `bh-tab-list`, `bh-menu-tabs`, `bh-scrollable-tabs` | объекты теней — константы модуля: контекст Scrollbar не меняется при перерисовке |
+| Block (полоса прокрутки тела) | `bh-block__body-scrollbar` | остаток волны 1 |
+| Checkbox, Radio, Switch, Pagination, SwitcherSelect | `bh-checkbox`, `bh-radio`, `bh-switch`, `bh-pagination`, `bh-switcher-select` | `checkedColor` — единственный inline-стиль Checkbox; галочка красится модулем (`tokens.accentIcon`). `CheckboxLabel` — обёртка (admin, nextjs-client) |
+| Accordion | `bh-accordion` и части | части — обёртки с `componentId` = класс: client собирает свой аккордеон из них и пишет `${AccordionHead}[aria-expanded='true'] + ${AccordionBody}` |
+| Chip (картинка) | `bh-chip__image` | остаток волны 1 |
+| Portal, Backdrop, Modal, ModalWindow, Drawer | `bh-portal`, `bh-backdrop`, `bh-modal`, `bh-modal-modal-window`, `bh-drawer` | `PortalElement` — обычный `div` с классом и `id="bothub_portal"`; Portal ищет `.bh-portal`, затем `#bothub_portal`. Оверлеи рисуются в портале и внутри вложенного `ThemeProvider` берут цвета корня (в приложениях такого нет) |
+| TextField, TextAreaField, FileField, DropzoneField, RangeField | `bh-text-field`, `bh-text-area-field`, `bh-file-field`, `bh-dropzone-field`, `bh-range-field` | состояния через `:where(:not(.state))` — специфичность прежняя. Используемые приложениями части (`TextFieldLabel`, `TextFieldErrorText`, `TextAreaFieldBlock`, `TextAreaFieldTextArea`, `FileFieldLabel`) — обёртки; `styled(Slider)` в RangeField — это rc-slider, переведён |
 
-Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей.
+Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей. Компоненты волны 2 интерактивные (хуки, контексты), то есть клиентские; их совместимые styled-обёртки пока загружают styled-components — до удаления `@deprecated`-частей.
 
 ## Итог волны 0
 
@@ -57,6 +69,24 @@
 **Link медленнее при перерисовке, если меняется его inline-стиль** (+1,3 мкс на ссылку): пересчёт `font-size`/`line-height` с выключателем масштаба (три переменные вместо одной у stylis). Маунт быстрее; уйдёт вместе с выключателем в волне 5.
 
 **Inline-размеры — только для редких значений.** Сначала Icon и Avatar задавали размер каждому элементу через `style`: перерисовка 1000 иконок стала 5,8 → 10,3 мс, аватаров 23,4 → 32,7 мс (элементы с уникальным inline-стилем не делят вычисленный стиль), а в HTML каждой иконки добавлялось ~90 байт. Классы частых размеров это исправили. Тот же приём — для любого компонента, который рендерится сотнями.
+
+## Итог волны 2
+
+| Что проверяли | Результат |
+|---|---|
+| Скриншоты: 454 истории, 1773 кадра (матрицы 9 групп в обеих темах × 1280/900/375 px × кадр анимации; в матрицах волны 2 — принудительные `:hover`, `:focus-visible`, `:active`, `:focus-within`), эталон — волны 0–1 с теми же историями, дважды | 1637 кадров совпали сразу. 136 отличий: 74 шумят и между эталонами, 62 пересняты с паузой 3 с, по два раза каждая сборка. Реальное отличие одно — подпись Divider (ниже), исправлено. Остаются 10 кадров по 1–41 пикселю с разницей 1–2 из 255 (сглаживание краёв) |
+| Вычисленные стили каждого элемента и `::before` / `::after` в 42 историях, которые шумят на скриншотах, с теми же принудительными состояниями | Совпадают. Отличаются только имена keyframes, углы вращающихся спиннеров, решётка Block (в эталоне — файл, в ветке — data URI той же картинки) и `color` / `fill` у svg галочки Checkbox (галочку красит модуль, на экране то же) |
+| Полосы прокрутки (`--scrollbars`): Scroll, Overlay, Block, Sidebar, список сообщений, таблица, 470 кадров | 4 отличия сверх шума: 1–16 пикселей с разницей 1 из 255 на краю ползунка |
+| Next.js 15 (фикстура волны 0) с одним `styles.css` | Один `<link>` библиотеки перед `style[data-styled]` после SSR и клиентской навигации; вычисленные стили совпадают с волной 0 |
+| Chromium, `Static CSS/Bench`, 1000 элементов, маунт / перерисовка, мс, два прогона (5 и 7 раундов) | Button 31 → 27 / 42 → 40; Checkbox 34 → 25 / 24 → 13; Radio 22 → 15 / 17 → 7; Switch 23 → 18 / 38 → 30; Tab 16 → 9 / 26 → 22; TextField 34 → 18 / 28 → 10. Компоненты волн 0–1 — как были (у Skeleton 40–55 мс в обеих сборках: разброс между прогонами) |
+| `yarn test` / `typecheck` / `lint` / `build` | 1264 теста, без ошибок |
+
+Найдено и исправлено по пути:
+
+- **Порядок CSS между модулями** держался на удаче: сборщики его не сохраняют (см. «Порядок CSS»). Теперь весь CSS — один файл в порядке, который строит `yarn css:generate`.
+- **Divider** красил дочерний Typography (`& *`), не объявив зависимость: в общем файле его CSS оказался раньше, подпись стала белой. Голый импорт модуля Typography, тест порядка.
+- **В Next.js не приходил CSS**, пока его импортировал только `index.js`: webpack обходит реэкспортирующий модуль без побочных эффектов. Теперь `styles.css` импортирует модуль классов каждого компонента.
+- **Скриншоты не показывали полос прокрутки** (headless Chromium их скрывает): `shoot.mjs --scrollbars`.
 
 ## Инструменты
 
@@ -105,7 +135,7 @@
 
 ## Тема
 
-- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 19. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 42. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
 - **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, порталы изнутри получают цвета корня.
 - Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
 
@@ -197,7 +227,8 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 |---|---|---|
 | 0. Инфраструктура | конвейер, тема, масштаб, генерация, Divider, Skeleton, Typography, Badge, скрипты | сделано |
 | 1. Листья | Icon, Avatar, Image, Loader, Progress, DateBadge, Chip, Container, Section, Block, Main, Background, Form, Link, Breadcrumbs, Stepper, ActionMessage, Logo* (FieldLabel, FileSize, FileIcon своего styled-кода не имеют) | сделано: 4 агента параллельно в своих worktree, по ветке на группу |
-| 2. Интерактивные примитивы | Button (убрать `cachedStyles`), Tooltip, Scrollbar, Checkbox, Radio, Switch, Tab, MenuTabs, ScrollableTabs, Pagination, Accordion, Backdrop/Modal/Drawer, поля, SelectField | ~3–4 нед. |
+| 2. Интерактивные примитивы | Button (без `cachedStyles`), Tooltip, Scrollbar, Tab*, Checkbox, Radio, Switch, Pagination, Accordion, SwitcherSelect, Portal, Backdrop, Modal, Drawer, поля | сделано: 5 агентов параллельно; один `styles.css` |
+| 2б. SelectField | перекрывает TextField, ScrollableTabs, Button, Checkbox и Radio — после них | следующий шаг |
 | 3. Составные блоки | Header, Banner, Footer, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider/Range*, Menu*, LangSwitcher, ImageFullScreen, DeveloperKey, UploadedFile, Description | ~3–4 нед. |
 | 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, превью тем, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | ~4–6 нед. |
 | 5. Завершение (мажор) | убрать styled-components из `peerDependencies`, `adaptive`, `cachedStyles`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | ~1 нед. |
