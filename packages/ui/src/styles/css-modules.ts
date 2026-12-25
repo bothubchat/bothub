@@ -99,6 +99,7 @@ import '@/ui/components/tooltip/styles.module.scss';
 import '@/ui/components/icon/styles.module.scss';
 import '@/ui/components/accordion/styles.module.scss';
 import '@/ui/components/avatar/styles.module.scss';
+import '@/ui/components/badge/progress/styles.module.scss';
 import '@/ui/components/badge/styles.module.scss';
 import '@/ui/components/action-message/styles.module.scss';
 import '@/ui/components/banner/bothub-app/mini/styles.module.scss';

@@ -2,12 +2,12 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
 import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { THEMES } from '@/ui/theme';
+import { themeVariableName } from '@/ui/theme';
 import { MessageProvider } from '../context';
 import type { MessageVariant } from '../types';
 import { MessageBadgeProgress } from '.';
 
-const { dark: theme } = THEMES.standard;
+const themeColor = (path: string) => `var(${themeVariableName(path)})`;
 
 describe('MessageBadgeProgress', () => {
   afterEach(() => {
@@ -17,10 +17,10 @@ describe('MessageBadgeProgress', () => {
   test('takes its color from the message', () => {
     (
       [
-        ['user', 'default', theme.colors.accent.primary],
-        ['assistant', 'default', theme.default.colors.base.white],
-        ['user', 'green', theme.colors.gpt3],
-        ['assistant', 'purple', theme.colors.gpt4],
+        ['user', 'default', themeColor('colors.accent.primary')],
+        ['assistant', 'default', themeColor('default.colors.base.white')],
+        ['user', 'green', themeColor('colors.gpt3')],
+        ['assistant', 'purple', themeColor('colors.gpt4')],
         ['user', '#b3541e', '#b3541e'],
       ] as [MessageVariant, string, string][]
     ).forEach(([variant, color, loaderColor]) => {

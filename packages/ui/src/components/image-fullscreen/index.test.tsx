@@ -351,12 +351,10 @@ describe('ImageFullScreen', () => {
     expect(root).toHaveClass('bh-image-fullscreen');
     expect(author).toHaveClass('bh-image-fullscreen__author');
     // 30px, as the attrs set it.
-    expect(author.firstElementChild).toHaveClass('bh-avatar');
-    expect(
-      (author.firstElementChild as HTMLElement).style.getPropertyValue(
-        '--bothub-avatar-size',
-      ),
-    ).toContain('30px');
+    expect(author.firstElementChild).toHaveClass(
+      'bh-avatar',
+      'bh-avatar__size-30',
+    );
     expect(screen.getByText('Name')).toHaveClass(
       'bh-typography__body-m-medium',
       'bh-image-fullscreen__author-name',
