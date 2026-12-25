@@ -36,8 +36,14 @@ describe('TextField styles', () => {
     const rules = await readRules();
     const hover = indexOf(
       rules,
-      '.bh-text-field__block:where(:hover, :focus-within), .bh-text-field__block-hover, .bh-text-field__block-focus',
+      '.bh-text-field__block:where(:hover, :focus-within)',
     );
+    // Rules of their own: a browser without `:where` drops a whole list.
+    const forced = [
+      '.bh-text-field__block-highlighted',
+      '.bh-text-field__block-primary-focus',
+      '.bh-text-field__block-secondary-focus',
+    ].map((selector) => indexOf(rules, selector));
 
     expect(hover).toBeGreaterThan(-1);
     expect(rules[hover][1]).toBe(
@@ -45,8 +51,9 @@ describe('TextField styles', () => {
     );
     // The former branches: error, then disabled and skeleton win over it
     expect(indexOf(rules, '.bh-text-field__block-primary')).toBeLessThan(hover);
+    expect(Math.min(...forced)).toBeGreaterThan(hover);
     expect(indexOf(rules, '.bh-text-field__block-error')).toBeGreaterThan(
-      hover,
+      Math.max(...forced),
     );
     expect(indexOf(rules, '.bh-text-field__block-disabled')).toBeGreaterThan(
       indexOf(rules, '.bh-text-field__block-error'),
@@ -63,19 +70,35 @@ describe('TextField styles', () => {
       selector.includes('clear-button'),
     );
 
-    expect(svgRules).toHaveLength(2);
-    svgRules.forEach(([selector, declarations]) => {
-      expect(selector).toMatch(/:where\(:not\(.*\)\).* > svg path$/);
-      expect(declarations).toMatch(/^fill:/);
-    });
-    expect(clearRules.map(([, declarations]) => declarations)).toEqual([
-      'visibility:hidden',
-      'visibility:visible',
-      'visibility:visible',
+    expect(svgRules).toEqual([
+      [
+        '.bh-text-field__block-icons > svg path',
+        'fill:var(--bothub-colors-gray-scale-gray1)',
+      ],
+      [
+        '.bh-text-field__block-icons:where(:focus-within) > svg path',
+        'fill:var(--bothub-tokens-field-focus-icon)',
+      ],
+      [
+        '.bh-text-field__block-icons-focus > svg path',
+        'fill:var(--bothub-tokens-field-focus-icon)',
+      ],
     ]);
-    expect(clearRules[0][0]).toBe(
-      '.bh-text-field__block .bh-text-field__clear-button',
-    );
+    // Plain selectors: without `:where` the button would never show.
+    expect(clearRules).toEqual([
+      [
+        '.bh-text-field__block .bh-text-field__clear-button',
+        'visibility:hidden',
+      ],
+      [
+        '.bh-text-field__block-clear-shown .bh-text-field__clear-button',
+        'visibility:visible',
+      ],
+      [
+        '.bh-text-field__block-clearable:hover .bh-text-field__clear-button, .bh-text-field__block-clearable:focus-within .bh-text-field__clear-button',
+        'visibility:visible',
+      ],
+    ]);
   });
 
   test('the autofill colors stay', async () => {

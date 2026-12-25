@@ -1,5 +1,3 @@
-@use '@/ui/styles/scss' as bh;
-
 // The rules of the former TooltipArrowStyled. Its transform depends on the
 // placement and is set inline by TooltipArrow, as before.
 .root {
@@ -7,15 +5,4 @@
   position: relative;
   top: -1.5px;
   margin: 0px 10px;
-}
-
-// The fill of the path, the color of the block. It was a `fill` attribute:
-// `:where()` keeps its specificity of 0, so any rule of a consumer still
-// wins over it.
-:where(.primary) {
-  fill: bh.$colors-gray-scale-gray2;
-}
-
-:where(.secondary) {
-  fill: bh.$colors-gray-scale-gray3;
 }

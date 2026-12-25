@@ -58,20 +58,32 @@
   background: bh.$colors-gray-scale-gray7;
 }
 
-// :where keeps the specificity of a single class, as before, so overrides
-// from wrappers still apply. `.block-hover` and `.block-focus` force the
-// states (`$hover` / `$focus` of TextFieldBlock).
-.block:where(:hover, :focus-within),
-.block-hover,
-.block-focus {
+// The real states of a field, as in the former styled block: `:where` keeps
+// the specificity of a single class, so overrides from wrappers still apply.
+// A browser without `:where` (Chrome 87) shows no focus colors, as before;
+// never put it in one selector list with other states.
+.block:where(:hover, :focus-within) {
   border-color: bh.$colors-accent-primary;
 }
 
-.block-primary:where(:focus-within, .block-focus) {
+.block-primary:where(:focus-within) {
   background: bh.$tokens-field-focus-background;
 }
 
-.block-secondary:where(:focus-within, .block-focus) {
+.block-secondary:where(:focus-within) {
+  background: bh.$tokens-field-focus-background-secondary;
+}
+
+// The states forced by `$hover` / `$focus` of TextFieldBlock.
+.block-highlighted {
+  border-color: bh.$colors-accent-primary;
+}
+
+.block-primary-focus {
+  background: bh.$tokens-field-focus-background;
+}
+
+.block-secondary-focus {
   background: bh.$tokens-field-focus-background-secondary;
 }
 
@@ -92,32 +104,34 @@
   background: bh.$colors-gray-scale-gray3;
 }
 
-// The icons of an enabled field; a disabled or skeleton block had no fill
-// rule at all.
-.block:where(:not(.block-disabled):not(.block-skeleton)) > svg path {
+// The icons of a field without the disabled state and the skeleton; those
+// had no fill rule at all.
+.block-icons > svg path {
   fill: bh.$colors-gray-scale-gray1;
 }
 
-.block:where(:not(.block-disabled):not(.block-skeleton)):where(
-    :focus-within,
-    .block-focus
-  )
-  > svg
-  path {
+.block-icons:where(:focus-within) > svg path {
   fill: bh.$tokens-field-focus-icon;
 }
 
-// The clear button shows on hover and focus, never in a disabled field.
+// Forced by `$focus`.
+.block-icons-focus > svg path {
+  fill: bh.$tokens-field-focus-icon;
+}
+
+// The clear button shows on hover and focus, never in a disabled field
+// (without `.block-clearable`).
 .block .clear-button {
   visibility: hidden;
 }
 
-.block:where(.block-focus:not(.block-disabled)) .clear-button {
+// Forced by `$focus`.
+.block-clear-shown .clear-button {
   visibility: visible;
 }
 
-.block:where(:not(.block-disabled)):hover .clear-button,
-.block:where(:not(.block-disabled)):focus-within .clear-button {
+.block-clearable:hover .clear-button,
+.block-clearable:focus-within .clear-button {
   visibility: visible;
 }
 
@@ -133,12 +147,6 @@
   font-weight: 400;
   line-height: 18px;
   cursor: inherit;
-
-  // TextFieldInput with `type="color"`; TextField renders the color picker
-  // with an input of its own.
-  &:where([type='color']) {
-    display: none;
-  }
 
   &:hover ~ .block {
     border-color: bh.$colors-accent-primary;
@@ -180,6 +188,12 @@
     -webkit-appearance: none;
     margin: 0;
   }
+}
+
+// TextFieldInput with `type="color"`; TextField renders the color picker with
+// an input of its own.
+.input-color {
+  display: none;
 }
 
 .input-primary {

@@ -11,6 +11,7 @@ declare const classes: {
   readonly 'block-disabled': string;
   readonly 'block-skeleton': string;
   readonly 'block-glow': string;
+  readonly 'block-hoverable': string;
   readonly skeleton: string;
   readonly textarea: string;
   readonly 'error-text': string;

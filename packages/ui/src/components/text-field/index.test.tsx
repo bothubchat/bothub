@@ -477,8 +477,12 @@ describe('TextField parts', () => {
     expect(first).toHaveClass(
       'bh-text-field__block',
       'bh-text-field__block-secondary',
-      'bh-text-field__block-focus',
-      'bh-text-field__block-hover',
+      'bh-text-field__block-highlighted',
+      'bh-text-field__block-secondary-focus',
+      'bh-text-field__block-icons',
+      'bh-text-field__block-icons-focus',
+      'bh-text-field__block-clearable',
+      'bh-text-field__block-clear-shown',
     );
     expect(second).toHaveClass(
       'bh-text-field__block-primary',
@@ -486,7 +490,12 @@ describe('TextField parts', () => {
       'bh-text-field__block-disabled',
       'bh-text-field__block-skeleton',
     );
-    expect(second).not.toHaveClass('bh-text-field__block-focus');
+    // No icon fills and no clear button while disabled or a skeleton.
+    [
+      'bh-text-field__block-highlighted',
+      'bh-text-field__block-icons',
+      'bh-text-field__block-clearable',
+    ].forEach((name) => expect(second).not.toHaveClass(name));
   });
 
   test('the label and error text parts are Typography with their classes', () => {

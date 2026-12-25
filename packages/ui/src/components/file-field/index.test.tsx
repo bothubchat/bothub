@@ -84,13 +84,10 @@ describe('FileField', () => {
     const root = container.firstElementChild!;
     const block = container.querySelector('label')!;
 
-    expect(root).toHaveClass(
-      'bh-file-field',
-      'bh-file-field__error',
-      'bh-file-field__limited-width',
-    );
+    expect(root).toHaveClass('bh-file-field', 'bh-file-field__limited-width');
+    // The accent border on hover: neither with an error nor disabled.
     expect(root).not.toHaveClass(
-      'bh-file-field__disabled',
+      'bh-file-field__hoverable',
       'bh-file-field__closed',
     );
     expect(getByText('Files')).toHaveClass(
@@ -124,11 +121,11 @@ describe('FileField', () => {
     );
     const root = container.firstElementChild!;
 
-    expect(root).toHaveClass(
-      'bh-file-field__disabled',
-      'bh-file-field__closed',
+    expect(root).toHaveClass('bh-file-field__closed');
+    expect(root).not.toHaveClass(
+      'bh-file-field__hoverable',
+      'bh-file-field__limited-width',
     );
-    expect(root).not.toHaveClass('bh-file-field__limited-width');
     expect(container.querySelector('label')).toHaveClass(
       'bh-file-field__block-disabled',
       'bh-file-field__block-closed',
@@ -137,6 +134,10 @@ describe('FileField', () => {
     expect(queryByText('Files')).toBeNull();
     expect(queryByText('Upload')).toBeNull();
     expect(getInput(container)).toBeDisabled();
+    cleanup();
+
+    const enabled = customRender(<FileField placeholder="Upload" />).container;
+    expect(enabled.firstElementChild).toHaveClass('bh-file-field__hoverable');
   });
 
   test('the input is always multiple, as before', () => {
@@ -276,12 +277,11 @@ describe('FileField', () => {
     const root = container.firstElementChild!;
     const [label, block, error] = Array.from(root.children);
 
-    expect(root).toHaveClass(
-      'bh-file-field',
-      'bh-file-field__error',
-      'bh-file-field__closed',
+    expect(root).toHaveClass('bh-file-field', 'bh-file-field__closed');
+    expect(root).not.toHaveClass(
+      'bh-file-field__hoverable',
+      'bh-file-field__limited-width',
     );
-    expect(root).not.toHaveClass('bh-file-field__limited-width');
     expect(label).toHaveClass('bh-file-field__label');
     expect(block).toHaveClass(
       'bh-file-field__block',

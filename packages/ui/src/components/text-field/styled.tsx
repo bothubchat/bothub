@@ -5,6 +5,7 @@ import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { Variant } from './types';
 import {
+  colorInputClassName,
   getTextFieldBlockClassName,
   getTextFieldClassName,
   getTextFieldInputClassName,
@@ -70,8 +71,11 @@ export const TextFieldBlock = styled.label
 
 /** @deprecated Use `TextField`. */
 export const TextFieldInput = styled.input
-  .attrs<VariantProps>(({ $variant }) => ({
-    className: getTextFieldInputClassName($variant),
+  .attrs<VariantProps>(({ $variant, type }) => ({
+    className:
+      type === 'color'
+        ? `${getTextFieldInputClassName($variant)} ${colorInputClassName}`
+        : getTextFieldInputClassName($variant),
   }))
   .withConfig({ componentId: classes.input })({});
 

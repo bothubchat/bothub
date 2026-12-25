@@ -1,6 +1,7 @@
 import { PropsWithChildren, useEffect, useId, useRef, useState } from 'react';
 
 import { createPortal } from 'react-dom';
+import { NestedThemeScope } from '@/ui/theme/nested';
 import { CloseIcon } from '@/ui/icons/close';
 import { Typography } from '@/ui/components/typography';
 import { useEventCallback, useEscapeLayer } from '@/ui/utils';
@@ -98,7 +99,7 @@ export const Drawer = ({
   const openedClassName = isOpened ? ' _opened' : '';
 
   return createPortal(
-    <>
+    <NestedThemeScope>
       <div
         className={`${classes.overlay}${openedClassName}`}
         onClick={requestClose}
@@ -129,7 +130,7 @@ export const Drawer = ({
         </div>
         <div className={classes.content}>{children}</div>
       </div>
-    </>,
+    </NestedThemeScope>,
     document.body,
   );
 };

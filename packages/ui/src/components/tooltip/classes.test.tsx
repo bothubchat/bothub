@@ -122,8 +122,9 @@ describe('tooltip classes', () => {
       'bh-tooltip__label',
     );
     expect(popup.querySelector('svg')).toHaveClass('bh-tooltip-arrow');
-    expect(popup.querySelector('path')).toHaveClass(
-      'bh-tooltip-arrow__secondary',
+    expect(popup.querySelector('path')).toHaveAttribute(
+      'fill',
+      'var(--bothub-colors-gray-scale-gray3)',
     );
     // No styled-components classes in the popup
     expect(popup.outerHTML).not.toMatch(/sc-/);
@@ -145,7 +146,7 @@ describe('tooltip classes', () => {
     );
   });
 
-  test('the arrow: a class per variant, its transform inline', () => {
+  test('the arrow: a fill attribute per variant, its transform inline', () => {
     const { container } = render(
       <TooltipArrow
         variant="primary"
@@ -156,8 +157,11 @@ describe('tooltip classes', () => {
 
     expect(svg).toHaveClass('bh-tooltip-arrow');
     expect(svg.style.transform).toBe('translateX(-12px) rotate(-90deg)');
-    expect(svg.querySelector('path')).toHaveClass('bh-tooltip-arrow__primary');
-    expect(svg.querySelector('path')).not.toHaveAttribute('fill');
+    // An attribute: any rule of a consumer wins over it.
+    expect(svg.querySelector('path')).toHaveAttribute(
+      'fill',
+      'var(--bothub-colors-gray-scale-gray2)',
+    );
   });
 
   test('the TooltipLabel and TooltipLabelBold selectors match the parts of Tooltip too', () => {

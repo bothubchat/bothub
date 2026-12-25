@@ -62,7 +62,13 @@ export const getSelectFieldInputClassName = ({
     disabled && classes['input-disabled'],
     loading && classes['input-loading'],
     skeleton && classes['input-skeleton'],
+    !error && !disabled && !skeleton && classes['input-hoverable'],
+    !disabled && classes['input-clearable'],
+    !disabled && open && classes['input-clear-shown'],
   );
+
+export const getSelectFieldInputNativeClassName = (disabled: boolean): string =>
+  join(classes['input-native'], disabled && classes['input-native-disabled']);
 
 export const selectFieldInputLeftSideClassName = join(
   classes['input-side'],

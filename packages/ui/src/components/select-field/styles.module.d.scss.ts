@@ -13,12 +13,16 @@ declare const classes: {
   readonly 'input-disabled': string;
   readonly 'input-loading': string;
   readonly 'input-skeleton': string;
+  readonly 'input-hoverable': string;
   readonly 'clear-button': string;
+  readonly 'input-clear-shown': string;
+  readonly 'input-clearable': string;
   readonly 'input-side': string;
   readonly 'input-left-side': string;
   readonly 'search-icon': string;
   readonly 'search-icon-focus': string;
   readonly 'input-native': string;
+  readonly 'input-native-disabled': string;
   readonly value: string;
   readonly 'value-text': string;
   readonly 'value-color': string;

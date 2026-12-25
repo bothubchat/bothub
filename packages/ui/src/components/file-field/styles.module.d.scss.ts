@@ -2,8 +2,7 @@
 // `yarn css:generate`.
 declare const classes: {
   readonly root: string;
-  readonly error: string;
-  readonly disabled: string;
+  readonly hoverable: string;
   readonly block: string;
   readonly 'limited-width': string;
   readonly closed: string;

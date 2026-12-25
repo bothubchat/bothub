@@ -91,26 +91,22 @@
   cursor: progress;
 }
 
-// :where keeps the specificity of the former `&:hover` (a class and the
-// pseudo-class): the rule existed only without an error, disabled state
-// and skeleton.
-.input:where(
-    :not(.input-error):not(.input-disabled):not(.input-skeleton)
-  ):hover {
+// Without an error, the disabled state and a skeleton.
+.input-hoverable:hover {
   border-color: bh.$colors-accent-primary;
 }
 
 // The clear button shows while open and on hover, never in a disabled
-// field.
+// field (without `.input-clearable`).
 .input .clear-button {
   visibility: hidden;
 }
 
-.input:where(.input-open:not(.input-disabled)) .clear-button {
+.input-clear-shown .clear-button {
   visibility: visible;
 }
 
-.input:where(:not(.input-disabled)):hover .clear-button {
+.input-clearable:hover .clear-button {
   visibility: visible;
 }
 
@@ -181,12 +177,10 @@
     -webkit-appearance: none;
     margin: 0;
   }
+}
 
-  // The former rule of the `disabled` prop, which also disables the input;
-  // :where keeps the specificity of a single class.
-  &:where(:disabled) {
-    cursor: not-allowed;
-  }
+.input-native-disabled {
+  cursor: not-allowed;
 }
 
 .value {

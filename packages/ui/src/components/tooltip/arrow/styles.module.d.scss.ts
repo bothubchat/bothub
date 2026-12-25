@@ -2,7 +2,5 @@
 // `yarn css:generate`.
 declare const classes: {
   readonly root: string;
-  readonly primary: string;
-  readonly secondary: string;
 };
 export default classes;

@@ -15,7 +15,7 @@
 
 // Only a field without an error that is enabled had a hover rule; :where
 // keeps the specificity of `.root:hover .block`.
-.root:where(:not(.error):not(.disabled)):hover .block {
+.hoverable:hover .block {
   border-color: bh.$colors-accent-primary;
 }
 

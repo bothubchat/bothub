@@ -121,12 +121,16 @@ describe('scss build', () => {
 
   test('no selectors that the browsers of the apps cannot parse', async () => {
     // client and admin build for Chrome 87, Firefox 78 and Safari 14: there a
-    // rule with `:has()` or a list in `:not()` is dropped, and screenshots in
-    // a current Chromium don't show it. `:not(.a):not(.b)` is the same.
-    const allowed = [
-      // As in the former styled component: only a focus outline is lost.
-      'components/file-field/styles.module.scss',
-    ];
+    // rule with `:where()` or `:is()` (Chrome 88), `:has()` or a list in
+    // `:not()` is dropped, and tests in current browsers don't show it. Use a
+    // class of the state instead.
+    const allowed: Record<string, RegExp> = {
+      // As in the former styled components: only focus colors are lost.
+      'components/file-field/styles.module.scss':
+        /:has\(input:focus-visible\)$/,
+      'components/text-field/styles.module.scss':
+        /^\.[\w-]+:where\((:hover, )?:focus-within\)( > svg path)?$/,
+    };
     const found: string[] = [];
     await Promise.all(
       orderCssModules(srcPath).map(async (module) => {
@@ -134,8 +138,8 @@ describe('scss build', () => {
         const { css } = await compileScss(module, srcPath);
         postcss.parse(css).walkRules(({ selector }) => {
           if (
-            /:not\([^()]*,/.test(selector) ||
-            (selector.includes(':has(') && !allowed.includes(file))
+            /:where\(|:is\(|:has\(|:not\([^()]*,/.test(selector) &&
+            !allowed[file]?.test(selector)
           ) {
             found.push(`${file}: ${selector}`);
           }

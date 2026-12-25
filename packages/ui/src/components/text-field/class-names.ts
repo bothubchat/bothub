@@ -42,18 +42,30 @@ export const getTextFieldBlockClassName = ({
   skeleton,
   focus = false,
   hover = false,
-}: TextFieldBlockState): string =>
-  join(
+}: TextFieldBlockState): string => {
+  const colored = !disabled && !skeleton;
+  return join(
     classes.block,
     variant === 'primary'
       ? classes['block-primary']
       : classes['block-secondary'],
-    hover && classes['block-hover'],
-    focus && classes['block-focus'],
+    (hover || focus) && classes['block-highlighted'],
+    focus &&
+      (variant === 'primary'
+        ? classes['block-primary-focus']
+        : classes['block-secondary-focus']),
     error && classes['block-error'],
     disabled && classes['block-disabled'],
     skeleton && classes['block-skeleton'],
+    colored && classes['block-icons'],
+    colored && focus && classes['block-icons-focus'],
+    !disabled && classes['block-clearable'],
+    !disabled && focus && classes['block-clear-shown'],
   );
+};
+
+// The input of a color field is hidden: a preview stands for it.
+export const colorInputClassName = classes['input-color'];
 
 const inputClassNames = {
   primary: join(classes.input, classes['input-primary']),

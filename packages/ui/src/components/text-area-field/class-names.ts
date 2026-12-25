@@ -46,4 +46,5 @@ export const getTextAreaFieldBlockClassName = ({
     disabled && classes['block-disabled'],
     skeleton && classes['block-skeleton'],
     glow && classes['block-glow'],
+    !error && !disabled && !skeleton && classes['block-hoverable'],
   );

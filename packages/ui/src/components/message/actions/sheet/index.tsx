@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { easings, useTransition } from '@react-spring/web';
+import { NestedThemeScope } from '@/ui/theme/nested';
 import { prefersReducedMotion } from '../media';
 import * as S from './styled';
 
@@ -35,7 +36,7 @@ export const MessageActionsSheet: React.FC<MessageActionsSheetProps> = ({
     ({ shown }, isShown) =>
       isShown &&
       createPortal(
-        <>
+        <NestedThemeScope>
           <S.MessageActionsSheetBackdrop
             // Уходящая шторка уже не перехватывает нажатия
             style={{ opacity: shown, pointerEvents: open ? 'auto' : 'none' }}
@@ -59,7 +60,7 @@ export const MessageActionsSheet: React.FC<MessageActionsSheetProps> = ({
               {children}
             </S.MessageActionsSheetList>
           </S.MessageActionsSheetStyled>
-        </>,
+        </NestedThemeScope>,
         document.body,
       ),
   );

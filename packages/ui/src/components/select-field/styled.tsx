@@ -13,6 +13,7 @@ import {
   getSelectFieldArrowClassName,
   getSelectFieldClassName,
   getSelectFieldInputClassName,
+  getSelectFieldInputNativeClassName,
   getSelectFieldPlaceholderClassName,
   getSelectFieldSearchIconClassName,
   selectFieldClasses as classes,
@@ -110,7 +111,9 @@ export const SelectFieldSearchSimpleIcon = styled(SearchSimpleIcon)
 
 /** @deprecated Use `SelectField` with `enableInput`. */
 export const SelectFieldInputNative = styled.input
-  .attrs({ className: classes['input-native'] })
+  .attrs(({ disabled }) => ({
+    className: getSelectFieldInputNativeClassName(!!disabled),
+  }))
   .withConfig({ componentId: classes['input-native'] })({});
 
 /** @deprecated Use `SelectField` with `clearable`. */

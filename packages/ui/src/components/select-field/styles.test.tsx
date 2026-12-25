@@ -120,7 +120,7 @@ describe('SelectField classes', () => {
       'bh-select-field__label',
     );
     expect(trigger.getAttribute('class')).toBe(
-      'bh-select-field__input bh-select-field__input-error',
+      'bh-select-field__input bh-select-field__input-error bh-select-field__input-clearable',
     );
     expect(leftSide.getAttribute('class')).toBe(
       'bh-select-field__input-side bh-select-field__input-left-side',
@@ -184,7 +184,14 @@ describe('SelectField classes', () => {
     );
     expect(
       second.querySelector('[data-test="multiple"]')!.getAttribute('class'),
-    ).toBe('bh-select-field__input bh-select-field__input-multiple');
+    ).toBe(
+      [
+        'bh-select-field__input',
+        'bh-select-field__input-multiple',
+        'bh-select-field__input-hoverable',
+        'bh-select-field__input-clearable',
+      ].join(' '),
+    );
     expect(
       second.querySelector('.bh-select-field__values > div')!.className,
     ).toBe('bh-select-field__value-list');
@@ -199,6 +206,7 @@ describe('SelectField classes', () => {
       [
         'bh-select-field__input',
         'bh-select-field__input-skeleton',
+        'bh-select-field__input-clearable',
         'bh-select-field__input-blur',
       ].join(' '),
     );
@@ -277,7 +285,9 @@ describe('SelectField classes', () => {
     const input = getTrigger(container).querySelector('input')!;
     const icon = getTrigger(container).querySelector('svg')!;
 
-    expect(input.getAttribute('class')).toBe('bh-select-field__input-native');
+    expect(input.getAttribute('class')).toBe(
+      'bh-select-field__input-native bh-select-field__input-native-disabled',
+    );
     expect(input).toBeDisabled();
     expect(icon.getAttribute('class')).toContain(
       'bh-select-field__search-icon',
@@ -502,12 +512,7 @@ describe('SelectField styles', () => {
     // The hover border existed only without an error, disabled and skeleton,
     // with the specificity of a class and :hover.
     expect(
-      rules[
-        indexOf(
-          rules,
-          '.bh-select-field__input:where(:not(.bh-select-field__input-error):not(.bh-select-field__input-disabled):not(.bh-select-field__input-skeleton)):hover',
-        )
-      ][1],
+      rules[indexOf(rules, '.bh-select-field__input-hoverable:hover')][1],
     ).toBe('border-color:var(--bothub-colors-accent-primary)');
   });
 
@@ -523,11 +528,11 @@ describe('SelectField styles', () => {
         'visibility:hidden',
       ],
       [
-        '.bh-select-field__input:where(.bh-select-field__input-open:not(.bh-select-field__input-disabled)) .bh-select-field__clear-button',
+        '.bh-select-field__input-clear-shown .bh-select-field__clear-button',
         'visibility:visible',
       ],
       [
-        '.bh-select-field__input:where(:not(.bh-select-field__input-disabled)):hover .bh-select-field__clear-button',
+        '.bh-select-field__input-clearable:hover .bh-select-field__clear-button',
         'visibility:visible',
       ],
     ]);
@@ -546,9 +551,7 @@ describe('SelectField styles', () => {
       ),
     );
     expect(
-      rules[
-        indexOf(rules, '.bh-select-field__input-native:where(:disabled)')
-      ][1],
+      rules[indexOf(rules, '.bh-select-field__input-native-disabled')][1],
     ).toBe('cursor:not-allowed');
   });
 });

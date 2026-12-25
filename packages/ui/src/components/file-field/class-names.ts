@@ -27,10 +27,9 @@ export const getFileFieldClassName = ({
 }: FileFieldState & { fullWidth: boolean }): string =>
   join(
     classes.root,
-    error && classes.error,
-    disabled && classes.disabled,
     !fullWidth && classes['limited-width'],
     !open && classes.closed,
+    !error && !disabled && classes.hoverable,
   );
 
 export const getFileFieldBlockClassName = ({

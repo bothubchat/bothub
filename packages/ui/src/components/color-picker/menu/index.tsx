@@ -7,6 +7,7 @@ import {
   useFloating,
 } from '@floating-ui/react';
 import { createPortal } from 'react-dom';
+import { NestedThemeScope } from '@/ui/theme/nested';
 import { Button } from '@/ui/components/button';
 import { TextField } from '@/ui/components/text-field';
 import { CloseIcon } from '@/ui/icons/close';
@@ -219,71 +220,73 @@ export const ColorPickerMenu: React.FC<ColorPickerMenuProps> = ({
   const hueColor = `hsl(${hue}, 100%, 50%)`;
 
   return createPortal(
-    <div
-      ref={refs.setFloating}
-      className={classes.root}
-      style={floatingStyles}
-    >
-      <div className={classes.header}>
-        <div className={classes['header-left']}>
-          <TextField
-            variant="secondary"
-            className={classes['hex-code-input']}
-            value={hexColor}
-            onInput={handleColorInput}
-            onFocus={handleFocusInput}
-          />
-          <div
-            className={classes.preview}
-            style={{ backgroundColor: hexColor }}
-          />
-        </div>
-        <Button
-          variant="text"
-          onClick={onClose}
-        >
-          <CloseIcon />
-        </Button>
-      </div>
+    <NestedThemeScope>
       <div
-        className={classes.area}
-        style={{
-          background: `
+        ref={refs.setFloating}
+        className={classes.root}
+        style={floatingStyles}
+      >
+        <div className={classes.header}>
+          <div className={classes['header-left']}>
+            <TextField
+              variant="secondary"
+              className={classes['hex-code-input']}
+              value={hexColor}
+              onInput={handleColorInput}
+              onFocus={handleFocusInput}
+            />
+            <div
+              className={classes.preview}
+              style={{ backgroundColor: hexColor }}
+            />
+          </div>
+          <Button
+            variant="text"
+            onClick={onClose}
+          >
+            <CloseIcon />
+          </Button>
+        </div>
+        <div
+          className={classes.area}
+          style={{
+            background: `
           linear-gradient(to right, white, ${hueColor}),
           linear-gradient(to top, black, transparent)
         `,
-        }}
-        onMouseDown={(e) => startDrag(e, getAreaHsv)}
-      >
-        <div
-          className={classes.selector}
-          style={
-            {
-              '--selector-x': saturation,
-              '--selector-y': 100 - brightness,
-            } as React.CSSProperties
-          }
+          }}
+          onMouseDown={(e) => startDrag(e, getAreaHsv)}
         >
-          <SelectorIcon />
+          <div
+            className={classes.selector}
+            style={
+              {
+                '--selector-x': saturation,
+                '--selector-y': 100 - brightness,
+              } as React.CSSProperties
+            }
+          >
+            <SelectorIcon />
+          </div>
+        </div>
+        <div
+          className={classes['hue-slider']}
+          onMouseDown={(e) => startDrag(e, getHueHsv)}
+        >
+          <div
+            className={classes.selector}
+            style={
+              {
+                '--selector-x': (hue / 360) * 100,
+                '--selector-y': 50,
+              } as React.CSSProperties
+            }
+          >
+            <SelectorIcon />
+          </div>
         </div>
       </div>
-      <div
-        className={classes['hue-slider']}
-        onMouseDown={(e) => startDrag(e, getHueHsv)}
-      >
-        <div
-          className={classes.selector}
-          style={
-            {
-              '--selector-x': (hue / 360) * 100,
-              '--selector-y': 50,
-            } as React.CSSProperties
-          }
-        >
-          <SelectorIcon />
-        </div>
-      </div>
-    </div>,
+    </NestedThemeScope>,
     document.body,
   );
 };

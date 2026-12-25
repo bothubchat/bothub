@@ -183,4 +183,11 @@ const shownStyles = 5;
     }
   }),
 );
-process.exitCode = result.different.length > 0 ? 1 : 0;
+// A checkpoint missing after a failed test is a difference too, and so is an
+// empty folder. More of them in the second build is not: its own tests.
+process.exitCode =
+  result.different.length > 0 ||
+  result.onlyBefore.length > 0 ||
+  result.compared === 0
+    ? 1
+    : 0;

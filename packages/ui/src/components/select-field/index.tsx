@@ -25,6 +25,7 @@ import {
   getSelectFieldArrowClassName,
   getSelectFieldClassName,
   getSelectFieldInputClassName,
+  getSelectFieldInputNativeClassName,
   getSelectFieldPlaceholderClassName,
   getSelectFieldSearchIconClassName,
   selectFieldClasses as classes,
@@ -297,7 +298,9 @@ export const SelectField = ({
                         ))}
                       {enableInput ? (
                         <input
-                          className={classes['input-native']}
+                          className={getSelectFieldInputNativeClassName(
+                            !!disabled,
+                          )}
                           type={inputType}
                           value={inputValue}
                           placeholder={placeholder}
