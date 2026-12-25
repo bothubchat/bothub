@@ -3,11 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   chromium,
+  firefox,
   type Browser,
   type Locator,
   type Page,
 } from 'playwright-core';
 import { expect, inject, test as base } from 'vitest';
+
+// `E2E_BROWSER=firefox` runs the tests in Firefox.
+export const isFirefox = process.env.E2E_BROWSER === 'firefox';
 
 export type StoryTheme = 'dark' | 'light';
 
@@ -485,7 +489,8 @@ const createStoryOpener =
       viewport: { width, height },
       deviceScaleFactor: 1,
       hasTouch: touch,
-      isMobile: touch,
+      // Firefox has no mobile emulation in Playwright.
+      isMobile: touch && !isFirefox,
     });
     // Well below the timeout of a test, to name the locator that failed.
     page.setDefaultTimeout(10_000);
@@ -528,12 +533,14 @@ export const test = base
   // The empty pattern is Vitest's way to say "no other fixtures".
   // eslint-disable-next-line no-empty-pattern
   .extend('browser', { scope: 'file' }, async ({}, { onCleanup }) => {
-    const browser = await chromium.launch({
-      // Else a repainted text may keep a few pixels of its last frame, and
-      // two runs of one build differ.
-      args: ['--disable-partial-raster'],
-      // Scrollbars as in a desktop browser: headless Chromium hides them.
-      ignoreDefaultArgs: ['--hide-scrollbars'],
+    const browser = await (isFirefox ? firefox : chromium).launch({
+      ...(!isFirefox && {
+        // Else a repainted text may keep a few pixels of its last frame, and
+        // two runs of one build differ.
+        args: ['--disable-partial-raster'],
+        // Scrollbars as in a desktop browser: headless Chromium hides them.
+        ignoreDefaultArgs: ['--hide-scrollbars'],
+      }),
     });
     onCleanup(() => browser.close());
     return browser;

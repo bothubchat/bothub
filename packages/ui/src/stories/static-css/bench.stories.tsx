@@ -10,9 +10,13 @@ import { Chip } from '@/ui/components/chip';
 import { Link } from '@/ui/components/link';
 import { Loader } from '@/ui/components/loader';
 import { Radio } from '@/ui/components/radio';
+import { PresetCard } from '@/ui/components/preset';
+import { SelectField } from '@/ui/components/select-field';
 import { Switch } from '@/ui/components/switch';
 import { Tab } from '@/ui/components/tab';
+import { Table, TableBody, TableCell, TableRow } from '@/ui/components/table';
 import { TextField } from '@/ui/components/text-field';
+import { UploadedFile } from '@/ui/components/uploaded-file';
 import { AIIcon } from '@/ui/icons';
 import { Divider } from '@/ui/components/divider';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -26,6 +30,8 @@ import { BothubStyleSheetManager } from '@/ui/styles';
 // docs/scss-modules.md.
 
 const COUNT = 1000;
+// Of the composite components: each renders many elements.
+const COMPOSITE_COUNT = 200;
 const RUNS = 15;
 
 const typographyVariants: TypographyVariant[] = [
@@ -41,6 +47,8 @@ const buttonVariants: ButtonVariant[] = [
   'primary-outline',
   'text',
 ];
+
+const selectOptions = ['React', 'Vue', 'Svelte', 'Angular'];
 
 type Case = (tick: number) => React.ReactNode;
 
@@ -175,6 +183,56 @@ const cases: Record<string, Case> = {
         error={(index + tick) % 5 === 0}
         disabled={(index + tick) % 7 === 0}
         readonly
+      />
+    )),
+  // 1000 cells.
+  Table: (tick) => (
+    <Table>
+      <TableBody>
+        {Array.from({ length: COUNT / 5 }, (_row, row) => (
+          <TableRow key={row}>
+            {Array.from({ length: 5 }, (_cell, cell) => (
+              <TableCell
+                key={cell}
+                size={(row + tick) % 2 ? 'sm' : undefined}
+              >
+                cell {tick}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  SelectField: (tick) =>
+    Array.from({ length: COMPOSITE_COUNT }, (_, index) => (
+      <SelectField
+        key={index}
+        label="label"
+        value={selectOptions[(index + tick) % selectOptions.length]}
+        data={selectOptions}
+        disabled={(index + tick) % 7 === 0}
+        clearable
+      />
+    )),
+  PresetCard: (tick) =>
+    Array.from({ length: COMPOSITE_COUNT }, (_, index) => (
+      <PresetCard
+        key={index}
+        name={`preset ${index}`}
+        description="description"
+        loading={(index + tick) % 3 === 0}
+      />
+    )),
+  UploadedFile: (tick) =>
+    Array.from({ length: COMPOSITE_COUNT }, (_, index) => (
+      <UploadedFile
+        key={index}
+        filename={`file ${index}.pdf`}
+        sizeInBytes={3 * 1024 * 1024}
+        progress={(index + tick * 10) % 100}
+        status="in-progress"
+        onDelete={() => {}}
       />
     )),
 };
