@@ -1,10 +1,23 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Button } from '@/ui/components/button';
 import { CloseIcon } from '@/ui/icons/close';
 import { Variant } from './types';
-import { themeVar } from '@/ui/theme';
+import {
+  colorInputClassName,
+  getTextFieldBlockClassName,
+  getTextFieldClassName,
+  getTextFieldInputClassName,
+  textFieldClasses as classes,
+} from './class-names';
+
+// TextField renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for apps that use them directly; they add
+// those classes and no rules of their own. The component id of each one is
+// its class, so `${TextFieldBlock}` in a styled component still selects the
+// block of every TextField. They are called without a template literal, so
+// that babel-plugin-styled-components doesn't replace the id.
 
 export interface VariantProps {
   $variant: Variant;
@@ -15,32 +28,17 @@ export interface TextFieldStyledProps {
   $disabled: boolean;
 }
 
-export const TextFieldStyled = styled.div<TextFieldStyledProps>`
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: ${({ $fullWidth }) => ($fullWidth ? '100%' : '420px')};
-  box-sizing: border-box;
-  ${({ $disabled }) =>
-    $disabled &&
-    css`
-      cursor: not-allowed;
-    `}
-  ${({ $disabled }) =>
-    !$disabled &&
-    css`
-      cursor: default;
-    `}
-`;
+/** @deprecated Use `TextField`. */
+export const TextFieldStyled = styled.div
+  .attrs<TextFieldStyledProps>(({ $fullWidth, $disabled }) => ({
+    className: getTextFieldClassName($fullWidth, $disabled),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
-export const TextFieldLabel = styled(Typography).attrs({ variant: 'input-sm' })`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  width: 100%;
-  cursor: inherit;
-`;
+/** The label of a field: for a `label` node of TextField. */
+export const TextFieldLabel = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes.label })
+  .withConfig({ componentId: classes.label })({});
 
 export interface TextFieldBlockProps extends VariantProps {
   $error: boolean;
@@ -52,220 +50,87 @@ export interface TextFieldBlockProps extends VariantProps {
   $skeleton: boolean;
 }
 
-export const TextFieldBlock = styled.label<TextFieldBlockProps>`
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  box-sizing: border-box;
-  border-radius: 8px;
-  overflow: hidden;
-  cursor: ${({ $disabled, $skeleton }) => {
-    if ($skeleton) {
-      return 'progress';
-    }
+/**
+ * The block around the input of a TextField; `${TextFieldBlock}` selects the
+ * block of every TextField.
+ */
+export const TextFieldBlock = styled.label
+  .attrs<TextFieldBlockProps>(
+    ({ $variant, $error, $focus, $hover, $disabled, $skeleton }) => ({
+      className: getTextFieldBlockClassName({
+        variant: $variant,
+        error: $error,
+        focus: $focus,
+        hover: $hover,
+        disabled: $disabled,
+        skeleton: $skeleton,
+      }),
+    }),
+  )
+  .withConfig({ componentId: classes.block })({});
 
-    return $disabled ? 'not-allowed' : 'text';
-  }};
-  padding: 0px ${({ $variant }) => ($variant === 'primary' ? 16 : 10)}px;
-  ${({ $variant }) =>
-    $variant === 'primary' &&
-    css`
-      border: 1px solid
-        ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-    `};
+/** @deprecated Use `TextField`. */
+export const TextFieldInput = styled.input
+  .attrs<VariantProps>(({ $variant, type }) => ({
+    className:
+      type === 'color'
+        ? `${getTextFieldInputClassName($variant)} ${colorInputClassName}`
+        : getTextFieldInputClassName($variant),
+  }))
+  .withConfig({ componentId: classes.input })({});
 
-  ${({ theme, $error, $hover, $focus, $disabled, $skeleton }) => {
-    if ($disabled || $skeleton) {
-      return css`
-        border-color: ${({ theme }) =>
-          themeVar(theme, 'colors.grayScale.gray2')};
-      `;
-    }
-    if ($error) {
-      return css`
-        border-color: ${themeVar(theme, 'colors.critic')};
-      `;
-    }
+/** @deprecated Use `TextField` with `type="color"`. */
+export const TextFieldColor = styled.label
+  .attrs({ className: classes.color })
+  .withConfig({ componentId: classes.color })({});
 
-    return css`
-      ${($hover || $focus) &&
-      css`
-        border-color: ${themeVar(theme, 'colors.accent.primary')};
-      `}
-      /* :where keeps the specificity of a single class, as with the
-         previous state classes, so overrides from wrappers still apply */
-      &:where(:hover, :focus-within) {
-        border-color: ${themeVar(theme, 'colors.accent.primary')};
-      }
-    `;
-  }}
-  ${({ theme, $focus, $disabled, $skeleton, $variant }) => {
-    if ($disabled || $skeleton) {
-      return css`
-        background: ${themeVar(theme, 'colors.grayScale.gray3')};
-      `;
-    }
-
-    const focusStyles = css`
-      background: ${$variant === 'primary'
-        ? themeVar(theme, 'tokens.fieldFocusBackground')
-        : themeVar(theme, 'tokens.fieldFocusBackgroundSecondary')};
-      > svg path {
-        fill: ${themeVar(theme, 'tokens.fieldFocusIcon')};
-      }
-    `;
-
-    const idleStyles = css`
-      background: ${$variant === 'primary'
-        ? themeVar(theme, 'tokens.fieldBackground')
-        : themeVar(theme, 'colors.grayScale.gray7')};
-      > svg path {
-        fill: ${themeVar(theme, 'colors.grayScale.gray1')};
-      }
-    `;
-
-    return css`
-      ${$focus ? focusStyles : idleStyles}
-      &:where(:focus-within) {
-        ${focusStyles}
-      }
-    `;
-  }}
-  ${({ $focus, $disabled }) => {
-    if ($disabled) {
-      return css`
-        ${TextFieldClearButton} {
-          visibility: hidden;
-        }
-      `;
-    }
-
-    return css`
-      ${TextFieldClearButton} {
-        visibility: ${$focus ? 'visible' : 'hidden'};
-      }
-      &:hover,
-      &:focus-within {
-        ${TextFieldClearButton} {
-          visibility: visible;
-        }
-      }
-    `;
-  }}
-`;
-
-export const TextFieldInput = styled.input<VariantProps>`
-  display: ${({ type }) => (type === 'color' ? 'none' : 'inline-flex')};
-  width: 100%;
-  background: none;
-  border: none;
-  outline: none;
-  padding: ${({ $variant }) => ($variant === 'primary' ? 14 : 8)}px 0px;
-  color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 18px;
-  cursor: inherit;
-  &:hover ~ ${TextFieldBlock} {
-    border-color: ${({ theme }) => themeVar(theme, 'colors.accent.primary')};
-  }
-  &::placeholder {
-    color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  }
-  &:focus::placeholder {
-    color: ${({ theme }) => themeVar(theme, 'tokens.borderFocus')};
-  }
-  &:-webkit-autofill,
-  &:-webkit-autofill:hover,
-  &:-webkit-autofill:active {
-    caret-color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: ${({ theme }) =>
-      themeVar(theme, 'colors.base.white')};
-    box-shadow: 0 0 0 100px
-      ${({ theme }) => themeVar(theme, 'tokens.surfaceElevated')} inset !important;
-  }
-  &:-webkit-autofill:focus {
-    caret-color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: ${({ theme }) =>
-      themeVar(theme, 'colors.base.white')};
-    box-shadow: 0 0 0 100px
-      ${({ theme }) => themeVar(theme, 'tokens.surfaceElevated')} inset !important;
-  }
-  &::-webkit-search-decoration,
-  &::-webkit-search-cancel-button,
-  &::-webkit-search-results-button,
-  &::-webkit-search-results-decoration {
-    -webkit-appearance: none;
-  }
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-`;
-
-export const TextFieldColor = styled.label`
-  display: inline-flex;
-  cursor: pointer;
-`;
-
-export const TextFieldColorInput = styled.input.attrs({ type: 'color' })`
-  display: none;
-`;
+/** @deprecated Use `TextField` with `type="color"`. */
+export const TextFieldColorInput = styled.input
+  .attrs({ type: 'color', className: classes['color-input'] })
+  .withConfig({ componentId: classes['color-input'] })({});
 
 export interface TextFieldColorPreviewProps {
   /** Prefer `style={{ background }}`: every color creates a new CSS class */
   $color?: string;
 }
 
-export const TextFieldColorPreview = styled.span<TextFieldColorPreviewProps>`
-  display: inline-flex;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  ${({ $color }) =>
-    $color &&
-    css`
-      background: ${$color};
-    `}
-  border-radius: 4px;
-`;
+/** @deprecated Use `TextField` with `type="color"`. */
+export const TextFieldColorPreview = styled.span
+  .attrs<TextFieldColorPreviewProps>(({ $color, style }) => ({
+    className: classes['color-preview'],
+    // An inline background, as `style` always won over `$color`.
+    ...($color && { style: { background: $color, ...style } }),
+  }))
+  .withConfig({ componentId: classes['color-preview'] })({});
 
 export interface TextFieldClearButtonProps {
   $big: boolean;
 }
 
-export const TextFieldClearButton = styled(
-  Button,
-).attrs<TextFieldClearButtonProps>(({ $big }) => ({
-  variant: 'text',
-  iconSize: $big ? 16 : 12,
-  children: <CloseIcon />,
-}))``;
+/**
+ * The clear button of a TextField, a Button with no rules of its own;
+ * `${TextFieldClearButton}` selects the clear button of every TextField.
+ */
+export const TextFieldClearButton = styled(Button)
+  .attrs<TextFieldClearButtonProps>(({ $big }) => ({
+    variant: 'text',
+    iconSize: $big ? 16 : 12,
+    children: <CloseIcon />,
+    className: classes['clear-button'],
+  }))
+  .withConfig({ componentId: classes['clear-button'] })({});
 
-export const TextFieldShowpassButton = styled.button`
-  padding: 0;
-  margin: 0;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
+/** @deprecated Use `TextField` with `type="password"`. */
+export const TextFieldShowpassButton = styled.button
+  .attrs({ className: classes['showpass-button'] })
+  .withConfig({ componentId: classes['showpass-button'] })({});
 
-  position: relative;
-`;
+/** The error text of a field, as TextField shows its `error`. */
+export const TextFieldErrorText = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes['error-text'] })
+  .withConfig({ componentId: classes['error-text'] })({});
 
-export const TextFieldErrorText = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  display: inline-flex;
-  margin-top: 8px;
-  color: ${({ theme }) => themeVar(theme, 'colors.critic')};
-`;
-
-export const TextFieldSkeleton = styled(Skeleton)`
-  width: 100%;
-  height: 18px;
-  margin: 14px 0px;
-`;
+/** @deprecated Use `TextField` with `skeleton`. */
+export const TextFieldSkeleton = styled(Skeleton)
+  .attrs({ className: classes.skeleton })
+  .withConfig({ componentId: classes.skeleton })({});

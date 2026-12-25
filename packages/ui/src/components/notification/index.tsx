@@ -1,25 +1,21 @@
 import React, { useCallback, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  NotificationCloseButton,
-  NotificationContent,
-  NotificationIcon,
-  NotificationInfo,
-  NotificationLeft,
-  NotificationRight,
-  NotificationStyled,
-  NotificationText,
-  NotificationTitle,
-  NotifyProgressBar,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { ErrorBigIcon } from '@/ui/icons/error-big';
 import { InfoBigIcon } from '@/ui/icons/info-big';
 import { SuccessBigIcon } from '@/ui/icons/success-big';
 import { WarningBigIcon } from '@/ui/icons/warning-big';
+import { CloseIcon } from '@/ui/icons/close';
 import { Loader } from '@/ui/components/loader';
+import { Button } from '@/ui/components/button';
+import { Typography } from '@/ui/components/typography';
 import { NotificationVariant } from './types';
 import { useNotifications } from './list';
 import { useEventCallback } from '@/ui/utils';
+import {
+  getNotificationClassName,
+  getNotificationProgressClassName,
+  notificationClasses as classes,
+} from './class-names';
 
 export type NotificationCloseEventHandler = (notificationId: string) => unknown;
 
@@ -109,44 +105,76 @@ export const Notification: React.FC<NotificationProps> = ({
       : {},
   );
 
+  const Icon = iconComponent;
+
   return notificationTransition(
     (style, item) =>
       item && (
-        <NotificationStyled
+        <animated.div
           style={style}
-          $variant={variant}
-          className={className}
+          className={
+            className
+              ? `${getNotificationClassName(variant)} ${className}`
+              : getNotificationClassName(variant)
+          }
         >
           {autoClose ? (
-            <NotifyProgressBar
+            <div
               key={autoClose}
-              $variant={variant}
+              className={getNotificationProgressClassName(variant)}
               style={{ animationDuration: `${autoClose}ms` }}
               onAnimationEnd={handleProgressEnd}
             />
           ) : null}
 
-          <NotificationContent $text={hasTitleAndChildren}>
-            <NotificationLeft $text={hasTitleAndChildren}>
-              <NotificationIcon as={iconComponent} />
-              <NotificationInfo>
-                <NotificationTitle>{title ?? children}</NotificationTitle>
+          <div
+            className={
+              hasTitleAndChildren
+                ? `${classes.content} ${classes['content-text']}`
+                : classes.content
+            }
+          >
+            <div
+              className={
+                hasTitleAndChildren
+                  ? `${classes.left} ${classes['left-text']}`
+                  : classes.left
+              }
+            >
+              <Icon />
+              <div className={classes['info-block']}>
+                <Typography
+                  component="h3"
+                  variant="body-m-semibold"
+                  className={classes.title}
+                >
+                  {title ?? children}
+                </Typography>
                 {hasTitleAndChildren && typeof children === 'string' ? (
-                  <NotificationText>{children}</NotificationText>
+                  <Typography
+                    component="p"
+                    variant="body-m-regular"
+                    className={classes.text}
+                  >
+                    {children}
+                  </Typography>
                 ) : null}
                 {hasTitleAndChildren && typeof children !== 'string'
                   ? children
                   : null}
-              </NotificationInfo>
-            </NotificationLeft>
-            <NotificationRight>
-              <NotificationCloseButton
+              </div>
+            </div>
+            <div className={classes.right}>
+              <Button
+                variant="text"
                 aria-label={closeAriaLabel}
                 onClick={close}
-              />
-            </NotificationRight>
-          </NotificationContent>
-        </NotificationStyled>
+              >
+                <CloseIcon />
+              </Button>
+            </div>
+          </div>
+        </animated.div>
       ),
   );
 };

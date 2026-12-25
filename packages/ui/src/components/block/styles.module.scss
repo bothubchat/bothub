@@ -1,0 +1,152 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Block, split into classes. The
+// media queries are those `adaptive()` rendered for each part: the
+// `dashboard` breakpoints, without `merge` (ranges that don't overlap)
+// unless noted; the head border uses the `main` ones.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  transition: background 0.3s;
+  background: bh.$colors-gray-scale-gray4;
+  overflow: hidden;
+  max-height: 100vh;
+}
+
+// `variant`: no radius on a phone, a rectangular block is square on a
+// desktop too.
+.rounded {
+  @include bh.dashboard-desktop {
+    border-radius: 18px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    border-radius: 18px;
+  }
+}
+
+.rectangular {
+  @include bh.dashboard-tablet-only {
+    border-radius: 18px;
+  }
+}
+
+// The head, rendered with a `title`.
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+
+  @include bh.desktop {
+    border: none;
+  }
+
+  @include bh.tablet-only {
+    border-bottom: 1px solid bh.$colors-gray-scale-gray3;
+  }
+
+  @include bh.mobile {
+    border-bottom: 1px solid bh.$colors-gray-scale-gray3;
+  }
+}
+
+// The padding of a head with a `toolbar`, or with the title only.
+.head-toolbar {
+  @include bh.dashboard-desktop {
+    padding: 24px 28px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 24px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 18px 16px;
+  }
+}
+
+.head-no-toolbar {
+  @include bh.dashboard-desktop {
+    padding: 30px 28px 12px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 24px 24px 12px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 18px 16px 12px;
+  }
+}
+
+// BlockToolbar, BlockToolbarButtons.
+.toolbar {
+  display: flex;
+}
+
+.toolbar-buttons {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+// The body: `merge` (the tablet padding up to its width).
+.body {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  flex-grow: 1;
+  padding: 28px 0px;
+  position: relative;
+
+  @include bh.dashboard-tablet {
+    padding: 24px 0px;
+  }
+}
+
+// Under a head.
+.body-head {
+  padding-top: 0px !important;
+}
+
+// The scrolling element of the body's Scrollbar (the former
+// BlockBodyScrollbarWrapper): the Scrollbar CSS comes first (class-names.ts),
+// so these rules win over its `height: inherit`.
+.body-scrollbar {
+  height: 100%;
+  overflow: auto;
+}
+
+// The content in the body's scrollbar.
+.content {
+  @include bh.dashboard-desktop {
+    padding: 0px 28px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 0px 24px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 0px 16px;
+  }
+}
+
+// Under a head: `merge`.
+.content-head {
+  padding-top: 28px !important;
+
+  @include bh.dashboard-tablet {
+    padding-top: 24px !important;
+  }
+}
+
+.content-full-height {
+  height: 100%;
+}

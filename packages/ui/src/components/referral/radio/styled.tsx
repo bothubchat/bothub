@@ -1,119 +1,91 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Radio } from '@/ui/components/radio';
-import { themeVar } from '@/ui/theme';
+import {
+  getReferralRadioClassName,
+  getReferralRadioContentClassName,
+  referralRadioClasses,
+} from './class-names';
+
+// ReferralRadio renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for compatibility:
+// they add those classes and no rules of their own. The parts the apps put
+// into and around a ReferralRadio (the table, the group) have the class as
+// their component id, so `${ReferralRadioTableCell}` still selects them;
+// called without a template literal, so that babel-plugin-styled-components
+// doesn't replace the ids.
 
 export interface ReferralRadioStyledProps {
   $checked: boolean;
   $skeleton: boolean;
 }
 
-export const ReferralRadioStyled = styled.div<ReferralRadioStyledProps>`
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 463px;
-  background: ${({ theme }) => themeVar(theme, 'tokens.radioBackground')};
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  border-radius: 10px;
-  overflow: hidden;
-  min-width: 324px;
-  ${({ $checked, $skeleton }) => {
-    if ($skeleton) {
-      return css``;
-    }
-    if ($checked) {
-      return css`
-        border-color: ${({ theme }) =>
-          themeVar(theme, 'colors.accent.primary')};
-      `;
-    }
-
-    return css`
-      &:hover {
-        border-color: ${({ theme }) =>
-          themeVar(theme, 'colors.accent.primary')};
-      }
-    `;
-  }}
-`;
+/** @deprecated Use `ReferralRadio`. */
+export const ReferralRadioStyled = styled.div.attrs<ReferralRadioStyledProps>(
+  ({ $checked, $skeleton }) => ({
+    className: getReferralRadioClassName($checked, $skeleton),
+  }),
+)``;
 
 export interface ReferralRadioContentProps {
   $checked: boolean;
   $skeleton: boolean;
 }
 
-export const ReferralRadioContent = styled.label<ReferralRadioContentProps>`
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  padding: 16px;
-  width: 100%;
-  cursor: ${({ $skeleton, $checked }) => {
-    if ($skeleton) {
-      return 'progress';
-    }
+/** @deprecated Use `ReferralRadio`. */
+export const ReferralRadioContent = styled.label.attrs<ReferralRadioContentProps>(
+  ({ $checked, $skeleton }) => ({
+    className: getReferralRadioContentClassName($checked, $skeleton),
+  }),
+)``;
 
-    return $checked ? 'default' : 'pointer';
-  }};
-`;
+/** @deprecated Use `ReferralRadio`. */
+export const ReferralRadioHead = styled.div.attrs({
+  className: referralRadioClasses.head,
+})``;
 
-export const ReferralRadioHead = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin-bottom: 12px;
-`;
-
+/** @deprecated Use `ReferralRadio` with `name`. */
 export const ReferralRadioName = styled(Typography).attrs({
   variant: 'body-m-semibold',
 })``;
 
+/** @deprecated Use `ReferralRadio`. */
 export const ReferralRadioRadio = styled(Radio)``;
 
-export const ReferralRadioBody = styled.div`
-  display: flex;
-  width: 100%;
-`;
+/** @deprecated Use `ReferralRadio`. */
+export const ReferralRadioBody = styled.div.attrs({
+  className: referralRadioClasses.body,
+})``;
 
-export const ReferralRadioTable = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  row-gap: 12px;
-`;
+/** The table in a ReferralRadio (its children). */
+export const ReferralRadioTable = styled.div
+  .attrs({ className: referralRadioClasses.table })
+  .withConfig({ componentId: referralRadioClasses.table })({});
 
-export const ReferralRadioTableRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-`;
+export const ReferralRadioTableRow = styled.div
+  .attrs({ className: referralRadioClasses['table-row'] })
+  .withConfig({ componentId: referralRadioClasses['table-row'] })({});
 
-export const ReferralRadioTableCell = styled(Typography).attrs({
-  variant: 'body-m-semibold',
-})`
-  display: inline-flex;
-  --skeleton-width: 100px;
-`;
+export const ReferralRadioTableCell = styled(Typography)
+  .attrs({
+    variant: 'body-m-semibold',
+    className: referralRadioClasses['table-cell'],
+  })
+  .withConfig({ componentId: referralRadioClasses['table-cell'] })({});
 
-export const ReferralRadioTableHeadCell = styled(Typography).attrs({
-  variant: 'body-m-regular',
-})`
-  display: inline-flex;
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  --skeleton-width: 240px;
-`;
+export const ReferralRadioTableHeadCell = styled(Typography)
+  .attrs({
+    variant: 'body-m-regular',
+    className: referralRadioClasses['table-head-cell'],
+  })
+  .withConfig({ componentId: referralRadioClasses['table-head-cell'] })({});
 
-export const ReferralRadioTableSelectedCell = styled(ReferralRadioTableCell)`
-  display: inline-flex;
-  color: ${({ theme }) => themeVar(theme, 'colors.accent.primary')};
-`;
+/** A ReferralRadioTableCell in the accent color. */
+export const ReferralRadioTableSelectedCell = styled(ReferralRadioTableCell)
+  .attrs({ className: referralRadioClasses['table-selected-cell'] })
+  .withConfig({ componentId: referralRadioClasses['table-selected-cell'] })({});
 
-export const ReferralRadioGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  width: 100%;
-`;
+/** The column of ReferralRadio options. */
+export const ReferralRadioGroup = styled.div
+  .attrs({ className: referralRadioClasses.group })
+  .withConfig({ componentId: referralRadioClasses.group })({});

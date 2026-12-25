@@ -1,0 +1,48 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former UserTariffBadgeStyled, split into classes: the
+// root, the class of the `tariff` and, instead of it, `skeleton`. A badge
+// without a tariff has no background.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  height: 30px;
+  cursor: default;
+  border-radius: 10px;
+}
+
+.free {
+  padding: 0px;
+  background: #00000000;
+}
+
+.basic {
+  background: bh.$colors-accent-primary;
+}
+
+.deluxe,
+.elite,
+.premium {
+  background: bh.$colors-premium-gradient;
+}
+
+.skeleton {
+  padding: 4px 8px;
+  background: bh.$colors-gray-scale-gray2;
+  cursor: progress;
+}
+
+// The text (Typography `body-m-medium`) and the skeleton: the Typography and
+// Skeleton CSS comes first, these classes win over it.
+.text {
+  color: bh.$default-colors-base-white;
+  cursor: inherit;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.placeholder {
+  border-radius: 8px;
+}

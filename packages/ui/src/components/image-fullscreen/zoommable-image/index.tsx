@@ -1,14 +1,17 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import {
-  ZoommableImageContainer,
-  ZoommableImageWrapper,
-  ZoommableImageStyled,
-} from './styled';
+// The CSS of Skeleton and Image first: the image class overrides the radius
+// of an Image and of its skeleton at the same specificity. Their modules,
+// not the components: a bundler keeps a bare import only of a file with side
+// effects, and the package marks the compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/skeleton/styles.module.scss';
+import '@/ui/components/image/styles.module.scss';
+import { Image, ImageProps } from '@/ui/components/image';
 import { useEventCallback } from '@/ui/utils';
+import classes from './styles.module.scss';
 
 export interface ZoommableImageProps {
   className?: string;
-  imageProps?: React.ComponentProps<typeof ZoommableImageStyled>;
+  imageProps?: ImageProps;
   onZoomStart?: () => void;
   onZoomEnd?: () => void;
 }
@@ -131,8 +134,9 @@ export const ZoommableImage = ({
   );
 
   return (
-    <ZoommableImageContainer className={className}>
-      <ZoommableImageWrapper
+    <div className={className ? `${classes.root} ${className}` : classes.root}>
+      <div
+        className={classes.wrapper}
         ref={wrapperRef}
         onDoubleClick={onDoubleClick}
         onPointerDown={onPointerDown}
@@ -145,11 +149,16 @@ export const ZoommableImage = ({
           willChange: isZooming || isDragging ? 'transform' : undefined,
         }}
       >
-        <ZoommableImageStyled
+        <Image
           {...imageProps}
+          className={
+            imageProps?.className
+              ? `${classes.image} ${imageProps.className}`
+              : classes.image
+          }
           draggable="false"
         />
-      </ZoommableImageWrapper>
-    </ZoommableImageContainer>
+      </div>
+    </div>
   );
 };

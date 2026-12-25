@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { DatepickerCalendar } from './calendar';
 import { DatepickerProps } from '../types';
 import { useTheme } from '@/ui/theme';
+import { NestedThemeScope } from '@/ui/theme/nested';
 
 export const Datepicker = ({
   children,
@@ -32,18 +33,20 @@ export const Datepicker = ({
       {refs && <div>{children(refs.setReference, setOpen, open)}</div>}
       {open &&
         createPortal(
-          <div
-            ref={refs.setFloating}
-            style={{
-              ...floatingStyles,
-              zIndex: theme.zIndex.select,
-            }}
-          >
-            <DatepickerCalendar
-              {...datepickerProps}
-              closeFn={handleClose}
-            />
-          </div>,
+          <NestedThemeScope>
+            <div
+              ref={refs.setFloating}
+              style={{
+                ...floatingStyles,
+                zIndex: theme.zIndex.select,
+              }}
+            >
+              <DatepickerCalendar
+                {...datepickerProps}
+                closeFn={handleClose}
+              />
+            </div>
+          </NestedThemeScope>,
           document.body,
         )}
     </>

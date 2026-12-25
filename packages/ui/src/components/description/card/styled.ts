@@ -1,255 +1,122 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography, TypographyProps } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { DescriptionCardVariant, TDescriptionCard } from './types';
-import { themeVar } from '@/ui/theme';
+import {
+  descriptionCardClasses as classes,
+  getDescriptionCardBackgroundClassName,
+  getDescriptionCardBackgroundWrapperClassName,
+  getDescriptionCardBorderWrapperClassName,
+  getDescriptionCardClassName,
+  getDescriptionCardContentClassName,
+} from './class-names';
+
+// DescriptionCard renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for the apps, which
+// fill the cards with them (nextjs-client: DescriptionCardText,
+// DescriptionCardButtonsWrapper, DescriptionCardButton, the list parts,
+// styled(DescriptionCardTitle)): they add those classes and no rules of
+// their own, and the component id of a part is its class, so a
+// `${DescriptionCardTitle}` selector matches the title of a DescriptionCard
+// too and the rules of a `main` card for its title and buttons reach the
+// parts the apps render. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the ids.
 
 export interface DescriptionCardBorderWrapperProps {
   $variant: DescriptionCardVariant;
 }
 
-export const DescriptionCardBorderWrapper = styled.div<DescriptionCardBorderWrapperProps>`
-  padding: 1px;
-  border-radius: 12px;
-  height: 100%;
-  width: 100%;
-  ${({ $variant, theme }) => {
-    switch ($variant) {
-      case 'tertiary':
-        return css`
-          background: radial-gradient(
-            50% 100% at 150px -10%,
-            ${themeVar(theme, 'colors.accent.primary')},
-            rgba(0, 0, 0, 0)
-          );
-        `;
-      default:
-        return css``;
-    }
-  }}
-`;
+/** @deprecated Use `DescriptionCard`. */
+export const DescriptionCardBorderWrapper = styled.div
+  .attrs<DescriptionCardBorderWrapperProps>(({ $variant }) => ({
+    className: getDescriptionCardBorderWrapperClassName($variant),
+  }))
+  .withConfig({ componentId: classes['border-wrapper'] })({});
 
 export interface DescriptionCardBackgroundWrapperProps {
   $variant: DescriptionCardVariant;
 }
 
-export const DescriptionCardBackgroundWrapper = styled.div<DescriptionCardBackgroundWrapperProps>`
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  height: 100%;
-  width: 100%;
-`;
+/** @deprecated Use `DescriptionCard`. */
+export const DescriptionCardBackgroundWrapper = styled.div
+  .attrs<DescriptionCardBackgroundWrapperProps>({
+    className: getDescriptionCardBackgroundWrapperClassName(),
+  })
+  .withConfig({ componentId: classes['background-wrapper'] })({});
 
-export const DescriptionCardContent = styled.div<{
-  $variant: DescriptionCardVariant;
-}>`
-  width: 100%;
-  height: 100%;
-  position: relative;
-  box-sizing: border-box;
-  ${({ $variant, theme }) => {
-    switch ($variant) {
-      case 'tertiary':
-        return css`
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 24px 20px;
-          @media (max-width: ${theme.tablet.maxWidth}) {
-            padding: 24px 18px;
-          }
-          @media (max-width: ${theme.mobile.maxWidth}) {
-            padding: 24px 14px;
-          }
-        `;
-      case 'quaternary':
-        return css`
-          padding: 28px 24px;
-          @media (max-width: ${theme.tablet.maxWidth}) {
-            padding: 24px 18px;
-            align-items: center;
-          }
-          @media (max-width: ${theme.mobile.maxWidth}) {
-            padding: 30px 16px;
-          }
-        `;
-      default:
-        return css`
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 34px;
-          @media (max-width: ${theme.tablet.maxWidth}) {
-            padding: 18px;
-          }
-          @media (max-width: ${theme.mobile.maxWidth}) {
-            padding: 16px;
-          }
-        `;
-    }
-  }}
-`;
+/** @deprecated Use `DescriptionCard`. */
+export const DescriptionCardContent = styled.div
+  .attrs<{ $variant: DescriptionCardVariant }>(({ $variant }) => ({
+    className: getDescriptionCardContentClassName($variant),
+  }))
+  .withConfig({ componentId: classes.content })({});
 
-export const DescriptionCardBackground = styled.div<{
-  $variant: DescriptionCardVariant;
-}>`
-  position: absolute;
-  width: 100%;
-  top: 0px;
-  bottom: 0px;
-  left: 0px;
-  right: 0px;
-  pointer-events: none;
-  ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'tertiary':
-        return css`
-          background-color: ${themeVar(theme, 'colors.grayScale.gray4')};
-        `;
-      default:
-    }
-  }}
-`;
+/** @deprecated Use `DescriptionCard`. */
+export const DescriptionCardBackground = styled.div
+  .attrs<{ $variant: DescriptionCardVariant }>(({ $variant }) => ({
+    className: getDescriptionCardBackgroundClassName($variant),
+  }))
+  .withConfig({ componentId: classes.background })({});
 
 export interface DescriptionCardTitleProps extends TypographyProps {
   $variant: DescriptionCardVariant;
 }
 
-export const DescriptionCardTitle = styled(Typography).attrs({
-  variant: 'body-xl-semibold',
-  component: 'h3',
-})`
-  z-index: 1;
-  color: ${({ theme }) => themeVar(theme, 'default.colors.base.white')};
-`;
+/** The title of a card, for a `title` that isn't a plain string. */
+export const DescriptionCardTitle = styled(Typography)
+  .attrs({
+    variant: 'body-xl-semibold',
+    component: 'h3',
+    className: classes.title,
+  })
+  .withConfig({ componentId: classes.title })({});
 
-export const DescriptionCardTertiaryTitle = styled(Typography).attrs({
-  variant: 'body-m-semibold',
-})`
-  margin-top: 16px;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
-    margin-top: 14px;
-  }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-    margin-top: 10px;
-  }
-`;
+/** @deprecated Use `DescriptionCard` with `variant="tertiary"`. */
+export const DescriptionCardTertiaryTitle = styled(Typography)
+  .attrs({ variant: 'body-m-semibold', className: classes['tertiary-title'] })
+  .withConfig({ componentId: classes['tertiary-title'] })({});
 
-export const DescriptionCardText = styled(Typography).attrs({
-  variant: 'body-m-regular',
-  component: 'p',
-})`
-  z-index: 2;
-  color: ${({ theme }) => themeVar(theme, 'default.colors.base.white')};
-  margin-top: 16px;
-`;
+/** The text of a card, for a `text` that isn't a plain string. */
+export const DescriptionCardText = styled(Typography)
+  .attrs({ variant: 'body-m-regular', component: 'p', className: classes.text })
+  .withConfig({ componentId: classes.text })({});
 
-export const DescriptionCardTertiaryText = styled(Typography).attrs({
-  variant: 'body-m-regular',
-  component: 'p',
-})`
-  margin-top: 12px;
-`;
+/** @deprecated Use `DescriptionCard` with `variant="tertiary"`. */
+export const DescriptionCardTertiaryText = styled(Typography)
+  .attrs({
+    variant: 'body-m-regular',
+    component: 'p',
+    className: classes['tertiary-text'],
+  })
+  .withConfig({ componentId: classes['tertiary-text'] })({});
 
-export const DescriptionCardButtonsWrapper = styled.div`
-  margin-top: 20px;
-  display: flex;
-  column-gap: 16px;
-  z-index: 2;
-  @media (max-width: 550px) {
-    margin-bottom: 0px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-`;
+/** The buttons of a card (DescriptionCardButton), a child of it. */
+export const DescriptionCardButtonsWrapper = styled.div
+  .attrs({ className: classes.buttons })
+  .withConfig({ componentId: classes.buttons })({});
+
 export const DescriptionCardButton = styled(Button)``;
 
-export const DescriptionCardStyled = styled.div<{
-  $variant: DescriptionCardVariant;
-  $descriptionCardType?: TDescriptionCard;
-}>`
-  display: flex;
-  width: 100%;
-  min-height: 180px;
-  max-width: 630px;
-  aspect-ratio: auto;
-  ${({ $variant, theme, $descriptionCardType }) =>
-    $variant === 'main' &&
-    css`
-      height: ${$descriptionCardType === 'collaborate' ? '498px' : '476px'};
-      @media (max-width: 1600px) {
-        height: ${$descriptionCardType === 'collaborate' && '565px'};
-      }
-      @media (max-width: 1100px) {
-        height: ${$descriptionCardType === 'products' && '603px'};
-      }
-      @media (max-width: 912px) {
-        height: ${$descriptionCardType === 'collaborate' && '603px'};
-      }
-      @media (max-width: ${theme.mobile.maxWidth}) {
-        height: ${$descriptionCardType === 'collaborate' ? '628px' : '528px'};
-      }
-      ${DescriptionCardContent} {
-        > ${DescriptionCardTitle} {
-          text-align: center;
-        }
-        > ${DescriptionCardButtonsWrapper} {
-          margin: auto 0;
-          margin-top: 20px;
-        }
-      }
-      ${DescriptionCardBackground} {
-        background-repeat: no-repeat;
-        background-position: bottom right;
-      }
-    `}
-  ${({ $variant, theme }) =>
-    $variant === 'secondary' &&
-    css`
-      @media (max-width: ${theme.mobile.maxWidth}) {
-        min-height: auto;
-        height: auto;
-        ${DescriptionCardBackground} {
-          background-size: cover;
-        }
-      }
-    `}
-  ${({ theme, $variant }) =>
-    $variant === 'tertiary' &&
-    css`
-      max-width: 300px;
-      @media (max-width: ${theme.tablet.maxWidth}) {
-        max-width: 365px;
-      }
-    `}
-`;
+/** @deprecated Use `DescriptionCard`. */
+export const DescriptionCardStyled = styled.div
+  .attrs<{
+    $variant: DescriptionCardVariant;
+    $descriptionCardType?: TDescriptionCard;
+  }>(({ $variant, $descriptionCardType }) => ({
+    className: getDescriptionCardClassName($variant, $descriptionCardType),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
-export const DescriptionCardUlStyled = styled.ul`
-  margin: 0;
-  padding: 0;
-  padding-right: 20px;
-  z-index: 2;
-  margin-top: 20px;
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  row-gap: 16px;
+/** A list of a card (DescriptionCardLiStled items), a child of it. */
+export const DescriptionCardUlStyled = styled.ul
+  .attrs({ className: classes.list })
+  .withConfig({ componentId: classes.list })({});
 
-  @media (min-width: 1600px) {
-    padding-right: 60px;
-  }
-`;
+/** An item of DescriptionCardUlStyled: an icon and DescriptionCardLiContent. */
+export const DescriptionCardLiStled = styled.li
+  .attrs({ className: classes['list-item'] })
+  .withConfig({ componentId: classes['list-item'] })({});
 
-export const DescriptionCardLiStled = styled.li`
-  margin: 0;
-  list-style: none;
-  padding: 0;
-  display: flex;
-  z-index: 2;
-  align-items: center;
-  column-gap: 16px;
-`;
 export const DescriptionCardLiContent = styled(Typography).attrs({
   variant: 'body-m-medium',
 })``;

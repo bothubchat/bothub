@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import * as S from './styled';
 import {
   SelectFieldChangeEventHandler,
   SelectFieldDataItem,
@@ -11,6 +10,14 @@ import {
 } from '../select-field';
 import { Variant } from './types';
 import { useTheme } from '@/ui/theme';
+import { Typography } from '../typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import {
+  badgeSelectDropdownClasses as classes,
+  getBadgeSelectDropdownArrowClassName,
+  getBadgeSelectDropdownClassName,
+  getBadgeSelectDropdownStyle,
+} from './class-names';
 
 export type BadgeSelectDropdownProps = {
   options: SelectFieldDataItem[];
@@ -36,7 +43,8 @@ export const BadgeSelectDropdown = memo(
   ({
     options,
     value: initialValue,
-    variant = 'primary',
+    // Has never changed the styles; kept out of the select props.
+    variant: _,
     colorButtonOpened,
     className,
     compactWidth,
@@ -78,21 +86,29 @@ export const BadgeSelectDropdown = memo(
 
     return (
       <>
-        <S.BadgeSelectDropdownTrigger
+        <button
           ref={triggerRef}
-          $active={isOpen}
-          $variant={variant}
-          $colorButtonOpened={colorButtonOpened}
           type="button"
           onClick={(e) => handleInputClick(false, e)}
-          className={className}
+          className={
+            className
+              ? `${getBadgeSelectDropdownClassName(isOpen, colorButtonOpened)} ${className}`
+              : getBadgeSelectDropdownClassName(isOpen, colorButtonOpened)
+          }
+          style={getBadgeSelectDropdownStyle(colorButtonOpened)}
         >
-          <S.BadgeSelectDropdownSpanStyled>
+          <Typography
+            variant="body-s-medium"
+            className={classes.text}
+          >
             {label}
-          </S.BadgeSelectDropdownSpanStyled>
+          </Typography>
 
-          <S.BadgeSelectDropdownTogglerArrow $open={isOpen} />
-        </S.BadgeSelectDropdownTrigger>
+          <ArrowDownIcon
+            size={16}
+            className={getBadgeSelectDropdownArrowClassName(isOpen)}
+          />
+        </button>
 
         <SelectModal
           data={options}

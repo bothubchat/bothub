@@ -1,6 +1,17 @@
-import * as S from './styled';
+import { ArrowDownIcon, ArrowNarrowLeftIcon } from '@/ui/icons';
+import classes from './styles.module.scss';
 import { PaginatorProps } from './types';
 import { emptySpace, usePaginatorPages } from './utils';
+
+const itemClassName = classes.item;
+const activeItemClassName = `${classes.item} ${classes['item-active']} ${classes.disabled}`;
+const disabledItemClassName = `${classes.item} ${classes.disabled}`;
+const controlClassName = classes.control;
+const disabledControlClassName = `${classes.control} ${classes.disabled}`;
+const arrowClassName = classes.arrow;
+const arrowNextClassName = `${classes.arrow} ${classes['arrow-next']}`;
+const caretClassName = classes.caret;
+const caretNextClassName = `${classes.caret} ${classes['caret-next']}`;
 
 export const Paginator = ({
   current,
@@ -33,50 +44,70 @@ export const Paginator = ({
     }
   };
 
+  const controlClassNames =
+    lastPage === 1 ? disabledControlClassName : controlClassName;
+
   return (
-    <S.Container
+    <div
+      className={classes.root}
       role="navigation"
       aria-label={ariaLabel}
     >
-      <S.ControlButton
-        $disabled={lastPage === 1}
+      <button
+        type="button"
+        className={controlClassNames}
         aria-disabled={lastPage === 1 || undefined}
         aria-label={prevPageAriaLabel}
         onClick={handlePrevPage}
       >
-        {arrowStyles === 'caret' ? <S.ArrowCaretIcon /> : <S.ArrowIcon />}
-      </S.ControlButton>
-      {pages.map((page) => (
-        <S.PaginatorItem
-          key={page.id}
-          $active={page.value === current}
-          $disabled={page.value === emptySpace || page.value === current}
-          aria-current={page.value === current ? 'page' : undefined}
-          {...(page.value === emptySpace && {
-            tabIndex: -1,
-            'aria-hidden': true,
-          })}
-          onClick={
-            typeof page.value === 'number'
-              ? changePage.bind(null, page.value)
-              : () => {}
-          }
-        >
-          {page.value}
-        </S.PaginatorItem>
-      ))}
-      <S.ControlButton
-        $disabled={lastPage === 1}
+        {arrowStyles === 'caret' ? (
+          <ArrowDownIcon className={caretClassName} />
+        ) : (
+          <ArrowNarrowLeftIcon className={arrowClassName} />
+        )}
+      </button>
+      {pages.map((page) => {
+        const active = page.value === current;
+        let className = itemClassName;
+        if (active) {
+          className = activeItemClassName;
+        } else if (page.value === emptySpace) {
+          className = disabledItemClassName;
+        }
+
+        return (
+          <button
+            key={page.id}
+            type="button"
+            className={className}
+            aria-current={active ? 'page' : undefined}
+            {...(page.value === emptySpace && {
+              tabIndex: -1,
+              'aria-hidden': true,
+            })}
+            onClick={
+              typeof page.value === 'number'
+                ? changePage.bind(null, page.value)
+                : () => {}
+            }
+          >
+            {page.value}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={controlClassNames}
         aria-disabled={lastPage === 1 || undefined}
         aria-label={nextPageAriaLabel}
         onClick={handleNextPage}
       >
         {arrowStyles === 'caret' ? (
-          <S.ArrowCaretNextIcon />
+          <ArrowDownIcon className={caretNextClassName} />
         ) : (
-          <S.ArrowNextIcon />
+          <ArrowNarrowLeftIcon className={arrowNextClassName} />
         )}
-      </S.ControlButton>
-    </S.Container>
+      </button>
+    </div>
   );
 };

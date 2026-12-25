@@ -1,46 +1,36 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { Skeleton } from '@/ui/components/skeleton';
-import { themeVar } from '@/ui/theme';
+import {
+  getTextAreaFieldBlockClassName,
+  getTextAreaFieldClassName,
+  textAreaFieldClasses as classes,
+} from './class-names';
+
+// TextAreaField renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own. The
+// component id of each one is its class, so `${TextAreaFieldBlock}` in a
+// styled component still selects the block of every TextAreaField. They
+// are called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the id.
 
 export interface TextAreaFieldStyledProps {
   $fullWidth: boolean;
   $disabled: boolean;
 }
 
-export const TextAreaFieldStyled = styled.div<TextAreaFieldStyledProps>`
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  box-sizing: border-box;
-  ${({ $fullWidth }) =>
-    !$fullWidth &&
-    css`
-      max-width: 263px;
-    `}
-  ${({ $disabled }) =>
-    $disabled &&
-    css`
-      cursor: not-allowed;
-    `}
-  ${({ $disabled }) =>
-    !$disabled &&
-    css`
-      cursor: default;
-    `}
-`;
+/** @deprecated Use `TextAreaField`. */
+export const TextAreaFieldStyled = styled.div
+  .attrs<TextAreaFieldStyledProps>(({ $fullWidth, $disabled }) => ({
+    className: getTextAreaFieldClassName($fullWidth, $disabled),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
-export const TextAreaFieldLabel = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  cursor: inherit;
-  width: 100%;
-`;
+/** @deprecated Use `TextAreaField` with a `label`. */
+export const TextAreaFieldLabel = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes.label })
+  .withConfig({ componentId: classes.label })({});
 
 export interface TextAreaFieldBlockProps {
   $focus: boolean;
@@ -50,93 +40,35 @@ export interface TextAreaFieldBlockProps {
   $glow?: boolean;
 }
 
-export const TextAreaFieldBlock = styled.div<TextAreaFieldBlockProps>`
-  display: flex;
-  width: 100%;
-  height: 165px;
-  overflow: hidden;
-  border: 1px solid
-    ${({ theme, $error, $focus, $disabled, $skeleton }) => {
-      if ($disabled || $skeleton) {
-        return themeVar(theme, 'colors.grayScale.gray2');
-      }
-      if ($error) {
-        return themeVar(theme, 'colors.critic');
-      }
-      if ($focus) {
-        return themeVar(theme, 'colors.accent.primary');
-      }
-      return themeVar(theme, 'colors.grayScale.gray2');
-    }};
-  border-radius: 10px;
-  background: ${({ theme, $disabled, $skeleton }) => {
-    if ($disabled || $skeleton) {
-      return themeVar(theme, 'colors.grayScale.gray3');
-    }
+/**
+ * The block around the textarea, for `renderTextAreaBlock` of
+ * TextAreaField; also a selector for the block of every TextAreaField.
+ */
+export const TextAreaFieldBlock = styled.div
+  .attrs<TextAreaFieldBlockProps>(
+    ({ $focus, $error, $disabled, $skeleton, $glow }) => ({
+      className: getTextAreaFieldBlockClassName({
+        focus: $focus,
+        error: $error,
+        disabled: $disabled,
+        skeleton: $skeleton,
+        glow: $glow,
+      }),
+    }),
+  )
+  .withConfig({ componentId: classes.block })({});
 
-    return themeVar(theme, 'tokens.fieldBackground');
-  }};
-  ${({ $glow, theme }) =>
-    $glow &&
-    css`
-      background: ${themeVar(theme, 'colors.grayScale.gray2')};
-      border-color: ${themeVar(theme, 'colors.accent.primary')};
-    `}
-  cursor: ${({ $disabled, $skeleton }) => {
-    if ($skeleton) {
-      return 'progress';
-    }
+/** @deprecated Use `TextAreaField` with `skeleton`. */
+export const TextAreaFieldSkeleton = styled(Skeleton)
+  .attrs({ width: 160, height: 18, className: classes.skeleton })
+  .withConfig({ componentId: classes.skeleton })({});
 
-    return $disabled ? 'not-allowed' : 'text';
-  }};
-  ${({ theme, $error, $disabled, $skeleton }) =>
-    !$error &&
-    !$disabled &&
-    !$skeleton &&
-    css`
-      &:hover {
-        border-color: ${themeVar(theme, 'colors.accent.primary')};
-      }
-    `}
-`;
+/** The textarea, for `renderTextAreaBlock` of TextAreaField. */
+export const TextAreaFieldTextArea = styled.textarea
+  .attrs({ className: classes.textarea })
+  .withConfig({ componentId: classes.textarea })({});
 
-export const TextAreaFieldSkeleton = styled(Skeleton).attrs({
-  width: 160,
-  height: 18,
-})`
-  margin: 14px 16px;
-`;
-
-export const TextAreaFieldTextArea = styled.textarea`
-  display: flex;
-  width: 100%;
-  height: inherit;
-  box-sizing: border-box;
-  resize: none;
-  outline: none;
-  background: none;
-  border: none;
-  padding: 14px 16px;
-  color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 18px;
-  cursor: inherit;
-  &::placeholder {
-    color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
-  }
-  &:focus::placeholder {
-    color: ${({ theme }) => themeVar(theme, 'tokens.borderFocus')};
-  }
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-export const TextAreaFieldErrorText = styled(Typography).attrs({
-  variant: 'input-sm',
-})`
-  display: inline-flex;
-  margin-top: 8px;
-  color: ${({ theme }) => themeVar(theme, 'colors.critic')};
-`;
+/** @deprecated Use `TextAreaField` with an `error`. */
+export const TextAreaFieldErrorText = styled(Typography)
+  .attrs({ variant: 'input-sm', className: classes['error-text'] })
+  .withConfig({ componentId: classes['error-text'] })({});

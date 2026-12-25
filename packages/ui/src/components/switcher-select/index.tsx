@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { SwitcherContainer, SwitcherSlider, SwitcherOption } from './styled';
+import classes from './styles.module.scss';
 
 interface SwitcherProps {
   options: [string, string];
@@ -66,34 +66,37 @@ export const SwitcherSelect: React.FC<SwitcherProps> = ({
   };
 
   return (
-    <SwitcherContainer
+    <div
       ref={containerRef}
-      className={className}
+      className={className ? `${classes.root} ${className}` : classes.root}
       role="group"
     >
-      <SwitcherSlider
+      <div
+        className={classes.slider}
         aria-hidden
         style={{
           left: slider.left,
           width: slider.width,
         }}
       />
-      <SwitcherOption
+      <button
         ref={option0Ref}
         type="button"
+        className={classes.option}
         aria-pressed={selectedIndex === 0}
         onClick={() => handleSelect(0)}
       >
         {options[0]}
-      </SwitcherOption>
-      <SwitcherOption
+      </button>
+      <button
         ref={option1Ref}
         type="button"
+        className={classes.option}
         aria-pressed={selectedIndex === 1}
         onClick={() => handleSelect(1)}
       >
         {options[1]}
-      </SwitcherOption>
-    </SwitcherContainer>
+      </button>
+    </div>
   );
 };

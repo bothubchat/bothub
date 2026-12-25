@@ -1,0 +1,52 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderNavLinkStyled and HeaderNavLinkIcon. A link
+// of the `main` header inside its menu has only the font and the colors
+// (`root` and `main`); every other link is `bar` too. `-dashboard` links are
+// dimmed unless `active`. HeaderNavDropdownHead adds its rules to these
+// (nav/dropdown imports this module first).
+
+.root {
+  font-size: 16px;
+  line-height: 22px;
+  color: bh.$colors-base-white;
+}
+
+.bar {
+  display: inline-flex;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.main {
+  font-weight: 600;
+
+  &:hover {
+    color: bh.$colors-accent-primary-light;
+  }
+}
+
+.dashboard {
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  opacity: 0.5;
+}
+
+.dashboard-active {
+  opacity: 1;
+}
+
+.dashboard-inactive:hover {
+  opacity: 1;
+}
+
+.icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+}

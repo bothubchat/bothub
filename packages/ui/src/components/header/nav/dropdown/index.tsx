@@ -1,15 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  HeaderNavDropdownArrow,
-  HeaderNavDropdownBody,
-  HeaderNavDropdownHead,
-  HeaderNavDropdownStyled,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { HeaderNavDropdownProvider } from './context';
 import { useHeaderMenu } from '../../menu/context';
 import { useHeader } from '../../context';
 import { useDropdownDismiss } from '@/ui/utils';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import {
+  getHeaderNavDropdownBodyClassName,
+  getHeaderNavDropdownClassName,
+  getHeaderNavDropdownHeadClassName,
+  headerNavDropdownClasses,
+} from './class-names';
 
 export interface HeaderNavDropdownProps extends React.PropsWithChildren {
   label: string;
@@ -54,36 +55,38 @@ export const HeaderNavDropdown: React.FC<HeaderNavDropdownProps> = ({
 
   return (
     <HeaderNavDropdownProvider setIsOpen={setIsOpen}>
-      <HeaderNavDropdownStyled
-        $inMenu={isInMenu}
+      <div
+        className={getHeaderNavDropdownClassName(isInMenu)}
         ref={dropdownRef}
       >
-        <HeaderNavDropdownHead
-          as="span"
-          $variant={variant}
-          $active={isOpen}
-          $inMenu={isInMenu}
+        <span
+          className={getHeaderNavDropdownHeadClassName(
+            variant,
+            isInMenu,
+            isOpen,
+          )}
           onClick={toggleDropdown}
         >
           {label}
-          <HeaderNavDropdownArrow
+          <ArrowDownIcon
+            className={headerNavDropdownClasses.arrow}
             style={{
               transform: isOpen ? 'rotateZ(-180deg)' : 'rotateZ(0)',
             }}
           />
-        </HeaderNavDropdownHead>
+        </span>
         {dropdownTransition(
           (style, item) =>
             item && (
-              <HeaderNavDropdownBody
-                $inMenu={isInMenu}
+              <animated.div
+                className={getHeaderNavDropdownBodyClassName(isInMenu)}
                 style={style}
               >
                 {children}
-              </HeaderNavDropdownBody>
+              </animated.div>
             ),
         )}
-      </HeaderNavDropdownStyled>
+      </div>
     </HeaderNavDropdownProvider>
   );
 };

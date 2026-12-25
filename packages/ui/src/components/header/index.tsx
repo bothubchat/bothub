@@ -1,24 +1,23 @@
 import React from 'react';
-import {
-  HeaderContainer,
-  HeaderContent,
-  HeaderLeft,
-  HeaderOffset,
-  HeaderRight,
-  HeaderStyled,
-  HeaderContainerContent,
-  HeaderCenter,
-} from './styled';
+import { Container } from '../container';
 import { HeaderMenu, HeaderMenuToggleButton } from './menu';
 import { HeaderVariant } from './types';
 import { HeaderProvider } from './context';
 import { useControllableState } from '@/ui/utils';
+import {
+  getHeaderClassName,
+  getHeaderContainerContentClassName,
+  getHeaderContentClassName,
+  headerClasses,
+} from './class-names';
 
 export type HeaderOpenEventHandler = (open: boolean) => unknown;
 export type HeaderTabletToggleEventHandler = () => unknown;
 
 export interface HeaderProps
-  extends Omit<React.ComponentProps<typeof HeaderStyled>, 'lang' | '$variant'> {
+  extends Omit<React.ComponentPropsWithRef<'header'>, 'lang'> {
+  /** The element to render, like the styled component Header rendered. */
+  as?: React.ElementType;
   id?: string;
   variant?: HeaderVariant | 'admin';
   logo?: React.ReactNode;
@@ -52,6 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   isPreset = false,
   infoBlock,
   menuToggleAriaLabel,
+  className,
   ...props
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useControllableState({
@@ -68,70 +68,85 @@ export const Header: React.FC<HeaderProps> = ({
     </HeaderMenu>
   );
 
+  // A styled() wrapper with `forwardedAs` picks the element as `as`, like it
+  // did when Header rendered a styled component; `theme` never reached the
+  // DOM.
+  const {
+    as: Component = 'header',
+    ...elementProps
+  }: Omit<typeof props, 'as'> & {
+    as?: React.ElementType;
+    forwardedAs?: unknown;
+    theme?: unknown;
+  } = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const classNames = getHeaderClassName(variant);
+
   return (
     <HeaderProvider
       variant={variant === 'admin' ? 'dashboard' : variant}
       isMenuOpen={isMenuOpen}
       setIsMenuOpen={setIsMenuOpen}
     >
-      <HeaderStyled
-        {...props}
-        $variant={variant}
+      <Component
+        {...elementProps}
+        className={className ? `${classNames} ${className}` : classNames}
         id={id}
       >
         {infoBlock}
-        <HeaderContent $variant={variant}>
-          <HeaderContainer disabled={variant === 'dashboard'}>
-            <HeaderContainerContent
-              $screenSize="desktop"
-              $variant={variant}
+        <div className={getHeaderContentClassName(variant)}>
+          <Container
+            className={headerClasses.container}
+            disabled={variant === 'dashboard'}
+          >
+            <div
+              className={getHeaderContainerContentClassName('desktop', variant)}
             >
-              <HeaderLeft>
+              <div className={headerClasses.left}>
                 {logo}
                 {nav}
-              </HeaderLeft>
-              <HeaderRight>
+              </div>
+              <div className={headerClasses.right}>
                 {themeSwitcher}
                 {lang}
                 {user}
                 <HeaderMenuToggleButton aria-label={menuToggleAriaLabel} />
-              </HeaderRight>
-            </HeaderContainerContent>
-            <HeaderContainerContent
-              $screenSize="tablet"
-              $variant={variant}
+              </div>
+            </div>
+            <div
+              className={getHeaderContainerContentClassName('tablet', variant)}
             >
-              <HeaderLeft>
+              <div className={headerClasses.left}>
                 <HeaderMenuToggleButton
                   isOpen={tabletMenuOpen}
                   onTabletOpen={onTabletOpen}
                   aria-label={menuToggleAriaLabel}
                 />
                 {buttonsTablet}
-              </HeaderLeft>
-              <HeaderCenter>{logo}</HeaderCenter>
-              <HeaderRight>
+              </div>
+              <div className={headerClasses.center}>{logo}</div>
+              <div className={headerClasses.right}>
                 {lang}
                 {user}
-              </HeaderRight>
-            </HeaderContainerContent>
-            <HeaderContainerContent
-              $screenSize="mobile"
-              $variant={variant}
+              </div>
+            </div>
+            <div
+              className={getHeaderContainerContentClassName('mobile', variant)}
             >
-              <HeaderCenter>{logo}</HeaderCenter>
-              <HeaderRight>
+              <div className={headerClasses.center}>{logo}</div>
+              <div className={headerClasses.right}>
                 {lang}
                 {variant === 'main' && (
                   <HeaderMenuToggleButton aria-label={menuToggleAriaLabel} />
                 )}
-              </HeaderRight>
-            </HeaderContainerContent>
-          </HeaderContainer>
-        </HeaderContent>
+              </div>
+            </div>
+          </Container>
+        </div>
         {menuNode}
-      </HeaderStyled>
-      {variant === 'main' && <HeaderOffset />}
+      </Component>
+      {variant === 'main' && <div className={headerClasses.offset} />}
     </HeaderProvider>
   );
 };

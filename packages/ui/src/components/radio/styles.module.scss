@@ -1,0 +1,82 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former RadioStyled, RadioCircle, RadioCircleDot,
+// RadioLabel and RadioInput, in the order the styled components were
+// declared. The Skeleton CSS comes first (class-names.ts): the circle of a
+// skeleton radio is a Skeleton and overrides its size and radius at the same
+// specificity.
+
+// The label element.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  cursor: pointer;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+// The circle; the one of a skeleton radio has no border.
+.circle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.circle-border {
+  border: 1px solid bh.$colors-gray-scale-gray2;
+}
+
+.dot {
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: bh.$colors-gray-scale-gray2;
+  visibility: hidden;
+}
+
+// A Typography `body-m-medium`, no rules of its own: the selector of
+// `${RadioLabel}`.
+.label {
+  /* RadioLabel */
+}
+
+.input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+
+  &:focus-visible:not(:disabled) + .circle {
+    border-color: bh.$colors-accent-primary;
+  }
+
+  &:not(:disabled) + .circle:hover {
+    border-color: bh.$colors-accent-primary;
+  }
+
+  &:checked:not(:disabled) + .circle {
+    border-color: bh.$colors-accent-primary;
+
+    .dot {
+      visibility: visible;
+      background: bh.$colors-accent-primary;
+    }
+  }
+
+  &:disabled + .circle {
+    border-color: bh.$colors-gray-scale-gray1;
+    background: bh.$colors-gray-scale-gray6;
+  }
+}

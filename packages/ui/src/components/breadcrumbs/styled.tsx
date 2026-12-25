@@ -1,36 +1,40 @@
-import { css, styled } from 'styled-components';
-import { Typography } from '@/ui/components/typography';
-import { themeVar } from '@/ui/theme';
+import React, { forwardRef } from 'react';
+import { styled } from 'styled-components';
+import { Typography, TypographyProps } from '@/ui/components/typography';
+import { breadcrumbsClasses as classes } from './class-names';
 
-export const BreadcrumbsContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  color: ${({ theme }) => themeVar(theme, 'default.colors.grayScale.gray1')};
-`;
+// Gets the final props, those of every .attrs() of the styled wrappers
+// around it included (styled-components runs the attrs of an inner wrapper
+// first): like the former template, it adds the link class whenever the
+// item ends up rendered as an anchor.
+const BreadcrumbsItemTypography = forwardRef<HTMLSpanElement, TypographyProps>(
+  ({ className, ...props }, ref) => {
+    const classNames =
+      props.component === 'a'
+        ? `${classes.item} ${classes.link}`
+        : classes.item;
 
-export const BreadcrumbsItem = styled(Typography).attrs({
-  variant: 'body-m-regular',
-})<{ $link?: boolean }>`
-  display: flex;
-  color: inherit;
-  ${({ theme, component }) =>
-    component === 'a' &&
-    css`
-      cursor: pointer;
-      transition: 0.25s color;
-      &:hover {
-        color: ${themeVar(theme, 'colors.base.white')};
-      }
-    `};
-`;
+    return (
+      <Typography
+        {...props}
+        ref={ref}
+        className={className ? `${classNames} ${className}` : classNames}
+      />
+    );
+  },
+);
 
-export const BreadcrumbsSeparator = styled(Typography).attrs({
-  variant: 'body-m-regular',
-  component: 'p',
-  children: '/',
-})`
-  display: flex;
-  color: inherit;
-`;
+BreadcrumbsItemTypography.displayName = 'BreadcrumbsItem';
+
+/**
+ * An item of `Breadcrumbs`: a Typography `body-m-regular`, a link with a
+ * hover color when rendered as `component="a"`. Its rules are in the SCSS
+ * module; this styled wrapper adds no rules of its own, so apps keep
+ * wrapping it with styled() and `as` keeps its meaning. Its component id is
+ * the item class (`bh-breadcrumbs__item`), so `${BreadcrumbsItem}` selects
+ * items. Called without a template literal, so that
+ * babel-plugin-styled-components doesn't replace the id.
+ */
+export const BreadcrumbsItem = styled(BreadcrumbsItemTypography)
+  .attrs<{ $link?: boolean }>({ variant: 'body-m-regular' })
+  .withConfig({ componentId: classes.item })({});

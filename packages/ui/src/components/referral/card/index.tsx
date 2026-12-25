@@ -1,22 +1,8 @@
 import React from 'react';
-import {
-  ReferralCardAI,
-  ReferralCardAIName,
-  ReferralCardBottom,
-  ReferralCardContent,
-  ReferralCardDateCreated,
-  ReferralCardInfo,
-  ReferralCardMain,
-  ReferralCardName,
-  ReferralCardPrice,
-  ReferralCardPriceProgress,
-  ReferralCardPriceRange,
-  ReferralCardPriceRangeText,
-  ReferralCardStyled,
-  ReferralCardTop,
-  ReferralRewardName,
-} from './styled';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import { Progress } from '@/ui/components/progress';
+import { referralCardClasses as classes } from './class-names';
 
 export interface ReferralCardPriceProps {
   className?: string;
@@ -61,84 +47,122 @@ export type ReferralCardProps = (
   withdraw: React.ReactNode;
 } & React.PropsWithChildren;
 
+/** A card of a referral program. Styled with an SCSS module. */
 export const ReferralCard: React.FC<ReferralCardProps> = ({
   className,
   withdraw,
   children,
   ...props
 }) => (
-  <ReferralCardStyled className={className}>
-    <ReferralCardContent>
-      <ReferralCardTop>
-        <ReferralCardMain>
+  <div className={className ? `${classes.root} ${className}` : classes.root}>
+    <div className={classes.content}>
+      <div className={classes.top}>
+        <div className={classes.main}>
           {!props.skeleton && props.aiName && (
-            <ReferralCardAI>
-              <ReferralCardAIName>{props.aiName}</ReferralCardAIName>
-            </ReferralCardAI>
+            <div className={classes.ai}>
+              <Typography
+                variant="body-xl-semibold"
+                className={classes['ai-name']}
+              >
+                {props.aiName}
+              </Typography>
+            </div>
           )}
-          <ReferralCardInfo>
-            <ReferralCardName>
+          <div className={classes.info}>
+            <Typography variant="body-m-medium">
               {!props.skeleton && props.name}
               {props.skeleton && <Skeleton width={265} />}
-            </ReferralCardName>
+            </Typography>
             {!props.skeleton && props.price && (
-              <ReferralCardPrice>
-                <ReferralCardPriceProgress {...props.price} />
-                <ReferralCardPriceRange>
-                  <ReferralCardPriceRangeText>
+              <div className={classes.price}>
+                <Progress
+                  {...props.price}
+                  fullWidth
+                />
+                <div className={classes['price-range']}>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['price-range-text']}
+                  >
                     {props.price.minText}
-                  </ReferralCardPriceRangeText>
-                  <ReferralCardPriceRangeText>
+                  </Typography>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['price-range-text']}
+                  >
                     {props.price.maxText}
-                  </ReferralCardPriceRangeText>
-                </ReferralCardPriceRange>
-              </ReferralCardPrice>
+                  </Typography>
+                </div>
+              </div>
             )}
 
             {!props.skeleton && props.capsReward && (
-              <ReferralCardPrice>
-                <ReferralRewardName>
+              <div className={classes.price}>
+                <Typography
+                  variant="body-s-regular"
+                  className={classes['reward-name']}
+                >
                   {props.capsReward.rewardText}
-                </ReferralRewardName>
-                <ReferralCardPriceProgress {...props.capsReward} />
-                <ReferralCardPriceRange>
-                  <ReferralCardPriceRangeText>
+                </Typography>
+                <Progress
+                  {...props.capsReward}
+                  fullWidth
+                />
+                <div className={classes['price-range']}>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['price-range-text']}
+                  >
                     {props.capsReward.maxText}
-                  </ReferralCardPriceRangeText>
-                </ReferralCardPriceRange>
-              </ReferralCardPrice>
+                  </Typography>
+                </div>
+              </div>
             )}
 
             {props.skeleton && (
-              <ReferralCardPrice>
-                <ReferralCardPriceProgress skeleton />
-                <ReferralCardPriceRange>
-                  <ReferralCardPriceRangeText>
+              <div className={classes.price}>
+                <Progress
+                  fullWidth
+                  skeleton
+                />
+                <div className={classes['price-range']}>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['price-range-text']}
+                  >
                     <Skeleton width={60} />
-                  </ReferralCardPriceRangeText>
-                  <ReferralCardPriceRangeText>
+                  </Typography>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['price-range-text']}
+                  >
                     <Skeleton width={60} />
-                  </ReferralCardPriceRangeText>
-                </ReferralCardPriceRange>
-              </ReferralCardPrice>
+                  </Typography>
+                </div>
+              </div>
             )}
-          </ReferralCardInfo>
-        </ReferralCardMain>
+          </div>
+        </div>
         {children}
-      </ReferralCardTop>
+      </div>
       {props.skeleton && (
-        <ReferralCardBottom>
+        <div className={classes.bottom}>
           <Skeleton width={330} />
-        </ReferralCardBottom>
+        </div>
       )}
       {!props.skeleton && props.price && (
-        <ReferralCardBottom>
+        <div className={classes.bottom}>
           {withdraw}
-          <ReferralCardDateCreated>{props.dateCreated}</ReferralCardDateCreated>
-        </ReferralCardBottom>
+          <Typography
+            variant="body-m-medium"
+            className={classes['date-created']}
+          >
+            {props.dateCreated}
+          </Typography>
+        </div>
       )}
-    </ReferralCardContent>
-  </ReferralCardStyled>
+    </div>
+  </div>
 );
 
 export * from './styled';

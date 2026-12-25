@@ -1,0 +1,38 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Tabs: the tabs wrap on a desktop
+// and a tablet; on a phone they are one row in a scrollbar. The media
+// queries are those `adaptive({ merge: true, desktop, mobile })` rendered.
+
+.root {
+  display: flex;
+  width: 100%;
+}
+
+.desktop {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+// The color of the scrollbar's shadows (`Tabs` passes this variable):
+// `colors.base.black` of the theme.
+.mobile {
+  display: none;
+  --bothub-tab-list-shadow-color: #{bh.$colors-base-black};
+
+  @include bh.mobile {
+    display: flex;
+    width: 100%;
+  }
+}
+
+.content {
+  display: flex;
+  flex-shrink: 0;
+  gap: 18px;
+}

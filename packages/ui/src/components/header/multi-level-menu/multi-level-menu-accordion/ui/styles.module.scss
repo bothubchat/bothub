@@ -1,0 +1,197 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MultiLevelMenu* parts of an accordion, in the
+// order they were declared. The title, the description and the subtitle
+// are Typography elements, the arrows icons (they were styled(Typography)
+// and styled(…Icon)): the CSS of Typography and Icon comes first
+// (index.tsx). The wrappers of the levels are react-spring elements: their
+// opacity, height and transform are animated inline. `min-width: 1060px`
+// is the query the styled parts wrote (both it and the tablet query match
+// at 1060px).
+
+.first-level-wrapper {
+  display: flex;
+  user-select: none;
+
+  @media (min-width: bh.$tablet-max-width) {
+    position: absolute;
+    top: 77px;
+    left: 0;
+    border-radius: 17px;
+    padding: 16px;
+    max-width: 1169px;
+    width: 1169px;
+    background-color: bh.$colors-base-black;
+    border: 1px solid;
+    border-color: bh.$colors-gray-scale-gray2;
+  }
+}
+
+.first-level-ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+}
+
+// The button of an accordion; `-active` while it is open.
+.header {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-active {
+  @include bh.tablet {
+    margin-bottom: 14px;
+  }
+
+  @include bh.mobile {
+    margin-bottom: 10px;
+  }
+}
+
+.li {
+  list-style: none;
+}
+
+// A Typography `body-l-semibold`.
+.title {
+  transition: color 0.2s ease-in-out;
+
+  @media (min-width: bh.$tablet-max-width) {
+    color: bh.$colors-base-white;
+  }
+}
+
+.title-open {
+  @media (min-width: bh.$tablet-max-width) {
+    color: bh.$colors-accent-primary-light;
+  }
+}
+
+// An ArrowDownIcon, shown up to the tablet width.
+.arrow-down-icon {
+  transition: transform 0.2s ease-in-out;
+  display: none;
+
+  @include bh.tablet {
+    display: inline-flex;
+  }
+}
+
+.arrow-down-icon-open {
+  transform: rotate(180deg);
+}
+
+.second-level-header {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  padding-right: 6px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: 10px;
+}
+
+.second-level-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.second-level-li-hover {
+  border-radius: 10px;
+  height: 100%;
+  transition: background 0.2s ease-in-out;
+}
+
+// An item of the second level. Without a border under the last one, and
+// under the last row of two columns with an even count (`-even-2`; with one
+// column that row is the last item). `second-level-arrow` is its
+// MultiLevelMenuSecondLevelArrowRight45.
+.second-level-li {
+  position: relative;
+  list-style: none;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid;
+  border-color: bh.$colors-gray-scale-gray2;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.second-level-li-even-2 {
+  @media (min-width: bh.$tablet-max-width) {
+    &:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+  }
+}
+
+.second-level-li:hover {
+  .second-level-li-hover {
+    background: bh.$tokens-accent-primary-alpha20;
+  }
+
+  .second-level-arrow {
+    background: bh.$colors-accent-primary;
+  }
+}
+
+.second-level-card-link {
+  z-index: 1;
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+}
+
+.second-level-header-content {
+  display: flex;
+  column-gap: 10px;
+  align-items: center;
+}
+
+// A Typography `body-m-regular`.
+.second-level-description {
+  display: block;
+  margin-top: 8px;
+}
+
+.second-level-wrapper {
+  user-select: none;
+  padding-left: 18px;
+  flex-grow: 1;
+}
+
+.second-level-content-wrapper {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  column-gap: 16px;
+  height: auto;
+
+  @include bh.tablet {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.second-level-content-wrapper-columns-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+// A Typography `body-m-regular`.
+.second-level-sub-title {
+  color: bh.$colors-gray-scale-gray6;
+}

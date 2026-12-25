@@ -1,0 +1,55 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SwitcherContainer, SwitcherOption and
+// SwitcherSlider of `styled.ts`, in the order they were declared.
+
+// The container.
+.root {
+  display: inline-flex;
+  position: relative;
+  background-color: bh.$colors-gray-scale-gray3;
+  border-radius: 25px;
+  padding: 2px 4px;
+  width: fit-content;
+}
+
+// An option. The font of `button-sm` first, its size is overridden below.
+.option {
+  @include bh.typography('button-sm');
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  border: none;
+  padding: 2px 12px;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  background-color: transparent;
+  color: bh.$colors-base-white;
+  transition: color 0.3s ease;
+  border-radius: 20px;
+  white-space: nowrap;
+  outline: none;
+}
+
+// `button`: in Firefox normalize.css outlines a focused button at the
+// specificity of `.option:focus-visible` (`[type='button']:-moz-focusring`),
+// and an app may load it after the package's CSS.
+button.option:focus-visible {
+  outline: 2px solid bh.$colors-accent-primary;
+  outline-offset: 2px;
+}
+
+// The slider behind the selected option; its `left` and `width` are set
+// inline, measured from the option.
+.slider {
+  position: absolute;
+  top: 4px;
+  height: calc(100% - 8px);
+  background-color: bh.$colors-accent-primary;
+  border-radius: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}

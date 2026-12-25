@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { MenuDropdown } from '.';
-import { MenuDropdownNav } from './styled';
-import { MenuDropdownNavLink } from './nav/link';
+import { MenuDropdownNav, MenuDropdownNavLink } from './nav';
 import { MenuIcon } from '@/ui/icons/menu';
 
 export type MenuDropDownMeta = Meta<typeof MenuDropdown>;

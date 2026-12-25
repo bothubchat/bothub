@@ -1,0 +1,266 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former DescriptionCard* styled parts, split into
+// classes. A card (`.root`) has a `variant` class; a `main` card with a
+// `descriptionCardType` has its type class too, after `.main` so that its
+// heights win. The parts inside (`.content`, `.border-wrapper`, …) have the
+// classes of their own variant, as their `$variant` branches did.
+.root {
+  display: flex;
+  width: 100%;
+  min-height: 180px;
+  max-width: 630px;
+  aspect-ratio: auto;
+}
+
+// The heights of a `main` card without a type. The type classes come after
+// it, each with every height its type had, so that they win at every width
+// (a `false` height of the former branches rendered nothing).
+.main {
+  height: 476px;
+
+  @media (max-width: 550px) {
+    height: 528px;
+  }
+
+  .content {
+    > .title {
+      text-align: center;
+    }
+
+    > .buttons {
+      margin: auto 0;
+      margin-top: 20px;
+    }
+  }
+
+  .background {
+    background-repeat: no-repeat;
+    background-position: bottom right;
+  }
+}
+
+.main-collaborate {
+  height: 498px;
+
+  @media (max-width: 1600px) {
+    height: 565px;
+  }
+
+  @media (max-width: 912px) {
+    height: 603px;
+  }
+
+  @media (max-width: 550px) {
+    height: 628px;
+  }
+}
+
+.main-products {
+  @media (max-width: 1100px) {
+    height: 603px;
+  }
+
+  @media (max-width: 550px) {
+    height: 528px;
+  }
+}
+
+.secondary {
+  @include bh.mobile {
+    min-height: auto;
+    height: auto;
+
+    .background {
+      background-size: cover;
+    }
+  }
+}
+
+.tertiary {
+  max-width: 300px;
+
+  @include bh.tablet {
+    max-width: 365px;
+  }
+}
+
+.border-wrapper {
+  padding: 1px;
+  border-radius: 12px;
+  height: 100%;
+  width: 100%;
+}
+
+.border-wrapper-tertiary {
+  background: radial-gradient(
+    50% 100% at 150px -10%,
+    bh.$colors-accent-primary,
+    rgba(0, 0, 0, 0)
+  );
+}
+
+// The light that follows the pointer (DescriptionCard sets the position on
+// the card as `--description-card-hover-x` / `-y`), on the cards but the
+// tertiary ones. DescriptionCard set these backgrounds inline before.
+.border-wrapper-glow {
+  background: radial-gradient(
+    100% 100% at var(--description-card-hover-x, 0px)
+      var(--description-card-hover-y, 0px),
+    bh.$colors-accent-primary,
+    rgba(0, 0, 0, 0)
+  );
+}
+
+.background-wrapper {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+.background-wrapper-glow {
+  background:
+    radial-gradient(
+      80% 70% at var(--description-card-hover-x, 0px)
+        var(--description-card-hover-y, 0px),
+      rgba(28, 100, 242, 0.38) 9.34%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    #121825;
+}
+
+.content {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  box-sizing: border-box;
+}
+
+// The content of the `main` and `secondary` cards.
+.content-default {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 34px;
+
+  @include bh.tablet {
+    padding: 18px;
+  }
+
+  @include bh.mobile {
+    padding: 16px;
+  }
+}
+
+.content-tertiary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 20px;
+
+  @include bh.tablet {
+    padding: 24px 18px;
+  }
+
+  @include bh.mobile {
+    padding: 24px 14px;
+  }
+}
+
+.content-quaternary {
+  padding: 28px 24px;
+
+  @include bh.tablet {
+    padding: 24px 18px;
+    align-items: center;
+  }
+
+  @include bh.mobile {
+    padding: 30px 16px;
+  }
+}
+
+.background {
+  position: absolute;
+  width: 100%;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  pointer-events: none;
+}
+
+.background-tertiary {
+  background-color: bh.$colors-gray-scale-gray4;
+}
+
+// The Typography parts: the Typography CSS comes first (class-names.ts),
+// their colors and margins win over its own.
+
+.title {
+  z-index: 1;
+  color: bh.$default-colors-base-white;
+}
+
+.tertiary-title {
+  margin-top: 16px;
+
+  @include bh.tablet {
+    margin-top: 14px;
+  }
+
+  @include bh.mobile {
+    margin-top: 10px;
+  }
+}
+
+.text {
+  z-index: 2;
+  color: bh.$default-colors-base-white;
+  margin-top: 16px;
+}
+
+.tertiary-text {
+  margin-top: 12px;
+}
+
+.buttons {
+  margin-top: 20px;
+  display: flex;
+  column-gap: 16px;
+  z-index: 2;
+
+  @media (max-width: 550px) {
+    margin-bottom: 0px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  padding-right: 20px;
+  z-index: 2;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+
+  @media (min-width: 1600px) {
+    padding-right: 60px;
+  }
+}
+
+.list-item {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+  display: flex;
+  z-index: 2;
+  align-items: center;
+  column-gap: 16px;
+}

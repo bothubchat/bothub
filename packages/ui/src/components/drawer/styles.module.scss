@@ -1,0 +1,80 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Drawer. `_opened` is a global
+// class, as before: Drawer sets it on the overlay and the panel while open.
+
+.overlay {
+  position: fixed;
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  transition: opacity 0.2s linear;
+  z-index: bh.$z-index-modal - 1;
+  opacity: 0;
+
+  &:not(:global(._opened)) {
+    pointer-events: none;
+  }
+
+  &:global(._opened) {
+    opacity: 1;
+  }
+}
+
+// The panel, sliding in from the right.
+.root {
+  padding: 56px 20px 20px 20px;
+  z-index: bh.$z-index-modal - 1;
+  background-color: bh.$colors-gray-scale-gray4;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  width: 470px;
+  right: -470px;
+  transition: transform 0.2s linear;
+
+  &:global(._opened) {
+    transform: translateX(-100%);
+  }
+
+  @include bh.mobile {
+    width: 100%;
+    right: -100%;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2rem;
+}
+
+.close-button {
+  margin-left: auto;
+  outline: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    path {
+      fill: bh.$colors-base-white;
+    }
+  }
+}
+
+.content {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  max-height: calc(100% - 2rem);
+  padding-bottom: 2.4rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

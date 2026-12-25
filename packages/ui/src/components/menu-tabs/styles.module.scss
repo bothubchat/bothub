@@ -1,0 +1,81 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of MenuTabs, split into classes. An
+// item has `.item` and `.item-active` or `.item-inactive`; only an inactive
+// one reacts to the pointer.
+
+// The color of the scrollbar's shadows (`MenuTabs` passes this variable):
+// `colors.base.black` of the theme.
+.root {
+  background: inherit;
+  --bothub-menu-tabs-shadow-color: #{bh.$colors-base-black};
+}
+
+.list {
+  background: inherit;
+}
+
+// The scrolling element of the Scrollbar (the former MenuTabsWrapper).
+.scrollbar {
+  background: inherit;
+}
+
+.content {
+  display: flex;
+  position: relative;
+  gap: 24px;
+  background: inherit;
+  width: fit-content;
+}
+
+// The label (Typography `body-l-medium`): the Typography CSS comes first,
+// this class wins over its color.
+.text {
+  color: bh.$colors-gray-scale-gray6;
+}
+
+.item {
+  padding: 8px 10px 16px 10px;
+  background: inherit;
+  width: fit-content;
+  cursor: pointer;
+  position: relative;
+  color: bh.$colors-gray-scale-gray6;
+}
+
+.item-inactive {
+  &:hover .text {
+    transition: all 350ms ease;
+    color: bh.$colors-base-white;
+  }
+
+  &:hover:before {
+    content: '';
+    transition: all 350ms ease;
+    position: absolute;
+    height: 4px;
+    left: 0px;
+    width: 100%;
+    background: bh.$colors-gray-scale-gray6;
+    border-radius: 0px 0px 24px 24px;
+    bottom: 0px;
+  }
+}
+
+.item-active {
+  cursor: default;
+}
+
+// The line under the selected item: MenuTabs sets its width and position.
+.line {
+  position: absolute;
+  left: 0px;
+  width: 1px;
+  transition:
+    transform 350ms ease,
+    width 350ms ease;
+  border-radius: 0px 0px 24px 24px;
+  background: bh.$colors-premium-gradient;
+  bottom: 0px;
+  height: 4px;
+}

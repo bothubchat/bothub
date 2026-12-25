@@ -8,7 +8,13 @@ import React, {
 } from 'react';
 import { useTheme } from '../../theme';
 import { useIsomorphicLayoutEffect } from '@/ui/utils';
-import { ImageImg, ImagePicture, ImageSkeleton, ImageSource } from './styled';
+import { Skeleton } from '@/ui/components/skeleton';
+import {
+  getImageImgStyles,
+  getImageSize,
+  imageClasses,
+  joinClassNames,
+} from './class-names';
 import { ImageLoadingVariant } from './types';
 
 export interface ImageAdaptive {
@@ -134,25 +140,67 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
         ? (src.desktop ?? src.tablet ?? src.mobile)
         : undefined;
 
+    // A styled() wrapper with `forwardedAs` picks the element, as it did when
+    // Image rendered styled components.
+    const { as: Component, ...elementProps } = props as typeof props & {
+      as?: React.ElementType;
+    };
+    // The classes and the size properties of an <img>, before the className
+    // and style of a styled() wrapper, as ImageImg merged them.
+    const getImgProps = ({
+      className,
+      style,
+      ...options
+    }: Pick<ImageProps, 'width' | 'height' | 'className' | 'style'> & {
+      lazy: boolean;
+    }) => {
+      const styles = getImageImgStyles({ hidden: isHidden, ...options });
+
+      return {
+        className: joinClassNames(
+          imageClasses.root,
+          styles.className,
+          className,
+        ),
+        style: { ...style, ...styles.style },
+      };
+    };
+    const Img: React.ElementType = Component ?? 'img';
+    const Picture: React.ElementType = Component ?? 'picture';
+
     return (
       <>
         {isHidden && (
-          <ImageSkeleton
-            $width={width}
-            $height={height}
-            className={props.className}
-            width={width}
-            height={height}
+          <Skeleton
+            className={joinClassNames(
+              imageClasses.skeleton,
+              typeof width === 'number' && imageClasses['skeleton-width'],
+              typeof height === 'number' && imageClasses['skeleton-height'],
+              props.className,
+            )}
+            width={
+              typeof width === 'number' ? getImageSize('width', width) : width
+            }
+            height={
+              typeof height === 'number'
+                ? getImageSize('height', height)
+                : height
+            }
           />
         )}
         {typeof src === 'string' && (
-          <ImageImg
+          <Img
             ref={setImgRef}
-            $hidden={isHidden}
-            $lazy={lazy}
             loading={lazy ? 'lazy' : undefined}
             decoding={decoding}
-            {...props}
+            {...elementProps}
+            {...getImgProps({
+              width,
+              height,
+              lazy,
+              className: elementProps.className,
+              style: elementProps.style,
+            })}
             src={src}
             width={width}
             height={height}
@@ -161,12 +209,15 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
           />
         )}
         {typeof src === 'object' && (
-          <ImagePicture
-            $hidden={isHidden}
-            {...props}
+          <Picture
+            {...elementProps}
+            className={joinClassNames(
+              isHidden && imageClasses['picture-hidden'],
+              elementProps.className,
+            )}
           >
             {src.mobile && (
-              <ImageSource
+              <source
                 srcSet={getAdaptiveSrc(src.mobile)}
                 width={getAdaptiveSize(src.mobile, 'width')}
                 height={getAdaptiveSize(src.mobile, 'height')}
@@ -174,7 +225,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
               />
             )}
             {src.tablet && (
-              <ImageSource
+              <source
                 srcSet={getAdaptiveSrc(src.tablet)}
                 width={getAdaptiveSize(src.tablet, 'width')}
                 height={getAdaptiveSize(src.tablet, 'height')}
@@ -185,12 +236,15 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
                 rendered: without a desktop source it falls back to the
                 tablet or the mobile one. */}
             {pictureImgSrc && (
-              <ImageImg
+              <img
                 ref={setImgRef}
-                $hidden={isHidden}
-                $lazy={false}
                 loading={lazy && loading !== 'skeleton' ? 'lazy' : undefined}
                 decoding={decoding}
+                {...getImgProps({
+                  width: getAdaptiveSize(pictureImgSrc, 'width'),
+                  height: getAdaptiveSize(pictureImgSrc, 'height'),
+                  lazy: false,
+                })}
                 src={getAdaptiveSrc(pictureImgSrc)}
                 width={getAdaptiveSize(pictureImgSrc, 'width')}
                 height={getAdaptiveSize(pictureImgSrc, 'height')}
@@ -198,7 +252,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
                 onLoad={handleLoad}
               />
             )}
-          </ImagePicture>
+          </Picture>
         )}
         {/* React 19 hoists these <link> elements into <head>. */}
         {preload && typeof src === 'string' && (

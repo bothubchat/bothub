@@ -1,7 +1,12 @@
 import React, { forwardRef, useCallback, useId, useState } from 'react';
 import { Typography } from '@/ui/components/typography';
 import { useControllableState } from '@/ui/utils';
-import * as S from './styled';
+// The CSS of Typography first: the right labels and the error text override
+// its color at the same specificity. The module, not the component: a
+// bundler keeps a bare import only of a file with side effects, and the
+// package marks the compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/typography/styles.module.scss';
+import classes from './styles.module.scss';
 
 export type DropzoneFieldChangeEventHandler = (files: File[]) => void;
 
@@ -49,6 +54,7 @@ export const DropzoneField = forwardRef<HTMLInputElement, DropzoneFieldProps>(
       multiple = true,
       accept,
       id: initialId,
+      className,
       ...props
     },
     ref,
@@ -127,39 +133,60 @@ export const DropzoneField = forwardRef<HTMLInputElement, DropzoneFieldProps>(
       setIsDragActive(false);
     }, []);
 
+    // A styled() wrapper with `forwardedAs` picks the root element, as it
+    // did when DropzoneField rendered a styled component; `theme` and
+    // `forwardedAs` don't reach the DOM.
+    const {
+      as: Component = 'div',
+      ...elementProps
+    }: typeof props & {
+      as?: React.ElementType;
+      forwardedAs?: unknown;
+      theme?: unknown;
+    } = props;
+    delete elementProps.forwardedAs;
+    delete elementProps.theme;
+    const classNames = fullWidth
+      ? `${classes.root} ${classes['full-width']}`
+      : classes.root;
+
     return (
-      <S.DropzoneFieldStyled
+      <Component
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        $fullWidth={fullWidth}
         data-dragged={isDragActive}
-        {...props}
+        {...elementProps}
+        className={className ? `${classNames} ${className}` : classNames}
       >
-        <S.DropzoneFieldLabels>
+        <div className={classes.labels}>
           {!!leftLabel && typeof leftLabel === 'string' ? (
             <Typography variant="body-m-regular">{leftLabel}</Typography>
           ) : (
             leftLabel
           )}
           {!!rightLabels && (
-            <S.DropzoneFieldRightLabelsContainer>
+            <div className={classes['right-labels']}>
               {rightLabels.map((label, i) => (
                 <React.Fragment key={i}>
                   {typeof label === 'string' ? (
-                    <S.DropzoneFieldRightLabel>
+                    <Typography
+                      variant="body-xs-medium"
+                      className={classes['right-label']}
+                    >
                       {label}
-                    </S.DropzoneFieldRightLabel>
+                    </Typography>
                   ) : (
                     label
                   )}
                 </React.Fragment>
               ))}
-            </S.DropzoneFieldRightLabelsContainer>
+            </div>
           )}
-        </S.DropzoneFieldLabels>
+        </div>
 
-        <S.DropzoneFieldInput
+        <input
+          className={classes.input}
           id={id}
           type="file"
           multiple={multiple}
@@ -172,15 +199,19 @@ export const DropzoneField = forwardRef<HTMLInputElement, DropzoneFieldProps>(
         />
 
         {!!placeholder && (
-          <S.DropzoneFieldPlaceholder>{placeholder}</S.DropzoneFieldPlaceholder>
+          <div className={classes.placeholder}>{placeholder}</div>
         )}
 
         {!!error && (
-          <S.DropzoneFieldErrorText id={errorId}>
+          <Typography
+            variant="input-md"
+            id={errorId}
+            className={classes['error-text']}
+          >
             {error}
-          </S.DropzoneFieldErrorText>
+          </Typography>
         )}
-      </S.DropzoneFieldStyled>
+      </Component>
     );
   },
 );

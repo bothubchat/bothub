@@ -12,6 +12,9 @@ import babel from '@rollup/plugin-babel';
 import { visualizer } from 'rollup-plugin-visualizer';
 import commonjs from '@rollup/plugin-commonjs';
 import ts from 'typescript';
+// The build tooling of the package, not part of its exports.
+// eslint-disable-next-line import/no-relative-packages
+import { scss } from './packages/ui/build/rollup-scss';
 
 export interface CreateConfigOptions {
   packageName: string;
@@ -100,6 +103,10 @@ export function createConfig({
     // they resolve against the page URL and are never loaded, so the app's
     // bundler takes the file from node_modules and emits the fonts.
     'katex/dist/katex.min.css',
+    // The app's own JSX runtime: a bundled copy of React's (CommonJS) one
+    // reads client-only internals in development and breaks the components
+    // that render in React Server Components.
+    /^react\/jsx(-dev)?-runtime$/,
   ];
   const aliasPlugin: Plugin = alias({
     entries: [{ find: `@/${packageName}`, replacement: srcPath }],
@@ -114,9 +121,10 @@ export function createConfig({
         // `import "react-markdown"` / `import "@react-spring/web"`. Packages
         // without a `sideEffects` flag (@react-spring/web) are then loaded and
         // run by every page that has a Button or an icon. Only external CSS
-        // is imported for its side effects, other external imports are dropped.
-        // Our own modules keep the default: styled components register their
-        // CSS in import order, and it must not change.
+        // (KaTeX, the package's styles.css) is imported for its
+        // side effects, other external imports are dropped. Our own modules
+        // keep the default: styled components register their CSS in import
+        // order, and it must not change.
         moduleSideEffects: (id, external) => !external || id.endsWith('.css'),
         // An icon module only wraps its component, so an icon picked from the
         // icons barrel doesn't leave a bare import of all the others behind.
@@ -149,6 +157,7 @@ export function createConfig({
               }),
             ]),
         aliasPlugin,
+        scss(srcPath),
         nodeExternals(),
         nodeResolve({
           extensions: ['.css', '.ts', '.tsx', '.js', '.jsx'],

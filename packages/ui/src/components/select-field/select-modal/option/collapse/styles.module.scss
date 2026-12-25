@@ -1,0 +1,98 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of a collapse option in a
+// SelectModal, split into classes. The Typography and Icon CSS comes first
+// (class-names.ts): the text and the arrow are those components with a class
+// of this module.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.small {
+  gap: 4px;
+}
+
+.md {
+  gap: 6px;
+}
+
+.large {
+  gap: 8px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 6px;
+  user-select: none;
+}
+
+.head-small {
+  padding: 8px;
+  gap: 8px;
+}
+
+.head-md {
+  padding: 12px;
+  gap: 10px;
+}
+
+.head-large {
+  padding: 10px;
+  gap: 8px;
+}
+
+.head-disabled {
+  cursor: not-allowed;
+
+  &:hover {
+    background: bh.$tokens-hover-overlay;
+  }
+
+  & > .head-side:first-child {
+    opacity: 0.5;
+  }
+}
+
+.head-enabled {
+  cursor: pointer;
+
+  &:hover {
+    background: bh.$tokens-accent-primary-alpha20;
+  }
+}
+
+.head-side {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.icon-side {
+  display: flex;
+  align-items: center;
+}
+
+// The gap of both sides by the size.
+.side-small,
+.side-large {
+  gap: 8px;
+}
+
+.side-md {
+  gap: 10px;
+}
+
+// A Typography of the size's variant.
+.text-bold {
+  font-weight: 500;
+}
+
+// The arrow icon; its rotation is set inline.
+.arrow {
+  transition: transform 0.2s ease-in-out;
+}

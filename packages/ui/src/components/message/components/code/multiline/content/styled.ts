@@ -1,5 +1,5 @@
 import { styled, css } from 'styled-components';
-import { ScrollbarStyle } from '@/ui/components/scrollbar';
+import { ScrollbarStyle } from '@/ui/components/scrollbar/style';
 import { adaptive } from '@/ui/adaptive';
 import { MessageMultilineCodeContentProps } from './types';
 import { messageSelectionStyles } from '../../../selection';

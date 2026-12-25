@@ -1,0 +1,28 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderUserInfoItemStyled and
+// HeaderUserInfoItemContent.
+
+.root {
+  display: inline-flex;
+  width: 100%;
+}
+
+.content {
+  display: inline-flex;
+  width: 100%;
+  padding: 8px 16px;
+  font-weight: 500;
+  font-size: 14px;
+  color: bh.$colors-base-white;
+  line-height: 18px;
+  gap: 10px;
+  cursor: pointer;
+  box-sizing: border-box;
+  background: bh.$colors-gray-scale-gray4;
+  transition: background 0.3s ease-out;
+
+  &:hover {
+    background: bh.$colors-gray-scale-gray2;
+  }
+}

@@ -1,0 +1,7 @@
+// The rules of the former styled PortalElement: the target of every Portal,
+// at the top left corner of the page.
+.root {
+  top: 0;
+  left: 0;
+  position: absolute;
+}

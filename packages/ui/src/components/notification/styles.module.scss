@@ -1,0 +1,135 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former Notification* styled parts, split into classes.
+// A notification (`.root`, an animated div) and its progress bar have a
+// `variant` class for their color; the content and its left part get
+// `-text` when there are a title and a text.
+.root {
+  display: flex;
+  background: bh.$tokens-surface-notification;
+  border-radius: 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 335px;
+  padding: 20px;
+  flex-shrink: 0;
+  pointer-events: auto;
+  position: relative;
+}
+
+.info,
+.loading {
+  border: 1px solid bh.$colors-accent-primary;
+}
+
+.warn {
+  border: 1px solid bh.$colors-orange;
+}
+
+.error {
+  border: 1px solid bh.$colors-critic;
+}
+
+.success {
+  border: 1px solid bh.$colors-green;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+}
+
+.content-text {
+  align-items: flex-start;
+}
+
+.left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.left-text {
+  align-items: flex-start;
+}
+
+.right {
+  display: flex;
+}
+
+.info-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+// The title and the text are Typography elements: the Typography CSS comes
+// first (class-names.ts), the margin and color of the text win over its own.
+.title {
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin-top: 10px;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 15;
+  line-clamp: 15;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: bh.$tokens-text-secondary;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// The countdown of `autoClose` (its duration is set inline): it pauses while
+// the notification is hovered.
+.progress {
+  top: 0;
+  left: 0;
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  background: bh.$colors-accent-primary;
+
+  .root:hover & {
+    animation-play-state: paused;
+  }
+}
+
+.progress-warn {
+  background: bh.$colors-orange;
+}
+
+.progress-error {
+  background: bh.$colors-critic;
+}
+
+.progress-success {
+  background: bh.$colors-green;
+}
