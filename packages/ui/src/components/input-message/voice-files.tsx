@@ -1,11 +1,15 @@
 import React, { memo } from 'react';
+import { Button } from '@/ui/components/button';
+import { CloseIcon } from '@/ui/icons/close';
 import { MessageVoice } from '../message';
 import { IInputMessageVoiceFile } from './types';
 import {
-  InputMessageVoiceFileDelete,
-  InputMessageVoiceFiles,
-  InputMessageVoiceTrack,
-} from './styled';
+  inputMessageClasses as classes,
+  inputMessageVoiceFilesClassName,
+} from './class-names';
+
+// One element: the memoized Button doesn't render again with its parent.
+const closeIcon = <CloseIcon />;
 
 interface InputMessageVoiceFileProps {
   file: IInputMessageVoiceFile;
@@ -15,7 +19,7 @@ interface InputMessageVoiceFileProps {
 
 const InputMessageVoiceFile: React.FC<InputMessageVoiceFileProps> = memo(
   ({ file, onDelete, deleteVoiceAriaLabel }) => (
-    <InputMessageVoiceTrack>
+    <div className={classes['voice-track']}>
       <MessageVoice
         variant="input"
         height={18}
@@ -24,11 +28,16 @@ const InputMessageVoiceFile: React.FC<InputMessageVoiceFileProps> = memo(
         waveData={file.waveData}
         disableTranscription
       />
-      <InputMessageVoiceFileDelete
+      <Button
+        variant="text"
+        disableHoverColor
+        className={classes['voice-delete-button']}
         aria-label={deleteVoiceAriaLabel}
         onClick={() => onDelete(file)}
-      />
-    </InputMessageVoiceTrack>
+      >
+        {closeIcon}
+      </Button>
+    </div>
   ),
 );
 
@@ -46,7 +55,7 @@ export const InputMessageVoiceFileList: React.FC<InputMessageVoiceFileListProps>
     }
 
     return (
-      <InputMessageVoiceFiles>
+      <div className={inputMessageVoiceFilesClassName}>
         {voiceFiles.map((file) => (
           <InputMessageVoiceFile
             key={file.src}
@@ -55,6 +64,6 @@ export const InputMessageVoiceFileList: React.FC<InputMessageVoiceFileListProps>
             deleteVoiceAriaLabel={deleteVoiceAriaLabel}
           />
         ))}
-      </InputMessageVoiceFiles>
+      </div>
     );
   });

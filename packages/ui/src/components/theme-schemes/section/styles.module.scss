@@ -1,0 +1,20 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ThemeSchemesSection.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.buttons {
+  display: flex;
+  gap: 34px;
+  flex-wrap: wrap;
+  align-content: start;
+
+  @include bh.dashboard-desktop {
+    margin-left: 34px;
+  }
+}

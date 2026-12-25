@@ -330,6 +330,9 @@ export const derivedThemeTokenDefinitions = {
       : theme.colors.grayScale.gray7,
   fieldFocusIcon: (theme, tokens) =>
     isCustom(theme) ? theme.colors.accent.primary : tokens.accentContrast,
+  // The shadow of the raised surface: lighter where the accent is bright
+  surfaceRaisedShadow: (theme) =>
+    colorToRgba(theme.default.colors.base.black, theme.bright ? 0.08 : 0.25),
   themeButtonBackground: (theme) =>
     isCustom(theme) ? theme.colors.custom.background : theme.colors.base.black,
   surfaceGroupHeaderTransparent: (theme, tokens) =>
