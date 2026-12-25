@@ -1,14 +1,22 @@
+// The CSS of Button first: the class of the copied state overrides the
+// cursor and the hover colors of its icons at the same specificity. Its
+// module, not the component: a bundler keeps a bare import only of a file
+// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
+// so.
+import '@/ui/components/button/styles.module.scss';
 import React, { useCallback, useState } from 'react';
-import { MessageAction } from '../styled';
+import { Button } from '@/ui/components/button';
+import type { MessageAction } from '../styled';
 import { useMessage } from '../context';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { CopyIcon } from '@/ui/icons/copy';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
-import { MessageCopyActionStyled } from './styled';
+import classes from './styles.module.scss';
 
 export type MessageCopyActionProps = React.ComponentProps<typeof MessageAction>;
 
 export const MessageCopyAction: React.FC<MessageCopyActionProps> = ({
+  className,
   ...props
 }) => {
   const { onCopy } = useMessage();
@@ -33,14 +41,19 @@ export const MessageCopyAction: React.FC<MessageCopyActionProps> = ({
   }, [resetCopied]);
 
   return (
-    <MessageCopyActionStyled
+    // A MessageAction: the variant and the icon size are fixed.
+    <Button
       {...props}
-      $focus={isFocus}
+      variant="text"
+      iconSize={18}
+      className={[isFocus && classes.copied, className]
+        .filter(Boolean)
+        .join(' ')}
       onBlur={handleBlur}
       onClick={handleClick}
     >
       {!isFocus && <CopyIcon />}
       {isFocus && <CheckSmallIcon />}
-    </MessageCopyActionStyled>
+    </Button>
   );
 };

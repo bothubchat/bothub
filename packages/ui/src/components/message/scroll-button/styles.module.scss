@@ -1,0 +1,65 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled button that scrolls Messages to the bottom.
+
+.root {
+  display: flex;
+  position: absolute;
+  justify-content: center;
+  padding: 10px;
+  bottom: 75px;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray4;
+  z-index: bh.$z-index-header;
+  cursor: pointer;
+  // Hidden: drops a little and fades; visibility goes last, after the fade.
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 8px) scale(0.92);
+  transition:
+    opacity 180ms ease-out,
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 260ms,
+    background-color 150ms ease;
+
+  &:hover {
+    background-color: bh.$colors-gray-scale-gray2;
+  }
+}
+
+.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 180ms ease-out,
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s,
+    background-color 150ms ease;
+}
+
+// After `.visible`: these win over its transform and transition.
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transform: translateX(-50%);
+    transition:
+      opacity 150ms linear,
+      visibility 0s linear 150ms;
+  }
+
+  .visible {
+    transition:
+      opacity 150ms linear,
+      visibility 0s linear 0ms;
+  }
+}
+
+.icon path {
+  fill: bh.$colors-base-white;
+}

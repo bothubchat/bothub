@@ -3,6 +3,7 @@ import { act, cleanup } from '@testing-library/react';
 import { customRender } from '@/ui/tests';
 import { ScrollbarRef } from '@/ui/components/scrollbar';
 import { ScrollButton } from '.';
+import classes from './styles.module.scss';
 
 class ResizeObserverMock {
   static instances: ResizeObserverMock[] = [];
@@ -99,5 +100,23 @@ describe('ScrollButton', () => {
     unmount();
 
     expect(ResizeObserverMock.instances[0].disconnect).toHaveBeenCalled();
+  });
+
+  test('fades with a class', () => {
+    const { size, scrollbarRef } = createScrollElement();
+    const { container } = customRender(
+      <ScrollButton scrollbarRef={scrollbarRef} />,
+    );
+    const button = getButton(container)!;
+
+    expect(button.className).toBe('bh-message-scroll-button');
+    expect(getComputedStyle(button).visibility).toBe('hidden');
+    expect(button.querySelector('svg')).toHaveClass(classes.icon);
+
+    size.scrollHeight = 300;
+    act(() => ResizeObserverMock.instances[0].callback());
+
+    expect(button.className).toBe(`${classes.root} ${classes.visible}`);
+    expect(getComputedStyle(button).visibility).toBe('visible');
   });
 });

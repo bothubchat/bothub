@@ -1,0 +1,81 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of the sheet with the actions of a
+// message on a phone, split into classes.
+
+.backdrop {
+  position: fixed;
+  z-index: bh.$z-index-modal;
+  inset: 0;
+  // `default.colors.base.black` with an opacity of 0.62, the same in every
+  // theme.
+  background: #0e0c159e;
+  // The feed under the sheet doesn't scroll under a finger.
+  touch-action: none;
+}
+
+.root {
+  position: fixed;
+  z-index: bh.$z-index-modal;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: 85svh;
+  padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 20px 20px 0 0;
+  background: bh.$tokens-surface-raised;
+  color: bh.$tokens-text-strong;
+  // `default.colors.base.black` with an opacity of 0.5.
+  box-shadow: 0 -20px 50px #0e0c1580;
+}
+
+.handle {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin: 8px 0 6px;
+  border-radius: 2px;
+  background: bh.$colors-gray-scale-gray2;
+}
+
+.title {
+  flex: none;
+  margin: 0;
+  padding: 0 4px 8px;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The same items as in the menu (the classes of `actions/styles.module.scss`,
+// a test checks that they exist), but for a finger: higher, with larger text.
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  :global(.bh-message-actions__option) {
+    min-height: 48px;
+    padding: 0 10px;
+    border-radius: 10px;
+  }
+
+  :global(.bh-message-actions__option-content) {
+    gap: 12px;
+  }
+
+  :global(.bh-message-actions__option-text) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

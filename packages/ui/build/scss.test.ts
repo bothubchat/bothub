@@ -138,6 +138,10 @@ describe('scss build', () => {
         /^\.bh-message-video-timeline:has\(:focus-visible\) \.bh-message-video-timeline__thumb$/,
       'components/text-field/styles.module.scss':
         /^\.[\w-]+:where\((:hover, )?:focus-within\)( > svg path)?$/,
+      // As in the former MessageBlock: without `:has()` an empty bubble stays
+      // under the attachments of a message.
+      'components/message/styles.module.scss':
+        /^\.bh-message__block-user:not\(:has\(\[data-message-content\] > \*\)\)$/,
     };
     const found: string[] = [];
     await Promise.all(

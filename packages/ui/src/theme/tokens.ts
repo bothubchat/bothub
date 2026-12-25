@@ -361,6 +361,24 @@ export const derivedThemeTokenDefinitions = {
       : 'none',
 
   // Messages
+  // The bubble of the user's message without a color of its own
+  messageUserBackground: (theme) => {
+    if (isCustom(theme)) {
+      return theme.colors.custom.message.user.background;
+    }
+    return isStandardLight(theme)
+      ? colorToRgba(theme.colors.accent.primaryLight, 0.2)
+      : theme.colors.accent.primary;
+  },
+  // The row of actions under a message: its buttons take it as their color
+  messageActionsText: (theme, tokens) => {
+    if (isCustom(theme)) {
+      return colorToRgba(theme.colors.custom.icon, 0.75);
+    }
+    return theme.scheme === 'standard' || theme.mode === 'light'
+      ? tokens.textSecondary
+      : theme.colors.accent.primary;
+  },
   messageActionIcon: (theme) =>
     isCustom(theme)
       ? theme.colors.custom.icon
