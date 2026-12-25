@@ -1,27 +1,13 @@
-import { css, styled } from 'styled-components';
-import { adaptive } from '@/ui/adaptive';
-import { MessageImageNative, MessageImageStyled } from '../styled';
+import { styled } from 'styled-components';
+import classes from './styles.module.scss';
 
 /**
- * Варианты изображения — плитки одного размера: четыре в ряд, на телефоне
- * две. Плитка занимает свою ячейку целиком, каким бы ни было превью
+ * A grid of message images. A styled wrapper without rules of its own: they
+ * are in the SCSS module, and the component id is its class, so
+ * `${MessageImageGrid}` in a styled component (client) selects every grid.
+ * Called without a template literal, so that babel-plugin-styled-components
+ * doesn't replace the id.
  */
-export const MessageImageGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  ${MessageImageStyled} {
-    width: 100%;
-  }
-  ${MessageImageNative} {
-    width: 100%;
-    height: auto;
-  }
-  ${adaptive({
-    merge: true,
-    mobile: css`
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    `,
-  })}
-`;
+export const MessageImageGrid = styled.div
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});

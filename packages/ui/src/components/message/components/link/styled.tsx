@@ -1,23 +1,20 @@
 import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { MessageColor } from '../../types';
-import { messageSelectionStyles } from '../selection';
-import { themeVar } from '@/ui/theme';
+import { getMessageColorKind, getMessageColorStyle } from '../class-names';
+import { messageLinkClasses, messageLinkClassNames } from './class-names';
 
 export interface MessageLinkStyledProps {
   $messageColor: MessageColor;
 }
 
-export const MessageLinkStyled = styled(Typography)<MessageLinkStyledProps>`
-  color: ${({ theme, $messageColor }) => {
-    if ($messageColor !== 'default') {
-      return themeVar(theme, 'default.colors.base.white');
-    }
-
-    return themeVar(theme, 'colors.base.white');
-  }};
-  text-decoration: underline;
-  &::selection {
-    ${({ $messageColor }) => messageSelectionStyles($messageColor)}
-  }
-`;
+/**
+ * @deprecated Use `MessageLink`. No rules of its own, the component id is
+ * the class of every MessageLink (see bold/styled.tsx).
+ */
+export const MessageLinkStyled = styled(Typography)
+  .attrs<MessageLinkStyledProps>(({ $messageColor, style }) => ({
+    className: messageLinkClassNames[getMessageColorKind($messageColor)],
+    style: getMessageColorStyle($messageColor, style),
+  }))
+  .withConfig({ componentId: messageLinkClasses.root })({});

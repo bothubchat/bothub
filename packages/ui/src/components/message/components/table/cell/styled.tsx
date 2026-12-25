@@ -1,67 +1,42 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
-import { themeVar } from '@/ui/theme';
+import type { Theme } from '@/ui/theme';
+import { getMessageColorStyle } from '../../class-names';
+import {
+  getMessageTableCellTextClassName,
+  messageTableCellClasses as classes,
+} from './class-names';
 
-export const MessageTableCellStyled = styled.td`
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  padding: 8px 12px;
-`;
+// MessageTableCell renders plain elements with the classes of
+// `styles.module.scss`. The styled parts add those classes and no rules of
+// their own, their component ids are the classes (see bold/styled.tsx).
 
-export const MessageTableHeadCell = styled(MessageTableCellStyled).attrs({
-  as: 'th',
-})`
-  background: ${({ theme }) => themeVar(theme, 'tokens.surfaceRaised')};
-`;
+/** @deprecated Use `MessageTableCell`. */
+export const MessageTableCellStyled = styled.td
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});
+
+/** @deprecated Use `MessageTableCell` with `head`. */
+export const MessageTableHeadCell = styled(MessageTableCellStyled)
+  .attrs({ as: 'th', className: classes.head })
+  .withConfig({ componentId: classes.head })({});
 
 export interface MessageTableCellTextProps {
   $head: boolean;
   $messageColor: string;
 }
 
-export const MessageTableCellText = styled(Typography).attrs({
-  variant: 'body-m-medium',
-})<MessageTableCellTextProps>`
-  ${({ theme, $head }) =>
-    $head &&
-    css`
-      color: ${themeVar(theme, 'tokens.tableHeadText')};
-    `}
-  &::selection {
-    ${({ $messageColor }) => {
-      switch ($messageColor) {
-        case 'default':
-          return css`
-            background: ${({ theme }) =>
-              themeVar(theme, 'tokens.accentContrast')};
-            color: ${({ theme }) =>
-              themeVar(theme, 'tokens.messageAccentDefault')};
-          `;
-        case 'green':
-          return css`
-            background: ${({ theme }) =>
-              themeVar(theme, 'tokens.messageAccentGreenInverse')};
-            color: ${({ theme }) =>
-              themeVar(theme, 'tokens.messageAccentGreen')};
-          `;
-        case 'purple':
-          return css`
-            background: ${({ theme }) =>
-              themeVar(theme, 'tokens.messageAccentPurpleInverse')};
-            color: ${({ theme }) =>
-              themeVar(theme, 'tokens.messageAccentPurple')};
-          `;
-        default:
-          return css`
-            background: ${({ theme }) =>
-              theme.mode === 'light'
-                ? $messageColor
-                : themeVar(theme, 'default.colors.base.white')};
-            color: ${({ theme }) =>
-              theme.mode === 'light'
-                ? themeVar(theme, 'default.colors.base.white')
-                : $messageColor};
-          `;
-      }
-    }}
-  }
-`;
+/** @deprecated Use `MessageTableCell`. */
+export const MessageTableCellText = styled(Typography)
+  .attrs<MessageTableCellTextProps>(
+    ({ $head, $messageColor, style, theme }) => ({
+      variant: 'body-m-medium',
+      className: getMessageTableCellTextClassName(
+        $head,
+        $messageColor,
+        (theme as Theme).mode,
+      ),
+      style: getMessageColorStyle($messageColor, style),
+    }),
+  )
+  .withConfig({ componentId: classes.text })({});

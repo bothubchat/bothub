@@ -1,42 +1,37 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Image } from '@/ui/components/image';
-import { adaptive } from '@/ui/adaptive';
-import { MessageImageButtonsStyled } from './button';
 import { Skeleton } from '@/ui/components/skeleton';
+import {
+  getMessageImageNativeClassName,
+  getMessageImageSkeletonSize,
+  messageImageClasses as classes,
+} from './class-names';
 
-export const MessageImageStyled = styled.div`
-  display: inline-flex;
-  border-radius: 12px;
-  overflow: hidden;
-  width: min-content;
-  position: relative;
-  ${MessageImageButtonsStyled} {
-    transition: 0.225s opacity;
-    opacity: 0;
-    ${adaptive({
-      touch: css`
-        opacity: 1;
-      `,
-    })}
-  }
-  &:hover {
-    ${MessageImageButtonsStyled} {
-      opacity: 1;
-    }
-  }
-`;
+// MessageImage renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below add those classes and no
+// rules of their own, and their component ids are the classes, so
+// `${MessageImageStyled}` in a styled component (client's chat) selects
+// every MessageImage. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the ids.
+
+/** The frame of a MessageImage. */
+export const MessageImageStyled = styled.div
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});
 
 export interface MessageImageSkeletonProps {
   $width: number;
   $height: number;
 }
 
-export const MessageImageSkeleton = styled(Skeleton)<MessageImageSkeletonProps>`
-  display: flex;
-  width: ${({ $width }) => $width}px;
-  height: ${({ $height }) => $height}px;
-  border-radius: 0px;
-`;
+/** @deprecated Use `MessageImage`. */
+export const MessageImageSkeleton = styled(Skeleton)
+  .attrs<MessageImageSkeletonProps>(({ $width, $height }) => ({
+    className: classes.skeleton,
+    width: getMessageImageSkeletonSize('width', $width),
+    height: getMessageImageSkeletonSize('height', $height),
+  }))
+  .withConfig({ componentId: classes.skeleton })({});
 
 export interface MessageImageNativeProps {
   $clickable: boolean;
@@ -44,23 +39,9 @@ export interface MessageImageNativeProps {
   $loading: boolean;
 }
 
-export const MessageImageNative = styled(Image)<MessageImageNativeProps>`
-  ${({ $loading }) =>
-    $loading &&
-    css`
-      display: none;
-    `}
-  image-orientation: from-image;
-  max-width: inherit;
-  object-fit: cover;
-  cursor: ${({ $progress, $clickable }) => {
-    if ($progress) {
-      return 'progress';
-    }
-    if ($clickable) {
-      return 'pointer';
-    }
-
-    return 'default';
-  }};
-`;
+/** @deprecated Use `MessageImage`. */
+export const MessageImageNative = styled(Image)
+  .attrs<MessageImageNativeProps>(({ $clickable, $progress, $loading }) => ({
+    className: getMessageImageNativeClassName($loading, $clickable, $progress),
+  }))
+  .withConfig({ componentId: classes.native })({});

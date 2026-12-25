@@ -1,0 +1,107 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  max-width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// Плашка из макета: значок, подпись и стрелка в рамке. Подпись приходит от
+// потребителя — её шрифт и цвет плашка задаёт сама
+.button {
+  all: unset;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  color: bh.$tokens-text-default-alpha80;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+
+  :global(.bh-typography) {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: bh.$tokens-hover-overlay;
+    color: bh.$tokens-text-strong;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid bh.$tokens-border-focus;
+    outline-offset: 1px;
+  }
+
+  @include bh.mobile {
+    min-height: 34px;
+  }
+}
+
+.arrow {
+  transition: transform 0.2s ease-in-out;
+  transform: rotate(0deg);
+}
+
+.arrow-open {
+  transform: rotate(180deg);
+}
+
+// The duration follows the height of the content, set inline.
+.content {
+  overflow: hidden;
+  --reasoning-block-animation-duration: 0.5s;
+  transition:
+    height var(--reasoning-block-animation-duration) ease-in-out,
+    padding-top var(--reasoning-block-animation-duration) ease-in-out;
+
+  & > div > div:nth-child(1) {
+    padding-top: 10px;
+  }
+
+  & > div > div:nth-child(2) {
+    border-left: 1px solid bh.$colors-gray-scale-gray2;
+    padding-left: 12px;
+  }
+
+  :global(.bh-typography) {
+    color: bh.$tokens-reasoning-text;
+  }
+
+  li {
+    font-size: 0.875rem;
+  }
+}
+
+.content-reasoning {
+  transition: none;
+}
+
+// `fullWidth`, of the block and of its content.
+.full-width {
+  width: 100%;
+  max-width: 100%;
+}

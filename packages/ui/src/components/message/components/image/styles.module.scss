@@ -1,0 +1,52 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  display: inline-flex;
+  border-radius: 12px;
+  overflow: hidden;
+  width: min-content;
+  position: relative;
+
+  // The buttons over the image (MessageImageButtons, the module of
+  // button/list), shown on hover and always on a touch screen.
+  :global(.bh-message-components-image-button-list) {
+    transition: 0.225s opacity;
+    opacity: 0;
+
+    @include bh.touch {
+      opacity: 1;
+    }
+  }
+
+  &:hover :global(.bh-message-components-image-button-list) {
+    opacity: 1;
+  }
+}
+
+// Over the display and the radius of Skeleton (class-names.ts). Its size is
+// the one of the image, scaled, given to Skeleton as its own.
+.skeleton {
+  display: flex;
+  border-radius: 0px;
+}
+
+// The <img> of an Image.
+.native {
+  image-orientation: from-image;
+  max-width: inherit;
+  object-fit: cover;
+  cursor: default;
+}
+
+// While the skeleton is shown.
+.native-loading {
+  display: none;
+}
+
+.native-clickable {
+  cursor: pointer;
+}
+
+.native-progress {
+  cursor: progress;
+}

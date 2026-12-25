@@ -2,16 +2,9 @@ import { memo } from 'react';
 import { AnalyzeUrlsIcon } from '@/ui/icons/analyze-urls';
 import { Typography } from '../../typography';
 import {
-  SearchResultsItemStyled,
-  SearchResultsItemContent,
-  SearchResultsItemHeader,
-  SearchResultsItemLink,
-  SearchResultsItemName,
-  SearchResultsItemNumber,
-  SearchResultsItemTitle,
-  SearchResultsList,
-  SearchResultsItemDownload,
-} from './styled';
+  getSearchResultsLinkClassName,
+  searchResultsClasses as classes,
+} from './class-names';
 import { MessageMarkdown } from '../markdown';
 import { useEventCallback, useMeasure } from '@/ui/utils';
 import { DownloadImgIcon } from '@/ui/icons';
@@ -56,7 +49,7 @@ export const MessageSearchResults: React.FC<MessageSearchResultsProps> = ({
   const urlCounts = new Map<string, number>();
 
   return (
-    <SearchResultsList>
+    <ul className={classes.root}>
       {props.results.map((result, index) => {
         // The url keeps the key stable; repeated urls get a counter.
         const urlCount = urlCounts.get(result.url) ?? 0;
@@ -77,7 +70,7 @@ export const MessageSearchResults: React.FC<MessageSearchResultsProps> = ({
           />
         );
       })}
-    </SearchResultsList>
+    </ul>
   );
 };
 
@@ -104,59 +97,65 @@ const MessageSearchResultsItem = memo(
       wrapperDimensions.height !== 0;
 
     return (
-      <SearchResultsItemStyled>
-        <SearchResultsItemLink
-          $pendingMessage={pendingMessage}
+      <li className={classes.item}>
+        {/* The whole item is the link, its text is next to it. */}
+        {/* eslint-disable-next-line jsx-a11y/control-has-associated-label, jsx-a11y/anchor-has-content */}
+        <a
+          className={getSearchResultsLinkClassName(pendingMessage)}
           target="_blank"
           href={result.url}
           rel="noreferrer"
         />
 
-        <SearchResultsItemHeader>
+        <div className={classes.header}>
           <AnalyzeUrlsIcon size={18} />
 
-          <SearchResultsItemName
+          <Typography
+            className={classes.name}
             component="span"
             variant="body-m-medium"
             data-source-name
           >
             {result.name}
-          </SearchResultsItemName>
+          </Typography>
 
-          <SearchResultsItemNumber>
+          <div className={classes.number}>
             <Typography
               data-source-number={index + 1}
               variant="body-m-medium"
             >
               {index + 1}
             </Typography>
-          </SearchResultsItemNumber>
+          </div>
           {onDownload && (
             <Tooltip label={downloadText}>
               <TooltipConsumer>
                 {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-                  <SearchResultsItemDownload
+                  <div
+                    className={classes.download}
                     onClick={() => onDownload(result, index)}
                     onMouseEnter={handleTooltipMouseEnter}
                     onMouseLeave={handleTooltipMouseLeave}
                   >
                     <DownloadImgIcon />
-                  </SearchResultsItemDownload>
+                  </div>
                 )}
               </TooltipConsumer>
             </Tooltip>
           )}
-        </SearchResultsItemHeader>
+        </div>
 
-        <SearchResultsItemTitle
+        <Typography
+          className={classes.title}
           data-source-title
           component="p"
           variant="body-l-semibold"
         >
           {result.title}
-        </SearchResultsItemTitle>
+        </Typography>
 
-        <SearchResultsItemContent
+        <div
+          className={classes.content}
           data-source-content
           ref={wrapperRef}
           data-has-overflow={hasOverflow}
@@ -168,8 +167,8 @@ const MessageSearchResultsItem = memo(
           >
             {result.content ?? ''}
           </MessageMarkdown>
-        </SearchResultsItemContent>
-      </SearchResultsItemStyled>
+        </div>
+      </li>
     );
   },
 );

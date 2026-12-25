@@ -1,38 +1,24 @@
 import { styled } from 'styled-components';
 import { Button } from '@/ui/components/button';
+import { messageImageButtonClasses as classes } from './class-names';
 
-export const MessageImageButtonStyled = styled.div`
-  display: inline-flex;
-  pointer-events: none;
-`;
+// MessageImageButton renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below add those classes and no
+// rules of their own, their component ids are the classes (see
+// bold/styled.tsx): the arrow buttons of Message are MessageImageButton
+// wrappers with a `${MessageImageButtonZoneWrapper}` selector.
 
-export const MessageImageButtonZoneWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: 0px;
-  bottom: 0px;
-  left: 0px;
-  right: 0px;
-`;
+/** @deprecated Use `MessageImageButton`. */
+export const MessageImageButtonStyled = styled.div
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});
 
-/** Кнопка поверх изображения: значок на тёмной полупрозрачной плашке */
-export const MessageImageButtonContent = styled(Button)`
-  flex-shrink: 0;
-  pointer-events: auto;
-  && {
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-    padding: 0;
-    border: none;
-    border-radius: 8px;
-    background: rgba(10, 9, 16, 0.78);
-    color: #ffffff;
-    box-shadow: none;
-  }
-  &&:hover:not(:disabled) {
-    background: rgba(10, 9, 16, 0.92);
-  }
-`;
+/** The area of a MessageImageButton with `zone`. */
+export const MessageImageButtonZoneWrapper = styled.div
+  .attrs({ className: classes.zone })
+  .withConfig({ componentId: classes.zone })({});
+
+/** @deprecated Use `MessageImageButton`. */
+export const MessageImageButtonContent = styled(Button)
+  .attrs({ className: classes.content })
+  .withConfig({ componentId: classes.content })({});

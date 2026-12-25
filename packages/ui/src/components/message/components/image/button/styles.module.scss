@@ -1,0 +1,40 @@
+.root {
+  display: inline-flex;
+  pointer-events: none;
+}
+
+// `zone`: the button over the whole image.
+.zone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+}
+
+// Кнопка поверх изображения: значок на тёмной полупрозрачной плашке. A
+// Button: over its rules by the order (class-names.ts) and by the class
+// written twice.
+.content {
+  flex-shrink: 0;
+  pointer-events: auto;
+
+  &.content {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(10, 9, 16, 0.78);
+    color: #ffffff;
+    box-shadow: none;
+
+    &:hover:not(:disabled) {
+      background: rgba(10, 9, 16, 0.92);
+    }
+  }
+}

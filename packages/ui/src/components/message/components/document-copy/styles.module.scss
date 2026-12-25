@@ -1,0 +1,65 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  position: relative;
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid;
+  border-color: bh.$colors-gray-scale-gray1;
+
+  // Global classes: the copied HTML and the styles of an app know them.
+  :global(.ai-generated-document-content) {
+    white-space: normal;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  :global(.ai-generated-document-content) p,
+  :global(.ai-generated-document-content) ul,
+  :global(.ai-generated-document-content) ol,
+  :global(.ai-generated-document-content) h1,
+  :global(.ai-generated-document-content) h2,
+  :global(.ai-generated-document-content) h3,
+  :global(.ai-generated-document-content) h4,
+  :global(.ai-generated-document-content) h5,
+  :global(.ai-generated-document-content) h6 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  :global(.ai-generated-document-content) li {
+    margin-bottom: 4px;
+  }
+
+  :global(.ai-generated-document-content) li:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.top {
+  display: flex;
+  justify-content: end;
+  margin-bottom: 12px;
+}
+
+.copy {
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid;
+  border-color: bh.$colors-gray-scale-gray1;
+  background: transparent;
+  // The markdown container is gray in the light mode: inherited, the label
+  // was hardly visible.
+  color: bh.$tokens-interface-text;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,15 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  margin: 10px 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid bh.$colors-accent-primary;
+  color: bh.$colors-base-white;
+  opacity: 0.9;
+}
+
+// In a message of any color but the default one.
+.colored {
+  border-left-color: bh.$default-colors-base-white;
+  color: bh.$default-colors-base-white;
+}

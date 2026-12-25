@@ -1,22 +1,32 @@
 import React from 'react';
-import { MessageBlockquoteStyled } from './styled';
 import { useMessage } from '../../context';
+import {
+  getMessageColorKind,
+  getMessageColorStyle,
+  joinClassName,
+  takeElement,
+} from '../class-names';
+import { messageBlockquoteClassNames } from './class-names';
 
 export type MessageBlockquoteProps = React.ComponentProps<'blockquote'>;
 
 export const MessageBlockquote: React.FC<MessageBlockquoteProps> = ({
-  children,
+  className,
+  style,
   ...props
 }) => {
   const { color } = useMessage();
+  const Component = takeElement(props, 'blockquote');
 
   return (
-    <MessageBlockquoteStyled
-      $messageColor={color}
+    <Component
       {...props}
-    >
-      {children}
-    </MessageBlockquoteStyled>
+      className={joinClassName(
+        messageBlockquoteClassNames[getMessageColorKind(color)],
+        className,
+      )}
+      style={getMessageColorStyle(color, style)}
+    />
   );
 };
 

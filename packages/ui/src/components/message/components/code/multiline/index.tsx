@@ -1,15 +1,16 @@
 import React from 'react';
-import {
-  MessageMultilineCodeBody,
-  MessageMultilineCodeFooter,
-  MessageMultilineCodeHead,
-  MessageMultilineCodeLanguage,
-  MessageMultilineCodeStyled,
-} from './styled';
 import { Tooltip } from '@/ui/components/tooltip';
+import { Typography } from '@/ui/components/typography';
 import { MessageMultilineCodeCopyButton } from './copy';
 import { MessageMultilineCodeContent } from './content';
 import { useMessage } from '../../../context';
+import { getMessageColorStyle } from '../../class-names';
+import {
+  getMessageMultilineCodeFooterClassName,
+  getMessageMultilineCodeHeadClassName,
+  getMessageMultilineCodeLanguageClassName,
+  messageMultilineCodeClasses as classes,
+} from './class-names';
 
 export interface MessageMultilineCodeProps {
   className?: string;
@@ -47,38 +48,36 @@ export const MessageMultilineCode: React.FC<MessageMultilineCodeProps> = ({
   );
 
   return (
-    <MessageMultilineCodeStyled>
+    <div
+      className={classes.root}
+      // A color without classes of its own: the parts inherit it.
+      style={getMessageColorStyle(color)}
+    >
       {!onlyCode && (
-        <MessageMultilineCodeHead
-          $messageVariant={variant}
-          $messageColor={color}
-        >
-          <MessageMultilineCodeLanguage
-            $messageVariant={variant}
-            $messageColor={color}
+        <div className={getMessageMultilineCodeHeadClassName(variant, color)}>
+          <Typography
+            variant="body-l-medium"
+            className={getMessageMultilineCodeLanguageClassName(variant, color)}
           >
             {languageName}
-          </MessageMultilineCodeLanguage>
+          </Typography>
           {copyButton}
-        </MessageMultilineCodeHead>
+        </div>
       )}
-      <MessageMultilineCodeBody>
+      <div className={classes.body}>
         <MessageMultilineCodeContent
           $messageColor={color}
           className={codeClassName}
         >
           {children}
         </MessageMultilineCodeContent>
-      </MessageMultilineCodeBody>
+      </div>
       {!onlyCode && (
-        <MessageMultilineCodeFooter
-          $messageVariant={variant}
-          $messageColor={color}
-        >
+        <div className={getMessageMultilineCodeFooterClassName(variant, color)}>
           {copyButton}
-        </MessageMultilineCodeFooter>
+        </div>
       )}
-    </MessageMultilineCodeStyled>
+    </div>
   );
 };
 
