@@ -27,6 +27,10 @@ export interface OpenStoryOptions {
    * Storybook shows an error about its implicit action.
    */
   args?: string;
+  /** `false` for a story that moves by itself: not to wait until it stops. */
+  settled?: boolean;
+  /** The date and the time in the page, for a story that shows them. */
+  now?: string;
 }
 
 export type OpenStory = (
@@ -364,28 +368,36 @@ const checkpointProperties = [
 ] as const;
 
 /**
- * Stops the infinite CSS animations (skeletons, spinners) at the same moment
- * in every run; `false` starts them again.
+ * Stops the infinite animations (skeletons and spinners, of CSS and of SVG)
+ * at the same moment in every run; `false` starts them again.
  */
 const freezeAnimations = (page: Page, frozen: boolean): Promise<void> =>
-  page.evaluate(
-    (freeze) =>
-      document
-        .getAnimations()
-        // A finished one that fills forwards would start again.
-        .filter(
-          ({ effect }) => effect?.getComputedTiming().endTime === Infinity,
-        )
-        .forEach((animation) => {
-          if (freeze) {
-            animation.pause();
-            animation.currentTime = 500;
-          } else {
-            animation.play();
-          }
-        }),
-    frozen,
-  );
+  page.evaluate((freeze) => {
+    document
+      .getAnimations()
+      // A finished one that fills forwards would start again.
+      .filter(({ effect }) => effect?.getComputedTiming().endTime === Infinity)
+      .forEach((animation) => {
+        if (freeze) {
+          animation.pause();
+          animation.currentTime = 500;
+        } else {
+          animation.play();
+        }
+      });
+    // The loaders: `<animateTransform>` isn't among the animations above.
+    document.querySelectorAll('svg').forEach((svg) => {
+      if (!svg.querySelector('animateTransform, animate')) {
+        return;
+      }
+      if (freeze) {
+        svg.pauseAnimations();
+        svg.setCurrentTime(0.5);
+      } else {
+        svg.unpauseAnimations();
+      }
+    });
+  }, frozen);
 
 const checkpointNames = new Set<string>();
 
@@ -483,7 +495,15 @@ const createStoryOpener =
   (browser: Browser, pages: Page[], pageErrors: string[]): OpenStory =>
   async (
     id,
-    { theme = 'dark', width = 1280, height = 800, touch = false, args } = {},
+    {
+      theme = 'dark',
+      width = 1280,
+      height = 800,
+      touch = false,
+      args,
+      settled = true,
+      now,
+    } = {},
   ) => {
     const page = await browser.newPage({
       viewport: { width, height },
@@ -496,6 +516,9 @@ const createStoryOpener =
     page.setDefaultTimeout(10_000);
     pages.push(page);
     page.on('pageerror', (error) => pageErrors.push(`${id}: ${error}`));
+    if (now !== undefined) {
+      await page.clock.setFixedTime(now);
+    }
     await page.goto(
       `${inject('storybookUrl')}/iframe.html?id=${id}&viewMode=story${
         theme === 'light' ? lightThemeGlobals : ''
@@ -520,7 +543,9 @@ const createStoryOpener =
     await page.evaluate(() =>
       Promise.all([...document.fonts].map((font) => font.load())),
     );
-    await settle(page);
+    if (settled) {
+      await settle(page);
+    }
     return page;
   };
 
