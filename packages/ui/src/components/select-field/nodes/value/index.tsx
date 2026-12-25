@@ -1,11 +1,16 @@
 import React from 'react';
 
-import * as S from '../../styled';
 import { IconProvider } from '@/ui/components/icon';
+import { Chip } from '@/ui/components/chip';
+import { Typography } from '@/ui/components/typography';
 import { Tooltip, TooltipConsumer } from '@/ui/components/tooltip';
 import { useTheme } from '@/ui/theme';
 
 import { SelectFieldDataItem, ValueType } from '../../types';
+import {
+  selectFieldClasses as classes,
+  selectFieldProperties,
+} from '../../class-names';
 
 export interface SelectFieldInputValueProps {
   value: ValueType;
@@ -25,44 +30,49 @@ export const SelectFieldInputValue: React.FC<SelectFieldInputValueProps> = ({
 
   if (typeof value === 'string') {
     return (
-      <S.SelectFieldValue>
-        <S.SelectFieldValueText>{value}</S.SelectFieldValueText>
-      </S.SelectFieldValue>
+      <span className={classes.value}>
+        <Typography
+          variant="input-sm"
+          className={classes['value-text']}
+        >
+          {value}
+        </Typography>
+      </span>
     );
   }
 
   if (Array.isArray(value)) {
     return (
-      <S.SelectFieldValues>
-        <S.SelectFieldValueList>
+      <div className={classes.values}>
+        <div className={classes['value-list']}>
           {value.map((item, index) => {
             if (typeof item === 'string') {
               return (
-                <S.SelectFieldValueListItem
+                <Chip
                   key={item}
                   onDelete={handleValueDelete.bind(null, item)}
                 >
                   {item}
-                </S.SelectFieldValueListItem>
+                </Chip>
               );
             }
 
             return (
-              <S.SelectFieldValueListItem
+              <Chip
                 key={item.id ?? item.value ?? index}
                 onDelete={handleValueDelete.bind(null, item)}
               >
                 {item.label ?? item.value}
-              </S.SelectFieldValueListItem>
+              </Chip>
             );
           })}
-        </S.SelectFieldValueList>
-      </S.SelectFieldValues>
+        </div>
+      </div>
     );
   }
 
   return (
-    <S.SelectFieldValue>
+    <span className={classes.value}>
       {value.icon && (
         <IconProvider
           fill={theme.colors.base.white}
@@ -71,7 +81,16 @@ export const SelectFieldInputValue: React.FC<SelectFieldInputValueProps> = ({
           {value.icon}
         </IconProvider>
       )}
-      {value.color && <S.SelectFieldValueColor $color={value.color} />}
+      {value.color && (
+        <span
+          className={classes['value-color']}
+          style={
+            {
+              [selectFieldProperties.valueColor]: value.color,
+            } as React.CSSProperties
+          }
+        />
+      )}
       {value.label && (
         <Tooltip
           label={value.label}
@@ -82,19 +101,26 @@ export const SelectFieldInputValue: React.FC<SelectFieldInputValueProps> = ({
         >
           <TooltipConsumer>
             {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-              <S.SelectFieldColorValueText
+              <Typography
+                variant="input-sm"
+                className={classes['color-value-text']}
                 onMouseEnter={handleTooltipMouseEnter}
                 onMouseLeave={handleTooltipMouseLeave}
               >
                 {value.label}
-              </S.SelectFieldColorValueText>
+              </Typography>
             )}
           </TooltipConsumer>
         </Tooltip>
       )}
       {!value.label && value.value && (
-        <S.SelectFieldColorValueText>{value.value}</S.SelectFieldColorValueText>
+        <Typography
+          variant="input-sm"
+          className={classes['color-value-text']}
+        >
+          {value.value}
+        </Typography>
       )}
-    </S.SelectFieldValue>
+    </span>
   );
 };

@@ -1,7 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import * as S from './styled';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import { Button } from '@/ui/components/button';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import { CloseIcon } from '@/ui/icons/close';
+import { LoaderCircularGradientIcon } from '@/ui/icons/loader-circular-gradient';
+import { SearchCircleIcon } from '@/ui/icons/search-circle';
+import { SearchSimpleIcon } from '@/ui/icons/search-simple';
 import { useControllableState } from '@/ui/utils';
 
 import { SelectModalGeneralProps, SelectModal } from './select-modal';
@@ -15,6 +21,38 @@ import {
 
 import { SelectFieldProvider } from './context';
 import { useSelectField, UseSelectFieldProps } from './useSelectField';
+import {
+  getSelectFieldArrowClassName,
+  getSelectFieldClassName,
+  getSelectFieldInputClassName,
+  getSelectFieldPlaceholderClassName,
+  getSelectFieldSearchIconClassName,
+  selectFieldClasses as classes,
+  selectFieldInputLeftSideClassName,
+} from './class-names';
+
+/** The label of a field, for a string `label` (SelectFieldLabel). */
+const SelectFieldLabelElement: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
+  <Typography
+    variant="input-sm"
+    className={classes.label}
+  >
+    {children}
+  </Typography>
+);
+
+// The skeleton trigger: the same classes on every skeleton field.
+const skeletonInputClassName = getSelectFieldInputClassName({
+  open: false,
+  error: false,
+  disabled: false,
+  skeleton: true,
+  blur: false,
+  loading: false,
+  multiple: false,
+});
 
 export type SelectFieldProps = {
   className?: string;
@@ -129,14 +167,14 @@ export const SelectField = ({
   const labelNode = useMemo(() => {
     if (skeleton && label !== undefined && label !== null) {
       return (
-        <S.SelectFieldLabel>
+        <SelectFieldLabelElement>
           <Skeleton width={100} />
-        </S.SelectFieldLabel>
+        </SelectFieldLabelElement>
       );
     }
 
     if (typeof label === 'string') {
-      return <S.SelectFieldLabel>{label}</S.SelectFieldLabel>;
+      return <SelectFieldLabelElement>{label}</SelectFieldLabelElement>;
     }
 
     return label;
@@ -201,56 +239,65 @@ export const SelectField = ({
       selectRef={triggerRef}
       handleSelectClick={handleSelectClick}
     >
-      <S.SelectFieldStyled
-        $fullWidth={fullWidth}
-        $disabled={disabled}
-        className={className}
+      <div
+        className={
+          className
+            ? `${getSelectFieldClassName(fullWidth, disabled)} ${className}`
+            : getSelectFieldClassName(fullWidth, disabled)
+        }
         onPointerLeave={onPointerLeave}
       >
         {labelNode}
         {children ?? (
           <>
             {skeleton ? (
-              <S.SelectFieldInput
-                $open={false}
-                $error={false}
-                $disabled={false}
-                $skeleton
-                $loading={false}
-                $blur={blur}
-                $multiple={false}
+              <div
+                className={
+                  blur
+                    ? `${skeletonInputClassName} ${classes['input-blur']}`
+                    : skeletonInputClassName
+                }
                 ref={triggerRef}
               >
-                <S.SelectFieldSkeleton />
-              </S.SelectFieldInput>
+                <Skeleton className={classes.skeleton} />
+              </div>
             ) : (
-              <S.SelectFieldInput
-                $open={isOpen}
-                $error={!!error}
-                $disabled={disabled}
-                $skeleton={false}
-                $blur={blur}
-                $loading={loading}
-                $multiple={isMultipleWithValues}
+              <div
+                className={getSelectFieldInputClassName({
+                  open: isOpen,
+                  error: !!error,
+                  disabled,
+                  skeleton: false,
+                  blur,
+                  loading,
+                  multiple: isMultipleWithValues,
+                })}
                 ref={triggerRef}
                 onClick={handleSelectClick}
                 data-test={dataTest}
               >
-                <S.SelectFieldInputLeftSide>
+                <div className={selectFieldInputLeftSideClassName}>
                   {(!value || (Array.isArray(value) && value.length === 0)) && (
                     <>
                       {isSearch &&
                         (searchSampleIcon ? (
-                          <S.SelectFieldSearchSimpleIcon
-                            $focus={isInputNativeFocus}
+                          <SearchSimpleIcon
+                            size={16}
+                            className={getSelectFieldSearchIconClassName(
+                              isInputNativeFocus,
+                            )}
                           />
                         ) : (
-                          <S.SelectFieldSearchIcon
-                            $focus={isInputNativeFocus}
+                          <SearchCircleIcon
+                            size={16}
+                            className={getSelectFieldSearchIconClassName(
+                              isInputNativeFocus,
+                            )}
                           />
                         ))}
                       {enableInput ? (
-                        <S.SelectFieldInputNative
+                        <input
+                          className={classes['input-native']}
                           type={inputType}
                           value={inputValue}
                           placeholder={placeholder}
@@ -261,9 +308,12 @@ export const SelectField = ({
                           onBlur={handleNativeInputBlur}
                         />
                       ) : (
-                        <S.SelectFieldPlaceholder $open={isOpen}>
+                        <Typography
+                          variant="input-sm"
+                          className={getSelectFieldPlaceholderClassName(isOpen)}
+                        >
                           {placeholder}
-                        </S.SelectFieldPlaceholder>
+                        </Typography>
                       )}
                     </>
                   )}
@@ -271,16 +321,26 @@ export const SelectField = ({
                     value={value}
                     handleValueDelete={handleValueDelete}
                   />
-                </S.SelectFieldInputLeftSide>
-                <S.SelectFieldInputSide>
+                </div>
+                <div className={classes['input-side']}>
                   {((value && (clearable || enableInput)) ||
                     (isSearch && !loading && inputValue)) && (
-                    <S.SelectFieldClearButton onClick={handleClear} />
+                    <Button
+                      variant="text"
+                      iconSize={12}
+                      className={classes['clear-button']}
+                      onClick={handleClear}
+                    >
+                      <CloseIcon />
+                    </Button>
                   )}
-                  {loading && <S.SelectFieldLoader />}
-                  <S.SelectFieldArrow $isOpen={isOpen} />
-                </S.SelectFieldInputSide>
-              </S.SelectFieldInput>
+                  {loading && <LoaderCircularGradientIcon />}
+                  <ArrowDownIcon
+                    size={16}
+                    className={getSelectFieldArrowClassName(isOpen)}
+                  />
+                </div>
+              </div>
             )}
           </>
         )}
@@ -313,8 +373,15 @@ export const SelectField = ({
           modalStyles={modalStyles}
           openedModel={openedModel}
         />
-        {error && <S.SelectFieldErrorText>{error}</S.SelectFieldErrorText>}
-      </S.SelectFieldStyled>
+        {error && (
+          <Typography
+            variant="input-sm"
+            className={classes['error-text']}
+          >
+            {error}
+          </Typography>
+        )}
+      </div>
     </SelectFieldProvider>
   );
 };

@@ -1,9 +1,17 @@
-import { ComponentProps, memo } from 'react';
+import React, { ComponentProps, memo } from 'react';
 import { IconProvider } from '@/ui/components/icon';
-import { SelectFieldOptionSide } from '../list/styled';
-import * as S from './styled';
+import { Typography } from '@/ui/components/typography';
 import { SelectFieldDataItemComplex, SelectFieldSize } from '../../types';
 import { useTheme } from '@/ui/theme';
+import {
+  getSelectFieldColorOptionTextClassName,
+  getSelectFieldOptionClassName,
+  getSelectFieldOptionStyle,
+  getSelectFieldOptionTextClassName,
+  getSelectFieldOptionTextVariant,
+  selectFieldOptionClasses as classes,
+  selectFieldOptionProperties,
+} from './class-names';
 
 export type SelectFieldOptionProps = {
   item: SelectFieldDataItemComplex;
@@ -20,20 +28,28 @@ export const SelectFieldOption = memo(
     disabled,
     size,
     selectedColor,
+    className,
+    style,
     ...rest
   }: SelectFieldOptionProps) => {
     const theme = useTheme();
+    const state = {
+      selected,
+      disabled,
+      size,
+      selectedColor,
+      backgroundHoverColor: item.backgroundHoverColor,
+    };
+    const classNames = getSelectFieldOptionClassName(state);
+    const optionStyle = getSelectFieldOptionStyle(state);
 
     return (
-      <S.SelectFieldOptionStyled
-        $selected={selected}
-        $disabled={disabled}
-        $size={size}
-        $backgroundHoverColor={item.backgroundHoverColor}
-        $selectedColor={selectedColor}
+      <div
         {...rest}
+        className={className ? `${classNames} ${className}` : classNames}
+        style={optionStyle ? { ...optionStyle, ...style } : style}
       >
-        <SelectFieldOptionSide>
+        <div className={classes.side}>
           {item.icon && (
             <IconProvider
               fill={theme.colors.base.white}
@@ -43,10 +59,9 @@ export const SelectFieldOption = memo(
             </IconProvider>
           )}
           {!item.color && (
-            <S.SelectFieldOptionText
-              $selected={selected}
-              $size={size}
-              $bold={item.bold}
+            <Typography
+              variant={getSelectFieldOptionTextVariant(size)}
+              className={getSelectFieldOptionTextClassName(selected, item.bold)}
             >
               {typeof item.label === 'string' && item.label && (
                 <>
@@ -55,20 +70,27 @@ export const SelectFieldOption = memo(
                 </>
               )}
               {!item.label && item.value}
-            </S.SelectFieldOptionText>
+            </Typography>
           )}
           {item.color && (
-            <S.SelectFieldOptionColor
-              $color={
-                item.color === theme.colors.accent.primary && selected
-                  ? theme.colors.accent.primaryLight
-                  : item.color
+            <span
+              className={classes.color}
+              style={
+                {
+                  [selectFieldOptionProperties.color]:
+                    item.color === theme.colors.accent.primary && selected
+                      ? theme.colors.accent.primaryLight
+                      : item.color,
+                } as React.CSSProperties
               }
             />
           )}
           {typeof item.label !== 'string' && item.label && item.label}
           {item.color && (
-            <S.SelectFieldColorOptionText $selected={selected}>
+            <Typography
+              variant="input-sm"
+              className={getSelectFieldColorOptionTextClassName(selected)}
+            >
               {typeof item.label === 'string' && item.label && (
                 <>
                   {typeof item.label === 'string' && item.label.slice(0, 64)}
@@ -78,15 +100,15 @@ export const SelectFieldOption = memo(
                 </>
               )}
               {!item.label && item.value}
-            </S.SelectFieldColorOptionText>
+            </Typography>
           )}
-        </SelectFieldOptionSide>
+        </div>
         {item.end && (
-          <SelectFieldOptionSide>
+          <div className={classes.side}>
             <IconProvider size={16}>{item.end}</IconProvider>
-          </SelectFieldOptionSide>
+          </div>
         )}
-      </S.SelectFieldOptionStyled>
+      </div>
     );
   },
 );

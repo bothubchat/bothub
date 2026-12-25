@@ -1,19 +1,15 @@
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
-  LangSwitcherButton,
-  LangSwitcherIcon,
-  LangSwitcherInput,
-  LangSwitcherItem,
-  LangSwitcherLabel,
-  LangSwitcherList,
-  LangSwitcherStyled,
-} from './styled';
-import {
+  SelectField,
   SelectFieldDataItem,
   SelectFieldDataItemComplex,
 } from '../select-field';
+import { Typography } from '@/ui/components/typography';
+import { Button } from '@/ui/components/button';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import { useDropdownDismiss } from '@/ui/utils';
+import { langSwitcherClasses as classes } from './class-names';
 
 export type LangSwitcherProps = {
   region: {
@@ -106,24 +102,47 @@ const LangSwitcherComponent: React.FC<LangSwitcherProps> = ({
   });
 
   return (
-    <LangSwitcherStyled ref={dropdownRef}>
-      <LangSwitcherButton
+    <div
+      className={classes.root}
+      ref={dropdownRef}
+    >
+      <Button
+        variant="text"
+        className={classes.button}
         onClick={handleToggle}
         disableHoverColor
-        endIcon={<LangSwitcherIcon $open={isOpen} />}
+        endIcon={
+          <ArrowDownIcon
+            className={
+              isOpen ? `${classes.icon} ${classes['icon-open']}` : classes.icon
+            }
+          />
+        }
       >
-        <LangSwitcherItem>
+        <Typography
+          variant="body-m-semibold"
+          className={classes.item}
+        >
           {typeof currentRegion === 'object' && currentRegion.icon}
           {'/ '}
           {typeof currentLanguage === 'object' && currentLanguage.value}
-        </LangSwitcherItem>
-      </LangSwitcherButton>
+        </Typography>
+      </Button>
       {dropdownTransition(
         (style, item) =>
           item && (
-            <LangSwitcherList style={style}>
-              <LangSwitcherLabel>{lang.label}</LangSwitcherLabel>
-              <LangSwitcherInput
+            <animated.div
+              className={classes.list}
+              style={style}
+            >
+              <Typography
+                variant="body-s-medium"
+                className={classes.label}
+              >
+                {lang.label}
+              </Typography>
+              <SelectField
+                className={classes.input}
                 contentHeight="fit-content"
                 compactWidth
                 onOptionClick={handleLangChange}
@@ -131,8 +150,14 @@ const LangSwitcherComponent: React.FC<LangSwitcherProps> = ({
                 data={dataLanguages}
                 dataTest="lang-select"
               />
-              <LangSwitcherLabel>{region.label}</LangSwitcherLabel>
-              <LangSwitcherInput
+              <Typography
+                variant="body-s-medium"
+                className={classes.label}
+              >
+                {region.label}
+              </Typography>
+              <SelectField
+                className={classes.input}
                 contentHeight="fit-content"
                 compactWidth
                 onOptionClick={handleRegionChange}
@@ -140,10 +165,10 @@ const LangSwitcherComponent: React.FC<LangSwitcherProps> = ({
                 data={dataRegions}
                 dataTest="region-select"
               />
-            </LangSwitcherList>
+            </animated.div>
           ),
       )}
-    </LangSwitcherStyled>
+    </div>
   );
 };
 
