@@ -1,0 +1,32 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former DescriptionCardGridStyled: the columns of each
+// breakpoint were ranges of `adaptive()`. On desktop a grid has `columns`
+// columns: a `.columns-N` class for the common counts, else
+// `--bothub-description-card-grid-columns` set inline.
+.root {
+  display: grid;
+  justify-items: center;
+  gap: 34px;
+
+  @include bh.desktop {
+    grid-template-columns: repeat(
+      var(--bothub-description-card-grid-columns),
+      1fr
+    );
+  }
+
+  @include bh.tablet-only {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include bh.mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+@each $columns in (1, 2, 3, 4, 5, 6) {
+  .columns-#{$columns} {
+    --bothub-description-card-grid-columns: #{$columns};
+  }
+}

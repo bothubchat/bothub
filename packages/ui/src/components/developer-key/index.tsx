@@ -1,20 +1,17 @@
 import React, { useCallback } from 'react';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
-import {
-  DeveloperKeyContent,
-  DeveloperKeyCopyIcon,
-  DeveloperKeyDeleteButton,
-  DeveloperKeyDeleteIcon,
-  DeveloperKeyLabel,
-  DeveloperKeyStyled,
-  DeveloperKeyValue,
-  DeveloperKeyWrapper,
-} from './styled';
 import { useTheme } from '@/ui/theme';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
+import { Skeleton } from '@/ui/components/skeleton';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { CopyIcon } from '@/ui/icons/copy';
-import { Skeleton } from '@/ui/components/skeleton';
+import { TrashIcon } from '@/ui/icons/trash';
+import {
+  developerKeyClasses as classes,
+  getDeveloperKeyClassName,
+  getDeveloperKeyDeleteButtonClassName,
+} from './class-names';
 
 export type DeveloperKeyCopyEventHandler = (key: string) => unknown;
 export type DeveloperKeyDeleteEventHandler = (key: string | null) => unknown;
@@ -30,6 +27,10 @@ export interface DeveloperKeyProps {
   onDelete?: DeveloperKeyDeleteEventHandler;
 }
 
+/**
+ * An API key that is copied on click, with an optional delete button.
+ * Styled with an SCSS module; `className` goes to the box with the key.
+ */
 export const DeveloperKey: React.FC<DeveloperKeyProps> = ({
   id,
   className,
@@ -65,26 +66,29 @@ export const DeveloperKey: React.FC<DeveloperKeyProps> = ({
     onDelete?.(id);
   }, [skeleton, id, onDelete]);
 
+  const keyClassName = getDeveloperKeyClassName(skeleton);
+  const Icon = isCopied ? CheckSmallIcon : CopyIcon;
+
   return (
     <IconProvider>
-      <DeveloperKeyWrapper $skeleton={skeleton}>
-        {label && <DeveloperKeyLabel>{label}</DeveloperKeyLabel>}
-        <DeveloperKeyContent>
-          <DeveloperKeyStyled
-            $skeleton={skeleton}
-            className={className}
+      <div className={classes.root}>
+        {label && <Typography variant="body-m-regular">{label}</Typography>}
+        <div className={classes.content}>
+          <div
+            className={
+              className ? `${keyClassName} ${className}` : keyClassName
+            }
             tabIndex={tabIndex}
             onBlur={handleBlur}
             onClick={handleClick}
           >
-            {!skeleton && <DeveloperKeyValue>{children}</DeveloperKeyValue>}
-            {skeleton && (
-              <DeveloperKeyValue>
-                <Skeleton fullWidth />
-              </DeveloperKeyValue>
-            )}
-            <DeveloperKeyCopyIcon
-              as={isCopied ? CheckSmallIcon : CopyIcon}
+            <Typography
+              variant="body-m-medium"
+              className={classes.value}
+            >
+              {skeleton ? <Skeleton fullWidth /> : children}
+            </Typography>
+            <Icon
               size={18}
               fill={
                 isCopied
@@ -92,17 +96,19 @@ export const DeveloperKey: React.FC<DeveloperKeyProps> = ({
                   : theme.colors.grayScale.gray1
               }
             />
-          </DeveloperKeyStyled>
+          </div>
           {onDelete && (
-            <DeveloperKeyDeleteButton
+            // No type, like the former styled button: a submit button.
+            // eslint-disable-next-line react/button-has-type
+            <button
+              className={getDeveloperKeyDeleteButtonClassName(skeleton)}
               onClick={handleDelete}
-              $skeleton={skeleton}
             >
-              <DeveloperKeyDeleteIcon size={20} />
-            </DeveloperKeyDeleteButton>
+              <TrashIcon size={20} />
+            </button>
           )}
-        </DeveloperKeyContent>
-      </DeveloperKeyWrapper>
+        </div>
+      </div>
     </IconProvider>
   );
 };

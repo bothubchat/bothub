@@ -1,28 +1,20 @@
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { Portal } from '@/ui/components/portal';
-import {
-  ImageFullScreenBackdrop,
-  ImageFullScreenCarousel,
-  ImageFullScreenCarouselButtons,
-  ImageFullScreenCarouselContainer,
-  ImageFullScreenCarouselNextButton,
-  ImageFullScreenCarouselPrevButton,
-  ImageFullScreenContainer,
-  ImageFullScreenContent,
-  ImageFullScreenImage,
-  ImageFullScreenMain,
-  ImageFullScreenPreview,
-  ImageFullScreenPreviewImage,
-  ImageFullScreenPreviewImageWrapper,
-  ImageFullScreenPreviewImages,
-  ImageFullScreenSlide,
-  ImageFullScreenStyled,
-  ImageFullScreenTopBlock,
-  ImageFullScreenTopBlockContent,
-} from './styled';
+import { Backdrop } from '@/ui/components/backdrop';
+import { Button } from '@/ui/components/button';
+import { Container } from '@/ui/components/container';
+import { Image } from '@/ui/components/image';
+import { ArrowNarrowLeftIcon } from '@/ui/icons/arrow-narrow-left';
+import { ArrowNarrowRightIcon } from '@/ui/icons/arrow-narrow-right';
+import { ZoommableImage } from './zoommable-image';
 import { ImageFullScreenData, ImageFullScreenDataItem } from './types';
 import { ImageFullScreenProvider } from './context';
 import { useCarousel, useEscapeLayer, useEventCallback } from '@/ui/utils';
+import {
+  getImageFullScreenCarouselButtonsStyle,
+  getImageFullScreenPreviewImageClassName,
+  imageFullScreenClasses as classes,
+} from './class-names';
 
 export type ImageFullScreenCloseEventHandler = () => unknown;
 
@@ -58,9 +50,10 @@ const ImageFullScreenSlideContent = memo(
     onZoomStart,
     onZoomEnd,
   }: ImageFullScreenSlideContentProps) => (
-    <ImageFullScreenSlide>
+    <div className={classes.slide}>
       {isRendered && (
-        <ImageFullScreenImage
+        <ZoommableImage
+          className={classes.image}
           imageProps={{
             src: item.url,
             alt: item.name,
@@ -72,7 +65,7 @@ const ImageFullScreenSlideContent = memo(
           onZoomEnd={onZoomEnd}
         />
       )}
-    </ImageFullScreenSlide>
+    </div>
   ),
 );
 
@@ -85,19 +78,22 @@ interface ImageFullScreenThumbnailProps {
 
 const ImageFullScreenThumbnail = memo(
   ({ item, index, active, onClick }: ImageFullScreenThumbnailProps) => (
-    <ImageFullScreenPreviewImageWrapper>
-      <ImageFullScreenPreviewImage
-        $active={active}
+    <span className={classes['preview-image-wrapper']}>
+      {/* 64px, as the attrs of the former styled(Image) always set it, over
+          the size of the item */}
+      <Image
+        className={getImageFullScreenPreviewImageClassName(active)}
         src={item.previewUrl ?? item.url}
-        width={item.previewWidth ?? item.width}
-        height={item.previewHeight ?? item.height}
+        width={64}
+        height={64}
+        loading="skeleton"
         alt={item.name}
         lazy
         decoding="async"
         data-index={index}
         onClick={onClick}
       />
-    </ImageFullScreenPreviewImageWrapper>
+    </span>
   ),
 );
 
@@ -192,27 +188,32 @@ const ImageFullScreenOpened: React.FC<ImageFullScreenOpenedProps> = ({
       activeItem={activeItem}
     >
       <Portal>
-        <ImageFullScreenStyled
+        <div
+          className={classes.root}
           role="dialog"
           aria-modal="true"
         >
-          <ImageFullScreenBackdrop
+          <Backdrop
+            className={classes.backdrop}
             open
             onClick={onClose}
           />
-          <ImageFullScreenContainer>
-            <ImageFullScreenContent>
+          <Container className={classes.container}>
+            <div className={classes.content}>
               {(author || toolbar) && (
-                <ImageFullScreenTopBlock>
-                  <ImageFullScreenTopBlockContent>
+                <div className={classes['top-block']}>
+                  <div className={classes['top-block-content']}>
                     {author}
                     {toolbar}
-                  </ImageFullScreenTopBlockContent>
-                </ImageFullScreenTopBlock>
+                  </div>
+                </div>
               )}
-              <ImageFullScreenMain>
-                <ImageFullScreenCarousel>
-                  <ImageFullScreenCarouselContainer {...carouselProps}>
+              <div className={classes.main}>
+                <div className={classes.carousel}>
+                  <div
+                    className={classes['carousel-container']}
+                    {...carouselProps}
+                  >
                     {data.map((item, index) => (
                       <ImageFullScreenSlideContent
                         key={item.id ?? item.url}
@@ -225,27 +226,36 @@ const ImageFullScreenOpened: React.FC<ImageFullScreenOpenedProps> = ({
                         onZoomEnd={handleZoomEnd}
                       />
                     ))}
-                  </ImageFullScreenCarouselContainer>
+                  </div>
 
                   {data.length > 1 && !isZooming && (
-                    <ImageFullScreenCarouselButtons
-                      $imageWidth={activeItem?.width ?? 0}
+                    <div
+                      className={classes['carousel-buttons']}
+                      style={getImageFullScreenCarouselButtonsStyle(
+                        activeItem?.width ?? 0,
+                      )}
                     >
-                      <ImageFullScreenCarouselPrevButton
+                      <Button
+                        className={classes['carousel-button']}
                         disabled={!isPrevAllowed}
                         onClick={goPrev}
-                      />
-                      <ImageFullScreenCarouselNextButton
+                      >
+                        <ArrowNarrowLeftIcon />
+                      </Button>
+                      <Button
+                        className={classes['carousel-button']}
                         disabled={!isNextAllowed}
                         onClick={goNext}
-                      />
-                    </ImageFullScreenCarouselButtons>
+                      >
+                        <ArrowNarrowRightIcon />
+                      </Button>
+                    </div>
                   )}
-                </ImageFullScreenCarousel>
+                </div>
 
                 {data.length > 1 && (
-                  <ImageFullScreenPreview>
-                    <ImageFullScreenPreviewImages>
+                  <div className={classes.preview}>
+                    <div className={classes['preview-images']}>
                       {data.map((item, index) => (
                         <ImageFullScreenThumbnail
                           key={item.id ?? item.previewUrl ?? item.url}
@@ -255,18 +265,23 @@ const ImageFullScreenOpened: React.FC<ImageFullScreenOpenedProps> = ({
                           onClick={handlePreviewClick}
                         />
                       ))}
-                    </ImageFullScreenPreviewImages>
-                  </ImageFullScreenPreview>
+                    </div>
+                  </div>
                 )}
-              </ImageFullScreenMain>
-            </ImageFullScreenContent>
-          </ImageFullScreenContainer>
-        </ImageFullScreenStyled>
+              </div>
+            </div>
+          </Container>
+        </div>
       </Portal>
     </ImageFullScreenProvider>
   );
 };
 
+/**
+ * A full screen viewer of images: a carousel with previews, zoom on double
+ * click and a top block with the `author` and `toolbar`. Rendered into the
+ * portal, styled with an SCSS module.
+ */
 export const ImageFullScreen: React.FC<ImageFullScreenProps> = ({
   open,
   ...props

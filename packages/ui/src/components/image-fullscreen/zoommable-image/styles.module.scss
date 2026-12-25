@@ -1,0 +1,21 @@
+// The rules of the former ZoommableImageContainer (`.root`),
+// ZoommableImageWrapper (`.wrapper`) and ZoommableImageStyled (`.image`, an
+// Image: its skeleton gets the class too). The Skeleton and Image CSS comes
+// first (index.tsx): the radius wins over theirs at the same specificity.
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.wrapper {
+  position: relative;
+  transform-origin: center;
+}
+
+.image {
+  cursor: inherit;
+  transform-origin: center center;
+  border-radius: 10px;
+}
