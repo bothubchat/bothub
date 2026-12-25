@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import {
-  RangeSettingsRoot,
-  RangeSettingsSlider,
-  RangeSettingsTrack,
-} from './styled';
+import Slider from 'rc-slider';
 import type { RangeSettingsProps, RangeSettingsValue } from './types';
+import {
+  getRangeSettingsSliderClassName,
+  rangeSettingsClasses as classes,
+} from './class-names';
 
 function defaultSingle(min: number, max: number, step: number | null): number {
   const raw = min + (max - min) / 2;
@@ -28,6 +28,10 @@ function normalizeValue(
   return fallback;
 }
 
+/**
+ * A slider of a setting with its value in the handle, and an optional
+ * element (a Switch) next to it. Styled with an SCSS module.
+ */
 export const RangeSettings: React.FC<RangeSettingsProps> = ({
   className,
   toggle,
@@ -66,15 +70,19 @@ export const RangeSettings: React.FC<RangeSettingsProps> = ({
     [onChangeComplete, value],
   );
 
+  const sliderClassName = getRangeSettingsSliderClassName(disabled);
   const slider = (
-    <RangeSettingsSlider
-      className={toggle ? undefined : className}
+    <Slider
+      className={
+        !toggle && className
+          ? `${sliderClassName} ${className}`
+          : sliderClassName
+      }
       min={min}
       max={max}
       step={step}
       value={value}
       disabled={disabled}
-      $disabled={disabled}
       ariaValueTextFormatterForHandle={valueFormatter}
       onChange={handleChange}
       onChangeComplete={handleChangeComplete}
@@ -86,10 +94,10 @@ export const RangeSettings: React.FC<RangeSettingsProps> = ({
   }
 
   return (
-    <RangeSettingsRoot className={className}>
-      <RangeSettingsTrack>{slider}</RangeSettingsTrack>
+    <div className={className ? `${classes.root} ${className}` : classes.root}>
+      <div className={classes.track}>{slider}</div>
       {toggle}
-    </RangeSettingsRoot>
+    </div>
   );
 };
 

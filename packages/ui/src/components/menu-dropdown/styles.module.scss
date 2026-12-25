@@ -1,0 +1,55 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of MenuDropdown, split into classes.
+// The Button and Scrollbar CSS comes first (class-names.ts): `.toggle-button`
+// goes on a Button, `.scrollbar` on the scrolling element of a Scrollbar and
+// overrides its `width`.
+
+// A Button.
+.toggle-button {
+  margin-left: 0px;
+
+  svg {
+    pointer-events: none;
+  }
+}
+
+// The animated block of the open dropdown; react-spring sets its scale and
+// opacity inline.
+.block {
+  display: flex;
+  position: absolute;
+  width: fit-content;
+  z-index: bh.$z-index-menu;
+  top: 60px;
+  left: 16px;
+  background: bh.$colors-base-black;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 16px;
+  padding-right: 8px;
+  transform-origin: top center;
+  right: 9px;
+
+  @include bh.dashboard-tablet {
+    right: 7px;
+  }
+}
+
+// The scrolling element of a secondary Scrollbar.
+.scrollbar {
+  width: 100%;
+  padding-right: 8px;
+
+  @media (max-height: 720px) {
+    max-height: 400px;
+  }
+}
+
+// MenuDropdownNav.
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

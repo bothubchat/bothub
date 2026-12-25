@@ -1,0 +1,100 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Slider, split into classes.
+// `.wrapper` goes on the scrolling element of a Scrollbar and sets none of
+// the properties of its classes.
+
+.root {
+  width: 100%;
+  position: relative;
+}
+
+// The scrolling element of the Scrollbar. A common gap is a class, others
+// come from the custom property Slider sets inline on `.root`, scaled like
+// the px the styled component interpolated.
+.wrapper {
+  display: flex;
+  scrollbar-width: none;
+}
+
+@each $gap in (8, 10, 16, 20) {
+  .gap-#{$gap} {
+    gap: #{$gap}px;
+  }
+}
+
+.gap-custom {
+  gap: var(--bothub-slider-gap);
+}
+
+// An arrow: its side, its size, then hidden, in the order of the former
+// branches.
+.arrow {
+  height: 100%;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%) rotate(90deg);
+  }
+
+  // The gray stroke of the light mode; `currentColor`, like the icon's own
+  // stroke, in the dark one.
+  svg path {
+    stroke: bh.$tokens-slider-arrow-stroke;
+  }
+}
+
+.left {
+  left: -1px;
+}
+
+.right {
+  right: -1px;
+  transform: rotate(180deg);
+}
+
+.sm {
+  width: 122px;
+  background: bh.$tokens-slider-fade-small;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.md {
+  width: 80px;
+  background: bh.$tokens-slider-fade-medium;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon-container {
+  all: unset;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+// `all: unset` resets the appearance as well. Resets such as normalize.css
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
+// may load after the package CSS, while the styled component's CSS always
+// came last: this keeps the appearance reset whatever the order.
+button.icon-container {
+  appearance: none;
+}
