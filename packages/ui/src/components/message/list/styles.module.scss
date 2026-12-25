@@ -35,7 +35,8 @@
   // Keeps the scroll at the bottom when messages are added.
   flex-direction: column-reverse;
   width: 100%;
-  max-width: bh.$dashboard-chat-container-width;
+  // `theme.dashboard.chat.containerWidth`, set inline (theme/chat-width.ts).
+  max-width: var(--bothub-chat-width, #{bh.$dashboard-chat-container-width});
   margin: 0 auto;
 }
 

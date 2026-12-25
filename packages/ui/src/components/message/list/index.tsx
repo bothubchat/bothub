@@ -15,6 +15,7 @@ import {
   ScrollbarRef,
   ScrollbarShadowsProps,
 } from '@/ui/components/scrollbar';
+import { useChatWidthStyle } from '@/ui/theme/chat-width';
 import { MessagesProvider, MessagesScrollProvider } from './context';
 import { ScrollButton } from '../scroll-button';
 import classes from './styles.module.scss';
@@ -46,6 +47,7 @@ export const Messages = forwardRef<MessagesRef, MessagesProps>(
     },
     ref,
   ) => {
+    const chatWidthStyle = useChatWidthStyle();
     const scrollbarRef = useRef<ScrollbarRef>(null);
     const setScroll = useCallback<SetScrollFunction>(
       (options) =>
@@ -79,7 +81,10 @@ export const Messages = forwardRef<MessagesRef, MessagesProps>(
             withStickyBottom
             defaultStickyBottom
           >
-            <div className={fullWidth ? fullWidthClassName : classes.container}>
+            <div
+              className={fullWidth ? fullWidthClassName : classes.container}
+              style={fullWidth ? undefined : chatWidthStyle}
+            >
               <MessagesScrollProvider scrollbarRef={scrollbarRef}>
                 <div className={classes.list}>{children}</div>
               </MessagesScrollProvider>

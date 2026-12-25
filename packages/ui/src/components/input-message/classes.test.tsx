@@ -364,7 +364,8 @@ describe('InputMessage classes', () => {
 
     expect(getComputedStyle(root).maxWidth).toBe('none');
     expect(getComputedStyle(textarea).maxHeight).toBe('30px');
-    expect(root).not.toHaveAttribute('style');
+    // `style` goes to the field; the root only has the width of the theme.
+    expect(root.getAttribute('style')).toMatch(/^--bothub-chat-width: [^;]+;$/);
     expect(textarea).toHaveAttribute('name', 'message');
     expect(textarea).toHaveAttribute('autocomplete', 'off');
     expect(textarea).not.toHaveAttribute('$hidden');

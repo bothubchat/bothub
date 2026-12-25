@@ -18,7 +18,8 @@
   box-shadow: 0 10px 30px bh.$tokens-surface-raised-shadow;
   width: 100%;
   padding: 12px 12px 10px;
-  max-width: bh.$dashboard-chat-container-width;
+  // `theme.dashboard.chat.containerWidth`, set inline (theme/chat-width.ts).
+  max-width: var(--bothub-chat-width, #{bh.$dashboard-chat-container-width});
   box-sizing: border-box;
   overflow: visible;
   cursor: text;

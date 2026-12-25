@@ -12,6 +12,7 @@ import {
   IInputMessageVoiceFile,
   InputMessageErrorEvent,
 } from './types';
+import { useChatWidthStyle } from '@/ui/theme/chat-width';
 import { useControllableState, useEventCallback } from '@/ui/utils';
 import { useVoice } from './use-voice';
 import { useFiles } from './use-files';
@@ -263,6 +264,7 @@ export const InputMessage: React.FC<InputMessageProps> = ({
     [send, textareaRef],
   );
 
+  const chatWidthStyle = useChatWidthStyle();
   const rootClassName = getInputMessageClassName({
     active: isFocus,
     disabled,
@@ -286,6 +288,7 @@ export const InputMessage: React.FC<InputMessageProps> = ({
   return (
     <div
       className={className ? `${rootClassName} ${className}` : rootClassName}
+      style={chatWidthStyle}
       onClick={handleClick}
       onDragEnter={() => setDragActive(true)}
       onDragLeave={() => setDragActive(false)}
