@@ -38,7 +38,17 @@
 | Accordion | `bh-accordion` и части | части — обёртки с `componentId` = класс: client собирает свой аккордеон из них и пишет `${AccordionHead}[aria-expanded='true'] + ${AccordionBody}` |
 | Chip (картинка) | `bh-chip__image` | остаток волны 1 |
 | Portal, Backdrop, Modal, ModalWindow, Drawer | `bh-portal`, `bh-backdrop`, `bh-modal`, `bh-modal-modal-window`, `bh-drawer` | `PortalElement` — обычный `div` с классом и `id="bothub_portal"`; Portal ищет `.bh-portal`, затем `#bothub_portal`. Внутри вложенного `ThemeProvider` Portal оборачивает детей в такую же `display: contents`-обёртку с его переменными (см. «Тема») |
-| TextField, TextAreaField, FileField, DropzoneField, RangeField | `bh-text-field`, `bh-text-area-field`, `bh-file-field`, `bh-dropzone-field`, `bh-range-field` | состояния через `:where(:not(.state))` — специфичность прежняя. Используемые приложениями части (`TextFieldLabel`, `TextFieldErrorText`, `TextAreaFieldBlock`, `TextAreaFieldTextArea`, `FileFieldLabel`) — обёртки; `styled(Slider)` в RangeField — это rc-slider, переведён |
+| TextField, TextAreaField, FileField, DropzoneField, RangeField | `bh-text-field`, `bh-text-area-field`, `bh-file-field`, `bh-dropzone-field`, `bh-range-field` | состояния — классы (`__block-clearable`, `__block-hoverable`), а не `:where(:not(.state))`: см. «Браузеры приложений». Используемые приложениями части (`TextFieldLabel`, `TextFieldErrorText`, `TextAreaFieldBlock`, `TextAreaFieldTextArea`, `FileFieldLabel`) — обёртки; `styled(Slider)` в RangeField — это rc-slider, переведён |
+| **Волна 2б** | | |
+| SelectField | `bh-select-field` (поле), `bh-select-field-select-modal` и модули списка, опций, групп | модалка остаётся `animated.div`, позиция и ширина — из `useSelectField`. `SelectFieldInput` (`${SelectFieldInput}` в client и nextjs-client) и `SelectFieldLabel` (admin) — обёртки; остальные части — `@deprecated`. Цвета образцов и `modalWidth` — CSS-переменные через `style` |
+| LangSwitcher, BadgeSelectDropdown | `bh-lang-switcher`, `bh-badge-select-dropdown` | перекрывают SelectField голым импортом его модуля |
+| **Волна 3** | | |
+| Header | `bh-header` и 17 вложенных модулей (nav, menu, menu-nav, multi-level-menu, lang-dropdown, user, user-info) | вариант и раскладки по ширине — классы. Блокировка прокрутки под открытым меню — атрибут `data-bothub-header-menu-open` на `body` (`menu/body-lock.ts`) вместо `createGlobalStyle`. Части, которые рендерят приложения (`HeaderLogoLink`, `HeaderNavDropdownList`, `HeaderLangDropdownList`, `HeaderUserInfoList`), — обёртки |
+| Footer | `bh-footer`, `bh-footer-mobile` | `FooterNavLink`, `FooterLogoLink`, `FooterColumn`, `FooterText` … — обёртки (nextjs-client: `as={SharedLink}`, `styled(FooterNavLink)`) |
+| Banner (4) | `bh-banner-black-friday`, `bh-banner-bothub-app` и `-mini` | картинки остаются `<img>` |
+| Referral, Tariff, Preset, Bookmark | `bh-referral-*`, `bh-tariff-*`, `bh-preset-*`, `bh-bookmark*` | цвет полосы карточки — CSS-переменная через `style`. Части, которые рендерит client (`ReferralCardTable`, `CreateReferralButton`, `TariffCardEnterpriseButton`, `PresetCardActions` …), — обёртки |
+| DeveloperKey, Description, Notification, Table, UploadedFile, ImageFullScreen, Prompt | `bh-developer-key*`, `bh-description-card*`, `bh-notification*`, `bh-table*`, `bh-uploaded-file`, `bh-image-fullscreen*`, `bh-prompt-*` | свечение DescriptionCard за указателем — правило модуля, тема в JS не читается. Селекторы таблицы ссылаются на классы ячеек через `:global(.bh-table-cell…)`, тест проверяет, что они есть |
+| Datepicker, ColorPicker, Slider, RangeSettings, Menu, MenuDropdown | `bh-datepicker-ui-calendar`, `bh-color-picker*`, `bh-slider`, `bh-range-settings`, `bh-menu`, `bh-menu-dropdown*` | токены `sliderArrowStroke`, `surfaceFieldText` вместо веток по теме в JS |
 
 Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей. Компоненты волны 2 интерактивные (хуки, контексты), то есть клиентские; их совместимые styled-обёртки пока загружают styled-components — до удаления `@deprecated`-частей.
 
@@ -135,8 +145,8 @@
 
 ## Тема
 
-- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 42. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
-- **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, и `div` недопустим прямо внутри `<table>`, `<tbody>`, `<tr>`, `<ul>`, `<p>`, `<svg>`: вложенный провайдер ставить снаружи таких элементов. Portal рендерит вне обёртки, поэтому внутри вложенного провайдера оборачивает детей в свою с каждой переменной, которая отличается от корня (`NestedThemeStyleContext`, `theme/nested.ts`): модалки и подсказки берут цвета вложенной темы, как раньше из контекста.
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 72. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, и `div` недопустим прямо внутри `<table>`, `<tbody>`, `<tr>`, `<ul>`, `<p>`, `<svg>`: вложенный провайдер ставить снаружи таких элементов. Portal рендерит вне обёртки, поэтому внутри вложенного провайдера оборачивает детей в свою с каждой переменной, которая отличается от корня (`NestedThemeScope`, `theme/nested.tsx`): модалки и подсказки берут цвета вложенной темы, как раньше из контекста. То же делает каждый `createPortal` библиотеки (Drawer, Datepicker, ColorPicker, шторка действий сообщения), `theme/nested.test.tsx` это проверяет.
 - **Обычный `ThemeProvider` из styled-components** переменных не задаёт: SCSS-компоненты внутри него — в цветах приложения. В библиотеке так сделано превью `ThemeButton` (`theme-schemes`): его Tooltip теперь в цветах текущей темы, а не превью. Исправить при переводе theme-schemes (волна 4), вложенным `ThemeProvider` пакета.
 - Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
 
@@ -196,6 +206,12 @@ calc((1vh + var(--bothub-ui-scale-on, 0) * (var(--bothub-vh, 1vh) - 1vh)) * 100)
 
 Каскадные слои не подходят, пока у приложений есть сбросы без слоя (normalize, `a { color }`, `* {}`): они перебивали бы стили в слое.
 
+## Браузеры приложений
+
+client и admin собираются для Chrome 87, Edge 88, Firefox 78 и Safari 14 (`build.target`), а скриншоты и e2e идут в свежем Chromium и потерю правила там не покажут. Правило с неизвестным селектором браузер выбрасывает целиком, вместе с остальными селекторами списка. Поэтому в модулях нет `:where()` и `:is()` (Chrome 88), `:has()` (Chrome 105, Firefox 121) и списка внутри `:not()` (Firefox 84): вместо них — класс состояния из `class-names.ts` с той же специфичностью (`.input-clearable:hover .clear-button`). Проверяет `build/scss.test.ts`; исключения — фокус TextField и FileField, где `:where` и `:has` были и до перевода.
+
+**Сбросы, которые грузятся после библиотеки.** Стили styled-components всегда шли последними, а `styles.css` может оказаться раньше CSS приложения: admin импортирует `normalize.css` после кита. Его правила для `[type='button']` той же силы, что класс: в Firefox пунктир `:-moz-focusring` перебивал обводку фокуса Tab и SwitcherSelect, а `-webkit-appearance: button` — `all: unset` у кнопок ScrollableTabs, Slider и ColorPicker. Такие правила написаны с элементом (`button.root:focus-visible`), порядок не важен (`e2e/app-reset.e2e.ts`). Чтобы перекрыть обводку фокуса Tab в `styled(Tab)`, нужен `&&:focus-visible`.
+
 ## Что меняется у потребителей
 
 - CSS подключается сам: модуль классов каждого компонента и `index.js` пакета импортируют `styles.css` — весь CSS библиотеки, один файл, бандлер берёт его один раз.
@@ -229,9 +245,9 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 | 0. Инфраструктура | конвейер, тема, масштаб, генерация, Divider, Skeleton, Typography, Badge, скрипты | сделано |
 | 1. Листья | Icon, Avatar, Image, Loader, Progress, DateBadge, Chip, Container, Section, Block, Main, Background, Form, Link, Breadcrumbs, Stepper, ActionMessage, Logo* (FieldLabel, FileSize, FileIcon своего styled-кода не имеют) | сделано: 4 агента параллельно в своих worktree, по ветке на группу |
 | 2. Интерактивные примитивы | Button (без `cachedStyles`), Tooltip, Scrollbar, Tab*, Checkbox, Radio, Switch, Pagination, Accordion, SwitcherSelect, Portal, Backdrop, Modal, Drawer, поля | сделано: 5 агентов параллельно; один `styles.css` |
-| 2б. SelectField | перекрывает TextField, ScrollableTabs, Button, Checkbox и Radio — после них | следующий шаг |
-| 3. Составные блоки | Header, Banner, Footer, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider/Range*, Menu*, LangSwitcher, ImageFullScreen, DeveloperKey, UploadedFile, Description | ~3–4 нед. |
-| 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, превью тем, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | ~4–6 нед. |
+| 2б. SelectField | SelectField, LangSwitcher, BadgeSelectDropdown | сделано |
+| 3. Составные блоки | Header, Footer, Banner, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider, RangeSettings, Menu, MenuDropdown, ImageFullScreen, DeveloperKey, UploadedFile, Description, Prompt | сделано вместе с 2б: 5 агентов параллельно |
+| 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, ThemeCards, ThemeSchemes, ThemeSwitcher, ThemePreview, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | следующий шаг |
 | 5. Завершение (мажор) | убрать styled-components из `peerDependencies`, `adaptive`, `cachedStyles`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | ~1 нед. |
 
 Оценки пилота; перенос CSS почти без правок, вероятно, их сокращает.
