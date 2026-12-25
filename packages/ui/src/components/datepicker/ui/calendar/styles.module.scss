@@ -1,0 +1,121 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of DatepickerCalendar, split into
+// classes. The Typography and Button CSS comes first (class-names.ts):
+// `.day-of-week` goes on a Typography and overrides its color,
+// `.footer-button` goes on a Button.
+
+.root {
+  padding: 16px;
+  border-radius: 8px;
+  width: 284px;
+  background-color: bh.$colors-gray-scale-gray3;
+  z-index: bh.$z-index-select;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// The previous and the next month.
+.change-month-button {
+  outline: none;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: 0.2s ease-out;
+
+  &:hover {
+    opacity: 0.6;
+  }
+}
+
+// The icon of the next month: the arrow of the previous one, turned.
+.next-arrow-icon {
+  transform: rotate(180deg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+// A cell of the grid: a day of the week, or a day with `.day`.
+.item {
+  width: 36px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+// A Typography.
+.day-of-week {
+  color: bh.$colors-gray-scale-gray1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+// The button of a day and its modifiers, in the order of the former
+// branches: active, out of the month, the start and the end of a range,
+// between them.
+.day {
+  border: none;
+  background: none;
+  outline: none;
+  cursor: pointer;
+  transition: 0.2s ease-out;
+
+  &:hover {
+    background-color: bh.$colors-gray-scale-gray2;
+  }
+}
+
+.day-active {
+  border-radius: 8px;
+  background-color: bh.$colors-accent-primary;
+
+  &:hover {
+    background-color: bh.$colors-accent-primary-light;
+  }
+}
+
+// A day of another month; `.day-out-range-active` when it is active too.
+// `.day-of-month` is the Typography of a day.
+.day-out-range .day-of-month {
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.day-out-range-active .day-of-month {
+  color: bh.$colors-gray-scale-gray2;
+}
+
+.day-start {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.day-finish {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.day-between {
+  border-radius: 0;
+  background-color: bh.$colors-gray-scale-gray2;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// A Button.
+.footer-button {
+  flex: 1;
+}

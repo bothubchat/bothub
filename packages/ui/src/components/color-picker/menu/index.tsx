@@ -7,23 +7,17 @@ import {
   useFloating,
 } from '@floating-ui/react';
 import { createPortal } from 'react-dom';
-import {
-  ColorPickerMenuArea,
-  ColorPickerMenuCloseButton,
-  ColorPickerMenuHeader,
-  ColorPickerMenuHeaderHexCodeInput,
-  ColorPickerMenuHeaderLeft,
-  ColorPickerMenuHueSlider,
-  ColorPickerMenuPreview,
-  ColorPickerMenuSelector,
-  ColorPickerMenuStyled,
-} from './styled';
+import { Button } from '@/ui/components/button';
+import { TextField } from '@/ui/components/text-field';
+import { CloseIcon } from '@/ui/icons/close';
+import { SelectorIcon } from '@/ui/icons/selector';
 import { useTheme } from '@/ui/theme';
 import { hexToRgb } from '@/ui/utils/colors/hexToRgb';
 import { hsvToRgb } from '@/ui/utils/colors/hsvToRgb';
 import { rgbToHex } from '@/ui/utils/colors/rgbToHex';
 import { rgbToHsv } from '@/ui/utils/colors/rgbToHsv';
 import { useEventCallback } from '@/ui/utils/useEventCallback';
+import { colorPickerMenuClasses as classes } from './class-names';
 
 export type ColorPickerMenuChangeEventHandler = (hex: string) => unknown;
 export type ColorPickerMenuEventHandler = () => unknown;
@@ -68,6 +62,11 @@ const getHueHsv: GetDraggedHsv = (x, _y, rect, [, saturation, brightness]) => [
   brightness,
 ];
 
+/**
+ * The menu of ColorPicker, in a portal next to it: a hex input, the
+ * saturation and brightness area and the hue slider. Styled with an SCSS
+ * module.
+ */
 export const ColorPickerMenu: React.FC<ColorPickerMenuProps> = ({
   color,
   parentRef,
@@ -220,22 +219,34 @@ export const ColorPickerMenu: React.FC<ColorPickerMenuProps> = ({
   const hueColor = `hsl(${hue}, 100%, 50%)`;
 
   return createPortal(
-    <ColorPickerMenuStyled
+    <div
       ref={refs.setFloating}
+      className={classes.root}
       style={floatingStyles}
     >
-      <ColorPickerMenuHeader>
-        <ColorPickerMenuHeaderLeft>
-          <ColorPickerMenuHeaderHexCodeInput
+      <div className={classes.header}>
+        <div className={classes['header-left']}>
+          <TextField
+            variant="secondary"
+            className={classes['hex-code-input']}
             value={hexColor}
             onInput={handleColorInput}
             onFocus={handleFocusInput}
           />
-          <ColorPickerMenuPreview style={{ backgroundColor: hexColor }} />
-        </ColorPickerMenuHeaderLeft>
-        <ColorPickerMenuCloseButton onClick={onClose} />
-      </ColorPickerMenuHeader>
-      <ColorPickerMenuArea
+          <div
+            className={classes.preview}
+            style={{ backgroundColor: hexColor }}
+          />
+        </div>
+        <Button
+          variant="text"
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </Button>
+      </div>
+      <div
+        className={classes.area}
         style={{
           background: `
           linear-gradient(to right, white, ${hueColor}),
@@ -244,26 +255,35 @@ export const ColorPickerMenu: React.FC<ColorPickerMenuProps> = ({
         }}
         onMouseDown={(e) => startDrag(e, getAreaHsv)}
       >
-        <ColorPickerMenuSelector
+        <div
+          className={classes.selector}
           style={
             {
               '--selector-x': saturation,
               '--selector-y': 100 - brightness,
             } as React.CSSProperties
           }
-        />
-      </ColorPickerMenuArea>
-      <ColorPickerMenuHueSlider onMouseDown={(e) => startDrag(e, getHueHsv)}>
-        <ColorPickerMenuSelector
+        >
+          <SelectorIcon />
+        </div>
+      </div>
+      <div
+        className={classes['hue-slider']}
+        onMouseDown={(e) => startDrag(e, getHueHsv)}
+      >
+        <div
+          className={classes.selector}
           style={
             {
               '--selector-x': (hue / 360) * 100,
               '--selector-y': 50,
             } as React.CSSProperties
           }
-        />
-      </ColorPickerMenuHueSlider>
-    </ColorPickerMenuStyled>,
+        >
+          <SelectorIcon />
+        </div>
+      </div>
+    </div>,
     document.body,
   );
 };

@@ -1,0 +1,68 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ColorPicker, split into classes.
+// The Typography CSS comes first (class-names.ts): `.hex` goes on a
+// Typography and overrides its color.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+  width: fit-content;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+}
+
+// A Typography `body-l-medium`.
+.hex {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100px;
+  padding-block: 8px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background-color: bh.$colors-base-black;
+  color: bh.$colors-base-white;
+}
+
+// Its color is set inline.
+.preview {
+  width: 60px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+}
+
+// The button with the hex and the preview; `.bottom-active` while the menu
+// is open.
+.bottom {
+  all: unset;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+// `all: unset` resets the appearance as well. Resets such as normalize.css
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
+// may load after the package CSS, while the styled component's CSS always
+// came last: this keeps the appearance reset whatever the order.
+button.bottom {
+  appearance: none;
+}
+
+.bottom-active {
+  .hex {
+    border-color: bh.$colors-accent-primary;
+  }
+
+  .preview {
+    border-color: bh.$colors-accent-primary;
+  }
+}

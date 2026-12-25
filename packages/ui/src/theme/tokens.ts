@@ -98,6 +98,12 @@ export const themeTokenDefinitions = {
     light: () => 'linear-gradient(-90deg, #F5F6F700 0%, #F5F6F7 100%)',
     dark: () => 'linear-gradient(-90deg, #0e0c1500 0%, #0e0c15 100%)',
   },
+  // The arrows of Slider: gray in the light mode, the icon's own color in
+  // the dark one
+  sliderArrowStroke: {
+    light: (theme) => theme.colors.grayScale.gray1,
+    dark: () => 'currentColor',
+  },
   skeletonFrom: {
     light: (theme) => theme.colors.grayScale.gray2,
     dark: (theme) => theme.colors.grayScale.gray5,
@@ -285,6 +291,12 @@ export const derivedThemeTokenDefinitions = {
     isBright(theme.colors.grayScale.gray4)
       ? theme.default.colors.base.black
       : theme.default.colors.base.white,
+  // The text of a field on the gray4 surface (the hex input of ColorPicker):
+  // dark on a bright surface, else the field's own white
+  surfaceFieldText: (theme) =>
+    isBright(theme.colors.grayScale.gray4)
+      ? theme.default.colors.base.black
+      : theme.colors.base.white,
   inkContrast: (theme, tokens) =>
     theme.bright ? tokens.inkDark : tokens.inkLight,
 
