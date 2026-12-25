@@ -105,6 +105,14 @@
       "rules": {
         "react-hooks/rules-of-hooks": "warn"
       }
+    },
+    {
+      "files": ["packages/*/e2e/**"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "no-console": "off",
+        "no-underscore-dangle": "off"
+      }
     }
   ]
 }
