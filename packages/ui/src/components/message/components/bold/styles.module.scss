@@ -1,0 +1,7 @@
+@use '@/ui/styles/scss' as bh;
+
+// Over the color and the weight of Typography (class-names.ts).
+.root {
+  color: bh.$colors-base-white;
+  font-weight: 700;
+}

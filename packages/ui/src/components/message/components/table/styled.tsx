@@ -1,53 +1,30 @@
-import { styled, css } from 'styled-components';
-import { MessageTableCellStyled } from './cell';
-import { themeVar } from '@/ui/theme';
+import { styled } from 'styled-components';
+import { messageTableClasses as classes } from './class-names';
 
-export const MessageTableStyled = styled.div``;
+// MessageTable renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below add those classes and no
+// rules of their own, their component ids are the classes (see
+// bold/styled.tsx). The parts of its content are for the children of a
+// MessageTable: the module styles the cells by them.
 
-export const MessageTableContent = styled.table`
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  border-collapse: separate;
-  border-spacing: 0px;
-  border-radius: 10px;
-  overflow: hidden;
-  ${() => css`
-    ${MessageTableRow} {
-      &:first-child {
-        ${MessageTableCellStyled} {
-          border-top-width: 0px;
-        }
-      }
-      &:not(:first-child) {
-        ${MessageTableCellStyled} {
-          border-top-width: 0px;
-        }
-      }
-      &:last-child {
-        ${MessageTableCellStyled} {
-          border-bottom-width: 0px;
-        }
-      }
-      ${MessageTableCellStyled} {
-        border-left-width: 0px;
-        &:last-child {
-          border-right-width: 0px;
-        }
-      }
-    }
-    ${MessageTableHead} ~ ${MessageTableBody} {
-      ${MessageTableRow} {
-        &:first-child {
-          ${MessageTableCellStyled} {
-            border-top-width: 1px;
-          }
-        }
-      }
-    }
-  `}
-`;
+/** @deprecated Use `MessageTable`. */
+export const MessageTableStyled = styled.div
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});
 
-export const MessageTableHead = styled.thead``;
+/** @deprecated Use `MessageTable`. */
+export const MessageTableContent = styled.table
+  .attrs({ className: classes.content })
+  .withConfig({ componentId: classes.content })({});
 
-export const MessageTableBody = styled.tbody``;
+export const MessageTableHead = styled.thead
+  .attrs({ className: classes.head })
+  .withConfig({ componentId: classes.head })({});
 
-export const MessageTableRow = styled.tr``;
+export const MessageTableBody = styled.tbody
+  .attrs({ className: classes.body })
+  .withConfig({ componentId: classes.body })({});
+
+export const MessageTableRow = styled.tr
+  .attrs({ className: classes.row })
+  .withConfig({ componentId: classes.row })({});

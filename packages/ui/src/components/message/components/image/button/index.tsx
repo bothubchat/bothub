@@ -1,10 +1,7 @@
 import React from 'react';
-import {
-  MessageImageButtonContent,
-  MessageImageButtonStyled,
-  MessageImageButtonZoneWrapper,
-} from './styled';
-import { ButtonProps } from '@/ui/components/button';
+import { Button, ButtonProps } from '@/ui/components/button';
+import { joinClassName } from '../../class-names';
+import { messageImageButtonClasses as classes } from './class-names';
 
 export type MessageImageButtonProps = ButtonProps &
   React.PropsWithChildren & {
@@ -21,29 +18,19 @@ export const MessageImageButton: React.FC<MessageImageButtonProps> = ({
   ...props
 }) => {
   const contentNode = (
-    <MessageImageButtonContent
+    <Button
       {...props}
+      className={classes.content}
       onClick={onClick}
     >
       {children}
-    </MessageImageButtonContent>
+    </Button>
   );
 
-  let zoneNode: React.ReactNode;
-  if (zone) {
-    zoneNode = (
-      <MessageImageButtonZoneWrapper>
-        {contentNode}
-      </MessageImageButtonZoneWrapper>
-    );
-  } else {
-    zoneNode = contentNode;
-  }
-
   return (
-    <MessageImageButtonStyled className={className}>
-      {zoneNode}
-    </MessageImageButtonStyled>
+    <div className={joinClassName(classes.root, className)}>
+      {zone ? <div className={classes.zone}>{contentNode}</div> : contentNode}
+    </div>
   );
 };
 

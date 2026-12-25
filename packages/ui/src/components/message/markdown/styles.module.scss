@@ -1,0 +1,540 @@
+@use 'sass:list';
+@use '@/ui/styles/scss' as bh;
+
+// The sizes of the titles, the same as MessageTitle has.
+$title-sizes: (
+  'h1': 32px 42px,
+  'h2': 28px 36px,
+  'h3': 24px 32px,
+  'h4': 20px 26px,
+  'h5': 18px 24px,
+  'h6': 16px 22px,
+);
+
+// The markdown of a message. Its elements are plain tags with the `bh-md-*`
+// classes (class-names.ts), styled by the rules of the container: an element
+// has no modifiers of its own, so the parsed blocks are shared by messages of
+// any variant and color.
+//
+// The rules are `.container .bh-md-*`: classes only, no tag, so the
+// tag-and-class rules of enclosing components (document blocks) still win over
+// them, and an app overrides them with three classes (nextjs-client does). The
+// margins of the first and the last child of `.line` win by coming later.
+//
+// The message components stay in the selectors of `.line`: `componentsOverride`
+// (the reasoning block, the apps) still renders them. Their classes come from
+// their own modules, a test checks that they exist.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+
+  // Texts: the rules of a Typography `body-l-regular`, then their own.
+  :global(.bh-md-p),
+  :global(.bh-md-b),
+  :global(.bh-md-i),
+  :global(.bh-md-del),
+  :global(.bh-md-a),
+  :global(.bh-md-summary),
+  :global(.bh-md-li) {
+    margin: 0px;
+    text-decoration: none;
+    text-align: left;
+    --skeleton-width: 200px;
+    @include bh.typography('body-l-regular');
+  }
+
+  :global(.bh-md-p) {
+    color: bh.$tokens-paragraph-assistant-text;
+    margin: 10px 0px;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: pre-wrap;
+  }
+
+  :global(.bh-md-b) {
+    color: bh.$colors-base-white;
+    font-weight: 700;
+  }
+
+  :global(.bh-md-i) {
+    color: bh.$colors-base-white;
+    font-style: italic;
+  }
+
+  :global(.bh-md-del) {
+    color: bh.$colors-base-white;
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+
+  :global(.bh-md-a) {
+    color: bh.$colors-base-white;
+    text-decoration: underline;
+  }
+
+  :global(.bh-md-quote) {
+    margin: 10px 0;
+    padding: 4px 0 4px 14px;
+    border-left: 3px solid bh.$colors-accent-primary;
+    color: bh.$colors-base-white;
+    opacity: 0.9;
+  }
+
+  :global(.bh-md-details) {
+    margin: 10px 0;
+  }
+
+  :global(.bh-md-summary) {
+    color: bh.$tokens-paragraph-assistant-text;
+    cursor: pointer;
+  }
+
+  :global(.bh-md-hr) {
+    width: 100%;
+    margin: 14px 0;
+    border: none;
+    border-top: 1px solid bh.$tokens-divider;
+    opacity: 0.5;
+  }
+
+  :global(.bh-md-pre) {
+    margin: 0px;
+    text-wrap: wrap;
+  }
+
+  :global(.bh-md-title) {
+    margin: 10px 0px;
+    line-height: 1;
+    color: bh.$colors-base-white;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  @each $tag, $size in $title-sizes {
+    #{$tag}:global(.bh-md-title) {
+      font-size: list.nth($size, 1);
+      line-height: list.nth($size, 2);
+      --bothub-typing-cursor-size: #{list.nth($size, 2)};
+    }
+  }
+
+  :global(.bh-md-list) {
+    counter-reset: item;
+    list-style: none;
+    padding: 0px;
+    margin: 0px;
+    margin-top: 10px;
+  }
+
+  :global(.bh-md-li) {
+    display: block;
+    position: relative;
+    color: bh.$tokens-paragraph-assistant-text;
+
+    &:not(:first-child) {
+      margin-top: 10px;
+    }
+  }
+
+  // A rule of its own, after the elements: the phone media query of
+  // body-l-regular (line-height: 22px) must not win over it.
+  :global(.bh-md-p),
+  :global(.bh-md-li) {
+    line-height: 1.6;
+  }
+
+  ul:global(.bh-md-list) > :global(.bh-md-li) {
+    padding-left: 22px;
+
+    &:before {
+      display: inline-block;
+      position: absolute;
+      left: 0px;
+      font-weight: 700;
+      color: bh.$colors-accent-primary;
+      padding-right: 8px;
+      content: '•';
+    }
+  }
+
+  // The numbers stand in a column as wide as the longest one, so the text of
+  // an item and everything nested in it (paragraphs, lists, code) are indented
+  // by the same width.
+  ol:global(.bh-md-list) {
+    --bh-md-marker-width: calc((var(--bh-md-marker-digits, 1) + 1) * 1ch);
+  }
+
+  ol:global(.bh-md-list) > :global(.bh-md-li) {
+    padding-left: calc(var(--bh-md-marker-width) + 8px);
+
+    &:before {
+      position: absolute;
+      left: 0px;
+      width: var(--bh-md-marker-width);
+      text-align: right;
+      color: bh.$tokens-list-marker;
+      counter-increment: item;
+      content: counter(item) '.';
+    }
+  }
+
+  ol:global(.bh-md-list)[data-delimiter=')'] > :global(.bh-md-li):before {
+    content: counter(item) ')';
+  }
+
+  // Items separated by a blank line wrap their text in paragraphs: the first
+  // one stands level with the number.
+  :global(.bh-md-li) > :global(.bh-md-p):first-child {
+    margin-top: 0px;
+  }
+
+  :global(.bh-md-li) > :global(.bh-md-p):last-child {
+    margin-bottom: 0px;
+  }
+
+  // Bold, italic, links and code in a title or a table cell take its size: as
+  // body text they were smaller than a title and larger than a cell.
+  :global(.bh-md-title),
+  :global(.bh-md-cell-text) {
+    :global(.bh-md-b),
+    :global(.bh-md-i),
+    :global(.bh-md-del),
+    :global(.bh-md-a),
+    code {
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  ul:global(.bh-md-list),
+  ol:global(.bh-md-list) {
+    & > :global(.bh-md-li):global(.task-list-item) {
+      padding-left: 0px;
+
+      &:before {
+        content: none;
+      }
+
+      > input[type='checkbox'] {
+        margin: 0px 8px 0px 0px;
+        vertical-align: middle;
+      }
+    }
+  }
+
+  :global(.bh-md-table-content) {
+    border: 1px solid bh.$colors-gray-scale-gray3;
+    border-collapse: separate;
+    border-spacing: 0px;
+    border-radius: 10px;
+    overflow: hidden;
+
+    tr {
+      &:first-child :global(.bh-md-cell) {
+        border-top-width: 0px;
+      }
+
+      &:not(:first-child) :global(.bh-md-cell) {
+        border-top-width: 0px;
+      }
+
+      &:last-child :global(.bh-md-cell) {
+        border-bottom-width: 0px;
+      }
+
+      :global(.bh-md-cell) {
+        border-left-width: 0px;
+
+        &:last-child {
+          border-right-width: 0px;
+        }
+      }
+    }
+
+    thead ~ tbody tr:first-child :global(.bh-md-cell) {
+      border-top-width: 1px;
+    }
+  }
+
+  :global(.bh-md-cell) {
+    border: 1px solid bh.$colors-gray-scale-gray3;
+    padding: 8px 12px;
+  }
+
+  th:global(.bh-md-cell) {
+    background: bh.$tokens-surface-raised;
+  }
+
+  :global(.bh-md-cell-text) {
+    margin: 0px;
+    color: bh.$tokens-interface-text;
+    text-decoration: none;
+    text-align: left;
+    --skeleton-width: 200px;
+    @include bh.typography('body-m-medium');
+  }
+
+  th:global(.bh-md-cell) > :global(.bh-md-cell-text) {
+    color: bh.$tokens-table-head-text;
+  }
+}
+
+// A user message (`forceMarkdown`).
+.user {
+  :global(.bh-md-p),
+  :global(.bh-md-summary),
+  :global(.bh-md-li) {
+    color: bh.$tokens-paragraph-user-text;
+  }
+
+  :global(.bh-md-p),
+  :global(.bh-md-li) {
+    line-height: 1.45;
+  }
+}
+
+// A message of any color but the default one, a user message too.
+.colored {
+  :global(.bh-md-i),
+  :global(.bh-md-del),
+  :global(.bh-md-a),
+  :global(.bh-md-quote),
+  :global(.bh-md-title) {
+    color: bh.$default-colors-base-white;
+  }
+
+  :global(.bh-md-quote) {
+    border-left-color: bh.$default-colors-base-white;
+  }
+
+  :global(.bh-md-hr) {
+    border-top-color: bh.$default-colors-base-white;
+  }
+
+  :global(.bh-md-li) {
+    color: bh.$colors-base-white;
+  }
+
+  ul:global(.bh-md-list) > :global(.bh-md-li):before {
+    color: bh.$default-colors-base-white;
+  }
+
+  ol:global(.bh-md-list) > :global(.bh-md-li):before {
+    color: bh.$colors-base-white;
+  }
+}
+
+// The colors of selected text by the color of the message, the same as in
+// message/components/styles.module.scss (the texts) and
+// message/components/table/cell/styles.module.scss (the cells): a test
+// compares them. `.selection-custom` is any color without a class of its own,
+// set inline on the container.
+@mixin text-selection {
+  :global(.bh-md-p),
+  :global(.bh-md-b),
+  :global(.bh-md-i),
+  :global(.bh-md-del),
+  :global(.bh-md-a),
+  :global(.bh-md-quote),
+  :global(.bh-md-summary),
+  :global(.bh-md-title),
+  :global(.bh-md-li) {
+    &::selection {
+      @content;
+    }
+  }
+}
+
+.selection-default {
+  @include text-selection {
+    background: bh.$tokens-accent-contrast;
+    color: bh.$tokens-message-accent-default;
+  }
+
+  :global(.bh-md-cell-text)::selection {
+    background: bh.$tokens-accent-contrast;
+    color: bh.$tokens-message-accent-default;
+  }
+}
+
+.selection-green {
+  @include text-selection {
+    background: bh.$default-colors-base-white;
+    color: bh.$colors-gpt3;
+  }
+
+  :global(.bh-md-cell-text)::selection {
+    background: bh.$tokens-message-accent-green-inverse;
+    color: bh.$tokens-message-accent-green;
+  }
+}
+
+.selection-purple {
+  @include text-selection {
+    background: bh.$default-colors-base-white;
+    color: bh.$colors-gpt4;
+  }
+
+  :global(.bh-md-cell-text)::selection {
+    background: bh.$tokens-message-accent-purple-inverse;
+    color: bh.$tokens-message-accent-purple;
+  }
+}
+
+.selection-custom {
+  @include text-selection {
+    background: bh.$default-colors-base-white;
+    color: var(--bothub-message-color);
+  }
+
+  :global(.bh-md-cell-text)::selection {
+    background: bh.$default-colors-base-white;
+    color: var(--bothub-message-color);
+  }
+}
+
+// In the light mode the cells are the other way round.
+.selection-custom-light :global(.bh-md-cell-text)::selection {
+  background: var(--bothub-message-color);
+  color: bh.$default-colors-base-white;
+}
+
+// The paragraphs of a user message in every color.
+.user :global(.bh-md-p)::selection {
+  background: bh.$tokens-selection-user-background;
+  color: bh.$tokens-message-accent-default;
+}
+
+.line {
+  display: block;
+  width: 100%;
+  color: bh.$tokens-markdown-text;
+
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 22px;
+
+  > *:first-child {
+    margin-top: 0px;
+  }
+
+  > *:last-child {
+    margin-bottom: 0px;
+  }
+
+  > :global(.bh-message-components-pre):first-child,
+  > :global(.bh-md-pre):first-child {
+    > :global(.bh-message-components-code-multiline) {
+      margin-top: 0px;
+    }
+  }
+
+  > :global(.bh-message-components-pre):last-child,
+  > :global(.bh-md-pre):last-child {
+    > :global(.bh-message-components-code-multiline) {
+      margin-bottom: 0px;
+    }
+  }
+}
+
+@keyframes cursor {
+  from {
+    opacity: 0.75;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.75;
+  }
+}
+
+// The cursor after the last text of an answer that is still typed.
+.typing {
+  --bh-md-cursor-color: #{bh.$colors-base-white};
+
+  &:last-child > :global(.bh-message-components-paragraph):last-child,
+  &:last-child > :global(.bh-md-p):last-child,
+  &:last-child > :global(.bh-message-components-bold):last-child,
+  &:last-child > :global(.bh-md-b):last-child,
+  &:last-child > :global(.bh-message-components-italic):last-child,
+  &:last-child > :global(.bh-md-i):last-child,
+  &:last-child > :global(.bh-message-components-strike):last-child,
+  &:last-child > :global(.bh-md-del):last-child,
+  &:last-child > :global(.bh-message-components-blockquote):last-child,
+  &:last-child > :global(.bh-md-quote):last-child,
+  &:last-child > :global(.bh-message-components-code-inline):last-child,
+  &:last-child
+    > :global(.bh-message-components-pre):last-child
+    > :global(.bh-message-components-code-multiline):last-child
+    :global(.bh-message-components-code-multiline-content)
+    :global(
+      .bh-message-components-code-multiline-content__last-line
+    ):last-child,
+  &:last-child
+    > :global(.bh-md-pre):last-child
+    > :global(.bh-message-components-code-multiline):last-child
+    :global(.bh-message-components-code-multiline-content)
+    :global(
+      .bh-message-components-code-multiline-content__last-line
+    ):last-child,
+  &:last-child
+    > :global(.bh-message-components-pre):last-child
+    > :global(.bh-message-components-code-multiline):last-child
+    :global(.bh-message-components-code-multiline-content)
+    pre
+    code:last-child,
+  &:last-child
+    > :global(.bh-md-pre):last-child
+    > :global(.bh-message-components-code-multiline):last-child
+    :global(.bh-message-components-code-multiline-content)
+    pre
+    code:last-child,
+  &:last-child
+    > :global(.bh-message-components-table)
+    *:last-child
+    > :global(.bh-message-components-table__row):last-child
+    > :global(.bh-message-components-table-cell):last-child,
+  &:last-child
+    > :global(.bh-md-table)
+    *:last-child
+    > tr:last-child
+    > :global(.bh-md-cell):last-child,
+  &:last-child
+    > :global(.bh-message-components-list):last-child
+    > :global(.bh-message-components-list-item):last-child,
+  &:last-child
+    > :global(.bh-md-list):last-child
+    > :global(.bh-md-li):last-child,
+  &:last-child > :global(.bh-message-components-title):last-child,
+  &:last-child > :global(.bh-md-title):last-child,
+  &:last-child > :global(.bh-message-components-link):last-child,
+  &:last-child > :global(.bh-md-a):last-child {
+    &:after {
+      display: inline-flex;
+      width: calc(var(--bothub-typing-cursor-size, 21px) / 3.5);
+      height: var(--bothub-typing-cursor-size, 21px);
+      border-radius: calc(var(--bothub-typing-cursor-size, 21px) / 7);
+      flex-shrink: 0;
+      background: var(--bh-md-cursor-color);
+      vertical-align: text-top;
+      animation: cursor 0.9s infinite;
+      content: '';
+
+      @include bh.tablet {
+        height: 17px;
+      }
+    }
+  }
+}
+
+// In an answer of any color but the default one.
+.typing-colored {
+  --bh-md-cursor-color: #{bh.$default-colors-base-white};
+}

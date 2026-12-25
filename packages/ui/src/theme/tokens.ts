@@ -133,6 +133,11 @@ export const themeTokenDefinitions = {
     colorToRgba(theme.colors.accent.primaryLight, 0.4),
   accentPrimaryLightAlpha50: (theme) =>
     colorToRgba(theme.colors.accent.primaryLight, 0.5),
+  // The label of a reasoning block: `textDefault`, a little softer
+  textDefaultAlpha80: {
+    light: (theme) => colorToRgba(theme.default.colors.base.black, 0.8),
+    dark: (theme) => colorToRgba(theme.default.colors.base.white, 0.8),
+  },
 
   // Borders
   borderSecondary: {

@@ -1,33 +1,22 @@
 import { styled } from 'styled-components';
 import { MessageColor } from '../../types';
-import { messageSelectionStyles } from '../selection';
-import { themeVar } from '@/ui/theme';
+import { getMessageColorKind, getMessageColorStyle } from '../class-names';
+import {
+  messageBlockquoteClasses,
+  messageBlockquoteClassNames,
+} from './class-names';
 
 export interface MessageBlockquoteStyledProps {
   $messageColor: MessageColor;
 }
 
-export const MessageBlockquoteStyled = styled.blockquote<MessageBlockquoteStyledProps>`
-  margin: 10px 0;
-  padding: 4px 0 4px 14px;
-  border-left: 3px solid
-    ${({ theme, $messageColor }) => {
-      if ($messageColor !== 'default') {
-        return themeVar(theme, 'default.colors.base.white');
-      }
-
-      return themeVar(theme, 'colors.accent.primary');
-    }};
-  color: ${({ theme, $messageColor }) => {
-    if ($messageColor !== 'default') {
-      return themeVar(theme, 'default.colors.base.white');
-    }
-
-    return themeVar(theme, 'colors.base.white');
-  }};
-  opacity: 0.9;
-
-  &::selection {
-    ${({ $messageColor }) => messageSelectionStyles($messageColor)}
-  }
-`;
+/**
+ * @deprecated Use `MessageBlockquote`. No rules of its own, the component id
+ * is the class of every MessageBlockquote (see bold/styled.tsx).
+ */
+export const MessageBlockquoteStyled = styled.blockquote
+  .attrs<MessageBlockquoteStyledProps>(({ $messageColor, style }) => ({
+    className: messageBlockquoteClassNames[getMessageColorKind($messageColor)],
+    style: getMessageColorStyle($messageColor, style),
+  }))
+  .withConfig({ componentId: messageBlockquoteClasses.root })({});

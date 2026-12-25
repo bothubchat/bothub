@@ -1,0 +1,50 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  padding: 8px 12px;
+}
+
+.head {
+  background: bh.$tokens-surface-raised;
+}
+
+// The text of a cell, a Typography.
+.text {
+  /* the selector of MessageTableCellText */
+}
+
+// Over the color of Typography (class-names.ts).
+.text-head {
+  color: bh.$tokens-table-head-text;
+}
+
+// The colors of selected text by the color of the message; not the ones of
+// the other components. `custom` is any color without a class of its own,
+// set inline.
+.text-default::selection {
+  background: bh.$tokens-accent-contrast;
+  color: bh.$tokens-message-accent-default;
+}
+
+.text-green::selection {
+  background: bh.$tokens-message-accent-green-inverse;
+  color: bh.$tokens-message-accent-green;
+}
+
+.text-purple::selection {
+  background: bh.$tokens-message-accent-purple-inverse;
+  color: bh.$tokens-message-accent-purple;
+}
+
+.text-custom::selection {
+  background: bh.$default-colors-base-white;
+  color: var(--bothub-message-color);
+}
+
+// In the light mode the other way round. A class by the mode: the color is
+// the message's, a token can't have it.
+.text-custom-light::selection {
+  background: var(--bothub-message-color);
+  color: bh.$default-colors-base-white;
+}

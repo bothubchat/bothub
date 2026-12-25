@@ -1,7 +1,7 @@
 import React from 'react';
 import { MessageListVariant } from './types';
-import { MessageListStyled } from './styled';
 import { MessageListProvider } from './context';
+import { getMessageListStyle, messageListClasses } from './class-names';
 
 export interface MessageListProps extends React.PropsWithChildren {
   variant?: MessageListVariant;
@@ -12,17 +12,21 @@ export const MessageList: React.FC<MessageListProps> = ({
   variant = 'dot',
   start,
   children,
-}) => (
-  <MessageListProvider variant={variant}>
-    <MessageListStyled
-      $start={start}
-      as={variant === 'number' ? 'ol' : 'ul'}
-      start={start}
-    >
-      {children}
-    </MessageListStyled>
-  </MessageListProvider>
-);
+}) => {
+  const Component: React.ElementType = variant === 'number' ? 'ol' : 'ul';
+
+  return (
+    <MessageListProvider variant={variant}>
+      <Component
+        className={messageListClasses.root}
+        style={getMessageListStyle(start)}
+        start={start}
+      >
+        {children}
+      </Component>
+    </MessageListProvider>
+  );
+};
 
 export * from './styled';
 export * from './item';

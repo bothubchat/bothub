@@ -1,10 +1,9 @@
 import { lazy, memo, Suspense, useRef } from 'react';
 import { MessageMultilineCodeContentProps } from './types';
 import {
-  MessageMultilineCodeContentContainer,
-  MessageMultilineCodeContentStyled,
-  MessageMultilineCodeLastLine,
-} from './styled';
+  getMessageCodeClassName,
+  messageCodeContentClasses as classes,
+} from './class-names';
 
 const MessageMultilineCodeContentHighlighted = lazy(() =>
   import('./highlighted').then((module) => ({
@@ -23,7 +22,8 @@ export const MessageMultilineCodeContent = memo(
     const ref = useRef<HTMLDivElement>(null);
 
     return (
-      <MessageMultilineCodeContentContainer
+      <div
+        className={classes.root}
         ref={ref}
         // used by useMessageCopyHandler to determine if text must be transformed
         data-codeblock="true"
@@ -31,26 +31,26 @@ export const MessageMultilineCodeContent = memo(
         <Suspense
           fallback={
             <pre>
-              <MessageMultilineCodeContentStyled
-                $messageColor={$messageColor}
-                className={className}
+              <code
+                className={getMessageCodeClassName(
+                  false,
+                  $messageColor,
+                  className,
+                )}
               >
                 {message.slice(0, -2).join('\n')}
-                <MessageMultilineCodeLastLine>
-                  {message.slice(-2)}
-                </MessageMultilineCodeLastLine>
-              </MessageMultilineCodeContentStyled>
+                <div className={classes['last-line']}>{message.slice(-2)}</div>
+              </code>
             </pre>
           }
         >
           <MessageMultilineCodeContentHighlighted
-            $messageColor={$messageColor}
-            className={className}
+            className={getMessageCodeClassName(true, $messageColor, className)}
           >
             {children?.toString() ?? ''}
           </MessageMultilineCodeContentHighlighted>
         </Suspense>
-      </MessageMultilineCodeContentContainer>
+      </div>
     );
   },
 );

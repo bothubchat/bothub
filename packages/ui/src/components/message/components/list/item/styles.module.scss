@@ -1,0 +1,76 @@
+@use '@/ui/styles/scss' as bh;
+
+// Over the color, the line height and the margin of Typography
+// (class-names.ts). The variant of the list, then the checkbox of a task
+// (`task-list-item`, the class of GFM), which has no marker.
+.root {
+  display: block;
+  position: relative;
+  color: bh.$tokens-paragraph-assistant-text;
+  line-height: 1.6;
+
+  &:not(:first-child) {
+    margin-top: 10px;
+  }
+}
+
+.user {
+  color: bh.$tokens-paragraph-user-text;
+  line-height: 1.45;
+}
+
+// In a message of any color but the default one, a user message too.
+.colored {
+  color: bh.$colors-base-white;
+}
+
+.dot {
+  padding-left: 22px;
+
+  &:before {
+    display: inline-block;
+    position: absolute;
+    left: 0px;
+    font-weight: 700;
+    color: bh.$colors-accent-primary;
+    padding-right: 8px;
+    content: '•';
+  }
+}
+
+.dot-colored:before {
+  color: bh.$default-colors-base-white;
+}
+
+.number {
+  &:before {
+    display: inline-block;
+    position: relative;
+    left: 0px;
+    padding-right: 8px;
+    color: bh.$tokens-list-marker;
+    counter-increment: item;
+    content: counter(item) '.';
+  }
+
+  & > ol {
+    padding-left: 22px;
+  }
+}
+
+.number-colored:before {
+  color: bh.$colors-base-white;
+}
+
+.root:global(.task-list-item) {
+  padding-left: 0px;
+
+  &:before {
+    content: none;
+  }
+
+  > input[type='checkbox'] {
+    margin: 0px 8px 0px 0px;
+    vertical-align: middle;
+  }
+}

@@ -1,12 +1,12 @@
 import React from 'react';
-import { MessageTableContent, MessageTableStyled } from './styled';
+import { messageTableClasses } from './class-names';
 
 export interface MessageTableProps extends React.PropsWithChildren {}
 
 export const MessageTable: React.FC<MessageTableProps> = ({ children }) => (
-  <MessageTableStyled>
-    <MessageTableContent>{children}</MessageTableContent>
-  </MessageTableStyled>
+  <div className={messageTableClasses.root}>
+    <table className={messageTableClasses.content}>{children}</table>
+  </div>
 );
 
 export * from './styled';
