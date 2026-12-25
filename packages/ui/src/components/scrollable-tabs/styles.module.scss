@@ -34,6 +34,14 @@
   }
 }
 
+// `all: unset` resets the appearance as well. normalize.css
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
+// would bring it back when an app loads it after the package's CSS.
+button.tab {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .tab-full-width {
   justify-content: center;
   flex: 1;

@@ -176,7 +176,10 @@ describe('Slider classes', () => {
         });
       });
 
-    expect(declarations).toEqual(['appearance: none']);
+    expect(declarations).toEqual([
+      '-webkit-appearance: none',
+      'appearance: none',
+    ]);
   });
 
   test('renders no styled-components CSS of its own', () => {

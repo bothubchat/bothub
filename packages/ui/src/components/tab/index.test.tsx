@@ -140,7 +140,7 @@ describe('Tab', () => {
     });
 
     expect(selectors.filter((selector) => selector.includes(':'))).toEqual([
-      '.bh-tab:focus-visible',
+      'button.bh-tab:focus-visible',
       '.bh-tab__inactive:hover',
       '.bh-tab__inactive:active',
     ]);

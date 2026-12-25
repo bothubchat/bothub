@@ -33,11 +33,14 @@
   border-radius: 20px;
   white-space: nowrap;
   outline: none;
+}
 
-  &:focus-visible {
-    outline: 2px solid bh.$colors-accent-primary;
-    outline-offset: 2px;
-  }
+// `button`: in Firefox normalize.css outlines a focused button at the
+// specificity of `.option:focus-visible` (`[type='button']:-moz-focusring`),
+// and an app may load it after the package's CSS.
+button.option:focus-visible {
+  outline: 2px solid bh.$colors-accent-primary;
+  outline-offset: 2px;
 }
 
 // The slider behind the selected option; its `left` and `width` are set

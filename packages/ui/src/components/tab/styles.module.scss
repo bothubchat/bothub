@@ -19,14 +19,17 @@
   // `padding: 0px`.
   padding: 10px 20px;
 
-  &:focus-visible {
-    outline: 2px solid bh.$colors-accent-primary;
-    outline-offset: 2px;
-  }
-
   @include bh.tablet {
     padding: 12px 20px;
   }
+}
+
+// `button`: in Firefox normalize.css outlines a focused button at the
+// specificity of `.root:focus-visible` (`[type='button']:-moz-focusring`),
+// and an app may load it after the package's CSS.
+button.root:focus-visible {
+  outline: 2px solid bh.$colors-accent-primary;
+  outline-offset: 2px;
 }
 
 .active {

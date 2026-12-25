@@ -54,6 +54,7 @@
 // may load after the package CSS, while the styled component's CSS always
 // came last: this keeps the appearance reset whatever the order.
 button.bottom {
+  -webkit-appearance: none;
   appearance: none;
 }
 
