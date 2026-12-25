@@ -1,144 +1,76 @@
-import { css, keyframes, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
-import { themeVar } from '@/ui/theme';
+import {
+  accordionClasses,
+  getAccordionArrowClassName,
+  getAccordionBodyClassName,
+  getAccordionContentClassName,
+  getAccordionHeadClassName,
+  getAccordionTextClassName,
+} from './class-names';
+
+// Accordion renders plain elements with the classes of `styles.module.scss`.
+// The parts below are kept for apps that build their own accordion from them
+// (open state of their own) and select them in styled components
+// (`${AccordionHead}`): they add the classes of the module and no rules of
+// their own, and their component id is the class of the part, so a
+// `${AccordionHead}` selector matches the head of an Accordion too. Called
+// without a template literal, so that babel-plugin-styled-components doesn't
+// replace the ids.
 
 type IsOpenProps = {
   $isOpen: boolean;
 };
 
-export const AccordionStyled = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  position: relative;
-`;
+type VariantProps = {
+  $isDefaultVariant: boolean;
+};
 
-export const AccordionHead = styled.div<
-  IsOpenProps & {
-    $isDefaultVariant: boolean;
-  }
->`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 18px;
-  cursor: pointer;
-  border: ${({ theme, $isDefaultVariant }) =>
-    $isDefaultVariant &&
-    `1px solid ${themeVar(theme, 'colors.grayScale.gray2')}`};
-  border-radius: 20px;
-  transition:
-    border-bottom 0.3s,
-    border-radius 0.3s;
-  position: relative;
-  overflow: hidden;
+export const AccordionStyled = styled.div
+  .attrs({ className: accordionClasses.root })
+  .withConfig({ componentId: accordionClasses.root })({});
 
-  ${({ $isOpen }) =>
-    $isOpen &&
-    css`
-      border-bottom: 0;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    `};
+export const AccordionHead = styled.div
+  .attrs<IsOpenProps & VariantProps>(({ $isOpen, $isDefaultVariant }) => ({
+    className: getAccordionHeadClassName({
+      open: $isOpen,
+      defaultVariant: $isDefaultVariant,
+    }),
+  }))
+  .withConfig({ componentId: accordionClasses.head })({});
 
-  &::before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    background-color: ${({ theme }) =>
-      themeVar(theme, 'colors.grayScale.gray4')};
-    opacity: ${({ $isDefaultVariant }) =>
-      !$isDefaultVariant ? '0.75' : '0.5'};
-  }
-`;
+export const AccordionLabel = styled(Typography)
+  .attrs({ variant: 'body-m-semibold', className: accordionClasses.label })
+  .withConfig({ componentId: accordionClasses.label })({});
 
-export const AccordionLabel = styled(Typography).attrs({
-  variant: 'body-m-semibold',
-})`
-  position: relative;
-  z-index: 1;
-`;
+export const AccordionArrow = styled(ArrowDownIcon)
+  .attrs<IsOpenProps>(({ $isOpen }) => ({
+    size: 24,
+    className: getAccordionArrowClassName($isOpen),
+  }))
+  .withConfig({ componentId: accordionClasses.arrow })({});
 
-export const AccordionArrow = styled(ArrowDownIcon).attrs<IsOpenProps>({
-  size: 24,
-})`
-  transform: rotate(${({ $isOpen }) => ($isOpen ? '180deg' : '0deg')});
-  transition: transform 0.2s ease-in-out;
-`;
+export const AccordionBody = styled.div
+  .attrs<IsOpenProps & VariantProps>(({ $isOpen, $isDefaultVariant }) => ({
+    className: getAccordionBodyClassName({
+      open: $isOpen,
+      defaultVariant: $isDefaultVariant,
+    }),
+  }))
+  .withConfig({ componentId: accordionClasses.body })({});
 
-export const AccordionBody = styled.div<
-  IsOpenProps & {
-    $isDefaultVariant: boolean;
-  }
->`
-  display: grid;
-  background-color: ${({ theme, $isDefaultVariant }) =>
-    !$isDefaultVariant
-      ? themeVar(theme, 'tokens.gray4Alpha75')
-      : themeVar(theme, 'colors.grayScale.gray3')};
+export const AccordionBodyContent = styled.div
+  .attrs<IsOpenProps>(({ $isOpen }) => ({
+    className: getAccordionContentClassName($isOpen),
+  }))
+  .withConfig({ componentId: accordionClasses.content })({});
 
-  border: ${({ theme, $isDefaultVariant }) =>
-    $isDefaultVariant &&
-    `1px solid ${themeVar(theme, 'colors.grayScale.gray2')}`};
-
-  border-top: 0;
-  border-radius: 0 0 20px 20px;
-  transition:
-    grid-template-rows 0.3s,
-    padding 0.3s,
-    opacity 0.3s;
-  ${({ $isOpen, $isDefaultVariant }) =>
-    $isOpen
-      ? css`
-          padding: 18px;
-          ${!$isDefaultVariant ? 'padding-top: 0px;' : ''}
-          grid-template-rows: 1fr;
-        `
-      : css`
-          padding: 0 18px;
-          grid-template-rows: 0fr;
-          opacity: 0;
-          pointer-events: none;
-        `};
-`;
-
-// Keeps the content clipped while the body expands
-const AccordionBodyClip = keyframes`
-  from,
-  to {
-    overflow: hidden;
-  }
-`;
-
-export const AccordionBodyContent = styled.div<IsOpenProps>`
-  min-height: 0;
-  ${({ $isOpen }) =>
-    $isOpen
-      ? css`
-          animation: ${AccordionBodyClip} 0.3s;
-        `
-      : css`
-          overflow: hidden;
-        `};
-`;
-
-export const AccordionText = styled(Typography).attrs<IsOpenProps>({
-  variant: 'body-m-regular',
-  component: 'p',
-})`
-  white-space: pre-wrap;
-  ${({ $isOpen }) =>
-    !$isOpen &&
-    css`
-      opacity: 0;
-      pointer-events: none;
-    `};
-`;
+/** @deprecated Use `Accordion` with a string child. */
+export const AccordionText = styled(Typography).attrs<IsOpenProps>(
+  ({ $isOpen }) => ({
+    variant: 'body-m-regular',
+    component: 'p',
+    className: getAccordionTextClassName($isOpen),
+  }),
+)``;

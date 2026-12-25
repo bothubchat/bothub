@@ -31,6 +31,7 @@ export const staticStyleThemePaths: readonly string[] = [
   'default.colors.grayScale.gray1',
   'tokens.accentAdaptive',
   'tokens.accentContrast',
+  'tokens.accentIcon',
   'tokens.accentPrimaryAlpha20',
   'tokens.badgeBackground',
   'tokens.borderFocus',

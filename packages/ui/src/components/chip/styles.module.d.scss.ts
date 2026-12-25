@@ -6,5 +6,6 @@ declare const classes: {
   readonly input: string;
   readonly includes: string;
   readonly text: string;
+  readonly image: string;
 };
 export default classes;
