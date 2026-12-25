@@ -24,24 +24,30 @@ export interface CheckboxStyledProps {
   $preventScrollOnFocus?: boolean;
 }
 
-/** @deprecated Use `Checkbox`. */
-export const CheckboxStyled = styled.label.attrs<CheckboxStyledProps>(
-  ({
-    $disabled,
-    $fullWidth,
-    $rowReverse,
-    $displayFlex,
-    $preventScrollOnFocus,
-  }) => ({
-    className: getCheckboxClassName({
-      displayFlex: $displayFlex,
-      disabled: $disabled,
-      fullWidth: $fullWidth,
-      rowReverse: $rowReverse,
-      preventScrollOnFocus: $preventScrollOnFocus,
+/**
+ * `${CheckboxStyled}` selects the root of every Checkbox (client does).
+ *
+ * @deprecated Use `Checkbox`.
+ */
+export const CheckboxStyled = styled.label
+  .attrs<CheckboxStyledProps>(
+    ({
+      $disabled,
+      $fullWidth,
+      $rowReverse,
+      $displayFlex,
+      $preventScrollOnFocus,
+    }) => ({
+      className: getCheckboxClassName({
+        displayFlex: $displayFlex,
+        disabled: $disabled,
+        fullWidth: $fullWidth,
+        rowReverse: $rowReverse,
+        preventScrollOnFocus: $preventScrollOnFocus,
+      }),
     }),
-  }),
-)``;
+  )
+  .withConfig({ componentId: checkboxClasses.root })({});
 
 /**
  * @deprecated Rendered by `Checkbox`; use `Checkbox` with `checkedIcon` and

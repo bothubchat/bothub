@@ -253,8 +253,11 @@ describe('Checkbox', () => {
     expect(container.querySelector('[theme]')).toBeNull();
   });
 
-  test('the CheckboxLabel and CheckboxBlock selectors select the parts of a Checkbox', () => {
+  test('the CheckboxStyled, CheckboxLabel and CheckboxBlock selectors select a Checkbox and its parts', () => {
     const rules = css`
+      ${CheckboxStyled} {
+        color: red;
+      }
       ${CheckboxLabel} {
         color: red;
       }
@@ -263,6 +266,7 @@ describe('Checkbox', () => {
       }
     `.join('');
 
+    expect(rules).toMatch(/\.bh-checkbox\s*\{/);
     expect(rules).toContain('.bh-checkbox__label');
     expect(rules).toContain('.bh-checkbox__block');
   });
