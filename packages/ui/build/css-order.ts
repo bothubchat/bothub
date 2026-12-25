@@ -13,7 +13,8 @@ import path from 'path';
  *   '@/ui/components/typography/styles.module.scss'`) puts that module
  *   before the modules of the importing file's folder. It must hold.
  * - An import of another component (`@/ui/components/scrollbar`,
- *   `@/ui/icons/…`) puts that component's modules before them too: a
+ *   `../scrollbar`, `@/ui/icons/…`) puts that component's modules before
+ *   them too: a
  *   component overrides what it renders. Components that import each other
  *   (Button and Tooltip) are ordered by the bare imports between them only.
  * - Otherwise by path.
@@ -23,7 +24,7 @@ const sourcePattern = /\.tsx?$/;
 const skippedPattern = /\.(test|stories|d)\.|\.d\.[^.]+\.ts$/;
 const bareModuleImport =
   /^import '@\/ui\/(components\/[^']+\.module\.scss)';$/gm;
-const componentImport = /from '@\/ui\/(components\/([a-z-]+)|icons)[/']/g;
+const importSpecifier = /from '([^']+)'/g;
 
 function listFiles(folder: string, pattern: RegExp): string[] {
   return readdirSync(folder, { withFileTypes: true })
@@ -37,10 +38,28 @@ function listFiles(folder: string, pattern: RegExp): string[] {
     .sort();
 }
 
-/** `components/badge/...` → `badge`. */
+/** `components/badge/...` → `badge`, `icons/...` → `icon`. */
 const componentOf = (srcPath: string, file: string): string | undefined => {
   const [root, component] = path.relative(srcPath, file).split(path.sep);
+  if (root === 'icons') {
+    return 'icon';
+  }
   return root === 'components' ? component : undefined;
+};
+
+/** The component an import specifier of `file` points to, if any. */
+const importedComponent = (
+  srcPath: string,
+  file: string,
+  specifier: string,
+): string | undefined => {
+  if (specifier.startsWith('@/ui/')) {
+    return componentOf(srcPath, path.join(srcPath, specifier.slice(5)));
+  }
+  if (specifier.startsWith('.')) {
+    return componentOf(srcPath, path.resolve(path.dirname(file), specifier));
+  }
+  return undefined;
 };
 
 /** Every SCSS module of the package, in the order of their CSS. */
@@ -98,9 +117,9 @@ export function orderCssModules(srcPath: string): string[] {
         }
         addEdges(strong, [modulePath], owned);
       });
-      [...source.matchAll(componentImport)].forEach(([, , name]) => {
-        const component = name ?? 'icon';
-        if (component !== ownComponent) {
+      [...source.matchAll(importSpecifier)].forEach(([, specifier]) => {
+        const component = importedComponent(srcPath, file, specifier);
+        if (component && component !== ownComponent) {
           addEdges(weak, modulesByComponent.get(component) ?? [], owned);
         }
       });

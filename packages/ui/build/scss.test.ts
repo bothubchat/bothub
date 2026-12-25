@@ -64,6 +64,11 @@ describe('scss build', () => {
     before('skeleton/styles.module.scss', 'image/styles.module.scss');
     before('button/styles.module.scss', 'adaptive-button/styles.module.scss');
     before('typography/styles.module.scss', 'badge/styles.module.scss');
+    // A relative import of a component (`../typography`) too.
+    before(
+      'typography/styles.module.scss',
+      'scrollable-tabs/styles.module.scss',
+    );
     // Divider colors its children (a Typography) with `& *`.
     before('typography/styles.module.scss', 'divider/styles.module.scss');
   });
