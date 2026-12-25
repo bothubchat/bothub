@@ -1,7 +1,7 @@
 import React from 'react';
-import { HeaderUserStyled } from './styled';
 import { useHeaderMenu } from '@/ui/components/header/menu/context';
 import { useHeader } from '../context';
+import { getHeaderUserClassName } from './class-names';
 
 export interface HeaderUserProps extends React.PropsWithChildren {}
 
@@ -10,12 +10,7 @@ export const HeaderUser: React.FC<HeaderUserProps> = ({ children }) => {
   const { isInMenu } = useHeaderMenu();
 
   return (
-    <HeaderUserStyled
-      $variant={variant}
-      $inMenu={isInMenu}
-    >
-      {children}
-    </HeaderUserStyled>
+    <div className={getHeaderUserClassName(variant, isInMenu)}>{children}</div>
   );
 };
 

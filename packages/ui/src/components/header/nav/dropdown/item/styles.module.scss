@@ -1,17 +1,20 @@
-import { styled } from 'styled-components';
-import React from 'react';
-import { Typography } from '@/ui/components/typography';
+@use '@/ui/styles/scss' as bh;
 
-export const HeaderNavDropdownItemStyled = styled.a`
+// The rules of the former HeaderNavDropdownItemStyled,
+// HeaderNavDropdownItemContent, HeaderNavDropdownInfo,
+// HeaderNavDropdownTitle and HeaderNavDropdownText. The title and the text
+// are Typography elements (they were styled(Typography)): its CSS comes
+// first (index.tsx).
+
+.root {
   display: flex;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+
+  @include bh.tablet {
     width: 100%;
   }
-`;
+}
 
-export const HeaderNavDropdownItemContent: React.FC<
-  React.ComponentProps<'div'>
-> = styled.div`
+.content {
   display: flex;
   gap: 14px;
   align-items: center;
@@ -25,29 +28,31 @@ export const HeaderNavDropdownItemContent: React.FC<
   transition:
     transform 0.2s ease-out,
     background 0.2s ease-out;
+
   &:hover {
     background: rgba(255, 255, 255, 0.045);
   }
+
   &:active {
     transform: scale(0.95);
   }
-`;
+}
 
-export const HeaderNavDropdownInfo = styled.div`
+.info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-`;
+}
 
-export const HeaderNavDropdownTitle = styled(Typography)`
+.title {
   font-weight: 700;
   font-size: 16px;
   line-height: 22px;
-`;
+}
 
-export const HeaderNavDropdownText = styled(Typography)`
+.text {
   font-weight: 400;
   font-size: 12px;
   line-height: 16px;
   margin-top: 4px;
-`;
+}

@@ -1,0 +1,231 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderMenuNav* parts, in the order they were
+// declared. The label and the texts are Typography elements, the arrows
+// icons (they were styled(Typography) and styled(…Icon)): the CSS of
+// Typography and Icon comes first (index.tsx). The content lists are
+// react-spring elements: their opacity and transform are animated inline.
+
+.root {
+  padding-left: 20px;
+  border-left: 1px solid bh.$colors-gray-scale-gray3;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  @include bh.tablet {
+    position: relative;
+    z-index: 10;
+    padding: 30px 40px;
+    height: auto;
+  }
+}
+
+.list {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  gap: 20px;
+
+  @include bh.tablet {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  @include bh.mobile {
+    gap: 24px;
+  }
+}
+
+.item {
+  cursor: pointer;
+
+  @include bh.mobile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.label {
+  @include bh.tablet {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+// Shown while a parent item is hovered (`-open`).
+.content {
+  display: none;
+  background: bh.$colors-base-black;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 17px;
+  position: absolute;
+  top: 84px;
+  gap: 12px;
+  left: 0px;
+  padding: 16px;
+  width: fit-content;
+  overflow: hidden;
+}
+
+.content-open {
+  display: flex;
+}
+
+.content-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.content-mobile {
+  margin-top: 14px;
+  display: flex;
+  gap: 14px;
+
+  @include bh.mobile {
+    flex-direction: column;
+  }
+}
+
+// `columns` of a collapse item: 2 is a class, other counts above 1 set
+// `--bothub-header-menu-nav-columns` inline.
+.content-child-list {
+  display: grid;
+  flex-direction: column;
+  row-gap: 8px;
+  column-gap: 16px;
+  width: 100%;
+}
+
+.content-child-list-columns {
+  grid-template-columns: repeat(
+    var(--bothub-header-menu-nav-columns),
+    max-content
+  );
+}
+
+.content-child-list-columns-2 {
+  grid-template-columns: repeat(2, max-content);
+}
+
+// An ArrowNarrowDownIcon of 18px.
+.item-arrow-icon {
+  rotate: -135deg;
+
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+.item-bg-icon {
+  width: 30px;
+  height: 30px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// The media queries of the main link come after `-active`: they won over
+// the active outline and background in the styled rule.
+.main-link {
+  padding: 12px 14px;
+  display: flex;
+  min-width: 250px;
+  align-items: center;
+  height: fit-content;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease-in-out;
+}
+
+.main-link-active {
+  outline: 1px solid bh.$colors-gray-scale-gray3;
+  background: bh.$colors-gradient-elite20;
+}
+
+.main-link {
+  @include bh.tablet {
+    width: 100%;
+  }
+
+  @include bh.mobile {
+    background: inherit;
+    outline: none;
+    padding: 12px 0;
+  }
+}
+
+// `height: 'fit'` of an item is `-height-fit`.
+.link {
+  padding: 12px 14px;
+  display: flex;
+  height: fit-content;
+  min-width: 406px;
+  width: 100%;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+  outline: none;
+  border: none;
+  transition: background 0.2s ease-in-out;
+
+  &:hover {
+    outline: 1px solid bh.$colors-gray-scale-gray3;
+    background: bh.$tokens-accent-primary-alpha20;
+
+    & .item-bg-icon {
+      background: bh.$colors-accent-primary;
+    }
+  }
+}
+
+.link-height-fit {
+  height: auto;
+}
+
+.link {
+  @include bh.tablet {
+    min-width: unset;
+    padding-right: 0;
+  }
+}
+
+.main-link-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.text-link {
+  width: 100%;
+  white-space: wrap;
+}
+
+.text-description {
+  width: 100%;
+  white-space: wrap;
+  max-width: 406px;
+}
+
+// An ArrowDownIcon.
+.arrow-icon {
+  rotate: -90deg;
+}

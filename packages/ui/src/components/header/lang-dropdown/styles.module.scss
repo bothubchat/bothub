@@ -1,0 +1,93 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderLangDropdownTogglerIcon,
+// HeaderLangDropdownTogglerText, HeaderLangDropdownTogglerArrow,
+// HeaderLangDropdownToggler, HeaderLangDropdownContent and
+// HeaderLangDropdownList (HeaderLangDropdownStyled had none). The icon and
+// the arrow are Icon elements, the text a Typography element: their CSS
+// comes first (class-names.ts).
+
+.toggler-icon {
+  pointer-events: none;
+}
+
+.toggler-text {
+  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  pointer-events: none;
+}
+
+.toggler-arrow {
+  pointer-events: none;
+  transition: transform 0.2s ease-in-out;
+}
+
+.toggler {
+  display: flex;
+  background: none;
+  border: none;
+  outline: none;
+  align-items: center;
+  cursor: pointer;
+  gap: 6px;
+  transform-origin: top center;
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.15s ease-out;
+
+  &:hover {
+    > .toggler-icon > path {
+      fill: bh.$colors-accent-primary;
+    }
+
+    > .toggler-text {
+      color: bh.$colors-accent-primary;
+    }
+
+    > .toggler-arrow > path {
+      stroke: bh.$colors-accent-primary;
+    }
+  }
+}
+
+.toggler-open {
+  > .toggler-icon > path {
+    fill: bh.$colors-accent-primary;
+  }
+
+  > .toggler-text {
+    color: bh.$colors-accent-primary;
+  }
+
+  > .toggler-arrow > path {
+    stroke: bh.$colors-accent-primary;
+  }
+}
+
+// A react-spring element: its opacity and transform are animated inline.
+.content {
+  display: none;
+  position: absolute;
+  transform-origin: top center;
+}
+
+.content-open {
+  display: flex;
+}
+
+// The list of HeaderLangDropdownItem apps put into the content.
+.list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid bh.$tokens-border-secondary;
+  border-radius: 8px;
+  overflow: hidden;
+  list-style: none;
+  background: bh.$tokens-surface-secondary;
+  width: 80px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  margin-block-start: 16px;
+}

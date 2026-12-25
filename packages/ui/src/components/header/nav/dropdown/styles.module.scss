@@ -1,0 +1,93 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderNavDropdownStyled, HeaderNavDropdownArrow,
+// HeaderNavDropdownHead, HeaderNavDropdownBody and HeaderNavDropdownList.
+// The head is a nav link (it was styled(HeaderNavLinkStyled)): it has the
+// classes of nav/link too, and their CSS comes first (class-names.ts). The
+// arrow is an ArrowDownIcon. `-in-menu`: inside the menu of a header, where
+// the dropdown is an accordion.
+
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.root-in-menu {
+  width: 100%;
+}
+
+.arrow {
+  pointer-events: none;
+  transition: transform 0.2s ease-in-out;
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.head-active {
+  color: bh.$colors-accent-primary-light;
+
+  > .arrow path {
+    stroke: bh.$colors-accent-primary-light;
+  }
+}
+
+.head-inactive:hover {
+  color: bh.$colors-accent-primary;
+
+  > .arrow path {
+    stroke: bh.$colors-accent-primary;
+  }
+}
+
+.head-in-menu {
+  width: 100%;
+  justify-content: space-between;
+}
+
+// A react-spring element: its opacity and transform are animated inline.
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: bh.$colors-gray-scale-gray3;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.body-in-menu {
+  padding: 10px;
+  border-radius: 6px;
+  margin-top: 14px;
+}
+
+.body-bar {
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 17px;
+  padding: 20px;
+  position: absolute;
+  margin-top: 50px;
+  max-width: 700px;
+  transform-origin: top left;
+}
+
+// The list of items apps put into the body.
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 40px;
+  row-gap: 28px;
+  width: 100%;
+
+  @media (max-width: 775px) {
+    grid-template-columns: 1fr;
+  }
+
+  @include bh.mobile {
+    row-gap: 10px;
+  }
+}

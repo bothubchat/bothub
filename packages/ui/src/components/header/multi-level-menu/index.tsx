@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { MultiLevelMenuStyled, MultiLevelMenuWrapper } from './styled';
 import { MultiLevelMenuAccordion } from './multi-level-menu-accordion';
 import { TMenuItem } from './types';
 import { useDropdownDismiss } from '@/ui/utils';
+import { multiLevelMenuClasses } from './class-names';
 
 interface IMultilevelMenu {
   config?: TMenuItem[];
@@ -26,8 +26,11 @@ export const MultilevelMenu: React.FC<IMultilevelMenu> = ({ config }) => {
     );
   };
   return (
-    <MultiLevelMenuStyled>
-      <MultiLevelMenuWrapper ref={ref}>
+    <nav className={multiLevelMenuClasses.root}>
+      <ul
+        className={multiLevelMenuClasses.wrapper}
+        ref={ref}
+      >
         {menuItems &&
           menuItems.map((menuItem, indexMenuItem) => (
             <MultiLevelMenuAccordion
@@ -39,8 +42,8 @@ export const MultilevelMenu: React.FC<IMultilevelMenu> = ({ config }) => {
               key={indexMenuItem}
             />
           ))}
-      </MultiLevelMenuWrapper>
-    </MultiLevelMenuStyled>
+      </ul>
+    </nav>
   );
 };
 

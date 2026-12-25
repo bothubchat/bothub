@@ -1,0 +1,76 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MultiLevelMenuStyled, MultiLevelMenuWrapper and
+// of the styled icons of the multi-level menu. The icons are Icon elements
+// with these classes: the Icon CSS comes first (class-names.ts).
+
+// At exactly the tablet width both the tablet query and `min-width: 1060px`
+// match, as before.
+.root {
+  @include bh.tablet {
+    padding: 30px 40px;
+  }
+
+  @media (min-width: bh.$tablet-max-width) {
+    padding-left: 20px;
+    border-left: 1px solid;
+    border-color: bh.$colors-gray-scale-gray3;
+  }
+
+  @include bh.mobile {
+    padding: 30px 16px;
+  }
+}
+
+.wrapper {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  user-select: none;
+  gap: 20px;
+
+  @include bh.tablet {
+    row-gap: 30px;
+    flex-direction: column;
+  }
+
+  @include bh.mobile {
+    row-gap: 24px;
+  }
+}
+
+// The icons with white paths (StartsIconMultiLevelMenu, …).
+.white-icon path {
+  fill: bh.$colors-base-white;
+}
+
+.flex-icon {
+  border-radius: 50%;
+}
+
+// An ArrowNarrowRightIcon pointing up and right; `-hidden` with
+// `linkIcon_hidden`. `second-level-arrow-right-45` is on top of it in the
+// second level.
+.arrow-right-45 {
+  transform: rotate(-45deg);
+  display: inline-flex;
+
+  path {
+    fill: bh.$colors-base-white;
+  }
+
+  @media (max-width: 650px) {
+    display: none;
+  }
+}
+
+.arrow-right-45-hidden {
+  display: none;
+}
+
+.second-level-arrow-right-45 {
+  background: transparent;
+  border-radius: 50%;
+  padding: 6px;
+  transition: background 0.2s ease-in-out;
+}

@@ -1,0 +1,74 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former FooterMobileStyled, FooterMobileButton and
+// FooterMobileNewChatButton (a button with the class of the new chat
+// button on top). Shown on the mobile range of the dashboard only.
+
+.root {
+  width: 100%;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: bh.$colors-gray-scale-gray4;
+  border-top: 2px solid bh.$colors-gray-scale-gray2;
+  z-index: bh.$z-index-modal;
+}
+
+.preset {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.root {
+  @supports (-webkit-touch-callout: none) {
+    @include bh.dashboard-mini-tablet {
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @include bh.dashboard-mobile {
+    display: flex;
+  }
+}
+
+.button {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  // After the states in the styled rule; a declaration of the same rule.
+  transition: all 0.2s ease-out;
+
+  &:hover {
+    opacity: 0.8;
+    cursor: pointer;
+  }
+
+  &:active {
+    opacity: 0.7;
+    transform: translateY(1px);
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+
+    * {
+      transition: all 0.2s ease-out;
+    }
+  }
+}
+
+.new-chat-button {
+  border-radius: 8px;
+  background-color: bh.$colors-accent-primary;
+
+  svg path {
+    stroke: bh.$tokens-accent-foreground;
+  }
+}

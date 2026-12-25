@@ -1,38 +1,19 @@
-import { styled, css } from 'styled-components';
-import { adaptive } from '@/ui/adaptive';
+import { styled } from 'styled-components';
 import { HeaderVariant } from '../types';
+import { getHeaderUserClassName } from './class-names';
+
+// HeaderUser renders a plain element with the classes of
+// `styles.module.scss`. The styled part below is kept for apps that use it
+// directly; it adds those classes and no rules of its own.
 
 export interface HeaderUserStyledProps {
   $variant: HeaderVariant;
   $inMenu: boolean;
 }
 
-export const HeaderUserStyled = styled.div<HeaderUserStyledProps>`
-  display: flex;
-  align-items: center;
-  ${({ $variant, $inMenu }) => {
-    if ($inMenu) {
-      const adaptiveStyle = adaptive({
-        variant: $variant,
-        desktop: css`
-          display: none;
-        `,
-        tablet: css`
-          display: none;
-        `,
-      });
-
-      return css`
-        width: 100%;
-        ${adaptiveStyle}
-      `;
-    }
-
-    return adaptive({
-      variant: $variant,
-      mobile: css`
-        display: none;
-      `,
-    });
-  }}
-`;
+/** @deprecated Use `HeaderUser`. */
+export const HeaderUserStyled = styled.div.attrs<HeaderUserStyledProps>(
+  ({ $variant, $inMenu }) => ({
+    className: getHeaderUserClassName($variant, $inMenu),
+  }),
+)``;
