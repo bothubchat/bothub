@@ -31,7 +31,8 @@ const readDeclarations = (nodes: postcss.ChildNode[] = []) =>
     .filter((node): node is postcss.Declaration => node.type === 'decl')
     .map(({ prop, value }) => [prop, value]);
 
-describe('scss build', () => {
+// Some of the tests compile every module: a few seconds on a busy machine.
+describe('scss build', { timeout: 30_000 }, () => {
   test('the generated files are up to date (yarn css:generate)', async () => {
     const files = [
       ...generatePartials(srcPath),
