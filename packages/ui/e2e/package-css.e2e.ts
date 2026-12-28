@@ -81,6 +81,13 @@ describe('migrated components have only the classes of their modules', () => {
   // Stories of migrated components alone, everything in them included. Not
   // of the parts kept as styled() wrappers for the apps (BlockToolbar, …).
   const stories = [
+    'components-message-action--basic',
+    'components-message-input--basic',
+    'components-message-list--basic',
+    'components-sidebar--basic',
+    'components-themebutton--basic',
+    'components-themecards--basic',
+    'components-themeschemes--basic',
     'ui-components-accordion--basic',
     'ui-components-avatar--default',
     'ui-components-badge--basic',
