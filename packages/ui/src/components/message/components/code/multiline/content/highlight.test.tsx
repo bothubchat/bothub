@@ -3,6 +3,7 @@ import { describe, test, expect, afterEach, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import hljs from 'highlight.js/lib/core';
 import { TestProvider } from '@/ui/tests';
+import { useTheme } from '@/ui/theme';
 import { MessageMultilineCode } from '../index';
 import { Highlight, TYPING_HIGHLIGHT_INTERVAL } from './highlight';
 import { HIGHLIGHT_LANGUAGES } from './languages';
@@ -160,8 +161,10 @@ describe('Highlight', () => {
   });
 
   test('keeps the block mounted when the theme changes', async () => {
+    const Mode = () => <output>{useTheme().mode}</output>;
     const Themed = ({ mode }: { mode: 'dark' | 'light' }) => (
       <TestProvider theme={{ mode }}>
+        <Mode />
         <MessageMultilineCode className="language-ts">
           {tsCode}
         </MessageMultilineCode>
@@ -175,8 +178,10 @@ describe('Highlight', () => {
 
     rerender(<Themed mode="light" />);
 
+    expect(container.querySelector('output')?.textContent).toBe('light');
     expect(getCode(container)).toBe(element);
-    expect(element.className).not.toBe(className);
+    // The colors are CSS variables: the classes are the same in every theme.
+    expect(element.className).toBe(className);
     expect(element.className).toContain('hljs language-typescript');
     expect(spy).not.toHaveBeenCalled();
   });

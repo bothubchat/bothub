@@ -49,6 +49,14 @@
 | Referral, Tariff, Preset, Bookmark | `bh-referral-*`, `bh-tariff-*`, `bh-preset-*`, `bh-bookmark*` | цвет полосы карточки — CSS-переменная через `style`. Части, которые рендерит client (`ReferralCardTable`, `CreateReferralButton`, `TariffCardEnterpriseButton`, `PresetCardActions` …), — обёртки |
 | DeveloperKey, Description, Notification, Table, UploadedFile, ImageFullScreen, Prompt | `bh-developer-key*`, `bh-description-card*`, `bh-notification*`, `bh-table*`, `bh-uploaded-file`, `bh-image-fullscreen*`, `bh-prompt-*` | свечение DescriptionCard за указателем — правило модуля, тема в JS не читается. Селекторы таблицы ссылаются на классы ячеек через `:global(.bh-table-cell…)`, тест проверяет, что они есть |
 | Datepicker, ColorPicker, Slider, RangeSettings, Menu, MenuDropdown | `bh-datepicker-ui-calendar`, `bh-color-picker*`, `bh-slider`, `bh-range-settings`, `bh-menu`, `bh-menu-dropdown*` | токены `sliderArrowStroke`, `surfaceFieldText` вместо веток по теме в JS |
+| **Волна 4** | | |
+| Message (основа) | `bh-message`, `bh-message-actions*`, `-list`, `-scroll-button`, `-versions`, `-timestamp`, `-copy`, `-button*` | классы вариантов — таблицы, а не сборка при рендере; цвет без имени — `--bothub-message-background` через `style`. `MessageAvatar`, `MessageTag`, `MessageButton` и остальные части — обёртки (client: `${MessageAvatar}`, `styled(MessageTag)`); миксин `messageRevealOnHover` — в `mixin.ts` |
+| Message (markdown) | `bh-md-*` на узлах, `bh-message-markdown`, `bh-message-components-*`, `bh-message-reasoning-block`, `bh-message-search-results` | вариант и цвет — классы контейнера, поэтому разобранные блоки общие для сообщений. `cachedStyles` удалён |
+| Message (медиа) | `bh-message-video*`, `-music`, `-voice`, `-file` | прогресс, буфер и громкость — CSS-переменные, как раньше |
+| InputMessage | `bh-input-message` | высоту поля по-прежнему считает JS |
+| Sidebar | `bh-sidebar*` (12 модулей) | цвета темы больше не читаются напрямую |
+| ThemeCards, ThemeSchemes, ThemeSwitcher, ThemePreview | `bh-theme-*` | ThemeButton ставит на превью 8 переменных показанной темы, портал подсказок их повторяет |
+| BadgeProgress | `bh-badge-progress` | пропущен в прошлых волнах |
 
 Не загружают styled-components и не используют хуков (проверено по импортам `dist`), то есть рендерятся в React Server Components: Typography, Skeleton, Divider, Loader, Progress, Container, Section, Background, Main, Form, Link. DateBadge использует только `useMemo`. Icon, Avatar, Badge, Image, Chip, Block, Stepper, ActionMessage и логотипы читают контексты (иконок, темы, тултипа) — они клиентские независимо от стилей. Компоненты волны 2 интерактивные (хуки, контексты), то есть клиентские; их совместимые styled-обёртки пока загружают styled-components — до удаления `@deprecated`-частей.
 
@@ -115,6 +123,37 @@
 - **`rollup --watch`** падал на второй сборке: плагин сбрасывал CSS модулей, которые Rollup брал из кеша.
 - **Относительные импорты** (`../typography`) не учитывались в порядке CSS.
 
+## Итог волны 4
+
+| Что проверяли | Результат |
+|---|---|
+| Скриншоты: все истории и матрицы всех групп, 5073 кадра, эталон — `develop` с волнами 0–3 и теми же историями, дважды | 4425 кадров совпали сразу, 353 отличия сопоставимы с разницей между двумя эталонами, 108 — намеренные (ThemeButton, ниже). 187 пересняты с паузой 3 с: 160 совпали, 13 — сглаживание (до 8 из 255), остальные — спиннеры, 3 пикселя сглаживания, список токенов (добавились новые) и две истории, которые падают на обеих сборках. Непредвиденных отличий 0 |
+| Playwright (`yarn test:e2e`), 519 тестов на итоговой сборке, Chromium | 518 прошли, 0 упали, 1 только для Firefox. Состояния до и после отличаются только у ThemeSchemes |
+| То же в Firefox | одни и те же 25 тестов падают на обеих сборках, из 1030 состояний отличаются 6, все — ThemeSchemes |
+| client на `develop` с этой сборкой: 60 экранов (главная, чат, набор, меню, выбор модели, настройки; 375–1920 px, обе темы) | отличий на глаз нет (сглаживание логотипа, до 32 из 255), колонка чата 1000 и 760 px, как была |
+| Типы и unit-тесты client, admin и nextjs-client с этой сборкой | типы — ошибок нет. admin: 3864 прошли. nextjs-client: 5 падают, те же, что и с китом из `develop`. client: 4 падают, потому что читают CSS в jsdom (см. «Что меняется у потребителей»), e2e — как с китом из `develop` |
+| Chromium, `Static CSS/Bench`, маунт / перерисовка, мс | 200 сообщений 263,8 → 204,4 / 108,4 → 75,7; 200 кусочков ответа в ленте из 41 сообщения 104,5 → 81,5; Video (100) 54,9 → 43,7 / 19,7 → 6,9; Voice (200) 72,3 → 60,6 / 9,6 → 7,3; File (1000) 27,8 → 22,7 / 27,1 → 19,6; InputMessage (200) 26,7 → 24,1 / 11,5 → 8,9; SidebarChat (200) 8,5 → 6,6 / 4,6 → 2,8; ThemeCards (100) 32,3 → 26,8 / 11,0 → 5,7 |
+
+client целиком (production-сборка, мок API, чат на 100 сообщений, 9 раундов; время главного потока, медиана, мс):
+
+| Сценарий | кит 2.80.45 | волны 0–3 | волна 4 |
+|---|---|---|---|
+| Открыть страницу с чатом | 654 | 655 | 633 |
+| Перейти в чат из списка | 173 | 175 | 151 |
+| Ответ из 105 кусочков | 1348 | 1400 | 1347 |
+| Набрать 200 символов | 959 | 970 | 958 |
+| Меню чата, 10 раз | 532 | 539 | 525 |
+| Выбор модели, 10 раз | 764 | 773 | 766 |
+
+Сами компоненты быстрее на 10–65 %, но в client основное время занимает сам client: заметен только переход в чат (−13 %). Во время ответа скриптов меньше (650 → 605 мс), зато пересчёт стилей дороже (78 → 123 мс), так с первых волн: вероятно, потому, что на странице теперь сразу весь CSS кита. Вес кита в client, gzip: 242,6 КБ → 241,0 + 26,1 CSS → 231,9 + 42,1 CSS. `styles.css` — 498 КБ, 47,0 КБ gzip. Пока styled-components в пакете, он тяжелее, чем был; выигрыш в весе — волна 5.
+
+Найдено и исправлено по пути:
+
+- **Ширина колонки чата** — `dashboard.chat.containerWidth` client переопределяет темой, а SCSS подставлял константу: лента растянулась бы до 1260 px. Скриншоты кита этого не показывают (см. «Константы темы»).
+- **ThemeButton** после волн 1–2 красил значки действий и подсказки в цвета темы страницы, а не показанной: обычный `ThemeProvider` переменных не задаёт. Теперь снова как до миграции.
+- **BadgeProgress** пропустили прошлые волны.
+- **`diff.mjs`** не освобождал память между кадрами: на 5000 кадрах — больше 20 ГБ.
+
 ## Инструменты
 
 | Где | Что |
@@ -162,10 +201,11 @@
 
 ## Тема
 
-- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 72. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 111. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
 - **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, и `div` недопустим прямо внутри `<table>`, `<tbody>`, `<tr>`, `<ul>`, `<p>`, `<svg>`: вложенный провайдер ставить снаружи таких элементов. Portal рендерит вне обёртки, поэтому внутри вложенного провайдера оборачивает детей в свою с каждой переменной, которая отличается от корня (`NestedThemeScope`, `theme/nested.tsx`): модалки и подсказки берут цвета вложенной темы, как раньше из контекста. То же делает каждый `createPortal` библиотеки (Drawer, Datepicker, ColorPicker, шторка действий сообщения), `theme/nested.test.tsx` это проверяет.
 - **Порталы самого приложения.** `createPortal` приложения рендерит вне обёртки, под переменными `:root`: компоненты кита в нём берут тему корневого провайдера. Поэтому тему приложения должен задавать корневой провайдер. В client снаружи стоял лишний `BothubUIProvider disableGlobalStyle` (это просто `ThemeProvider` с тёмной темой), а настоящая тема была вложенной: в светлой теме меню и шторки приложения показывали бы кит в тёмных цветах. Лишний провайдер нужно убрать.
-- **Обычный `ThemeProvider` из styled-components** переменных не задаёт: SCSS-компоненты внутри него — в цветах приложения. В библиотеке так сделано превью `ThemeButton` (`theme-schemes`): его Tooltip теперь в цветах текущей темы, а не превью. Исправить при переводе theme-schemes (волна 4), вложенным `ThemeProvider` пакета.
+- **Обычный `ThemeProvider` из styled-components** переменных не задаёт: SCSS-компоненты внутри него — в цветах ближайшего провайдера пакета. Кто показывает чужую тему, ставит её переменные сам: ThemeButton (`theme-schemes`) задаёт на превью 8 нужных переменных, портал подсказок их повторяет (вложенный `ThemeProvider` пакета замедлял ThemeSchemes втрое).
+- **Константы темы** (высоты шапок, `zIndex`, брейкпоинты) подставляются при сборке: переопределить их темой приложения нельзя. Исключение — `dashboard.chat.containerWidth`: client сужает колонку чата обычным `ThemeProvider` вокруг неё, поэтому Messages и InputMessage передают ширину переменной `--bothub-chat-width` (`theme/chat-width.ts`).
 - Стили styled-components без `cssVariables` по-прежнему получают литеральные цвета.
 
 ## Масштаб
@@ -237,6 +277,7 @@ client и admin собираются для Chrome 87, Edge 88, Firefox 78 и Sa
 - **SSR на Vite**: Node не загружает `.css`, нужен `ssr.noExternal: ['@bothub-chat/ui']` (в client уже есть из-за `katex.min.css`). **Vitest**: `server.deps.inline: [/@bothub-chat\/ui/]` (в nextjs-client и admin есть). **Jest**: `moduleNameMapper` для `\.css$`.
 - Классы читаемые и стабильные (`bh-badge__text`): на них можно опираться в перекрытиях и e2e. Меняются только при переименовании класса в модуле.
 - `react/jsx-runtime` теперь берётся из приложения.
+- **Тесты в jsdom** правил кита не видят: `styles.css` туда не попадает. Тест, который проверяет вид компонента кита (`toHaveStyle`), должен сам добавить `@bothub-chat/ui/styles.css` в `<style>` в начале `<head>` или смотреть на классы. Размеры в правилах умножены на масштаб, сравнивать их строкой (`calc(100% + 4px)`) нельзя.
 
 ## Визуальная регрессия
 
@@ -266,8 +307,8 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 | 2. Интерактивные примитивы | Button (без `cachedStyles`), Tooltip, Scrollbar, Tab*, Checkbox, Radio, Switch, Pagination, Accordion, SwitcherSelect, Portal, Backdrop, Modal, Drawer, поля | сделано: 5 агентов параллельно; один `styles.css` |
 | 2б. SelectField | SelectField, LangSwitcher, BadgeSelectDropdown | сделано |
 | 3. Составные блоки | Header, Footer, Banner, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider, RangeSettings, Menu, MenuDropdown, ImageFullScreen, DeveloperKey, UploadedFile, Description, Prompt | сделано вместе с 2б: 5 агентов параллельно |
-| 4. Тяжёлые | Message (стили markdown уже на классах), InputMessage, Sidebar, ThemeCards, ThemeSchemes, ThemeSwitcher, ThemePreview, глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`) | следующий шаг |
-| 5. Завершение (мажор) | убрать styled-components из `peerDependencies`, `adaptive`, `cachedStyles`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | ~1 нед. |
+| 4. Тяжёлые | Message, InputMessage, Sidebar, ThemeCards, ThemeSchemes, ThemeSwitcher, ThemePreview, BadgeProgress | сделано: 5 агентов параллельно |
+| 5. Завершение (мажор) | глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`), провайдеры темы и масштаба без styled-components; убрать styled-components из `peerDependencies`, `@deprecated`-части, `adaptive`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | следующий шаг |
 
 Оценки пилота; перенос CSS почти без правок, вероятно, их сокращает.
 

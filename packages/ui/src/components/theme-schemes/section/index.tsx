@@ -1,9 +1,6 @@
 import React from 'react';
-import {
-  ThemeSchemeSectionButtons,
-  ThemeSchemeSectionRadio,
-  ThemeSchemeSectionStyled,
-} from './styled';
+import { Radio } from '@/ui/components/radio';
+import classes from './styles.module.scss';
 
 export type ThemeSchemesSectionEventHandler = () => unknown;
 
@@ -16,12 +13,12 @@ export interface ThemeSchemesSectionProps {
 
 export const ThemeSchemesSection: React.FC<ThemeSchemesSectionProps> =
   React.memo(({ children, title, active = false, onClick }) => (
-    <ThemeSchemeSectionStyled>
-      <ThemeSchemeSectionRadio
+    <div className={classes.root}>
+      <Radio
         label={title}
         checked={active}
         onClick={onClick}
       />
-      <ThemeSchemeSectionButtons>{children}</ThemeSchemeSectionButtons>
-    </ThemeSchemeSectionStyled>
+      <div className={classes.buttons}>{children}</div>
+    </div>
   ));

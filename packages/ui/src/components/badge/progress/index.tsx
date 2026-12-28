@@ -1,17 +1,15 @@
 import React, { useCallback } from 'react';
-import {
-  BadgeProgressBackground,
-  BadgeProgressContent,
-  BadgeProgressLine,
-  BadgeProgressLineFilled,
-  BadgeProgressLoader,
-  BadgeProgressStyled,
-  BadgeProgressText,
-} from './styled';
 import { IconProvider } from '@/ui/components/icon';
-import { BadgeProgressColor } from './types';
-import { useTheme } from '@/ui/theme';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { Typography } from '@/ui/components/typography';
+import { LoaderCircularIcon } from '@/ui/icons/loader-circular';
+import { BadgeProgressColor } from './types';
+import {
+  badgeProgressClasses as classes,
+  getBadgeProgressClassName,
+  getBadgeProgressLineClassName,
+  getBadgeProgressLoaderColor,
+} from './class-names';
 
 export interface BadgeProgressProps extends React.ComponentProps<'div'> {
   className?: string;
@@ -30,8 +28,6 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
   children,
   ...props
 }) => {
-  const theme = useTheme();
-
   const range: number = max - min;
   let percent: number | null;
 
@@ -39,25 +35,6 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
     percent = ((value - min) / range) * 100;
   } else {
     percent = null;
-  }
-
-  let loaderColor: string;
-  switch (color) {
-    case 'primary':
-      loaderColor = theme.default.colors.base.white;
-      break;
-    case 'white-green':
-      loaderColor = theme.colors.gpt3;
-      break;
-    case 'white-purple':
-      loaderColor = theme.colors.gpt4;
-      break;
-    case 'white-blue':
-      loaderColor = theme.colors.accent.primary;
-      break;
-    default:
-      loaderColor = color;
-      break;
   }
 
   const { handleTooltipMouseEnter, handleTooltipMouseLeave } = useTooltip();
@@ -78,35 +55,47 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
     [onMouseLeave, handleTooltipMouseLeave],
   );
 
+  // A styled() wrapper with `forwardedAs` picks the element, as it did when
+  // BadgeProgress rendered a styled component.
+  const { as: Component = 'div', ...elementProps } = props as typeof props & {
+    as?: React.ElementType;
+  };
+  const classNames = getBadgeProgressClassName(color);
+
   return (
-    <BadgeProgressStyled
-      {...props}
-      $color={color}
-      className={className}
+    <Component
+      {...elementProps}
+      className={className ? `${classNames} ${className}` : classNames}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <BadgeProgressBackground>
-        <BadgeProgressLine $color={color}>
+      <div className={classes.background}>
+        <div className={getBadgeProgressLineClassName(color)}>
           {percent !== null && (
-            <BadgeProgressLineFilled
+            <div
+              className={classes['line-filled']}
               style={{
                 width: `${percent}%`,
               }}
             />
           )}
-        </BadgeProgressLine>
-      </BadgeProgressBackground>
-      <BadgeProgressContent>
-        <IconProvider fill={loaderColor}>
-          <BadgeProgressLoader />
+        </div>
+      </div>
+      <div className={classes.content}>
+        <IconProvider fill={getBadgeProgressLoaderColor(color)}>
+          <LoaderCircularIcon size={16} />
         </IconProvider>
         {typeof children === 'string' && (
-          <BadgeProgressText>{children}</BadgeProgressText>
+          <Typography
+            variant="body-s-regular"
+            className={classes.text}
+          >
+            {children}
+          </Typography>
         )}
         {typeof children !== 'string' && children}
-      </BadgeProgressContent>
-    </BadgeProgressStyled>
+      </div>
+    </Component>
   );
 };
 

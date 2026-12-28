@@ -1,0 +1,63 @@
+@use '@/ui/styles/scss' as bh;
+
+// Копирование кода: значок на прозрачном поле, как действия под сообщением.
+// The colors of a message: `custom` is any color without a class of its own,
+// inherited from the code block.
+.root {
+  all: unset;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: bh.$tokens-text-secondary;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+
+  &:hover {
+    background-color: bh.$tokens-hover-overlay;
+  }
+}
+
+// normalize.css, which an app may load after the package's CSS, has rules for
+// `[type='button']` of the specificity of a class: with the element in the
+// selector the order doesn't matter.
+button.root {
+  -webkit-appearance: none;
+  appearance: none;
+
+  &:focus-visible {
+    outline: 2px solid bh.$tokens-border-focus;
+    outline-offset: -2px;
+  }
+}
+
+// An answer of the default color.
+.default:hover {
+  color: bh.$tokens-text-strong;
+}
+
+.green {
+  color: bh.$tokens-message-accent-green;
+}
+
+.purple {
+  color: bh.$tokens-message-accent-purple;
+}
+
+.custom {
+  color: var(--bothub-message-color);
+}
+
+.user {
+  color: bh.$colors-accent-primary;
+}
+
+.copied {
+  cursor: default;
+}

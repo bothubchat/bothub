@@ -184,7 +184,7 @@ describe('Avatar', () => {
         <Avatar size={24}>
           <Gpt4Icon />
         </Avatar>
-        <Avatar size={30} />
+        <Avatar size={33} />
       </>,
     );
     const [placeholder, icon, uncommon] = [...container.children];
@@ -193,7 +193,7 @@ describe('Avatar', () => {
     expect(getSize(placeholder)).toBe('');
     expect(icon).toHaveClass('bh-avatar__size-24');
     expect(getSize(uncommon)).toBe(
-      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 30px)',
+      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 33px)',
     );
     expect(uncommon.className).toBe('bh-avatar bh-avatar__rounded');
     // The placeholder icon is half the size, an icon child the whole size.

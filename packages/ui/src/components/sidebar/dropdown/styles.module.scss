@@ -1,0 +1,83 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of SidebarListActions and
+// SidebarDropdownItem.
+
+.root {
+  display: flex;
+  position: relative;
+}
+
+.toggler {
+  background: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+}
+
+// An Icon: its CSS comes first (class-names.ts).
+.toggler-icon {
+  rotate: 90deg;
+}
+
+// A react-spring element: its opacity is animated inline, `top` and `left`
+// come from the place of the toggler.
+.content {
+  position: fixed;
+  transform-origin: top right;
+  width: fit-content;
+  margin-top: 16px;
+  transform: translateX(-100%);
+  top: 16px;
+  right: -2px;
+  background: bh.$tokens-gray4-alpha75;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 8px;
+  z-index: 3;
+
+  &::before {
+    content: '';
+    position: absolute;
+    border-radius: 8px;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    top: 0px;
+    right: 0px;
+  }
+}
+
+.list {
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  z-index: 2;
+  gap: 10px;
+  padding: 10px;
+  background: none;
+  margin: 0;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+
+  &:hover {
+    background: bh.$colors-gray-scale-gray3;
+  }
+}

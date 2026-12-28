@@ -1,0 +1,28 @@
+@use '@/ui/styles/scss' as bh;
+
+// The colors of selected text in an assistant message of a color (the former
+// `messageSelectionStyles`), shared by the message components: a class next
+// to the ones of the component (class-names.ts). The markdown container and
+// the code of a message have the same colors in rules of their own, a test
+// compares them.
+
+.selection-default::selection {
+  background: bh.$tokens-accent-contrast;
+  color: bh.$tokens-message-accent-default;
+}
+
+.selection-green::selection {
+  background: bh.$default-colors-base-white;
+  color: bh.$colors-gpt3;
+}
+
+.selection-purple::selection {
+  background: bh.$default-colors-base-white;
+  color: bh.$colors-gpt4;
+}
+
+// Any other color comes inline.
+.selection-custom::selection {
+  background: bh.$default-colors-base-white;
+  color: var(--bothub-message-color);
+}

@@ -1,23 +1,20 @@
 import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { MessageColor } from '../../types';
-import { messageSelectionStyles } from '../selection';
-import { themeVar } from '@/ui/theme';
+import { getMessageColorKind, getMessageColorStyle } from '../class-names';
+import { messageItalicClasses, messageItalicClassNames } from './class-names';
 
 export interface MessageItalicStyledProps {
   $messageColor: MessageColor;
 }
 
-export const MessageItalicStyled = styled(Typography)<MessageItalicStyledProps>`
-  color: ${({ theme, $messageColor }) => {
-    if ($messageColor !== 'default') {
-      return themeVar(theme, 'default.colors.base.white');
-    }
-
-    return themeVar(theme, 'colors.base.white');
-  }};
-  font-style: italic;
-  &::selection {
-    ${({ $messageColor }) => messageSelectionStyles($messageColor)}
-  }
-`;
+/**
+ * @deprecated Use `MessageItalic`. No rules of its own, the component id is
+ * the class of every MessageItalic (see bold/styled.tsx).
+ */
+export const MessageItalicStyled = styled(Typography)
+  .attrs<MessageItalicStyledProps>(({ $messageColor, style }) => ({
+    className: messageItalicClassNames[getMessageColorKind($messageColor)],
+    style: getMessageColorStyle($messageColor, style),
+  }))
+  .withConfig({ componentId: messageItalicClasses.root })({});

@@ -59,4 +59,21 @@ describe('GeneratedDocumentBlock', () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  test('has the classes of the module, the content a global one', () => {
+    const { container } = customRender(
+      <GeneratedDocumentBlock code="Документ" />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    const [top, content] = Array.from(root.children);
+    const block = 'bh-message-components-document-copy';
+
+    expect(root.className).toBe(block);
+    expect(top.className).toBe(`${block}__top`);
+    expect(top.firstElementChild?.className).toBe(`${block}__copy`);
+    expect(content.className).toBe('ai-generated-document-content');
+    expect(content).toHaveAttribute('data-codeblock', 'true');
+    // The document has no margins of its own elements.
+    expect(getComputedStyle(content.querySelector('p')!).marginTop).toBe('0px');
+  });
 });

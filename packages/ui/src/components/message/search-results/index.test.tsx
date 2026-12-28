@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, cleanup, fireEvent } from '@testing-library/react';
-import { customRender } from '@/ui/tests';
+import { renderToString } from 'react-dom/server';
+import { ServerStyleSheet } from 'styled-components';
+import { customRender, TestProvider } from '@/ui/tests';
+import { MessageReasoningBlock } from '../reasoning-block';
 import {
   MessageSearchResults,
   MessageSearchResultsItemType,
@@ -111,5 +114,92 @@ describe('MessageSearchResults', () => {
 
     expect(container.querySelectorAll('[data-source-title]')).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
+  });
+
+  test('has the classes of the module', () => {
+    const block = 'bh-message-search-results';
+    const { container } = renderResults({
+      results: [PDF_A],
+      regexFilterDownloadHandler: /\.pdf$/,
+      pendingMessage: false,
+    });
+    const list = container.firstElementChild as HTMLElement;
+    const item = list.firstElementChild as HTMLElement;
+    const [link, header, title, content] = Array.from(item.children);
+
+    expect(list.tagName).toBe('UL');
+    expect(list.className).toBe(block);
+    expect(item.tagName).toBe('LI');
+    expect(item.className).toBe(`${block}__item`);
+    expect(link.className).toBe(`${block}__link`);
+    expect(link).toHaveAttribute('href', PDF_A.url);
+    expect(header.className).toBe(`${block}__header`);
+    expect(header.querySelector('[data-source-name]')).toHaveClass(
+      'bh-typography',
+      `${block}__name`,
+    );
+    expect(
+      header.querySelector('[data-source-number]')?.parentElement?.className,
+    ).toBe(`${block}__number`);
+    expect(getDownloadButton(item)?.className).toBe(`${block}__download`);
+    expect(title.tagName).toBe('P');
+    expect(title).toHaveClass(
+      'bh-typography__body-l-semibold',
+      `${block}__title`,
+    );
+    expect(content.className).toBe(`${block}__content`);
+    expect(content).toHaveAttribute('data-has-overflow', 'false');
+
+    act(() => setProps({ pendingMessage: true }));
+
+    expect(link.className).toBe(`${block}__link ${block}__link-pending`);
+  });
+
+  test('its titles keep their color in a reasoning block', () => {
+    const { container } = customRender(
+      <MessageReasoningBlock
+        isReasoning
+        buttonText="text"
+        content={
+          <MessageSearchResults
+            results={[PDF_A]}
+            pendingMessage={false}
+          />
+        }
+      />,
+    );
+    const colorOf = (selector: string) =>
+      getComputedStyle(container.querySelector(selector)!).color;
+
+    expect(colorOf('[data-source-title]')).toBe(
+      'var(--bothub-colors-base-white)',
+    );
+    expect(colorOf('[data-source-name]')).toBe(
+      'var(--bothub-colors-base-white)',
+    );
+    expect(colorOf('[data-source-number]')).toBe('rgb(255, 255, 255)');
+  });
+
+  test('renders no styled-components CSS', () => {
+    const sheet = new ServerStyleSheet();
+    try {
+      const html = renderToString(
+        sheet.collectStyles(
+          <TestProvider>
+            <MessageSearchResults
+              results={[PDF_A]}
+              regexFilterDownloadHandler={/\.pdf$/}
+              pendingMessage={false}
+            />
+          </TestProvider>,
+        ),
+      );
+
+      expect(html).toContain('bh-message-search-results__download');
+      expect(html).not.toContain('sc-');
+      expect(sheet.getStyleTags()).not.toMatch(/not-allowed|-webkit-mask/);
+    } finally {
+      sheet.seal();
+    }
   });
 });

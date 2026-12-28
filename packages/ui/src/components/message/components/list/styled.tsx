@@ -1,18 +1,17 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
+import { getMessageListStyle, messageListClasses } from './class-names';
 
 export interface MessageListStyledProps {
   $start?: number;
 }
 
-export const MessageListStyled = styled.ul<MessageListStyledProps>`
-  counter-reset: item;
-  ${({ $start }) =>
-    $start &&
-    css`
-      counter-set: item ${$start - 1};
-    `};
-  list-style: none;
-  padding: 0px;
-  margin: 0px;
-  margin-top: 10px;
-`;
+/**
+ * @deprecated Use `MessageList`. No rules of its own, the component id is the
+ * class of every MessageList (see bold/styled.tsx).
+ */
+export const MessageListStyled = styled.ul
+  .attrs<MessageListStyledProps>(({ $start, style }) => ({
+    className: messageListClasses.root,
+    style: getMessageListStyle($start, style),
+  }))
+  .withConfig({ componentId: messageListClasses.root })({});

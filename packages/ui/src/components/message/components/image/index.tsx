@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import {
-  MessageImageNative,
-  MessageImageSkeleton,
-  MessageImageStyled,
-} from './styled';
-import { ImageProps } from '@/ui/components/image';
+import { Image, ImageProps } from '@/ui/components/image';
+import { Skeleton } from '@/ui/components/skeleton';
 import { MessageImageProvider } from './context';
 import { useTheme } from '@/ui/theme';
 import { useMessage } from '@/ui/components/message/context';
+import { joinClassName } from '../class-names';
+import {
+  getMessageImageNativeClassName,
+  getMessageImageSkeletonSize,
+  messageImageClasses as classes,
+} from './class-names';
 
 export interface MessageImageProps extends Omit<ImageProps, 'ref'> {
   src: string;
@@ -97,16 +99,19 @@ export const MessageImage: React.FC<MessageImageProps> = ({
     onError?.(event);
   };
 
+  const isSkeletonShown = isLoading && !disableSkeleton;
+
   return (
     <MessageImageProvider
       width={width}
       height={height}
     >
-      <MessageImageStyled className={className}>
-        {isLoading && !disableSkeleton && (
-          <MessageImageSkeleton
-            $width={width ?? 300}
-            $height={height ?? 300}
+      <div className={joinClassName(classes.root, className)}>
+        {isSkeletonShown && (
+          <Skeleton
+            className={classes.skeleton}
+            width={getMessageImageSkeletonSize('width', width ?? 300)}
+            height={getMessageImageSkeletonSize('height', height ?? 300)}
             opacity={[
               theme.mode === 'light' ? 0.1 : 0.15,
               theme.mode === 'light' ? 0.225 : 0.35,
@@ -118,10 +123,7 @@ export const MessageImage: React.FC<MessageImageProps> = ({
             ]}
           />
         )}
-        <MessageImageNative
-          $clickable={clickable}
-          $progress={progress}
-          $loading={isLoading && !disableSkeleton}
+        <Image
           alt={alt}
           {...props}
           {...(fetchImage &&
@@ -129,13 +131,18 @@ export const MessageImage: React.FC<MessageImageProps> = ({
               src: imageUrl,
             })}
           {...(!fetchImage && { src })}
+          className={getMessageImageNativeClassName(
+            isSkeletonShown,
+            clickable,
+            progress,
+          )}
           width={width ?? 300}
           height={height ?? 300}
           onLoad={handleLoad}
           onError={handleError}
         />
         {!progress && buttons}
-      </MessageImageStyled>
+      </div>
     </MessageImageProvider>
   );
 };

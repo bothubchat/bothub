@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { useOnClickOutside } from '@/ui/utils';
-import {
-  MessageVideoSpeedCheck,
-  MessageVideoSpeedMenuStyled,
-  MessageVideoSpeedOption,
-  MessageVideoSpeedOptionText,
-} from '../styled';
 import { formatPlaybackRate } from '../utils';
+import {
+  getVideoSpeedMenuClassName,
+  getVideoSpeedOptionClassName,
+  videoSpeedClasses as classes,
+} from './class-names';
 
 export interface MessageVideoSpeedMenuProps {
   rate: number;
@@ -89,39 +89,47 @@ export const MessageVideoSpeedMenu: React.FC<MessageVideoSpeedMenuProps> = ({
   );
 
   return (
-    <MessageVideoSpeedMenuStyled
+    // Its options take the focus, not the menu itself.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
       ref={menuRef}
+      className={getVideoSpeedMenuClassName(isFullScreen)}
       role="menu"
       aria-label={label}
-      $isFullScreen={isFullScreen}
       onKeyDown={handleKeyDown}
     >
       {rates.map((value) => {
         const isSelected = value === rate;
 
         return (
-          <MessageVideoSpeedOption
+          <button
             key={value}
             type="button"
+            className={getVideoSpeedOptionClassName(isSelected)}
             role="menuitemradio"
             aria-checked={isSelected}
             tabIndex={isSelected ? 0 : -1}
-            $isSelected={isSelected}
             onClick={() => onSelect(value)}
           >
-            <MessageVideoSpeedOptionText>
+            <Typography
+              variant="body-m-medium"
+              className={classes['option-text']}
+            >
               {formatPlaybackRate(value)}
-            </MessageVideoSpeedOptionText>
+            </Typography>
             {isSelected && (
-              <MessageVideoSpeedCheck aria-hidden>
+              <span
+                className={classes.check}
+                aria-hidden
+              >
                 <IconProvider fill="currentColor">
                   <CheckSmallIcon size={16} />
                 </IconProvider>
-              </MessageVideoSpeedCheck>
+              </span>
             )}
-          </MessageVideoSpeedOption>
+          </button>
         );
       })}
-    </MessageVideoSpeedMenuStyled>
+    </div>
   );
 };

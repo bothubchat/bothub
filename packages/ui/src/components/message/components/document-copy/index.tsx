@@ -1,12 +1,8 @@
 import { memo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
-import {
-  MessageDocumentContentBlock,
-  MessageDocumentContentBlockTop,
-  MessageDocumentCopyButton,
-} from './styled';
 import { processSelection } from '@/ui/utils';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
+import classes from './styles.module.scss';
 
 interface GeneratedDocumentBlockProps {
   code: string;
@@ -59,15 +55,16 @@ const GeneratedDocumentBlockComponent = ({
   };
 
   return (
-    <MessageDocumentContentBlock>
-      <MessageDocumentContentBlockTop>
-        <MessageDocumentCopyButton
+    <div className={classes.root}>
+      <div className={classes.top}>
+        <button
           type="button"
+          className={classes.copy}
           onClick={handleCopy}
         >
           {copied ? '✓' : copyLabel || 'Copy'}
-        </MessageDocumentCopyButton>
-      </MessageDocumentContentBlockTop>
+        </button>
+      </div>
 
       <div
         className="ai-generated-document-content"
@@ -82,7 +79,7 @@ const GeneratedDocumentBlockComponent = ({
           {code}
         </ReactMarkdown>
       </div>
-    </MessageDocumentContentBlock>
+    </div>
   );
 };
 

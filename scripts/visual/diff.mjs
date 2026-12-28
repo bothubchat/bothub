@@ -5,6 +5,7 @@
 // Writes a diff image of every frame that differs and `_result.json`.
 import fs from 'node:fs';
 import path from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 
@@ -17,22 +18,32 @@ fs.mkdirSync(out, { recursive: true });
 
 const files = fs.readdirSync(before).filter((file) => file.endsWith('.png'));
 const result = { compared: 0, identical: 0, different: [], missing: [] };
-files.forEach((file) => {
+for (const file of files) {
   const afterFile = path.join(after, file);
   if (!fs.existsSync(afterFile)) {
     result.missing.push(file);
-    return;
+    continue;
   }
 
   result.compared += 1;
-  const a = PNG.sync.read(fs.readFileSync(path.join(before, file)));
-  const b = PNG.sync.read(fs.readFileSync(afterFile));
+  const beforeData = fs.readFileSync(path.join(before, file));
+  const afterData = fs.readFileSync(afterFile);
+  if (beforeData.equals(afterData)) {
+    result.identical += 1;
+    continue;
+  }
+
+  // zlib frees its memory in the event loop: without a pause a few thousand
+  // frames take all the memory of the machine.
+  await setImmediate();
+  const a = PNG.sync.read(beforeData);
+  const b = PNG.sync.read(afterData);
   if (a.width !== b.width || a.height !== b.height) {
     result.different.push({
       file,
       reason: `size ${a.width}x${a.height} vs ${b.width}x${b.height}`,
     });
-    return;
+    continue;
   }
 
   const diff = new PNG({ width: a.width, height: a.height });
@@ -46,7 +57,7 @@ files.forEach((file) => {
     result.different.push({ file, pixels });
     fs.writeFileSync(path.join(out, file), PNG.sync.write(diff));
   }
-});
+}
 
 fs.writeFileSync(
   path.join(out, '_result.json'),

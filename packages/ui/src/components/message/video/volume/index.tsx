@@ -2,12 +2,8 @@ import { useCallback } from 'react';
 import { VolumeLineIcon } from '@/ui/icons/volume-line';
 import { VolumeLowLineIcon } from '@/ui/icons/volume-low-line';
 import { VolumeMuteLineIcon } from '@/ui/icons/volume-mute-line';
-import {
-  MessageVideoButton,
-  MessageVideoVolumeInput,
-  MessageVideoVolumeSlider,
-  MessageVideoVolumeStyled,
-} from '../styled';
+import { videoClasses } from '../class-names';
+import classes from './styles.module.scss';
 
 export interface MessageVideoVolumeProps {
   /** 0..1, kept while the sound is off. */
@@ -48,16 +44,18 @@ export const MessageVideoVolume: React.FC<MessageVideoVolumeProps> = ({
   );
 
   return (
-    <MessageVideoVolumeStyled>
-      <MessageVideoButton
+    <div className={classes.root}>
+      <button
         type="button"
+        className={videoClasses.button}
         aria-label={level === 0 ? unmuteLabel : muteLabel}
         onClick={onToggleMute}
       >
         <Icon size={iconSize} />
-      </MessageVideoButton>
-      <MessageVideoVolumeSlider>
-        <MessageVideoVolumeInput
+      </button>
+      <div className={classes.slider}>
+        <input
+          className={classes.input}
           type="range"
           min={0}
           max={100}
@@ -68,7 +66,7 @@ export const MessageVideoVolume: React.FC<MessageVideoVolumeProps> = ({
           onChange={handleChange}
           style={{ '--video-volume': `${percent}%` } as React.CSSProperties}
         />
-      </MessageVideoVolumeSlider>
-    </MessageVideoVolumeStyled>
+      </div>
+    </div>
   );
 };

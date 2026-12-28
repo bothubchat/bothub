@@ -1,14 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
-import { useTheme } from '@/ui/theme';
-
-import {
-  ThemeCardImage,
-  ThemeCardStyled,
-  ThemeCardTopbar,
-  ThemeCardTopbarRadio,
-  ThemeCardTopbarTitle,
-  ThemeCardTopbarTitleText,
-} from './styled';
+import { Image } from '@/ui/components/image';
+import { Radio } from '@/ui/components/radio';
+import { Typography } from '@/ui/components/typography';
+import { themeVariableName } from '@/ui/theme/vars';
+import { themeCardClasses as classes } from './class-names';
 
 import DarkUrl from './assets/dark.svg';
 import LightUrl from './assets/light.svg';
@@ -18,6 +13,12 @@ import { LightIcon } from '@/ui/icons/light';
 import { SystemIcon } from '@/ui/icons/system';
 
 import { IconProvider } from '../../icon';
+
+// The text color of the current theme, not of the one the card stands for.
+const iconFill = `var(${themeVariableName('colors.base.white')})`;
+
+// The card handles the click.
+const stopPropagation = (event: React.MouseEvent) => event.stopPropagation();
 
 const darkLightUrls = {
   dark: DarkUrl,
@@ -41,8 +42,6 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({
   isSystemDark,
   onClick,
 }) => {
-  const theme = useTheme();
-
   const imageUrls = useMemo(
     () => ({
       ...darkLightUrls,
@@ -71,18 +70,26 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({
   }, [onClick, variant]);
 
   return (
-    <ThemeCardStyled onClick={handleClick}>
-      <ThemeCardTopbar>
-        <ThemeCardTopbarRadio checked={checked} />
-        <ThemeCardTopbarTitle>
-          <IconProvider fill={theme.colors.base.white}>{icon}</IconProvider>
-          <ThemeCardTopbarTitleText>{title}</ThemeCardTopbarTitleText>
-        </ThemeCardTopbarTitle>
-      </ThemeCardTopbar>
-      <ThemeCardImage
+    // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+    <button
+      className={classes.root}
+      onClick={handleClick}
+    >
+      <div className={classes.topbar}>
+        <Radio
+          checked={checked}
+          onClick={stopPropagation}
+        />
+        <div className={classes.title}>
+          <IconProvider fill={iconFill}>{icon}</IconProvider>
+          <Typography variant="body-m-medium">{title}</Typography>
+        </div>
+      </div>
+      <Image
+        className={classes.image}
         src={imgSrc}
         alt={`theme-${variant}`}
       />
-    </ThemeCardStyled>
+    </button>
   );
 };

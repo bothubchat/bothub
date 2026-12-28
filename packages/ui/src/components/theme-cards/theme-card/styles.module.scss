@@ -1,0 +1,53 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ThemeCard. All colors are the ones
+// of the current theme: the card shows its theme only in the picture.
+
+// The card, a button.
+.root {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  gap: 20px;
+  background-color: bh.$colors-gray-scale-gray3;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.topbar {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  border-bottom: 1px solid bh.$colors-gray-scale-gray2;
+}
+
+.title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+// The <img> of an Image.
+.image {
+  padding-left: 20px;
+  width: 440px;
+  height: 220px;
+  object-fit: cover;
+  object-position: 0 0;
+
+  @include bh.tablet-only {
+    height: 180px;
+  }
+
+  @include bh.mobile {
+    height: 140px;
+  }
+}

@@ -8,9 +8,10 @@ import {
   ThemeMode,
   ThemeColors,
 } from '@/ui/theme';
+import { Plus2Icon } from '@/ui/icons/plus-2';
 import { ThemeSchemesSection } from './section';
-import { ThemeAddButton, ThemeSchemesStyled } from './styled';
 import { ThemeButton } from './theme-button';
+import classes from './styles.module.scss';
 
 export type ThemeSchemesEventHandler = () => unknown;
 export type ThemeSchemesClickEventHandler = (
@@ -79,7 +80,7 @@ export const ThemeSchemes: React.FC<ThemeSchemesProps> = ({
   );
 
   return (
-    <ThemeSchemesStyled>
+    <div className={classes.root}>
       <ThemeSchemesSection
         title={customTitle}
         active={scheme === 'custom'}
@@ -98,7 +99,13 @@ export const ThemeSchemes: React.FC<ThemeSchemesProps> = ({
             onDelete={() => onDeleteCustom?.(idx)}
           />
         ))}
-        <ThemeAddButton onClick={onAddTheme} />
+        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        <button
+          className={classes['add-button']}
+          onClick={onAddTheme}
+        >
+          <Plus2Icon />
+        </button>
       </ThemeSchemesSection>
       <ThemeSchemesSection
         title={standardTitle}
@@ -177,6 +184,6 @@ export const ThemeSchemes: React.FC<ThemeSchemesProps> = ({
           onClick={() => handleClick('peony')}
         />
       </ThemeSchemesSection>
-    </ThemeSchemesStyled>
+    </div>
   );
 };

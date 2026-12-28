@@ -1,10 +1,17 @@
 import React from 'react';
-import {
-  MessageTableCellStyled,
-  MessageTableCellText,
-  MessageTableHeadCell,
-} from './styled';
+import { Typography } from '@/ui/components/typography';
+import { useTheme } from '@/ui/theme';
 import { useMessage } from '../../../context';
+import {
+  getMessageColorStyle,
+  joinClassName,
+  takeElement,
+} from '../../class-names';
+import {
+  getMessageTableCellTextClassName,
+  messageTableCellClasses,
+  messageTableHeadCellClassName,
+} from './class-names';
 
 export interface MessageTableCellProps extends React.PropsWithChildren {
   className?: string;
@@ -20,20 +27,25 @@ export const MessageTableCell: React.FC<MessageTableCellProps> = ({
   ...props
 }) => {
   const { color } = useMessage();
-  const Cell = head ? MessageTableHeadCell : MessageTableCellStyled;
+  const { mode } = useTheme();
+  const Cell = takeElement(props, head ? 'th' : 'td');
 
   return (
     <Cell
-      className={className}
+      className={joinClassName(
+        head ? messageTableHeadCellClassName : messageTableCellClasses.root,
+        className,
+      )}
       style={style}
       {...props}
     >
-      <MessageTableCellText
-        $head={head}
-        $messageColor={color}
+      <Typography
+        variant="body-m-medium"
+        className={getMessageTableCellTextClassName(head, color, mode)}
+        style={getMessageColorStyle(color)}
       >
         {children}
-      </MessageTableCellText>
+      </Typography>
     </Cell>
   );
 };

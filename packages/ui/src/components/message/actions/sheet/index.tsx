@@ -1,9 +1,9 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { easings, useTransition } from '@react-spring/web';
+import { animated, easings, useTransition } from '@react-spring/web';
 import { NestedThemeScope } from '@/ui/theme/nested';
 import { prefersReducedMotion } from '../media';
-import * as S from './styled';
+import classes from './styles.module.scss';
 
 export interface MessageActionsSheetProps extends React.PropsWithChildren {
   open: boolean;
@@ -37,12 +37,14 @@ export const MessageActionsSheet: React.FC<MessageActionsSheetProps> = ({
       isShown &&
       createPortal(
         <NestedThemeScope>
-          <S.MessageActionsSheetBackdrop
+          <animated.div
+            className={classes.backdrop}
             // Уходящая шторка уже не перехватывает нажатия
             style={{ opacity: shown, pointerEvents: open ? 'auto' : 'none' }}
             onClick={onClose}
           />
-          <S.MessageActionsSheetStyled
+          <animated.div
+            className={classes.root}
             role="dialog"
             aria-modal="true"
             aria-label={title ?? undefined}
@@ -52,14 +54,18 @@ export const MessageActionsSheet: React.FC<MessageActionsSheetProps> = ({
               ),
             }}
           >
-            <S.MessageActionsSheetHandle aria-hidden />
-            {title && (
-              <S.MessageActionsSheetTitle>{title}</S.MessageActionsSheetTitle>
-            )}
-            <S.MessageActionsSheetList role="menu">
+            <span
+              className={classes.handle}
+              aria-hidden
+            />
+            {title && <h2 className={classes.title}>{title}</h2>}
+            <div
+              className={classes.list}
+              role="menu"
+            >
               {children}
-            </S.MessageActionsSheetList>
-          </S.MessageActionsSheetStyled>
+            </div>
+          </animated.div>
         </NestedThemeScope>,
         document.body,
       ),

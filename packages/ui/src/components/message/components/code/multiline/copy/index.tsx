@@ -1,10 +1,10 @@
 import React, { useCallback } from 'react';
-import { MessageMultilineCodeCopyButtonStyled } from './styled';
 import { useMessage } from '@/ui/components/message/context';
 import { MessageVariant } from '@/ui/components/message/types';
 import { CheckLineIcon } from '@/ui/icons/check-line';
 import { CopyLineIcon } from '@/ui/icons/copy-line';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
+import { getMessageCodeCopyClassName } from './class-names';
 
 export interface MessageMultilineCodeCopyButtonProps {
   code: string;
@@ -31,14 +31,17 @@ export const MessageMultilineCodeCopyButton: React.FC<
   }, [isCopied, code, onCodeCopy, markCopied]);
 
   return (
-    <MessageMultilineCodeCopyButtonStyled
-      $focus={isCopied}
-      $messageVariant={messageVariant}
-      $messageColor={messageColor}
+    <button
+      type="button"
+      className={getMessageCodeCopyClassName(
+        messageVariant,
+        messageColor,
+        isCopied,
+      )}
       onClick={handleClick}
     >
       {!isCopied && <CopyLineIcon size={16} />}
       {isCopied && <CheckLineIcon size={16} />}
-    </MessageMultilineCodeCopyButtonStyled>
+    </button>
   );
 };

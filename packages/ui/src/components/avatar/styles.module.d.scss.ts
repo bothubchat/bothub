@@ -9,6 +9,7 @@ declare const classes: {
   readonly 'size-20': string;
   readonly 'size-24': string;
   readonly 'size-28': string;
+  readonly 'size-30': string;
   readonly 'size-32': string;
   readonly 'size-36': string;
   readonly 'size-40': string;

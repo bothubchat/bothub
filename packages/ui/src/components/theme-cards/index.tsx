@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ThemeCard, ThemeCardVariantType } from './theme-card';
-import { ThemeCardsStyled } from './styled';
+import classes from './styles.module.scss';
 
 export interface ThemeCardsProps {
   titleDark?: string;
@@ -40,7 +40,7 @@ export const ThemeCards: React.FC<ThemeCardsProps> = ({
   );
 
   return (
-    <ThemeCardsStyled>
+    <div className={classes.root}>
       <ThemeCard
         variant="dark"
         checked={variantChecked === 'dark'}
@@ -62,6 +62,6 @@ export const ThemeCards: React.FC<ThemeCardsProps> = ({
         isSystemDark={isSystemDark}
         onClick={handleClick}
       />
-    </ThemeCardsStyled>
+    </div>
   );
 };

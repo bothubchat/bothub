@@ -137,10 +137,9 @@ const getListDelimiter = (node: Element | undefined): string | undefined => {
 };
 
 /*
- * Plain tags with the classes styled by the markdown container: no styled
- * component, Typography or context subscription per element. The markup is
- * the same as the Message* components rendered, without their generated
- * classes.
+ * Plain tags with the classes styled by the markdown container: no component,
+ * Typography or context subscription per element. The markup is the same as
+ * the Message* components render, without their classes.
  */
 export const baseMarkdownComponents: Components = {
   ...mathComponents,

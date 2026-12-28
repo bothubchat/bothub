@@ -66,6 +66,11 @@ export const themeTokenDefinitions = {
     light: (theme) => theme.colors.base.black,
     dark: (theme) => theme.colors.grayScale.gray4,
   },
+  // The label of the tariff in the sidebar, under white text in both modes
+  surfaceTariff: {
+    light: (theme) => theme.colors.grayScale.gray2,
+    dark: (theme) => theme.colors.grayScale.gray1,
+  },
   hoverOverlay: {
     light: () => 'rgba(0, 0, 0, 0.05)',
     dark: () => 'rgba(255, 255, 255, 0.05)',
@@ -124,6 +129,15 @@ export const themeTokenDefinitions = {
     colorToRgba(theme.colors.accent.primary, 0.2),
   accentPrimaryAlpha35: (theme) =>
     colorToRgba(theme.colors.accent.primary, 0.35),
+  accentPrimaryLightAlpha40: (theme) =>
+    colorToRgba(theme.colors.accent.primaryLight, 0.4),
+  accentPrimaryLightAlpha50: (theme) =>
+    colorToRgba(theme.colors.accent.primaryLight, 0.5),
+  // The label of a reasoning block: `textDefault`, a little softer
+  textDefaultAlpha80: {
+    light: (theme) => colorToRgba(theme.default.colors.base.black, 0.8),
+    dark: (theme) => colorToRgba(theme.default.colors.base.white, 0.8),
+  },
 
   // Borders
   borderSecondary: {
@@ -321,6 +335,9 @@ export const derivedThemeTokenDefinitions = {
       : theme.colors.grayScale.gray7,
   fieldFocusIcon: (theme, tokens) =>
     isCustom(theme) ? theme.colors.accent.primary : tokens.accentContrast,
+  // The shadow of the raised surface: lighter where the accent is bright
+  surfaceRaisedShadow: (theme) =>
+    colorToRgba(theme.default.colors.base.black, theme.bright ? 0.08 : 0.25),
   themeButtonBackground: (theme) =>
     isCustom(theme) ? theme.colors.custom.background : theme.colors.base.black,
   surfaceGroupHeaderTransparent: (theme, tokens) =>
@@ -344,6 +361,24 @@ export const derivedThemeTokenDefinitions = {
       : 'none',
 
   // Messages
+  // The bubble of the user's message without a color of its own
+  messageUserBackground: (theme) => {
+    if (isCustom(theme)) {
+      return theme.colors.custom.message.user.background;
+    }
+    return isStandardLight(theme)
+      ? colorToRgba(theme.colors.accent.primaryLight, 0.2)
+      : theme.colors.accent.primary;
+  },
+  // The row of actions under a message: its buttons take it as their color
+  messageActionsText: (theme, tokens) => {
+    if (isCustom(theme)) {
+      return colorToRgba(theme.colors.custom.icon, 0.75);
+    }
+    return theme.scheme === 'standard' || theme.mode === 'light'
+      ? tokens.textSecondary
+      : theme.colors.accent.primary;
+  },
   messageActionIcon: (theme) =>
     isCustom(theme)
       ? theme.colors.custom.icon
@@ -393,6 +428,52 @@ export const derivedThemeTokenDefinitions = {
       ? theme.default.colors.base.black
       : theme.default.colors.base.white;
   },
+  // The play button of a voice message and of a voice in the input
+  voiceMessageIcon: (theme) => {
+    if (theme.scheme !== 'standard') {
+      return theme.colors.grayScale.gray4;
+    }
+    return theme.mode === 'dark'
+      ? theme.default.colors.base.white
+      : theme.default.colors.accent.primary;
+  },
+  voiceInputIcon: (theme) => {
+    if (theme.scheme === 'standard') {
+      return '#A4C1FA';
+    }
+    return isBright(theme.colors.grayScale.gray4)
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primary;
+  },
+  // The wave of a voice message and its played part
+  voiceWave: (theme) => {
+    if (theme.scheme === 'standard') {
+      return '#A4C1FA';
+    }
+    return theme.bright ||
+      (isCustom(theme) && isBright(theme.colors.custom.message.user.background))
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primaryLight;
+  },
+  voiceWavePlayed: (theme) =>
+    theme.mode === 'dark'
+      ? theme.default.colors.base.white
+      : theme.colors.accent.primaryLight,
+  // The button that shows the text of a voice: its tile and what is on it
+  voiceTextIcon: (theme) => {
+    if (theme.scheme === 'standard') {
+      return theme.mode === 'dark'
+        ? theme.colors.accent.primary
+        : theme.colors.accent.primaryLight;
+    }
+    return theme.bright
+      ? theme.colors.accent.strongDown
+      : theme.colors.accent.primaryLight;
+  },
+  voiceTextIconGlyph: (theme) =>
+    theme.scheme === 'standard'
+      ? theme.default.colors.base.white
+      : theme.default.colors.base.black,
 } satisfies Record<string, DerivedThemeTokenDefinition>;
 
 export type ThemeTokenName =

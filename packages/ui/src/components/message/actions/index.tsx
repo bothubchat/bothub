@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 
-import { easings, useTransition } from '@react-spring/web';
+import { animated, easings, useTransition } from '@react-spring/web';
 import { DotsLineIcon } from '@/ui/icons/dots-line';
 import { RefreshLineIcon } from '@/ui/icons/refresh-line';
 import { PencilLineIcon } from '@/ui/icons/pencil-line';
@@ -17,7 +17,6 @@ import { CopyLineIcon } from '@/ui/icons/copy-line';
 import { ShieldLineIcon } from '@/ui/icons/shield-line';
 import { DownloadImgIcon } from '@/ui/icons/download-img';
 
-import * as S from './styled';
 import {
   MessageActionEditEventHandler,
   MessageActionEventHandler,
@@ -25,23 +24,29 @@ import {
   MessageTgCopyEventHandler,
   MessageVariant,
 } from '../types';
-import { MenuOption } from './menu-option';
+import { MenuOption, MenuOptionContent } from './menu-option';
 import { CopyButton } from './copy-button';
 import { ForkButton } from './fork-button';
 import { ActionButton } from './action-button';
 import { ACTION_ICON_SIZE } from './constants';
 
 import { useScrollbarRef } from '../list';
-import { MessageActionsReserve } from '../styled';
+import { getMessageClassNames } from '../class-names';
 import { ModalOption } from './types';
 import { ActionMenuPlacement } from './placement';
 import { flattenActions, useActionsOverflow } from './overflow';
 import { MessageActionsSheet } from './sheet';
 import { matchesMedia } from './media';
+import {
+  getMessageActionsClassName,
+  getMessageActionsModalClassName,
+  messageActionsClasses as classes,
+} from './class-names';
 
 import { IconProvider } from '@/ui/components/icon';
 import { useTheme } from '@/ui/theme';
-import { colorToRgba, useOnClickOutside } from '@/ui/utils';
+import { themeVariableName } from '@/ui/theme/vars';
+import { useOnClickOutside } from '@/ui/utils';
 import { MoneyPlusIcon } from '@/ui/icons/money-plus';
 
 const MENU_OFFSET = 36;
@@ -49,6 +54,12 @@ const MENU_PADDING = 8;
 const MENU_ESTIMATED_WIDTH = 160;
 const MENU_ESTIMATED_OPTION_HEIGHT = 48;
 const MENU_ESTIMATED_VERTICAL_PADDING = 16;
+
+/**
+ * Цвет ряда, как в его CSS: у значков, что приходят со своим цветом. Не
+ * меняется под указателем, в отличие от `currentColor`
+ */
+const ICON_COLOR = `var(${themeVariableName('tokens.messageActionsText')})`;
 
 type MessageActionsProps = {
   id?: string;
@@ -152,16 +163,6 @@ export const MessageActions = ({
   const modalRef = useRef<HTMLDivElement | null>(null);
 
   const useScrollRef = useScrollbarRef();
-
-  const iconColor = useMemo(() => {
-    if (theme.scheme === 'custom') {
-      return colorToRgba(theme.colors.custom.icon, 0.75);
-    }
-
-    return theme.scheme === 'standard' || theme.mode === 'light'
-      ? theme.tokens.textSecondary
-      : theme.colors.accent.primary;
-  }, [theme]);
 
   // Под пузырём пользователя ряд ниже и виден по наведению
   const compact = variant === 'user';
@@ -360,7 +361,7 @@ export const MessageActions = ({
         tooltipLabel={downloadTooltipLabel}
         onClick={onDownload}
       >
-        <IconProvider fill={iconColor}>
+        <IconProvider fill={ICON_COLOR}>
           <DownloadImgIcon size={ACTION_ICON_SIZE} />
         </IconProvider>
       </ActionButton>
@@ -382,7 +383,7 @@ export const MessageActions = ({
       >
         <IconProvider
           size={ACTION_ICON_SIZE}
-          stroke={iconColor}
+          stroke={ICON_COLOR}
         >
           <MoneyPlusIcon />
         </IconProvider>
@@ -579,28 +580,29 @@ export const MessageActions = ({
         </ActionMenuPlacement>
       )}
       {hiddenCount > 0 && modalEnabled && modalOptionsCount > 0 && (
-        <S.MessageActionsMenuDivider aria-hidden />
+        <span
+          className={classes.divider}
+          aria-hidden
+        />
       )}
       {modalEnabled && (
         <>
           {!disableCopy && copyPlainText && onPlainTextCopy && (
             <MenuOption onClick={handlePlainTextCopy}>
-              <S.MessageActionsMenuModalOptionContent>
-                <CopyLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {copyPlainText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<CopyLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {copyPlainText}
+              </MenuOptionContent>
             </MenuOption>
           )}
           {!disableCopy && copyTgText && onTgCopy && (
             <MenuOption onClick={handleTgCopy}>
-              <S.MessageActionsMenuModalOptionContent>
-                <CopyLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {copyTgText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<CopyLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {copyTgText}
+              </MenuOptionContent>
             </MenuOption>
           )}
           {!disableResend && variant === 'user' && resendText && onResend && (
@@ -609,12 +611,11 @@ export const MessageActions = ({
                 handleOptionClick('resend');
               }}
             >
-              <S.MessageActionsMenuModalOptionContent>
-                <RefreshLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {resendText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<RefreshLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {resendText}
+              </MenuOptionContent>
             </MenuOption>
           )}
           {!editOutOfMenu && !disableEdit && editText && onEdit && (
@@ -623,12 +624,11 @@ export const MessageActions = ({
                 handleOptionClick('edit');
               }}
             >
-              <S.MessageActionsMenuModalOptionContent>
-                <PencilLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {editText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<PencilLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {editText}
+              </MenuOptionContent>
             </MenuOption>
           )}
           {!disableDelete && deleteText && onDelete && (
@@ -637,22 +637,20 @@ export const MessageActions = ({
                 handleOptionClick('delete');
               }}
             >
-              <S.MessageActionsMenuModalOptionContent>
-                <TrashLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {deleteText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<TrashLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {deleteText}
+              </MenuOptionContent>
             </MenuOption>
           )}
           {!disableDelete && onReportText && onReport && variant !== 'user' && (
             <MenuOption onClick={handleReportClick}>
-              <S.MessageActionsMenuModalOptionContent>
-                <ThumbDownLineIcon size={ACTION_ICON_SIZE} />
-                <S.MessageActionsButtonText>
-                  {onReportText}
-                </S.MessageActionsButtonText>
-              </S.MessageActionsMenuModalOptionContent>
+              <MenuOptionContent
+                icon={<ThumbDownLineIcon size={ACTION_ICON_SIZE} />}
+              >
+                {onReportText}
+              </MenuOptionContent>
             </MenuOption>
           )}
         </>
@@ -661,7 +659,8 @@ export const MessageActions = ({
   );
 
   const menu = hasMenu && (
-    <S.MessageActionsMenuStyled
+    <div
+      className={classes.menu}
       ref={messageActionsMenuRef}
       onBlur={handleMenuBlur}
       onKeyDown={handleMenuKeyDown}
@@ -690,41 +689,40 @@ export const MessageActions = ({
       {modalTransition(
         (style, show) =>
           show && (
-            <S.MessageActionsMenuModal
+            <animated.div
+              className={getMessageActionsModalClassName(
+                variant,
+                invertedX,
+                invertedY,
+              )}
               style={style}
               key="message-actions-modal"
               ref={modalRef}
               role="menu"
               onMouseEnter={handleMenuOpen}
               onMouseLeave={handleButtonHoverOut}
-              $variant={variant}
-              $invertedX={invertedX}
-              $invertedY={invertedY}
             >
               {options}
-            </S.MessageActionsMenuModal>
+            </animated.div>
           ),
       )}
-    </S.MessageActionsMenuStyled>
+    </div>
   );
 
   return (
     <>
-      <S.MessageActionsStyled
-        $variant={variant}
-        $color={iconColor}
+      <div
         ref={rowRef}
-        {...(compact && { 'data-message-reveal': true })}
+        className={getMessageActionsClassName(variant)}
+        data-message-reveal={compact || undefined}
       >
-        <S.MessageActionsList>
-          {actions.slice(0, visibleCount)}
-        </S.MessageActionsList>
+        <div className={classes.list}>{actions.slice(0, visibleCount)}</div>
         {menu}
-      </S.MessageActionsStyled>
+      </div>
       {hiddenCount > 0 && (
-        <MessageActionsReserve
+        <div
           ref={reserveRef}
-          $variant={variant}
+          className={getMessageClassNames(variant).actionsReserve}
           style={{ flexBasis: reserveWidth }}
           aria-hidden
         />

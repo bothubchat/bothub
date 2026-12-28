@@ -1,0 +1,38 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of MessageButtons, split into
+// classes: `.scroller` is the scrolling element of its Scrollbar.
+
+.root {
+  display: flex;
+  grid-area: buttons;
+  margin-top: 8px;
+  overflow: auto;
+  max-width: 512px;
+
+  // The wrapper of the Scrollbar (`scrollbarWrapperClassName`; a test checks
+  // the name).
+  & :global(.bh-scrollbar__wrapper) {
+    width: 100%;
+  }
+
+  @include bh.touch {
+    max-width: 512px;
+  }
+}
+
+.scroller {
+  width: 100%;
+  overflow-y: hidden;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  @include bh.touch {
+    flex-wrap: nowrap;
+  }
+}

@@ -1,0 +1,31 @@
+@use '@/ui/styles/scss' as bh;
+
+// Over the color, the line height and the margin of Typography
+// (class-names.ts).
+.root {
+  color: bh.$tokens-paragraph-assistant-text;
+  // Ответ читают долго, ему нужен воздух из макета; в пузыре пользователя
+  // строк мало и они плотнее (`.user`)
+  line-height: 1.6;
+}
+
+.user {
+  color: bh.$tokens-paragraph-user-text;
+  line-height: 1.45;
+
+  &::selection {
+    background: bh.$tokens-selection-user-background;
+    color: bh.$tokens-message-accent-default;
+  }
+}
+
+// Unless `disableMargin`.
+.margin {
+  margin: 10px 0px;
+}
+
+.wrap {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: pre-wrap;
+}

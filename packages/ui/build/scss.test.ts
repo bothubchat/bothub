@@ -31,7 +31,8 @@ const readDeclarations = (nodes: postcss.ChildNode[] = []) =>
     .filter((node): node is postcss.Declaration => node.type === 'decl')
     .map(({ prop, value }) => [prop, value]);
 
-describe('scss build', () => {
+// Some of the tests compile every module: a few seconds on a busy machine.
+describe('scss build', { timeout: 30_000 }, () => {
   test('the generated files are up to date (yarn css:generate)', async () => {
     const files = [
       ...generatePartials(srcPath),
@@ -128,8 +129,20 @@ describe('scss build', () => {
       // As in the former styled components: only focus colors are lost.
       'components/file-field/styles.module.scss':
         /:has\(input:focus-visible\)$/,
+      // As in the former styled components: rules of their own next to those
+      // for `:focus-visible` and `:focus-within`, which every browser has.
+      // Without them only the focus ring of the thumb is lost and the
+      // controls hide while the focus is on one of them.
+      'components/message/video/styles.module.scss':
+        /^\.bh-message-video:has\(:focus-visible\) \.bh-message-video__(controls|mini-progress), \.bh-message-video:has\(:focus-visible\) \.bh-message-video__(center|badge)$/,
+      'components/message/video/timeline/styles.module.scss':
+        /^\.bh-message-video-timeline:has\(:focus-visible\) \.bh-message-video-timeline__thumb$/,
       'components/text-field/styles.module.scss':
         /^\.[\w-]+:where\((:hover, )?:focus-within\)( > svg path)?$/,
+      // As in the former MessageBlock: without `:has()` an empty bubble stays
+      // under the attachments of a message.
+      'components/message/styles.module.scss':
+        /^\.bh-message__block-user:not\(:has\(\[data-message-content\] > \*\)\)$/,
     };
     const found: string[] = [];
     await Promise.all(

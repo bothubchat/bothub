@@ -1,27 +1,26 @@
 import React from 'react';
 import { MessageTitleVariant } from './types';
-import { MessageTitleStyled } from './styled';
 import { useMessage } from '../../context';
+import { getMessageColorStyle } from '../class-names';
+import { getMessageTitleClassName } from './class-names';
 
 export interface MessageTitleProps extends React.PropsWithChildren {
   variant: MessageTitleVariant;
 }
 
 export const MessageTitle: React.FC<MessageTitleProps> = ({
-  variant,
+  variant: Component,
   children,
 }) => {
-  const { variant: messageVariant, color: messageColor } = useMessage();
+  const { color } = useMessage();
 
   return (
-    <MessageTitleStyled
-      $variant={variant}
-      $messageVariant={messageVariant}
-      $messageColor={messageColor}
-      as={variant}
+    <Component
+      className={getMessageTitleClassName(Component, color)}
+      style={getMessageColorStyle(color)}
     >
       {children}
-    </MessageTitleStyled>
+    </Component>
   );
 };
 

@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
+import { Typography } from '@/ui/components/typography';
 import {
-  SidebarMenuListItem,
-  SidebarMenuItemIconBox,
-  SidebarMenuItemText,
-} from '../styled';
+  getSidebarMenuItemIconClassName,
+  getSidebarMenuItemTextClassName,
+  sidebarMenuClasses,
+} from '../class-names';
 import { useSidebar } from '../../context';
 import { useSidebarMenu } from '../context';
 import { SidebarMenuItemTooltip } from './tooltip';
@@ -17,13 +18,25 @@ type SidebarMenuItemProps = {
 } & React.PropsWithChildren &
   React.HTMLAttributes<HTMLElement>;
 
+// `forwardedAs` and `theme` never reached the DOM, as when the item was a
+// styled component.
+type SidebarMenuItemElementProps = React.HTMLAttributes<HTMLElement> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/**
+ * A page in the menu of the sidebar (`as` a router link works). Styled with
+ * an SCSS module.
+ */
 export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
   icon,
   children,
-  active,
-  as,
+  active = false,
+  as: Component = 'li',
   to,
   href,
+  className,
   ...props
 }) => {
   const { isOpen } = useSidebar();
@@ -38,10 +51,18 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
     setHovered(false);
   };
 
+  const elementProps: SidebarMenuItemElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+
   return (
-    <SidebarMenuListItem
-      {...props}
-      as={as}
+    <Component
+      {...elementProps}
+      className={
+        className
+          ? `${sidebarMenuClasses.item} ${className}`
+          : sidebarMenuClasses.item
+      }
       to={to}
       href={href}
       ref={ref}
@@ -49,19 +70,19 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
       onMouseLeave={handleMouseLeave}
       data-test="sidebar-menu-item"
     >
-      <SidebarMenuItemIconBox $active={!!active}>{icon}</SidebarMenuItemIconBox>
-      <SidebarMenuItemText
-        $isOpen={isOpen}
-        $active={!!active}
+      <div className={getSidebarMenuItemIconClassName(active)}>{icon}</div>
+      <Typography
+        className={getSidebarMenuItemTextClassName(active, isOpen)}
+        variant="body-m-medium"
       >
         {children}
-      </SidebarMenuItemText>
+      </Typography>
       <SidebarMenuItemTooltip
         hovered={hovered}
         hidden={isOpen || !isShowTooltips}
       >
         {children}
       </SidebarMenuItemTooltip>
-    </SidebarMenuListItem>
+    </Component>
   );
 };

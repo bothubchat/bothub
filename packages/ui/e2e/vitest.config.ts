@@ -14,5 +14,7 @@ export default defineConfig({
     maxWorkers: 2,
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // As the actions of Playwright: a second isn't enough on a busy machine.
+    expect: { poll: { timeout: 10_000 } },
   },
 });

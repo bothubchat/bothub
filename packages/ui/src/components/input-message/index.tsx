@@ -1,23 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import {
-  InputMessageButtons,
-  InputMessageConcatenateWarning,
-  InputMessageStatus,
-  InputMessageContent,
-  InputMessageMain,
-  InputMessageStyled,
-  InputMessageTextArea,
-  InputMessageCloseEditButton,
-  InputMessageEditWrapper,
-  InputMessageContentWrapper,
-  InputMessageContentActionText,
-  InputMessageContentTextFiles,
-  InputMessageContentTextMessage,
-  InputMessageContentTextWrapper,
-  InputMessageContentInfo,
-  InputMessageActions,
-  InputMessageHeader,
-} from './styled';
+  getInputMessageClassName,
+  getInputMessageTextAreaClassName,
+  inputMessageClasses as classes,
+  inputMessageEditFilesClassName,
+} from './class-names';
 import {
   EditingProps,
   IConfigureOption,
@@ -25,6 +12,7 @@ import {
   IInputMessageVoiceFile,
   InputMessageErrorEvent,
 } from './types';
+import { useChatWidthStyle } from '@/ui/theme/chat-width';
 import { useControllableState, useEventCallback } from '@/ui/utils';
 import { useVoice } from './use-voice';
 import { useFiles } from './use-files';
@@ -37,11 +25,13 @@ import { isTouchDevice } from './utils';
 import { InputMessageFiles } from './input-files';
 import { InputMessageVoiceRecordTimer } from './voice-record-timer';
 import { InputMessageVoiceFileList } from './voice-files';
+import { InputMessageWarning } from './warning';
 import {
   InputMessageSendControls,
   InputMessageUploadControl,
 } from './controls';
 import { IconProvider } from '../icon';
+import { Typography } from '../typography';
 import { CloseIcon, EditIcon } from '@/ui/icons';
 
 export type InputMessageChangeEventHandler = (message: string) => unknown;
@@ -127,6 +117,9 @@ export interface InputMessageProps
   deleteVoiceAriaLabel?: string;
   deleteFileAriaLabel?: string;
 }
+
+// What a styled() wrapper may pass on besides the props.
+type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
 
 export const InputMessage: React.FC<InputMessageProps> = ({
   className,
@@ -271,21 +264,31 @@ export const InputMessage: React.FC<InputMessageProps> = ({
     [send, textareaRef],
   );
 
+  const chatWidthStyle = useChatWidthStyle();
+  const rootClassName = getInputMessageClassName({
+    active: isFocus,
+    disabled,
+    readOnly: textAreaDisabled || isVoiceRecording,
+    dragActive,
+  });
+
   const videoFiles = files?.filter((f) => f.native.type.startsWith('video/'));
 
-  const textAreaProps = { ...props };
+  // A styled() wrapper with `forwardedAs` picks the element of the field, as
+  // it did when that was a styled component; `theme` never reached the DOM.
+  const {
+    as: TextArea = 'textarea',
+    ...textAreaProps
+  }: typeof props & StyledComponentProps = props;
+  delete textAreaProps.theme;
   // Пропсы InputMessage, которых нет у <textarea>: не отдаём их в DOM
   delete textAreaProps.uploadFileText;
   delete textAreaProps.configureOptions;
 
   return (
-    <InputMessageStyled
-      $active={isFocus}
-      $dragActive={dragActive}
-      $disabled={disabled}
-      $textAreaDisabled={textAreaDisabled}
-      $voiceRecording={isVoiceRecording}
-      className={className}
+    <div
+      className={className ? `${rootClassName} ${className}` : rootClassName}
+      style={chatWidthStyle}
       onClick={handleClick}
       onDragEnter={() => setDragActive(true)}
       onDragLeave={() => setDragActive(false)}
@@ -304,8 +307,8 @@ export const InputMessage: React.FC<InputMessageProps> = ({
         }
       }}
     >
-      <InputMessageContent>
-        <InputMessageActions>
+      <div className={classes.content}>
+        <div className={classes.actions}>
           {!hideUploadFile && (
             <InputMessageUploadControl
               filesCount={files.length}
@@ -317,42 +320,59 @@ export const InputMessage: React.FC<InputMessageProps> = ({
             />
           )}
           {actions}
-        </InputMessageActions>
-        <InputMessageMain onClick={handleClick}>
+        </div>
+        <div
+          className={classes.main}
+          onClick={handleClick}
+        >
           {header && (
-            <InputMessageHeader onClick={stopPropagation}>
+            <div
+              className={classes.header}
+              onClick={stopPropagation}
+            >
               {header}
-            </InputMessageHeader>
+            </div>
           )}
           {editingProps?.isEditing && (
-            <InputMessageEditWrapper>
+            <div className={classes.edit}>
               <IconProvider size={24}>
                 <EditIcon />
               </IconProvider>
-              <InputMessageContentWrapper>
-                <InputMessageContentInfo>
-                  <InputMessageContentActionText>
+              <div className={classes['edit-content']}>
+                <div className={classes['edit-info']}>
+                  <Typography
+                    variant="body-l-regular"
+                    className={classes['edit-title']}
+                  >
                     {editingProps.editingTitle}
-                  </InputMessageContentActionText>
-                  <InputMessageContentTextWrapper>
-                    <InputMessageContentTextFiles>
+                  </Typography>
+                  <div className={classes['edit-texts']}>
+                    <Typography
+                      variant="body-m-regular"
+                      className={inputMessageEditFilesClassName}
+                    >
                       {editingProps.editFiles}
-                    </InputMessageContentTextFiles>
-                    <InputMessageContentTextMessage>
+                    </Typography>
+                    <Typography
+                      variant="body-m-regular"
+                      className={classes['edit-text']}
+                    >
                       {editingProps.editString}
-                    </InputMessageContentTextMessage>
-                  </InputMessageContentTextWrapper>
-                </InputMessageContentInfo>
-                <InputMessageCloseEditButton
+                    </Typography>
+                  </div>
+                </div>
+                {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+                <button
+                  className={classes['edit-close']}
                   aria-label={cancelEditAriaLabel}
                   onClick={editingProps.resetEdit}
                 >
                   <IconProvider size={18}>
                     <CloseIcon />
                   </IconProvider>
-                </InputMessageCloseEditButton>
-              </InputMessageContentWrapper>
-            </InputMessageEditWrapper>
+                </button>
+              </div>
+            </div>
           )}
           {isVoiceRecording && (
             <InputMessageVoiceRecordTimer
@@ -367,33 +387,28 @@ export const InputMessage: React.FC<InputMessageProps> = ({
             deleteFileAriaLabel={deleteFileAriaLabel}
           />
           {imageRequiredText && (
-            <InputMessageConcatenateWarning>
-              {imageRequiredText}
-            </InputMessageConcatenateWarning>
+            <InputMessageWarning>{imageRequiredText}</InputMessageWarning>
           )}
           {sendWarning && (
-            <InputMessageConcatenateWarning>
-              {sendWarning}
-            </InputMessageConcatenateWarning>
+            <InputMessageWarning>{sendWarning}</InputMessageWarning>
           )}
           {/* Live region смонтирован заранее: экранный диктор объявляет то, что в нём появилось */}
-          <InputMessageStatus role="status">
+          <div
+            className={classes.status}
+            role="status"
+          >
             {sendBlockedCount > 0 && sendDisabledReason && (
               // Новый узел на каждую попытку, чтобы причину объявили снова
-              <InputMessageConcatenateWarning key={sendBlockedCount}>
+              <InputMessageWarning key={sendBlockedCount}>
                 {sendDisabledReason}
-              </InputMessageConcatenateWarning>
+              </InputMessageWarning>
             )}
-          </InputMessageStatus>
+          </div>
           {voiceFiles.length > 1 && (
-            <InputMessageConcatenateWarning>
-              {concatenateText}
-            </InputMessageConcatenateWarning>
+            <InputMessageWarning>{concatenateText}</InputMessageWarning>
           )}
           {videoFiles.length > 1 && (
-            <InputMessageConcatenateWarning>
-              {concatenateVideo}
-            </InputMessageConcatenateWarning>
+            <InputMessageWarning>{concatenateVideo}</InputMessageWarning>
           )}
           <InputMessageVoiceFileList
             voiceFiles={voiceFiles}
@@ -405,9 +420,9 @@ export const InputMessage: React.FC<InputMessageProps> = ({
               placeholder &&
               files.length !== uploadFileLimit) ||
             (textAreaDisabled && message)) && (
-            <InputMessageTextArea
-              $disabled={disabled}
+            <TextArea
               {...textAreaProps}
+              className={getInputMessageTextAreaClassName(disabled)}
               ref={textareaRef}
               value={message}
               placeholder={placeholder}
@@ -420,8 +435,8 @@ export const InputMessage: React.FC<InputMessageProps> = ({
               onPaste={handleFilePaste}
             />
           )}
-        </InputMessageMain>
-        <InputMessageButtons>
+        </div>
+        <div className={classes.buttons}>
           <InputMessageSendControls
             voice={voice}
             hiddenSend={hiddenSend}
@@ -446,9 +461,9 @@ export const InputMessage: React.FC<InputMessageProps> = ({
             onVoicePause={handleVoicePause}
             onVoiceResume={handleVoiceResume}
           />
-        </InputMessageButtons>
-      </InputMessageContent>
-    </InputMessageStyled>
+        </div>
+      </div>
+    </div>
   );
 };
 

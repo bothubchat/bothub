@@ -191,7 +191,7 @@ export const useInput = ({
     height: 0,
   });
 
-  // Где есть field-sizing: content, высоту по тексту считает CSS (styled.tsx).
+  // Где есть field-sizing: content, высоту по тексту считает CSS (styles.module.scss).
   // Иначе — до отрисовки и без второго коммита, при новом тексте или новом
   // элементе (textarea могла смонтироваться заново)
   useIsomorphicLayoutEffect(() => {

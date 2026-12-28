@@ -1,0 +1,200 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Sidebar, split into classes
+// (class-names.ts picks them). The parts that look different in the
+// collapsed sidebar and re-render with it have a `-open` or a `-collapsed`
+// class; the rows take their collapsed look from the attribute of the box
+// instead (collapsed.ts).
+
+// The sidebar box. On desktop its width changes at once; the moving edge is
+// animated with transforms (`animateSidebarResize`), so the page is laid out
+// once per toggle instead of on every frame.
+.root {
+  display: flex;
+  max-height: 100vh;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+// The desktop widths of `getSidebarWidth()` (resize-animation.ts), which
+// animates between them: a test compares them.
+.open {
+  width: 360px;
+}
+
+.collapsed {
+  width: 74px;
+}
+
+.hidden {
+  width: 0px;
+}
+
+// After the widths: on a tablet the sidebar is a drawer, on a phone it takes
+// the whole screen, whatever its desktop width is.
+.root {
+  @include bh.dashboard-tablet {
+    width: 460px;
+    transform: translateX(calc(-100% - 16px));
+    transition: transform 0.3s ease-in-out;
+  }
+
+  @include bh.dashboard-mobile {
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+.open-on-tablet {
+  @include bh.dashboard-tablet {
+    transform: translateX(0);
+  }
+}
+
+// The visible panel inside the sidebar box.
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 20px 0;
+  background: bh.$colors-gray-scale-gray4;
+  border-radius: inherit;
+}
+
+.top {
+  height: fit-content;
+  padding-bottom: 16px;
+}
+
+.top-open {
+  margin: 0 16px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 20px;
+}
+
+.bottom {
+  display: flex;
+  padding: 0 16px;
+  height: fit-content;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  margin: 0 16px;
+  padding-right: 26px;
+}
+
+// The open sidebar with more rows than fit.
+.wrapper-scrollable {
+  padding-right: 20px;
+}
+
+// The scrolling element of a Scrollbar: its CSS comes first
+// (class-names.ts).
+.body-scrollbar {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.body-scrollbar-collapsed {
+  scrollbar-width: none;
+  padding-right: 6px;
+}
+
+.toolbar {
+  display: flex;
+  height: fit-content;
+  flex-direction: row;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toolbar-collapsed {
+  margin-top: 20px;
+  flex-direction: column-reverse;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.head {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+
+  @include bh.dashboard-tablet {
+    display: none;
+  }
+}
+
+.head-open {
+  grid-template-columns: 1fr auto auto;
+}
+
+// A Divider: its CSS comes first (class-names.ts). In the open sidebar it
+// keeps the full width of a Divider.
+.divider {
+  margin: 0 auto;
+  margin-top: 16px;
+  background: bh.$colors-gray-scale-gray2;
+}
+
+.divider-collapsed {
+  width: calc(100% - 32px);
+}
+
+.box-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px;
+  margin-bottom: 16px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.search-box {
+  display: flex;
+  margin-top: 16px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.toggle-box {
+  @include bh.dashboard-tablet {
+    display: none;
+  }
+}

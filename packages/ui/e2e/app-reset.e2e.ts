@@ -25,15 +25,29 @@ const addReset = (page: Page): Promise<void> =>
 describe('normalize.css after the package CSS', () => {
   (
     [
-      ['Tab', 'ui-components-tab-item--basic'],
-      ['SwitcherSelect', 'ui-components-switcherselect--basic'],
+      ['Tab', 'ui-components-tab-item--basic', 1],
+      ['SwitcherSelect', 'ui-components-switcherselect--basic', 1],
+      ['Message, an action,', 'components-message-item--assistant', 1],
+      // After the two actions and their menu.
+      [
+        'Message, a version,',
+        'components-message-item--new-design-features',
+        4,
+      ],
+      ['Message, copy of code,', 'components-message-item--multiline-code', 1],
+      // The player itself is the first.
+      ['MessageVideo', 'components-message-item--video', 2],
+      // The text is focused by itself.
+      ['InputMessage', 'components-message-input--basic', 1],
     ] as const
-  ).forEach(([name, story]) => {
+  ).forEach(([name, story, tabs]) => {
     test(`${name} keeps its focus outline`, async ({ openStory }) => {
       // At this width the scale is 1: the outline is exactly 2px.
       const page = await openStory(story, { width: 1920 });
       await addReset(page);
-      await page.keyboard.press('Tab');
+      for (let index = 0; index < tabs; index += 1) {
+        await page.keyboard.press('Tab');
+      }
       await settle(page);
 
       expect(
@@ -45,17 +59,37 @@ describe('normalize.css after the package CSS', () => {
     });
   });
 
-  test('ScrollableTabs buttons have no native appearance', async ({
-    openStory,
-  }) => {
-    const page = await openStory(
-      'ui-components-scrollabletabs--tabs-as-buttons',
-    );
-    await addReset(page);
+  (
+    [
+      [
+        'ScrollableTabs',
+        'ui-components-scrollabletabs--tabs-as-buttons',
+        'button[aria-pressed]',
+      ],
+      [
+        'Message, an action,',
+        'components-message-item--assistant',
+        'button[aria-label="Копировать"]',
+      ],
+      [
+        'Message, a version,',
+        'components-message-item--new-design-features',
+        'button:has(+ div):has(svg)',
+      ],
+      [
+        'Message, copy of code,',
+        'components-message-item--multiline-code',
+        '#storybook-root pre button',
+      ],
+    ] as const
+  ).forEach(([name, story, selector]) => {
+    test(`${name} has no native appearance`, async ({ openStory }) => {
+      const page = await openStory(story);
+      await addReset(page);
 
-    const tab = page.locator('button[aria-pressed]').first();
-    expect(await getStyles(tab, ['appearance'])).toEqual({
-      appearance: 'none',
+      expect(
+        await getStyles(page.locator(selector).first(), ['appearance']),
+      ).toEqual({ appearance: 'none' });
     });
   });
 

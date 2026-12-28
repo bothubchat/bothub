@@ -1,10 +1,10 @@
 import React, { MutableRefObject } from 'react';
-import * as S from '../styled';
 import { Tooltip, TooltipConsumer } from '@/ui/components/tooltip';
 import { MessageActionEventHandler } from '../../types';
-import { MenuOption } from '../menu-option';
+import { MenuOption, MenuOptionContent } from '../menu-option';
 import { useActionPlacement } from '../placement';
 import { isTouchOnly } from '../media';
+import { getMessageActionsButtonClassName } from '../class-names';
 
 export interface ActionButtonProps {
   id?: string;
@@ -49,8 +49,12 @@ export const ActionButton = ({
   onClick,
   onMouseEnter,
   onMouseLeave,
+  // What a styled() wrapper adds: a class and, with `forwardedAs`, the
+  // element.
+  className,
+  as: Component = 'button',
   ...props
-}: ActionButtonProps) => {
+}: ActionButtonProps & { className?: string; as?: React.ElementType }) => {
   const { inMenu, onSelect } = useActionPlacement();
 
   if (inMenu) {
@@ -63,15 +67,12 @@ export const ActionButton = ({
           onSelect?.();
         }}
       >
-        <S.MessageActionsMenuModalOptionContent>
-          {children}
-          <S.MessageActionsButtonText>
-            {tooltipLabel}
-          </S.MessageActionsButtonText>
-        </S.MessageActionsMenuModalOptionContent>
+        <MenuOptionContent icon={children}>{tooltipLabel}</MenuOptionContent>
       </MenuOption>
     );
   }
+
+  const buttonClassName = getMessageActionsButtonClassName(active, compact);
 
   return (
     <Tooltip
@@ -81,11 +82,12 @@ export const ActionButton = ({
     >
       <TooltipConsumer>
         {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-          <S.MessageActionsButton
+          <Component
             ref={ref}
             type="button"
-            $active={active}
-            $compact={compact}
+            className={
+              className ? `${buttonClassName} ${className}` : buttonClassName
+            }
             disabled={disabled}
             aria-label={tooltipLabel ?? undefined}
             onClick={() => {
@@ -105,7 +107,7 @@ export const ActionButton = ({
             {...props}
           >
             {children}
-          </S.MessageActionsButton>
+          </Component>
         )}
       </TooltipConsumer>
     </Tooltip>

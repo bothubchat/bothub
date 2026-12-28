@@ -1,0 +1,475 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Message, split into classes
+// (class-names.ts picks them). `.root` is the element that gets `className`
+// (the former MessageStyled); `.wrapper` is around it: the bubble's column
+// (`.column`) and the space at its side.
+//
+// Modifiers: `-user` for a message of the user, `-assistant` for an answer.
+// Where two classes set the same property, the one that won in the styled
+// component comes later in this file.
+
+// An answer takes the whole column of the chat, a user bubble fits its
+// content.
+$user-max-width: 82%;
+$user-max-width-mobile: 86%;
+
+$avatar-size: 30px;
+$avatar-size-mobile: 24px;
+$avatar-gap: 12px;
+$avatar-gap-mobile: 8px;
+
+// The row of actions under a user bubble takes almost no space in the flow:
+// it shows on hover, in the gap before the next message.
+$user-panel-height: 28px;
+$user-panel-in-flow: 6px;
+
+$panel-gap: 8px;
+// Buttons are wider than their icons: their padding goes beyond the left
+// edge of an answer's text.
+$panel-outdent: 8px;
+
+.wrapper {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+
+  &:hover [data-message-reveal],
+  &:focus-within [data-message-reveal] {
+    opacity: 1;
+  }
+}
+
+.wrapper-user {
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
+
+.wrapper-assistant {
+  margin-right: auto;
+}
+
+.fork-selected {
+  outline: 1.5px dashed bh.$tokens-message-action-icon;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+// The message and its `buttons`. Without a variant (only the exported
+// MessageStyledWithBottomPanel) it just fits its content.
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.column-fit {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.column-user {
+  width: fit-content;
+  max-width: $user-max-width;
+
+  @include bh.mobile {
+    max-width: $user-max-width-mobile;
+  }
+}
+
+.column-assistant {
+  width: 100%;
+  min-width: 0;
+}
+
+.root {
+  display: flex;
+  max-width: 100%;
+}
+
+.user {
+  flex-direction: row-reverse;
+}
+
+.assistant {
+  width: 100%;
+}
+
+// An answer: the icon of the model at the top left, to its right the name,
+// the text and the actions. On a phone the icon is in the row of the name
+// and the text takes the whole width. A message of the user is a bubble at
+// the right, without an avatar.
+.content {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+}
+
+.content-user {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'top' 'files' 'block' 'buttons';
+  justify-items: end;
+}
+
+.content-assistant {
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'avatar top'
+    'avatar files'
+    'avatar block'
+    'avatar buttons';
+  column-gap: $avatar-gap;
+
+  @include bh.mobile {
+    grid-template-areas:
+      'avatar top'
+      'files files'
+      'block block'
+      'buttons buttons';
+    column-gap: $avatar-gap-mobile;
+  }
+}
+
+.top {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+  grid-area: top;
+}
+
+.top-user {
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.top-assistant {
+  justify-content: space-between;
+  min-height: $avatar-size;
+  margin-bottom: 10px;
+
+  @include bh.mobile {
+    min-height: $avatar-size-mobile;
+  }
+}
+
+.sender {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+// The name (Typography `body-m-regular`): the Typography CSS comes first,
+// these classes win over its font and color.
+.name {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: bh.$tokens-text-strong;
+}
+
+// The name over a bubble in a shared chat is a caption, not a title.
+.name-user {
+  font-weight: 500;
+  color: bh.$tokens-text-secondary;
+}
+
+.name-green {
+  color: bh.$tokens-message-accent-green-inverse;
+}
+
+.name-purple {
+  color: bh.$tokens-message-accent-purple-inverse;
+}
+
+// Avatar with a `size` of 30: the Avatar CSS comes first, this wins over the
+// radius of an avatar without an element child.
+.avatar {
+  border-radius: 8px;
+}
+
+.avatar-wrapper {
+  grid-area: avatar;
+  align-self: start;
+  display: flex;
+  user-select: none;
+
+  // The icon is drawn in its full size and scaled as a whole: it may have
+  // nested parts of its own.
+  @include bh.mobile {
+    width: $avatar-size-mobile;
+    height: $avatar-size-mobile;
+
+    .avatar {
+      transform: scale(0.8);
+      transform-origin: top left;
+    }
+  }
+}
+
+.avatar-wrapper-user {
+  display: none;
+}
+
+// Without a name there is no row for the icon to stand in on a phone.
+.avatar-wrapper-nameless {
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+// The cards of the attachments over the text: for a user over the bubble, at
+// the same edge, for an answer under the name.
+.attachments {
+  grid-area: files;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.attachments-user {
+  align-items: flex-end;
+  margin-bottom: 6px;
+}
+
+.attachments-assistant {
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.block-wrapper {
+  grid-area: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.block {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+}
+
+// The bubble. Its background is a class for the colors the apps use and
+// `--bothub-message-background`, set inline, for any other one.
+.block-user {
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  background: bh.$tokens-message-user-background;
+
+  // A message of attachments only: no empty bubble under them. The selector
+  // of the former styled component, in a rule of its own: a browser without
+  // `:has()` drops only this.
+  &:not(:has([data-message-content] > *)) {
+    display: none;
+  }
+}
+
+.block-green {
+  background: bh.$colors-gpt3;
+}
+
+.block-purple {
+  background: bh.$colors-gpt4;
+}
+
+.block-colored {
+  background: var(--bothub-message-background);
+}
+
+.block-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  grid-area: block;
+  max-width: 100%;
+}
+
+// The row under a message: the actions, the versions and the cost as one
+// block, the time at the far edge. One line: what doesn't fit goes to the
+// menu of the actions.
+.bottom-panel {
+  grid-area: buttons;
+  display: flex;
+  align-items: center;
+  column-gap: $panel-gap;
+  min-width: 0;
+  max-width: 100%;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.bottom-panel-user {
+  justify-content: flex-end;
+  min-height: $user-panel-height;
+  margin-top: 2px;
+}
+
+// Without `buttons` under the bubble: with them the row must not cover them.
+.bottom-panel-overlap {
+  @media (hover: hover) and (pointer: fine) {
+    margin-bottom: $user-panel-in-flow - $user-panel-height;
+  }
+}
+
+.bottom-panel-assistant {
+  margin-top: 10px;
+  min-height: 32px;
+  margin-left: -$panel-outdent;
+  max-width: calc(100% + #{$panel-outdent});
+}
+
+// The time of a message, at the far edge of the row.
+.meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: bh.$tokens-text-secondary;
+  font-size: 12px;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.meta-assistant {
+  order: 2;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+// An invisible strut in the row of actions. It asks for the space of the
+// actions that went to the menu: its width shows how many of them fit again.
+// It stands where the row is empty anyway: before the time of an answer, at
+// the start of the row under a bubble. It adds no gap to the row.
+.actions-reserve {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.actions-reserve-user {
+  order: -1;
+  margin-right: -$panel-gap;
+}
+
+.actions-reserve-assistant {
+  order: 1;
+  margin-left: -$panel-gap;
+}
+
+// What shows under a user bubble only on hover or from the keyboard
+// (`[data-message-reveal]` in `.wrapper`): the actions, the time, the cost.
+// A touch screen has no hover: always there. The same rules as
+// `messageRevealOnHover` (mixin.ts).
+.reveal {
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+// The cost of a message, right after the actions. Like the time, centered in
+// the row, not on its baseline.
+.block-transaction {
+  flex: none;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// The text of the cost (Typography `body-m-regular`), see `.name`.
+.transaction {
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: bh.$tokens-text-secondary;
+}
+
+.text-area {
+  min-width: 10ch;
+  min-height: 1ch;
+  min-height: 1cap;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  resize: none;
+  overflow: clip;
+  white-space: pre-wrap;
+  border: none;
+  outline: none;
+  background-color: transparent;
+
+  @include bh.desktop {
+    font-size: 16px;
+  }
+
+  @include bh.tablet-only {
+    font-size: 14px;
+  }
+
+  @include bh.mobile {
+    font-size: 14px;
+  }
+}
+
+// The `buttons` under a message. Those of an answer are under its text, not
+// under the icon of the model.
+.buttons {
+  margin-left: $avatar-size + $avatar-gap;
+
+  @include bh.mobile {
+    margin-left: 0;
+  }
+}
+
+.buttons-user {
+  margin-left: 0;
+}
+
+// The arrows over an image (MessageImageButton with `zone`): where the
+// button stands in its zone, the only child of the element with this class.
+// `:first-child` for the specificity of a class: these win over the
+// centering of the zone.
+.image-left-arrow > :first-child {
+  justify-content: flex-start;
+}
+
+.image-right-arrow > :first-child {
+  justify-content: flex-end;
+}
+
+.image-top-arrow > :first-child {
+  align-items: flex-start;
+}
+
+.image-bottom-arrow > :first-child {
+  align-items: flex-end;
+}

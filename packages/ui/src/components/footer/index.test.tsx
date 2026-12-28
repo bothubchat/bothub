@@ -291,13 +291,11 @@ describe('FooterMobile', () => {
           </ThemeProvider>,
         ),
       );
-      const styles = sheet.getStyleTags();
 
       expect(html).toContain('bh-footer-mobile__new-chat-button');
-      // Only the avatar of the sidebar (still a styled component) has CSS.
-      expect(styles).not.toContain('safe-area-inset-bottom');
-      expect(styles).not.toContain('position:fixed');
-      expect(styles).not.toContain('width:48px');
+      // The avatar of the sidebar too.
+      expect(html).toContain('bh-sidebar-user-info-avatar');
+      expect(sheet.getStyleTags()).toBe('');
     } finally {
       sheet.seal();
     }
