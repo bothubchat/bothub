@@ -1,7 +1,9 @@
 import React, { memo } from 'react';
 import { IconProvider } from '@/ui/components/icon';
 import { IInputMessageFile } from './types';
-import { Chip, ChipImage } from '@/ui/components/chip';
+import { Chip } from '@/ui/components/chip';
+import { chipClasses } from '@/ui/components/chip/class-names';
+import { Image } from '@/ui/components/image';
 import {
   AttachFileIcon,
   PdfIcon,
@@ -42,8 +44,11 @@ const InputMessageFileImage: React.FC<{ file: IInputMessageFile }> = ({
 
   // Пока миниатюра готовится, на её месте скелетон того же размера
   return (
-    <ChipImage
+    <Image
+      className={chipClasses.image}
       src={src}
+      width={18}
+      height={18}
       loading="skeleton"
     />
   );

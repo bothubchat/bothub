@@ -1,6 +1,6 @@
 import React from 'react';
 import { Typography } from '@/ui/components/typography';
-import { TableCellSkeleton } from './styled';
+import { TableCellSkeleton } from './skeleton';
 import { TableCellSize } from './types';
 import { getTableCellClassName, tableCellClasses } from './class-names';
 
@@ -61,3 +61,4 @@ export const TableCell: React.FC<TableCellProps> = ({
 
 export * from './types';
 export * from './styled';
+export * from './skeleton';
