@@ -17,7 +17,6 @@ import {
   themeVariableName,
   withThemeCssVariablesFlag,
 } from './vars';
-import { staticStyleThemePaths } from './static-styles';
 import { useTheme } from './hook';
 
 const Box = styled.div`
@@ -144,7 +143,7 @@ describe('theme CSS variables', () => {
     expect(css).not.toContain('color:var(');
   });
 
-  test('without cssVariables :root gets the variables of static styles', () => {
+  test('without cssVariables :root gets every variable too, for static styles', () => {
     const css = renderCss(
       <ThemeProvider mode="light">
         <Box />
@@ -155,9 +154,11 @@ describe('theme CSS variables', () => {
     expect(css).toContain(
       `--bothub-tokens-interface-text:${standardLight.tokens.interfaceText};`,
     );
-    // A variable no SCSS module reads.
-    expect(css).not.toContain('--bothub-colors-custom-message-user-background');
-    expect(css.match(/--bothub-/g)).toHaveLength(staticStyleThemePaths.length);
+    // A variable no SCSS module of the package reads: an app's may.
+    expect(css).toContain('--bothub-colors-custom-message-user-background:');
+    expect(css.match(/--bothub-/g)).toHaveLength(
+      Object.keys(createThemeCssVariables(standardLight)).length,
+    );
   });
 
   test('only the outermost provider sets variables on :root', () => {

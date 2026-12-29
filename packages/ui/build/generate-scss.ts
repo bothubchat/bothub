@@ -36,8 +36,6 @@ function generateTheme(): string {
   return [
     header('src/theme (createThemeCssVariables)'),
     '// Theme colors and tokens: CSS variables the root ThemeProvider sets.',
-    '// A style that reads one has to be listed in `staticStyleThemePaths`',
-    '// (src/theme/static-styles.ts), a test checks it.',
     ...variables.map((name) => `${toScssVariableName(name)}: var(${name});`),
     '',
   ].join('\n');
