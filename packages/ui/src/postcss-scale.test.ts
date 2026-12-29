@@ -24,6 +24,19 @@ describe('postcss-scale, the PostCSS plugin for apps', () => {
     expect(css).toContain('background: url(a.png) 4px 4px;');
   });
 
+  test('knows compiled SCSS by the names Turbopack gives it', async () => {
+    const files = [
+      '/app/src/styles.module.scss.module.css',
+      '/app/src/global.scss.css',
+    ];
+
+    await Promise.all(
+      files.map(async (file) =>
+        expect(await run(file), file).toContain('calc('),
+      ),
+    );
+  });
+
   test('leaves plain CSS and dependencies alone', async () => {
     const files = [
       '/app/src/global.css',
