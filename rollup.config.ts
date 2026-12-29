@@ -196,6 +196,23 @@ export function createConfig({
       ],
       external,
     },
+    // `@bothub-chat/ui/postcss-scale`: runs in the build of an app, not in its
+    // bundle. CommonJS, because Next.js loads PostCSS plugins with `require`;
+    // `module.exports` is the plugin, so `import` in a Vite config works too.
+    {
+      input: path.resolve(srcPath, './postcss-scale.ts'),
+      output: {
+        file: join(distPath, 'postcss-scale.cjs'),
+        format: 'cjs',
+        exports: 'default',
+      },
+      plugins: [
+        aliasPlugin,
+        nodeResolve({ extensions: ['.ts'] }),
+        typescriptTranspile(join(packagePath, './tsconfig.json')),
+      ],
+      external,
+    },
   ];
 }
 

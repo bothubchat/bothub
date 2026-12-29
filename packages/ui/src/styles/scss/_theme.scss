@@ -2,8 +2,6 @@
 // Do not edit: run `yarn css:generate`.
 
 // Theme colors and tokens: CSS variables the root ThemeProvider sets.
-// A style that reads one has to be listed in `staticStyleThemePaths`
-// (src/theme/static-styles.ts), a test checks it.
 $colors-base-black: var(--bothub-colors-base-black);
 $colors-base-white: var(--bothub-colors-base-white);
 $colors-accent-primary: var(--bothub-colors-accent-primary);

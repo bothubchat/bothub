@@ -7,9 +7,9 @@ import {
   MessageLink,
   MessageMultilineCode,
   MessageParagraph,
-  MessagePre,
   MessageTitle,
 } from '@/ui/components/message/components';
+import preClasses from '@/ui/components/message/components/pre/styles.module.scss';
 import {
   getMarkdownCodeInfo,
   markdownLinkTargetProps,
@@ -27,7 +27,7 @@ export const reasoningComponentsOverride: Partial<Components> = {
     </MessageParagraph>
   ),
   b: ({ children }) => <MessageBold variant={VARIANT}>{children}</MessageBold>,
-  pre: ({ children }) => <MessagePre>{children}</MessagePre>,
+  pre: ({ children }) => <pre className={preClasses.root}>{children}</pre>,
   code: ({ className, children }) => {
     const { code, isInline } = getMarkdownCodeInfo(className, children);
     if (!code) {

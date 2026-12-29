@@ -36,6 +36,11 @@
     },
     "./components/*": "./dist/components/*",
     "./styles.css": "./dist/styles.css",
+    "./scss": "./dist/scss/_index.scss",
+    "./postcss-scale": {
+      "types": "./dist/postcss-scale.d.ts",
+      "default": "./dist/postcss-scale.cjs"
+    },
     "./fonts/*": "./fonts/*",
     "./utils/*": "./dist/utils/*"
   },

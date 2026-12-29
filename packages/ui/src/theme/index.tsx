@@ -12,7 +12,6 @@ import {
   themeVar,
   withThemeCssVariablesFlag,
 } from './vars';
-import { createStaticStyleCssVariables } from './static-styles';
 import { ThemeValueContext } from './hook';
 import { NestedThemeStyleContext } from './nested';
 
@@ -29,8 +28,8 @@ const ThemeCssVariablesStyle = createGlobalStyle<{ $declarations: string }>`
 `;
 
 // The CSS variables of the outer ThemeProvider. The outermost one sets them
-// on :root: every color and token with `cssVariables`, else the ones the
-// static styles (SCSS modules) read, which always read colors through them.
+// on :root, every color and token: the static styles (SCSS modules, the
+// package's and an app's) always read colors through them.
 // A nested provider sets the ones its theme changes on a `display: contents`
 // wrapper of its children, while its styled components keep literal colors.
 // A Portal inside it renders outside the wrapper, so it repeats every
@@ -60,9 +59,8 @@ export interface ThemeProviderProps extends React.PropsWithChildren {
    * Styled components read theme colors through the CSS variables set on
    * :root, so switching the theme only changes the variables instead of
    * generating new CSS for every component. Applies to the outermost
-   * ThemeProvider. Without it only the variables of `staticStyleThemePaths`
-   * are set: components styled with SCSS modules read colors only through
-   * them.
+   * ThemeProvider. The variables are set without it too: components styled
+   * with SCSS modules read colors only through them.
    */
   cssVariables?: boolean;
   /**
@@ -111,13 +109,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
       [providedTheme, styleTheme],
     );
 
-    const variables = useMemo(
-      () =>
-        withCssVariables
-          ? createThemeCssVariables(theme)
-          : createStaticStyleCssVariables(theme),
-      [theme, withCssVariables],
-    );
+    const variables = useMemo(() => createThemeCssVariables(theme), [theme]);
 
     const variableDeclarations = useMemo(
       () =>

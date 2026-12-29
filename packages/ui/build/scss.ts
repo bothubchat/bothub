@@ -9,7 +9,7 @@ import postcssModules from 'postcss-modules';
 // module loader.
 import { createScopedName } from './class-names.ts';
 import { inlineAssets } from './postcss-assets.ts';
-import { bothubScale } from './postcss-scale.ts';
+import { bothubScale } from '../src/styles/scale/postcss.ts';
 
 const aliasPrefix = '@/ui/';
 

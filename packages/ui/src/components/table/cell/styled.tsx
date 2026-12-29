@@ -1,6 +1,5 @@
 import { styled } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
-import { Skeleton } from '@/ui/components/skeleton';
 import { TableCellSize } from './types';
 import { getTableCellClassName, tableCellClasses } from './class-names';
 
@@ -26,6 +25,3 @@ export const TableCellStyled = styled.td
 export const TableCellText = styled(Typography)
   .attrs({ variant: 'body-s-medium', className: tableCellClasses.text })
   .withConfig({ componentId: tableCellClasses.text })({});
-
-/** The skeleton of a cell's text (the client app renders it). */
-export const TableCellSkeleton = styled(Skeleton).attrs({ width: 90 })``;

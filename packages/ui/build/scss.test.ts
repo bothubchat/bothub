@@ -11,6 +11,7 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, expect, test } from 'vitest';
 import { typographyVariantStyles } from '../src/components/typography/variants';
+import { bothubScale } from '../src/styles/scale/postcss';
 import { scaleValue } from '../src/styles/scale/static';
 import { createScopedName } from './class-names';
 import { listBareModuleImports, orderCssModules } from './css-order';
@@ -21,7 +22,6 @@ import {
   generatePartials,
 } from './generate-scss';
 import { inlineAssets, toDataUri } from './postcss-assets';
-import { bothubScale } from './postcss-scale';
 import { compileScss, createViteCssOptions } from './scss';
 
 const srcPath = path.resolve(__dirname, '../src');
