@@ -1,0 +1,119 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Stepper. Each part has a class
+// and one modifier class per step status that changes its rules, below it:
+// `.point-active` is the `.point` of the active step.
+.root {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --transition-duration: 0.5s;
+  --transition-delay: 0.25s;
+  --transition-function: cubic-bezier(0.25, 0.46, 0.45, 1);
+  position: relative;
+}
+
+// A step: its label, and the check mark over it once the step is complete.
+.point {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  position: relative;
+  transition: var(--transition-duration) background-color
+    var(--transition-function);
+}
+
+.point-complete {
+  background-color: bh.$colors-accent-primary;
+  transition-delay: 0s;
+}
+
+.point-active {
+  background-color: bh.$colors-accent-primary;
+  transition-delay: var(--transition-delay);
+}
+
+.point-incomplete {
+  background-color: bh.$colors-gray-scale-gray1;
+  transition-delay: 0s;
+}
+
+// The label, a Typography `body-l-semibold`: the Typography CSS comes first,
+// this color wins over its own.
+.value {
+  color: bh.$colors-base-white;
+}
+
+.value-incomplete {
+  color: bh.$colors-gray-scale-gray3;
+}
+
+.check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  border-radius: 50%;
+  background-color: bh.$colors-accent-primary;
+  transition: opacity var(--transition-duration) var(--transition-function);
+}
+
+.check-complete {
+  transition-delay: 0s;
+  opacity: 1;
+}
+
+.check-active {
+  transition-delay: var(--transition-delay);
+  opacity: 0;
+}
+
+.check-incomplete {
+  transition-delay: 0s;
+  opacity: 0;
+}
+
+.check-icon {
+  margin: 0 -2px -2px 0;
+}
+
+// The line between two steps, filled up to the status of the step before it.
+.line {
+  width: 100%;
+  height: 3px;
+  background-size: 300% 100%;
+  background-image: linear-gradient(
+    to right,
+    #{bh.$colors-accent-primary} 0%,
+    #{bh.$colors-accent-primary} 25%,
+    #{bh.$colors-gray-scale-gray1} 50%,
+    #{bh.$colors-gray-scale-gray1} 100%
+  );
+  background-repeat: no-repeat;
+  background-position-y: 50%;
+  transition: background-position-x var(--transition-duration)
+    var(--transition-function);
+  margin-left: -5px;
+  margin-right: -5px;
+  z-index: 0;
+}
+
+.line-complete {
+  background-position-x: 0%;
+}
+
+.line-active {
+  background-position-x: 25%;
+}
+
+.line-incomplete {
+  background-position-x: 100%;
+}

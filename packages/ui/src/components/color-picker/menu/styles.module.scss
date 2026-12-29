@@ -1,0 +1,123 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ColorPickerMenu, split into
+// classes. The TextField CSS comes first (class-names.ts): `.hex-code-input`
+// goes on a TextField and overrides its width.
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 256px;
+  background-color: bh.$colors-gray-scale-gray4;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  padding: 8px;
+  border-radius: 10px;
+  animation: appear 0.1s ease-out;
+  z-index: bh.$z-index-menu;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+// A secondary TextField: its block (the label) and its input. The text is
+// dark on a bright surface.
+.hex-code-input {
+  width: 81px;
+  height: 28px;
+  padding-block: 4px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background-color: bh.$colors-gray-scale-gray4;
+
+  label {
+    background: none;
+
+    input {
+      text-align: center;
+      font-weight: 600;
+      color: bh.$tokens-surface-field-text;
+    }
+  }
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Its color is set inline.
+.preview {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+}
+
+// The saturation and brightness area; its gradients are set inline.
+.area {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  cursor: pointer;
+  background-blend-mode: multiply;
+  container-type: size;
+}
+
+.hue-slider {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+  container-type: size;
+  background: linear-gradient(
+    to right,
+    #ff0000,
+    #ff9000,
+    #fbff00,
+    #09ff00,
+    #00ffea,
+    #2f00ff,
+    #ff00f6,
+    #ff0004
+  );
+}
+
+// Positioned through --selector-x/--selector-y (percent of the area), so
+// moving it doesn't change its classes. Container units let it move with a
+// transform instead of left/top, which would cause layout on every move.
+.selector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  left: calc(var(--selector-x, 0) * 1%);
+  top: calc(var(--selector-y, 0) * 1%);
+  transform: translate(-50%, -50%);
+
+  @supports (width: 1cqw) {
+    left: 0;
+    top: 0;
+    transform: translate(
+      calc(var(--selector-x, 0) * 1cqw - 50%),
+      calc(var(--selector-y, 0) * 1cqh - 50%)
+    );
+  }
+}

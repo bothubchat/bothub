@@ -7,18 +7,9 @@ import {
 import { IconProvider } from '@/ui/components/icon';
 import { useTheme } from '@/ui/theme';
 import { Checkbox } from '@/ui/components/checkbox';
-import {
-  SelectFieldCheckboxGroupOptionHead,
-  SelectFieldCheckboxGroupOptionHeadLeftSide,
-  SelectFieldCheckboxGroupOptionHeadText,
-  SelectFieldCheckboxGroupOptionHeadCounter,
-  SelectFieldCheckboxGroupOptionHeadRightSide,
-  SelectFieldCheckboxGroupOptionArrow,
-  SelectFieldCheckboxGroupOptionContent,
-  SelectFieldCheckboxGroupOptionStyled,
-  ShowMoreButton,
-  SelectFieldCheckboxGroupOptionHeadTextWrapper,
-} from './styled';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import { selectFieldCheckboxGroupClasses as classes } from './class-names';
 import {
   SelectFieldOptionClickEventHandler,
   SelectFieldOptionsProps,
@@ -121,14 +112,18 @@ const SelectFieldCheckboxGroupOptionComponent = ({
       : false;
 
   return (
-    <SelectFieldCheckboxGroupOptionStyled>
-      <SelectFieldCheckboxGroupOptionHead
-        $disabled={isDisabled}
+    <div className={classes.root}>
+      <div
+        className={
+          isDisabled
+            ? `${classes.head} ${classes['head-disabled']}`
+            : `${classes.head} ${classes['head-enabled']}`
+        }
         {...(!isDisabled && {
           onClick: onCollapseClick,
         })}
       >
-        <SelectFieldCheckboxGroupOptionHeadLeftSide>
+        <div className={classes['head-left-side']}>
           {typeof item === 'object' && item.icon && (
             <IconProvider
               size={16}
@@ -137,18 +132,21 @@ const SelectFieldCheckboxGroupOptionComponent = ({
               {item.icon}
             </IconProvider>
           )}
-          <SelectFieldCheckboxGroupOptionHeadTextWrapper>
-            <SelectFieldCheckboxGroupOptionHeadText>
-              {label}
-            </SelectFieldCheckboxGroupOptionHeadText>
-            <SelectFieldCheckboxGroupOptionHeadCounter>
+          <div className={classes['head-text-wrapper']}>
+            <Typography variant="body-s-medium">{label}</Typography>
+            <Typography
+              variant="body-xs-medium"
+              className={classes['head-counter']}
+            >
               {getSelectedText() !== null && `(${getSelectedText()})`}
-            </SelectFieldCheckboxGroupOptionHeadCounter>
-          </SelectFieldCheckboxGroupOptionHeadTextWrapper>
-        </SelectFieldCheckboxGroupOptionHeadLeftSide>
-        <SelectFieldCheckboxGroupOptionHeadRightSide>
+            </Typography>
+          </div>
+        </div>
+        <div className={classes['head-right-side']}>
           {icon || (
-            <SelectFieldCheckboxGroupOptionArrow
+            <ArrowDownIcon
+              size={16}
+              className={classes.arrow}
               style={{
                 transform: isOpen ? 'rotateZ(180deg)' : 'rotateZ(0deg)',
               }}
@@ -163,10 +161,10 @@ const SelectFieldCheckboxGroupOptionComponent = ({
               size={16}
             />
           </div>
-        </SelectFieldCheckboxGroupOptionHeadRightSide>
-      </SelectFieldCheckboxGroupOptionHead>
+        </div>
+      </div>
       {isOpen && (
-        <SelectFieldCheckboxGroupOptionContent>
+        <div className={classes.content}>
           <SelectFieldOptions
             value={value}
             data={visibleData}
@@ -177,13 +175,17 @@ const SelectFieldCheckboxGroupOptionComponent = ({
             onOptionClick={onOptionClick}
           />
           {shouldShow && (
-            <ShowMoreButton onClick={handleShowAll}>
+            <Typography
+              variant="body-xs-medium"
+              className={classes['show-more']}
+              onClick={handleShowAll}
+            >
               {showAll ? `Скрыть ` : `Показать `}
-            </ShowMoreButton>
+            </Typography>
           )}
-        </SelectFieldCheckboxGroupOptionContent>
+        </div>
       )}
-    </SelectFieldCheckboxGroupOptionStyled>
+    </div>
   );
 };
 

@@ -1,0 +1,17 @@
+// The rules of the former MenuDropdownNavLinkStyled: a link that isn't
+// `active` is dimmed until hovered.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.inactive {
+  transition: 0.25s opacity;
+  opacity: 0.5;
+
+  &:hover {
+    opacity: 1;
+  }
+}

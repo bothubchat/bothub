@@ -1,0 +1,154 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of a default option (and a string
+// option) of a SelectModal, split into classes. The Typography CSS comes
+// first (class-names.ts): the texts override its color and font weight.
+
+// The option: the root class, a size and the state. The states come in the
+// order of the former branches: disabled, a hover background
+// (`backgroundHoverColor`), else selected or not.
+.root {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 6px;
+  user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+
+  &:active {
+    background-color: bh.$colors-accent-primary !important;
+    transition: all 0.2s ease-out;
+
+    .text,
+    .color-text {
+      color: bh.$default-colors-base-white;
+    }
+
+    svg[d='fill'] path,
+    svg[d='all'] path {
+      fill: bh.$default-colors-base-white !important;
+    }
+
+    svg[d='stroke'] path,
+    svg[d='all'] path {
+      stroke: bh.$default-colors-base-white !important;
+    }
+  }
+}
+
+.small {
+  padding: 8px;
+  gap: 8px;
+}
+
+.md {
+  padding: 12px;
+  gap: 10px;
+}
+
+.large {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.disabled {
+  cursor: not-allowed;
+
+  &:hover {
+    background: bh.$tokens-hover-overlay;
+  }
+
+  > .side:first-child {
+    opacity: 0.5;
+  }
+}
+
+.gradient {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 12px;
+
+  &:hover::before {
+    background: bh.$colors-premium-gradient;
+    content: '';
+    opacity: 0.2;
+    border: inherit;
+    inset: 0;
+    z-index: -1;
+    position: absolute;
+  }
+}
+
+.primary {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  text-align: center;
+
+  &:hover {
+    background: bh.$tokens-accent-primary-alpha20;
+  }
+}
+
+.selected {
+  background: bh.$colors-accent-primary;
+  cursor: default;
+}
+
+// `selectedColor`, set inline as `--bothub-select-field-option-selected-color`.
+.selected-custom {
+  background: var(--bothub-select-field-option-selected-color);
+}
+
+.selectable {
+  cursor: pointer;
+
+  &:hover {
+    background: bh.$tokens-hover-overlay;
+  }
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// A Typography of the size's variant.
+.text {
+  color: bh.$colors-base-white;
+}
+
+.text-selected {
+  color: bh.$default-colors-base-white;
+}
+
+.text-bold {
+  font-weight: 500;
+}
+
+// A Typography `input-sm`, next to the color of an option.
+.color-text {
+  color: bh.$colors-base-white;
+}
+
+.color-text-selected {
+  color: bh.$default-colors-base-white;
+}
+
+// The color of an option, `--bothub-select-field-option-color` set inline.
+.color {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--bothub-select-field-option-color);
+}

@@ -1,5 +1,7 @@
 import React from 'react';
-import { SectionContainer, SectionContent, SectionStyled } from './styled';
+// Container first: its CSS comes before the section's.
+import { Container } from '@/ui/components/container';
+import classes from './styles.module.scss';
 
 export interface SectionProps extends React.ComponentProps<'div'> {
   disableContainer?: boolean;
@@ -8,6 +10,15 @@ export interface SectionProps extends React.ComponentProps<'div'> {
   fullHeight?: boolean;
 }
 
+// Rendered by a styled() wrapper with `forwardedAs`, like the styled
+// component it replaces.
+type SectionElementProps = SectionProps & { as?: React.ElementType };
+
+/**
+ * A page section: the page background, optionally with the background
+ * lines or a `bg` node behind the children, which go in a Container.
+ * Styled with an SCSS module.
+ */
 export const Section: React.FC<SectionProps> = ({
   disableContainer = false,
   bg = null,
@@ -16,12 +27,22 @@ export const Section: React.FC<SectionProps> = ({
   children,
   ...props
 }) => {
+  const {
+    as: Component = 'section',
+    className,
+    ...elementProps
+  } = props as SectionElementProps;
+
   let containerNode: React.ReactNode;
   if (disableContainer) {
     containerNode = children;
   } else {
     containerNode = (
-      <SectionContainer $fullHeight={fullHeight}>{children}</SectionContainer>
+      <Container
+        className={fullHeight ? classes['container-full-height'] : undefined}
+      >
+        {children}
+      </Container>
     );
   }
 
@@ -32,21 +53,35 @@ export const Section: React.FC<SectionProps> = ({
     childrenNode = (
       <>
         {bg}
-        <SectionContent $fullHeight={fullHeight}>
+        <div
+          className={
+            fullHeight
+              ? `${classes.content} ${classes['content-full-height']}`
+              : classes.content
+          }
+        >
           {containerNode}
-        </SectionContent>
+        </div>
       </>
     );
   }
 
+  const classNames = [
+    classes.root,
+    bgLines && classes['bg-lines'],
+    bg !== null && classes.bg,
+    fullHeight && classes['full-height'],
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <SectionStyled
-      $bg={bg !== null}
-      $bgLines={bgLines}
-      $fullHeight={fullHeight}
-      {...props}
+    <Component
+      {...elementProps}
+      className={classNames}
     >
       {childrenNode}
-    </SectionStyled>
+    </Component>
   );
 };

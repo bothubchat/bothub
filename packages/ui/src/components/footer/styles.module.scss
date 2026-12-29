@@ -1,0 +1,129 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former FooterStyled, FooterContainer, FooterLogoLink,
+// FooterColumn, FooterColumnLabel, FooterNav, FooterText, FooterNavLink and
+// FooterMainColumn, in the order they were declared. The container is a
+// Container, the label and the text Typography elements (they were
+// styled(Container) and styled(Typography)): their CSS comes first
+// (class-names.ts).
+
+// `background` isn't scaled, `background-size` is.
+.root {
+  min-width: bh.$mobile-min-width;
+  width: 100%;
+  padding: 64px 0px;
+  background:
+    radial-gradient(
+      51.67% 103.33% at 50% -3.33%,
+      bh.$tokens-accent-primary-alpha35 0%,
+      rgba(8, 16, 39, 0) 53.98%
+    ),
+    bh.$colors-gray-scale-gray4;
+  background-repeat: no-repeat;
+  background-size: 100% 400px;
+  border-top: 1px solid bh.$colors-gray-scale-gray3;
+
+  @include bh.mobile {
+    background-size: 100% 200px;
+  }
+}
+
+// The queries in this order: from the tablet width down to 1100px the
+// three columns of the 1100px query win, as before.
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr 1fr 1fr 1fr;
+  column-gap: 75px;
+  row-gap: 46px;
+
+  @include bh.tablet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 880px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include bh.mobile {
+    grid-template-columns: repeat(1, 1fr);
+    row-gap: 36px;
+  }
+}
+
+.logo-link {
+  display: inline-flex;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  > .logo-link {
+    margin-bottom: 20px;
+  }
+}
+
+.column-label {
+  color: bh.$colors-gray-scale-gray1;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+  margin-bottom: 20px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.text {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.nav-link {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 22px;
+  color: bh.$colors-base-white;
+  text-decoration: none;
+  cursor: default;
+
+  &[href] {
+    cursor: pointer;
+  }
+
+  svg path {
+    fill: bh.$colors-base-white;
+  }
+
+  &:hover {
+    color: bh.$colors-accent-primary-light;
+
+    svg path {
+      fill: bh.$colors-accent-primary-light;
+    }
+  }
+}
+
+// The first column, with the logo and the nav: a column with this class on
+// top. On tablets the column after it starts a row.
+.main-column {
+  @include bh.tablet {
+    & + .column {
+      grid-column-start: 1;
+    }
+  }
+}

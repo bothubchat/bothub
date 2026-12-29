@@ -1,16 +1,29 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { useTransition } from '@react-spring/web';
+import { animated, useTransition } from '@react-spring/web';
 import { useEventCallback } from '@/ui/utils';
-import { BackdropStyled } from './styled';
+import classes from './styles.module.scss';
 
 export interface BackdropProps
-  extends React.ComponentProps<typeof BackdropStyled> {
+  extends React.ComponentProps<typeof animated.div> {
   open: boolean;
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => unknown;
   /** Called after the close animation has finished */
   onExited?: () => void;
   children?: React.ReactNode;
 }
+
+// What a styled() wrapper passes on besides the backdrop props: with
+// `forwardedAs` it picks the element as `as`, like it did when Backdrop
+// rendered a styled component. `theme` and `forwardedAs` never reached the
+// DOM.
+type BackdropElementProps = Omit<
+  BackdropProps,
+  'open' | 'onClick' | 'onExited' | 'children'
+> & {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
 
 // Shared by all open backdrops, so closing a nested modal doesn't unlock
 // the page scroll under the outer one
@@ -36,11 +49,15 @@ const unlockBodyScroll = () => {
   }
 };
 
+/**
+ * Dims and blurs the page under an overlay. Styled with an SCSS module.
+ */
 export const Backdrop: React.FC<BackdropProps> = ({
   open,
   onClick,
   onExited,
   children,
+  className,
   ...props
 }) => {
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -78,12 +95,21 @@ export const Backdrop: React.FC<BackdropProps> = ({
     },
   });
 
+  const {
+    as: Component = animated.div,
+    ...elementProps
+  }: BackdropElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const classNames = className ? `${classes.root} ${className}` : classes.root;
+
   return backdropTransition(
     (style, item) =>
       item && (
-        <BackdropStyled
-          {...props}
+        <Component
+          {...elementProps}
           ref={backdropRef}
+          className={classNames}
           onClick={handleClick}
           style={{
             ...style,
@@ -91,7 +117,7 @@ export const Backdrop: React.FC<BackdropProps> = ({
           }}
         >
           {children}
-        </BackdropStyled>
+        </Component>
       ),
   );
 };

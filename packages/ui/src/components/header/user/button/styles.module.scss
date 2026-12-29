@@ -1,0 +1,9 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ButtonStyled of HeaderUserButton, a Button: its
+// CSS comes first (index.tsx).
+.root {
+  @include bh.mobile {
+    margin: 0 36px;
+  }
+}

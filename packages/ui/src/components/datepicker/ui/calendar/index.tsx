@@ -1,12 +1,18 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useEventCallback } from '@/ui/utils';
+import { Button } from '@/ui/components/button';
+import { Typography } from '@/ui/components/typography';
+import { ArrowNarrowLeftIcon } from '@/ui/icons/arrow-narrow-left';
 import { useInfoDate } from '../../hooks';
 import {
   DatepickerProps,
   RangeDatepickerProps,
   SingleDatepickerProps,
 } from '../../types';
-import * as S from './styled';
+import {
+  datepickerCalendarClasses as classes,
+  getDatepickerDayClassName,
+} from './class-names';
 
 import {
   addMont,
@@ -88,22 +94,31 @@ const DatepickerDay = memo(
     onSelect,
     onHover,
   }: DatepickerDayProps) => (
-    <S.DateGridInteractiveItem
+    <button
+      type="button"
       tabIndex={-1}
-      $isBetweenSelected={isBetweenSelected}
-      $active={isActive}
-      $outRange={isOutRange}
-      $startDate={isStartDate}
-      $finishDate={isFinishDate}
+      className={getDatepickerDayClassName({
+        active: isActive,
+        outRange: isOutRange,
+        startDate: isStartDate,
+        finishDate: isFinishDate,
+        betweenSelected: isBetweenSelected,
+      })}
       onMouseEnter={hoverable ? () => onHover(date) : undefined}
       onMouseLeave={hoverable ? () => onHover(null) : undefined}
       onClick={() => onSelect(date)}
     >
-      <S.DayOfMonth>{date.getDate()}</S.DayOfMonth>
-    </S.DateGridInteractiveItem>
+      <Typography className={classes['day-of-month']}>
+        {date.getDate()}
+      </Typography>
+    </button>
   ),
 );
 
+/**
+ * The calendar of Datepicker: a month of days, single or a range, with save
+ * and cancel buttons. Styled with an SCSS module.
+ */
 export const DatepickerCalendar = ({
   value,
   closeFn,
@@ -231,30 +246,43 @@ export const DatepickerCalendar = ({
   );
 
   return (
-    <S.Wrapper ref={wrapperRef}>
-      <S.Header>
-        <S.PrevMonth
+    <div
+      ref={wrapperRef}
+      className={classes.root}
+    >
+      <div className={classes.header}>
+        <button
+          className={classes['change-month-button']}
           type="button"
           onClick={onPrevMonth}
         >
-          <S.PreArrowIcon fill={theme.colors.base.white} />
-        </S.PrevMonth>
-        <S.Title>
+          <ArrowNarrowLeftIcon fill={theme.colors.base.white} />
+        </button>
+        <Typography>
           {getMonthName(new Date(calendarDate).getMonth(), locale)}{' '}
           {new Date(calendarDate).getFullYear()}
-        </S.Title>
-        <S.NextMonth
+        </Typography>
+        <button
+          className={classes['change-month-button']}
           type="button"
           onClick={onNextMonth}
         >
-          <S.NextArrowIcon fill={theme.colors.base.white} />
-        </S.NextMonth>
-      </S.Header>
-      <S.DateGrid>
+          <ArrowNarrowLeftIcon
+            className={classes['next-arrow-icon']}
+            fill={theme.colors.base.white}
+          />
+        </button>
+      </div>
+      <div className={classes.grid}>
         {weekdays.map((weekday) => (
-          <S.DateGridItem key={weekday}>
-            <S.DayOfWeek>{weekday}</S.DayOfWeek>
-          </S.DateGridItem>
+          <div
+            key={weekday}
+            className={classes.item}
+          >
+            <Typography className={classes['day-of-week']}>
+              {weekday}
+            </Typography>
+          </div>
         ))}
         {monthDays.map((monthDay) => {
           let isActive = false;
@@ -300,16 +328,22 @@ export const DatepickerCalendar = ({
             />
           );
         })}
-      </S.DateGrid>
-      <S.Footer>
-        <S.SaveButton onClick={handleSave}>{buttonSaveText}</S.SaveButton>
-        <S.CancelButton
+      </div>
+      <div className={classes.footer}>
+        <Button
+          className={classes['footer-button']}
+          onClick={handleSave}
+        >
+          {buttonSaveText}
+        </Button>
+        <Button
+          className={classes['footer-button']}
           variant="secondary"
           onClick={handleCancel}
         >
           {buttonCloseText}
-        </S.CancelButton>
-      </S.Footer>
-    </S.Wrapper>
+        </Button>
+      </div>
+    </div>
   );
 };

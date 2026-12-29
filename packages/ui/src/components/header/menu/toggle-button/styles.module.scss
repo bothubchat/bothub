@@ -1,0 +1,12 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderMenuToggleButtonStyled, a Button: its CSS
+// comes first (index.tsx). Hidden on the desktop range of either header
+// variant (the same query).
+.root {
+  padding: 10px;
+
+  @include bh.desktop {
+    display: none;
+  }
+}

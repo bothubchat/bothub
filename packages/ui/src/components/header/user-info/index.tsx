@@ -1,18 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  HeaderUserInfoArrow,
-  HeaderUserInfoBody,
-  HeaderUserInfoHead,
-  HeaderUserInfoInfo,
-  HeaderUserInfoInfoText,
-  HeaderUserInfoName,
-  HeaderUserInfoStyled,
-  HeaderUserInfoTokens,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { HeaderUserInfoProvider } from './context';
 import { useHeaderMenu } from '../menu/context';
 import { useDropdownDismiss } from '@/ui/utils';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon } from '@/ui/icons/arrow-down';
+import {
+  getHeaderUserInfoBodyClassName,
+  getHeaderUserInfoClassName,
+  getHeaderUserInfoHeadClassName,
+  headerUserInfoClasses,
+} from './class-names';
 
 export interface HeaderUserInfoProps extends React.PropsWithChildren {
   avatar: React.ReactNode;
@@ -76,41 +74,42 @@ export const HeaderUserInfo: React.FC<HeaderUserInfoProps> = ({
 
   return (
     <HeaderUserInfoProvider setIsOpen={setIsOpen}>
-      <HeaderUserInfoStyled
+      <div
         ref={userRef}
-        $inMenu={isInMenu}
+        className={getHeaderUserInfoClassName(isInMenu)}
         data-test="user-info"
       >
-        <HeaderUserInfoHead
-          $inMenu={isInMenu}
+        <animated.div
+          className={getHeaderUserInfoHeadClassName(isInMenu)}
           ref={headRef}
           onClick={toggle}
         >
-          <HeaderUserInfoInfo>
+          <div className={headerUserInfoClasses.info}>
             {avatar}
-            <HeaderUserInfoInfoText>
-              <HeaderUserInfoName>{name}</HeaderUserInfoName>
-              <HeaderUserInfoTokens>{tokens}</HeaderUserInfoTokens>
-            </HeaderUserInfoInfoText>
-          </HeaderUserInfoInfo>
-          <HeaderUserInfoArrow
+            <span className={headerUserInfoClasses['info-text']}>
+              <Typography variant="body-s-medium">{name}</Typography>
+              <Typography variant="body-xs-regular">{tokens}</Typography>
+            </span>
+          </div>
+          <ArrowDownIcon
+            className={headerUserInfoClasses.arrow}
             style={{
               transform: isOpen ? 'rotateZ(-180deg)' : 'rotateZ(0)',
             }}
           />
-        </HeaderUserInfoHead>
+        </animated.div>
         {userInfoTransition(
           (style, item) =>
             item && (
-              <HeaderUserInfoBody
-                $inMenu={isInMenu}
+              <animated.div
+                className={getHeaderUserInfoBodyClassName(isInMenu)}
                 style={{ ...style, width }}
               >
                 {children}
-              </HeaderUserInfoBody>
+              </animated.div>
             ),
         )}
-      </HeaderUserInfoStyled>
+      </div>
     </HeaderUserInfoProvider>
   );
 };

@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import * as S from './styled';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Backdrop } from '@/ui/components/backdrop';
 import { Portal } from '@/ui/components/portal';
 import { useEventCallback, useIsomorphicLayoutEffect } from '@/ui/utils';
+import { Scrollbar } from '@/ui/components/scrollbar';
 import { ModalWindow, ModalWindowlProps } from './modal-window';
+// The CSS of Scrollbar first: with `scrollModal` the layer is a Scrollbar,
+// and its `position: fixed` overrides the scrollbar's `position: relative`
+// at the same specificity. Its module, not the component: a bundler keeps a
+// bare import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/scrollbar/styles.module.scss';
+import classes from './styles.module.scss';
 
 export type ModalProps = ModalWindowlProps & {
   hasBackdrop?: boolean;
@@ -81,29 +88,41 @@ export const Modal = ({
     [handleLayerExited],
   );
 
-  const modalNode =
-    open || isMounted ? (
-      <S.ModalStyled
-        $scrollbarEnabled={scrollModal}
-        $align={align}
-        $closing={!open}
-      >
-        {hasBackdrop && (
-          <Backdrop
-            open={open}
-            onClick={onClose}
-            onExited={handleBackdropExited}
-          />
-        )}
-        <ModalWindow
-          {...props}
+  const layerChildren = (
+    <>
+      {hasBackdrop && (
+        <Backdrop
           open={open}
-          onClose={onClose}
-          onHeightChange={handleHeightChange}
-          onExited={handleWindowExited}
+          onClick={onClose}
+          onExited={handleBackdropExited}
         />
-      </S.ModalStyled>
-    ) : null;
+      )}
+      <ModalWindow
+        {...props}
+        open={open}
+        onClose={onClose}
+        onHeightChange={handleHeightChange}
+        onExited={handleWindowExited}
+      />
+    </>
+  );
+  const layerClassName = [
+    classes.root,
+    scrollModal && classes.scroll,
+    scrollModal && align === 'flex-start' && classes['align-flex-start'],
+    !open && classes.closing,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  let modalNode: React.ReactNode = null;
+  if (open || isMounted) {
+    modalNode = scrollModal ? (
+      <Scrollbar className={layerClassName}>{layerChildren}</Scrollbar>
+    ) : (
+      <div className={layerClassName}>{layerChildren}</div>
+    );
+  }
 
   return <Portal>{modalNode}</Portal>;
 };

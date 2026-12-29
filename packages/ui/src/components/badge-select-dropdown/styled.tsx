@@ -1,44 +1,51 @@
 import { styled } from 'styled-components';
+import type React from 'react';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import { Typography } from '../typography';
 import { Variant } from './types';
-import { themeVar } from '@/ui/theme';
+import {
+  badgeSelectDropdownClasses as classes,
+  getBadgeSelectDropdownArrowClassName,
+  getBadgeSelectDropdownClassName,
+  getBadgeSelectDropdownStyle,
+} from './class-names';
 
-export const BadgeSelectDropdownTrigger = styled.button<{
-  $active: boolean;
-  $variant: Variant;
-  $colorButtonOpened?: string;
-}>`
-  border: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  column-gap: 8px;
-  padding: 6px 12px;
-  border-radius: 14px;
-  transition: background-color 0.2s;
-  max-width: 100%;
-  background: ${({ theme, $active, $colorButtonOpened }) =>
-    $active
-      ? $colorButtonOpened || themeVar(theme, 'tokens.surfaceActive')
-      : themeVar(theme, 'tokens.surfaceSecondary')};
-  color: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-`;
+// BadgeSelectDropdown renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own, with
+// their class as component id. They are called without a template literal,
+// so that babel-plugin-styled-components doesn't replace the id.
 
-export const BadgeSelectDropdownSpanStyled = styled(Typography).attrs({
-  variant: 'body-s-medium',
-})`
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
+/**
+ * @deprecated Use `BadgeSelectDropdown`. `$variant` has never changed the
+ * styles.
+ */
+export const BadgeSelectDropdownTrigger = styled.button
+  .attrs<{
+    $active: boolean;
+    $variant: Variant;
+    $colorButtonOpened?: string;
+  }>(({ $active, $colorButtonOpened, style }) => {
+    const colorStyle = getBadgeSelectDropdownStyle($colorButtonOpened);
 
-export const BadgeSelectDropdownTogglerArrow = styled(ArrowDownIcon).attrs({
-  size: 16,
-})<{ $open: boolean }>`
-  pointer-events: none;
-  transition: transform 0.2s ease-in-out;
-  transform: ${({ $open }) =>
-    $open === true ? 'rotateZ(-180deg)' : 'rotateZ(0)'};
-`;
+    return {
+      className: getBadgeSelectDropdownClassName($active, $colorButtonOpened),
+      style: colorStyle
+        ? ({ ...colorStyle, ...style } as React.CSSProperties)
+        : style,
+    };
+  })
+  .withConfig({ componentId: classes.root })({});
+
+/** @deprecated Use `BadgeSelectDropdown`. */
+export const BadgeSelectDropdownSpanStyled = styled(Typography)
+  .attrs({ variant: 'body-s-medium', className: classes.text })
+  .withConfig({ componentId: classes.text })({});
+
+/** @deprecated Use `BadgeSelectDropdown`. */
+export const BadgeSelectDropdownTogglerArrow = styled(ArrowDownIcon)
+  .attrs<{ $open: boolean }>(({ $open }) => ({
+    size: 16,
+    className: getBadgeSelectDropdownArrowClassName($open === true),
+  }))
+  .withConfig({ componentId: classes.arrow })({});

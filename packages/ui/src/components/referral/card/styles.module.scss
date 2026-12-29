@@ -1,0 +1,222 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ReferralCard, split into classes,
+// and of the parts the apps put into a card: the table (`.table*`) and the
+// withdraw button.
+
+.root {
+  display: flex;
+  width: 100%;
+  background: bh.$tokens-surface-elevated;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 14px;
+  overflow: hidden;
+
+  @include bh.dashboard-desktop {
+    max-width: 1328px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    max-width: 706px;
+  }
+
+  @include bh.dashboard-mobile {
+    max-width: 100%;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.top {
+  display: flex;
+  width: 100%;
+
+  @include bh.dashboard-desktop {
+    align-items: center;
+  }
+
+  @include bh.dashboard-tablet-only {
+    flex-direction: column;
+  }
+
+  @include bh.dashboard-mobile {
+    flex-direction: column;
+  }
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.ai {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  box-sizing: border-box;
+  border-right: 1px solid bh.$colors-gray-scale-gray3;
+
+  @include bh.dashboard-desktop {
+    padding: 28px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 30px 32px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 34px 18px;
+  }
+}
+
+// Typography `body-xl-semibold`.
+.ai-name {
+  white-space: pre-wrap;
+  text-align: center;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+
+  @include bh.dashboard-desktop {
+    padding: 28px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 23px 28px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 16px 18px;
+  }
+}
+
+// Typography `body-s-regular`.
+.reward-name {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.price {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.price-range {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  gap: 8px;
+  min-width: 0;
+}
+
+// Typography `body-m-regular`.
+.price-range-text {
+  color: bh.$colors-gray-scale-gray1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  row-gap: 16px;
+
+  @include bh.dashboard-desktop {
+    padding: 24px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 18px 28px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 14px 16px;
+  }
+
+  @include bh.dashboard-tablet {
+    border-top: 1px solid bh.$colors-gray-scale-gray3;
+  }
+}
+
+.table-row {
+  display: flex;
+
+  @include bh.dashboard-tablet-only {
+    justify-content: space-between;
+  }
+
+  @include bh.dashboard-mobile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+// Typography `body-m-medium`.
+.table-cell {
+  display: inline-flex;
+  width: 100%;
+  --skeleton-width: 340px;
+}
+
+// A `.table-cell` too.
+.table-head-cell {
+  width: 330px;
+  color: bh.$colors-gray-scale-gray1;
+  --skeleton-width: 200px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid bh.$colors-gray-scale-gray3;
+
+  @include bh.dashboard-desktop {
+    padding: 24px 28px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 18px 28px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 14px 16px;
+  }
+
+  @include bh.dashboard-mobile {
+    gap: 14px;
+    flex-direction: column;
+  }
+}
+
+// A Button: its CSS comes first.
+.withdraw-button {
+  @include bh.dashboard-mobile {
+    width: 100%;
+  }
+}
+
+// Typography `body-m-medium`.
+.date-created {
+  color: bh.$colors-gray-scale-gray1;
+}

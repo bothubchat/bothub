@@ -1,0 +1,112 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of BookmarkCard, split into classes.
+
+// The actions (`.actions`, BookmarkCardActions) show while the card is
+// hovered, and always on a touch screen.
+.root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: bh.$tokens-surface-tertiary;
+  box-shadow: bh.$tokens-card-shadow;
+  cursor: pointer;
+
+  & .actions {
+    visibility: hidden;
+  }
+
+  &:hover {
+    & .actions {
+      visibility: visible;
+    }
+  }
+
+  @include bh.dashboard-desktop {
+    max-width: 314px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    max-width: 341px;
+  }
+
+  @include bh.dashboard-mobile {
+    max-width: 343px;
+  }
+
+  @include bh.touch {
+    & .actions {
+      visibility: visible !important;
+    }
+  }
+}
+
+.skeleton {
+  cursor: progress;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+// The colored line at the top: `color` (set inline as
+// `--bothub-bookmark-card-color`), the accent color without one.
+.line {
+  display: flex;
+  width: 100%;
+  height: 37px;
+  background: var(--bothub-bookmark-card-color, #{bh.$colors-accent-primary});
+}
+
+// A Skeleton: its CSS comes first, the line wins over its size and color.
+.line-skeleton {
+  background: bh.$colors-gray-scale-gray1;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.head {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.body {
+  display: flex;
+  width: 100%;
+  margin-top: 14px;
+}
+
+// Typography `body-m-semibold`.
+.name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+}
+
+.chats {
+  display: flex;
+  width: 100%;
+}
+
+.chat-list {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  flex-direction: column;
+}

@@ -5,18 +5,54 @@ import {
   useRef,
   useState,
 } from 'react';
-import * as S from './styled';
+import { SelectFieldSize } from '../../types';
+import classes from './styles.module.scss';
 
 type SelectFieldGroupProps = {
   scrollTop: number;
   onScrollTopChange: (value: number) => void;
-} & S.SelectFieldGroupContentProps &
-  PropsWithChildren;
+  size: SelectFieldSize;
+  disableScrollbar: boolean;
+  followContentHeight: boolean;
+} & PropsWithChildren;
+
+const maxHeightClassNames: Partial<Record<SelectFieldSize, string>> = {
+  small: classes['max-height-small'],
+  md: classes['max-height-md'],
+  large: classes['max-height-large'],
+};
+
+const getContentClassName = (
+  size: SelectFieldSize,
+  disableScrollbar: boolean,
+  followContentHeight: boolean,
+): string => {
+  if (disableScrollbar) {
+    return classes.content;
+  }
+
+  const maxHeightClassName = followContentHeight
+    ? classes['follow-content-height']
+    : maxHeightClassNames[size];
+
+  return [classes.content, classes.scrollbar, maxHeightClassName]
+    .filter(Boolean)
+    .join(' ');
+};
+
+const topShadowClassName = `${classes.shadow} ${classes['shadow-top']}`;
+const bottomShadowClassName = `${classes.shadow} ${classes['shadow-bottom']}`;
+
+const getShadowClassName = (className: string, show: boolean): string =>
+  show ? className : `${className} ${classes['shadow-hidden']}`;
 
 export const SelectFieldGroup = ({
   scrollTop,
   onScrollTopChange,
-  ...rest
+  size,
+  disableScrollbar,
+  followContentHeight,
+  children,
 }: SelectFieldGroupProps) => {
   const [showTopShadow, setShowTopShadow] = useState(false);
   const [showBottomShadow, setShowBottomShadow] = useState(false);
@@ -66,16 +102,21 @@ export const SelectFieldGroup = ({
   }, [contentRef.current, scrollTop]);
 
   return (
-    <S.SelectFieldGroupStyled>
-      <S.Shadow
-        $onTop
-        $show={showTopShadow}
-      />
-      <S.SelectFieldGroupContent
+    <div className={classes.root}>
+      <div className={getShadowClassName(topShadowClassName, showTopShadow)} />
+      <div
         ref={contentRef}
-        {...rest}
+        className={getContentClassName(
+          size,
+          disableScrollbar,
+          followContentHeight,
+        )}
+      >
+        {children}
+      </div>
+      <div
+        className={getShadowClassName(bottomShadowClassName, showBottomShadow)}
       />
-      <S.Shadow $show={showBottomShadow} />
-    </S.SelectFieldGroupStyled>
+    </div>
   );
 };

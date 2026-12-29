@@ -1,0 +1,99 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of FileField, split into classes.
+// The Typography CSS comes first (class-names.ts): the label, the
+// placeholder and the error text override some of its rules.
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  user-select: none;
+}
+
+// Only a field without an error that is enabled had a hover rule; :where
+// keeps the specificity of `.root:hover .block`.
+.hoverable:hover .block {
+  border-color: bh.$colors-accent-primary;
+}
+
+// Without `fullWidth`.
+.limited-width {
+  max-width: 420px;
+}
+
+// Without `open`: a square with the icon only.
+.closed {
+  width: fit-content;
+  aspect-ratio: 1/1;
+  overflow: hidden;
+}
+
+// A Typography `input-sm`.
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// The block around the input and its state modifiers, in the order of the
+// former branches: disabled wins over the error.
+.block {
+  display: flex;
+  align-items: center;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background: bh.$tokens-surface-elevated;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 46px;
+  padding: 8px 16px;
+  gap: 10px;
+  width: 100%;
+}
+
+.block-error {
+  border-color: bh.$colors-critic;
+}
+
+.block-disabled {
+  border-color: bh.$colors-gray-scale-gray1;
+  background: bh.$colors-gray-scale-gray3;
+  cursor: not-allowed;
+}
+
+// Only a block without an error had a focus rule; :where keeps the
+// specificity of `.block:has(input:focus-visible)`.
+.block:where(:not(.block-error)):has(input:focus-visible) {
+  border-color: bh.$colors-accent-primary;
+}
+
+.block-closed {
+  padding: 10px;
+  gap: 0;
+  min-height: 36px;
+}
+
+.input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+// A Typography `input-sm`.
+.placeholder {
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.files {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+// A Typography `input-md`.
+.error-text {
+  color: bh.$colors-critic;
+}

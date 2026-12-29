@@ -1,14 +1,15 @@
 import React, { useCallback } from 'react';
-import {
-  CheckboxCheckedIcon,
-  CheckboxLabel,
-  CheckboxInput,
-  CheckboxStyled,
-  CheckboxBlock,
-  CheckboxBlockSkeleton,
-} from './styled';
 import { useTooltip } from '@/ui/components/tooltip/context';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import { CheckSmallIcon } from '@/ui/icons/check-small';
+import {
+  checkboxClasses,
+  getCheckboxBlockStyle,
+  getCheckboxClassName,
+  getCheckboxInputClassName,
+  getCheckboxSkeletonProps,
+} from './class-names';
 
 export type CheckboxValueChangeEventHandler = (checked: boolean) => unknown;
 
@@ -28,6 +29,14 @@ export interface CheckboxProps
   onValueChange?: CheckboxValueChangeEventHandler;
   onPointerLeave?: React.PointerEventHandler<HTMLLabelElement>;
 }
+
+// The input props reach the <input>, which was CheckboxInput: `as` from the
+// `forwardedAs` of a styled() wrapper picked its element, `theme` never
+// reached the DOM.
+type CheckboxInputProps = React.ComponentProps<'input'> & {
+  as?: React.ElementType;
+  theme?: unknown;
+};
 
 export const Checkbox: React.FC<CheckboxProps> = ({
   className,
@@ -55,14 +64,23 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     },
     [onChange, onValueChange],
   );
+
+  const { as: Input = 'input', ...inputProps }: CheckboxInputProps = props;
+  delete inputProps.theme;
+  const classNames = getCheckboxClassName({
+    displayFlex,
+    disabled: props.disabled ?? false,
+    fullWidth,
+    rowReverse,
+    preventScrollOnFocus,
+  });
+
   return (
-    <CheckboxStyled
-      $displayFlex={displayFlex}
-      $disabled={props.disabled ?? false}
-      $fullWidth={fullWidth}
-      $rowReverse={rowReverse}
-      $preventScrollOnFocus={preventScrollOnFocus}
-      className={className}
+    // The input is inside the label (a variable element: the `as` of a
+    // styled() wrapper picks it), which the rule doesn't see.
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control
+    <label
+      className={className ? `${classNames} ${className}` : classNames}
       onMouseEnter={handleTooltipMouseEnter}
       onMouseLeave={handleTooltipMouseLeave}
       onPointerLeave={onPointerLeave}
@@ -70,29 +88,46 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     >
       {!skeleton && (
         <>
-          <CheckboxInput
-            {...props}
-            $checkedColor={checkedColor}
-            $preventScrollOnFocus={preventScrollOnFocus}
+          <Input
+            {...inputProps}
+            className={getCheckboxInputClassName(preventScrollOnFocus)}
             type="checkbox"
             onChange={handleChange}
           />
-          <CheckboxBlock $checkedColor={checkedColor}>
-            {checkedIcon || <CheckboxCheckedIcon size={size} />}
-          </CheckboxBlock>
+          <span
+            className={checkboxClasses.block}
+            style={getCheckboxBlockStyle(checkedColor)}
+          >
+            {checkedIcon || (
+              <CheckSmallIcon
+                size={size}
+                className={checkboxClasses.icon}
+                // The icon class colors the path: no inline color.
+                defaultColor={undefined}
+              />
+            )}
+          </span>
         </>
       )}
-      {skeleton && <CheckboxBlockSkeleton $size={size} />}
+      {skeleton && <Skeleton {...getCheckboxSkeletonProps(size)} />}
       {label && skeleton && (
-        <CheckboxLabel>
+        <Typography
+          variant="input-sm"
+          className={checkboxClasses.label}
+        >
           <Skeleton width={200} />
-        </CheckboxLabel>
+        </Typography>
       )}
       {typeof label === 'string' && !skeleton && (
-        <CheckboxLabel>{label}</CheckboxLabel>
+        <Typography
+          variant="input-sm"
+          className={checkboxClasses.label}
+        >
+          {label}
+        </Typography>
       )}
       {typeof label !== 'string' && !skeleton && label}
-    </CheckboxStyled>
+    </label>
   );
 };
 

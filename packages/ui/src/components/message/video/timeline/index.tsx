@@ -1,12 +1,10 @@
 import { forwardRef, useCallback, useEffect, useRef } from 'react';
-import {
-  MessageVideoTimeLineInput,
-  MessageVideoTimeLinePreview,
-  MessageVideoTimeLineRail,
-  MessageVideoTimeLineStyled,
-  MessageVideoTimeLineThumb,
-} from '../styled';
+import { Typography } from '@/ui/components/typography';
 import { clamp, formatVideoTime, hasVideoHours } from '../utils';
+import {
+  getVideoTimeLineClassName,
+  videoTimeLineClasses as classes,
+} from './class-names';
 
 export interface MessageVideoTimeLineProps {
   duration: number;
@@ -115,20 +113,23 @@ export const MessageVideoTimeLine = forwardRef<
     );
 
     return (
-      <MessageVideoTimeLineStyled
+      <div
         ref={timeLineRef}
-        $isFullScreen={isFullScreen}
+        className={getVideoTimeLineClassName(isFullScreen)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
       >
-        <MessageVideoTimeLineRail />
-        <MessageVideoTimeLineThumb />
-        <MessageVideoTimeLinePreview
+        <div className={classes.rail} />
+        <span className={classes.thumb} />
+        <Typography
           ref={previewRef}
+          variant="body-xs-medium"
+          className={classes.preview}
           aria-hidden
         />
-        <MessageVideoTimeLineInput
+        <input
           ref={ref}
+          className={classes.input}
           type="range"
           min={0}
           max={isDisabled ? 0 : duration}
@@ -139,7 +140,7 @@ export const MessageVideoTimeLine = forwardRef<
           aria-valuetext={valueText}
           onChange={handleChange}
         />
-      </MessageVideoTimeLineStyled>
+      </div>
     );
   },
 );

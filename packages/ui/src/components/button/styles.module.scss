@@ -1,0 +1,355 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ButtonStyled and ButtonText, split into classes
+// (class-names.ts picks them). Every rule keeps the specificity it had in
+// the styled component: one class, with the same pseudo-classes and
+// descendants, so `styled(Button)` overrides win as before. Where two
+// classes set the same property, the one that won in the styled component
+// comes later in this file.
+//
+// Variant modifiers: `-inactive` for a disabled or skeleton button,
+// `-interactive` for the other ones, the only ones with :hover and :active
+// rules.
+
+$raised-shadow: 0px 1px 1px 0px rgba(255, 255, 255, 0.4) inset;
+
+// The box-shadow animations of the outline variants, from and to their
+// border color. One pair per variant instead of one per theme color: the
+// color is a theme variable. `elite20` is a gradient, an invalid shadow
+// color: the browser dropped the frames that had it, so the gradient pair
+// has none.
+@mixin box-shadow-keyframes($name, $color) {
+  @keyframes #{$name}-box-shadow {
+    @if $color {
+      0% {
+        box-shadow: 0px 0px 0px 1px $color inset;
+      }
+    }
+    10% {
+      box-shadow: 0px 0px 0px 1px rgba(255, 255, 255, 0.4) inset;
+    }
+    80% {
+      box-shadow: 0px 0.9px 0px 0px rgba(255, 255, 255, 0.4) inset;
+    }
+    100% {
+      box-shadow: $raised-shadow;
+    }
+  }
+
+  @keyframes #{$name}-reverse-box-shadow {
+    0% {
+      box-shadow: $raised-shadow;
+    }
+    10% {
+      box-shadow: 0px 0.9px 0px 0px rgba(255, 255, 255, 0.4) inset;
+    }
+    50% {
+      box-shadow: 0px 0px 0px 1px rgba(255, 255, 255, 0.4) inset;
+    }
+    @if $color {
+      100% {
+        box-shadow: 0px 0px 0px 1px $color inset;
+      }
+    }
+  }
+}
+
+@include box-shadow-keyframes('outline', bh.$colors-accent-primary);
+@include box-shadow-keyframes('secondary', bh.$colors-gray-scale-gray2);
+@include box-shadow-keyframes('gradient', null);
+
+.root {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease-out,
+    opacity 0.3s ease-out,
+    box-shadow 0.2s ease-in-out,
+    transform 0.3s ease-out;
+
+  svg path {
+    transition: fill 0.2s;
+  }
+}
+
+// Variants
+
+.primary {
+  background: bh.$tokens-button-primary-background;
+  box-shadow: $raised-shadow;
+  opacity: 1;
+}
+
+.primary-inactive {
+  background: bh.$colors-gray-scale-gray3;
+}
+
+.primary-interactive {
+  &:hover {
+    background: bh.$colors-accent-strong;
+  }
+
+  &:active {
+    background: bh.$colors-accent-strong-down;
+    transform: translateY(1px);
+  }
+}
+
+.primary-transparent {
+  background: bh.$colors-accent-primary;
+  box-shadow: $raised-shadow;
+  opacity: 0.5;
+}
+
+.primary-transparent-inactive {
+  background: bh.$colors-gray-scale-gray3;
+  opacity: 1;
+}
+
+.primary-transparent-interactive {
+  &:hover {
+    opacity: 1;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+// `color` doesn't change the background of an outline button, only its
+// :hover and :active ones.
+.primary-outline {
+  background: rgba(255, 255, 255, 0);
+  animation: outline-reverse-box-shadow 0.3s linear forwards;
+}
+
+.primary-outline-inactive {
+  background: bh.$colors-gray-scale-gray3;
+}
+
+// The box-shadow only here: for a disabled or skeleton outline button the
+// styled component wrote an invalid one, which the browser dropped.
+.primary-outline-interactive {
+  box-shadow: 0px 0px 0px 1px bh.$colors-accent-primary inset;
+
+  &:hover {
+    background: bh.$colors-accent-primary;
+    animation: outline-box-shadow 0.3s linear forwards;
+  }
+
+  &:active {
+    background: bh.$colors-accent-strong-down;
+    transform: translateY(1px);
+    box-shadow: 0px 1px 1px 0px rgba(255, 255, 255, 0) inset;
+  }
+}
+
+// No box-shadow of its own either: the gradient isn't a shadow color.
+.gradient {
+  background: bh.$colors-gradient-elite20;
+  animation: gradient-reverse-box-shadow 0.3s linear forwards;
+}
+
+.gradient-interactive {
+  &:hover {
+    background: bh.$colors-gradient-elite20;
+    animation: gradient-box-shadow 0.3s linear forwards;
+  }
+
+  &:active {
+    background: bh.$colors-gradient-elite20;
+    transform: translateY(1px);
+  }
+}
+
+.secondary {
+  background: bh.$colors-gray-scale-gray4;
+  box-shadow: 0px 0px 0px 1px bh.$colors-gray-scale-gray2 inset;
+  animation: secondary-reverse-box-shadow 0.3s linear forwards;
+}
+
+.secondary-interactive {
+  &:hover {
+    background: bh.$colors-gray-scale-gray2;
+    animation: secondary-box-shadow 0.3s linear forwards;
+  }
+
+  &:active {
+    background: bh.$colors-gray-scale-gray3;
+    transform: translateY(1px);
+  }
+}
+
+// `color` changes only the background of a disabled or skeleton success
+// button (`colored`).
+.success {
+  background: bh.$colors-green;
+  box-shadow: $raised-shadow;
+  opacity: 1;
+}
+
+.success-inactive {
+  background: bh.$colors-gray-scale-gray2;
+}
+
+.success-interactive {
+  &:hover {
+    background: bh.$colors-accent-strong;
+  }
+
+  &:active {
+    background: bh.$colors-accent-strong-down;
+    transform: translateY(1px);
+  }
+}
+
+.text,
+.help {
+  background: rgba(255, 255, 255, 0);
+  box-shadow: none;
+}
+
+.help {
+  cursor: help;
+
+  &:hover svg path {
+    fill: bh.$colors-base-white !important;
+  }
+}
+
+.text-interactive,
+.help-interactive {
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+// `color`: the background of the variants that use it, set inline as
+// `--bothub-button-color` (one class for every color). After the
+// `-inactive` classes: it wins over their backgrounds.
+.colored {
+  background: var(--bothub-button-color);
+}
+
+.colored-interactive {
+  &:hover,
+  &:active {
+    background: var(--bothub-button-color);
+  }
+}
+
+// Sizes of the variants with a background. `text` and `help` are `flat`.
+
+.small {
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+
+.small-icon {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.md {
+  padding: 14px 24px;
+  border-radius: 8px;
+}
+
+.md-icon {
+  padding: 14px;
+  border-radius: 8px;
+}
+
+// An icon button with `corner="rounded"`.
+.rounded {
+  border-radius: 50%;
+}
+
+.flat {
+  padding: 0px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.skeleton {
+  cursor: progress;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+// The hover colors of an enabled `text` button without `disableHoverColor`.
+// An icon button: its icons are gray, or `iconFill` (`text-icon-fill`, set
+// inline as `--bothub-button-icon-fill`).
+.text-icon {
+  svg path {
+    fill: bh.$colors-gray-scale-gray1 !important;
+  }
+
+  &:hover svg path {
+    fill: bh.$tokens-accent-contrast !important;
+  }
+}
+
+.text-icon-fill svg path {
+  fill: var(--bothub-button-icon-fill) !important;
+}
+
+.text-hover:hover {
+  .label {
+    color: bh.$colors-accent-primary;
+  }
+
+  svg path {
+    fill: bh.$colors-accent-primary !important;
+  }
+}
+
+// An outline button in the light mode (a class from `theme.mode`: the dark
+// mode has no such rules, its icons keep the fill Button gives them).
+.outline-light {
+  &:hover,
+  &:active {
+    .label {
+      color: bh.$colors-base-black;
+    }
+
+    svg path {
+      fill: bh.$colors-base-black;
+    }
+  }
+}
+
+// ButtonText: the label of a string child.
+
+.label {
+  display: inline-flex;
+  width: auto;
+  font-weight: 500;
+  transition: color 0.3s ease-out;
+  color: bh.$colors-base-white;
+  font-size: 15px;
+}
+
+.label-md {
+  font-size: 18px;
+}
+
+.label-primary {
+  color: bh.$tokens-button-primary-text;
+}
+
+.label-primary-outline {
+  color: bh.$tokens-text-strong;
+}
+
+.label-disabled {
+  color: bh.$colors-gray-scale-gray1;
+}

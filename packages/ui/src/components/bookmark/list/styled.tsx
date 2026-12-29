@@ -1,63 +1,44 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Button } from '@/ui/components/button';
 import { Plus2Icon } from '@/ui/icons/plus-2';
-import { Scrollbar, ScrollbarShadow } from '@/ui/components/scrollbar';
-import { adaptive } from '@/ui/adaptive';
+import { Scrollbar } from '@/ui/components/scrollbar';
+import { bookmarksClasses } from './class-names';
+import { bookmarksScrollShadows } from './shadows';
 
-export const BookmarksStyled = styled.div`
-  display: flex;
-`;
+// Bookmarks renders plain elements with the classes of `styles.module.scss`.
+// The styled parts below are kept for compatibility: they add those classes
+// and no rules of their own.
 
-export const BookmarksContent = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  ${adaptive({
-    variant: 'dashboard',
-    merge: true,
-    desktop: css`
-      padding-top: 8px;
-    `,
-  })}
-`;
+/** @deprecated Use `Bookmarks`. */
+export const BookmarksStyled = styled.div.attrs({
+  className: bookmarksClasses.root,
+})``;
 
-export const BookmarkList = styled.div`
-  display: flex;
-  overflow: hidden;
-`;
+/** @deprecated Use `Bookmarks`. */
+export const BookmarksContent = styled.div.attrs({
+  className: bookmarksClasses.content,
+})``;
 
+/** @deprecated Use `Bookmarks`. */
+export const BookmarkList = styled.div.attrs({
+  className: bookmarksClasses.list,
+})``;
+
+/** @deprecated Use `Bookmarks`. */
 export const BookmarkListScrollbarWrapper = styled(Scrollbar).attrs({
   variant: 'secondary',
   size: 6,
   isHorizontalScrollbar: true,
-  scrollShadows: {
-    left: <ScrollbarShadow side="left" />,
-    right: <ScrollbarShadow side="right" />,
-  },
-})`
-  display: flex;
-  overflow: auto;
-  padding-left: 20px;
-  ${adaptive({
-    variant: 'dashboard',
-    merge: true,
-    desktop: css`
-      padding-bottom: 8px;
-    `,
-  })}
-`;
+  scrollShadows: bookmarksScrollShadows,
+  className: bookmarksClasses.scrollbar,
+})``;
 
-export const BookmarkListContent = styled.div`
-  display: flex;
-  gap: 20px;
-`;
+/** @deprecated Use `Bookmarks`. */
+export const BookmarkListContent = styled.div.attrs({
+  className: bookmarksClasses['list-content'],
+})``;
 
+/** The `add` button of Bookmarks: a Button with a plus. */
 export const AddBookmarkButton = styled(Button).attrs({
   children: <Plus2Icon />,
-})`
-  ${adaptive({
-    variant: 'dashboard',
-    merge: true,
-  })}
-`;
+})``;

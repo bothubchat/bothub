@@ -15,53 +15,38 @@ import {
   StarGradientIcon,
   ArrowNarrowRightIcon,
 } from '@/ui/icons';
-import { themeVar } from '@/ui/theme';
+import {
+  getMultiLevelMenuArrowRight45ClassName,
+  multiLevelMenuClasses,
+  getMultiLevelMenuSecondLevelArrowRight45ClassName,
+} from './class-names';
 
-export const MultiLevelMenuStyled = styled.nav`
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
-    padding: 30px 40px;
-  }
-  @media (min-width: ${({ theme }) => theme.tablet.maxWidth}) {
-    padding-left: 20px;
-    border-left: 1px solid;
-    border-color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-    padding: 30px 16px;
-  }
-`;
+// MultilevelMenu renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own.
 
-export const MultiLevelMenuWrapper = styled.ul`
-  padding: 0;
-  margin: 0;
-  display: flex;
-  user-select: none;
-  gap: 20px;
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
-    row-gap: 30px;
-    flex-direction: column;
-  }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-    row-gap: 24px;
-  }
-`;
+/** @deprecated Use `MultilevelMenu`. */
+export const MultiLevelMenuStyled = styled.nav.attrs({
+  className: multiLevelMenuClasses.root,
+})``;
 
-export const StartsIconMultiLevelMenu = styled(Imagine2Icon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const ArticleIconMultiLevelMenu = styled(ArticleIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const TgCircleIconMultiLevelMenu = styled(TgCircleIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
+/** @deprecated Use `MultilevelMenu`. */
+export const MultiLevelMenuWrapper = styled.ul.attrs({
+  className: multiLevelMenuClasses.wrapper,
+})``;
 
+const whiteIcon = { className: multiLevelMenuClasses['white-icon'] };
+
+/** @deprecated Use `Imagine2Icon`. */
+export const StartsIconMultiLevelMenu = styled(Imagine2Icon).attrs(whiteIcon)``;
+/** @deprecated Use `ArticleIcon`. */
+export const ArticleIconMultiLevelMenu = styled(ArticleIcon).attrs(whiteIcon)``;
+/** @deprecated Use `TgCircleIcon`. */
+export const TgCircleIconMultiLevelMenu = styled(TgCircleIcon).attrs(
+  whiteIcon,
+)``;
+
+/** @deprecated Use `StarGradientIcon`. */
 export const MultiLevelMenuStarIconElite = styled(StarGradientIcon).attrs({
   x1: '-0.0708662',
   x2: '17.9291',
@@ -72,6 +57,7 @@ export const MultiLevelMenuStarIconElite = styled(StarGradientIcon).attrs({
   id: 'paint0_linear_10915_2302',
 })``;
 
+/** @deprecated Use `StarGradientIcon`. */
 export const MultiLevelMenuStarIconDeluxe = styled(StarGradientIcon).attrs({
   x1: '0',
   x2: '18',
@@ -82,6 +68,7 @@ export const MultiLevelMenuStarIconDeluxe = styled(StarGradientIcon).attrs({
   id: 'paint0_linear_10915_7313',
 })``;
 
+/** @deprecated Use `StarGradientIcon`. */
 export const MultiLevelMenuStarIconPremium = styled(StarGradientIcon).attrs({
   x1: '0',
   x2: '18',
@@ -92,72 +79,49 @@ export const MultiLevelMenuStarIconPremium = styled(StarGradientIcon).attrs({
   id: 'paint0_linear_10915_8101',
 })``;
 
+/** @deprecated Use `StarGradientIcon`. */
 export const MultiLevelMenuStarIconBasic = styled(StarGradientIcon)``;
 
-export const MultiLevelMenuStarIconPlans = styled(StarIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
+/** @deprecated Use `StarIcon`. */
+export const MultiLevelMenuStarIconPlans = styled(StarIcon).attrs(whiteIcon)``;
 
-export const MultiLevelMenuFlexIcon = styled(BlackForestLabsIcon)`
-  border-radius: 50%;
-`;
+/** @deprecated Use `BlackForestLabsIcon`. */
+export const MultiLevelMenuFlexIcon = styled(BlackForestLabsIcon).attrs({
+  className: multiLevelMenuClasses['flex-icon'],
+})``;
 
-export const MultiLevelMenuActionChatIcon = styled(ActionChatIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
+/** @deprecated Use `ActionChatIcon`. */
+export const MultiLevelMenuActionChatIcon = styled(ActionChatIcon).attrs(
+  whiteIcon,
+)``;
 
-export const MultiLevelMenuReferalIcon = styled(ReferalIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const MultiLevelMenuSetchelIcon = styled(SetchelIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const MultiLevelMenuGearIcon = styled(CoderIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const MultiLevelMenuPublicIcon = styled(PublicIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const MultiLevelMenuBlogCircleIcon = styled(BlogCircleIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
-export const MultiLevelMenuBlogNewsIcon = styled(NewsIcon)`
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-`;
+/** @deprecated Use `ReferalIcon`. */
+export const MultiLevelMenuReferalIcon = styled(ReferalIcon).attrs(whiteIcon)``;
+/** @deprecated Use `SetchelIcon`. */
+export const MultiLevelMenuSetchelIcon = styled(SetchelIcon).attrs(whiteIcon)``;
+/** @deprecated Use `CoderIcon`. */
+export const MultiLevelMenuGearIcon = styled(CoderIcon).attrs(whiteIcon)``;
+/** @deprecated Use `PublicIcon`. */
+export const MultiLevelMenuPublicIcon = styled(PublicIcon).attrs(whiteIcon)``;
+/** @deprecated Use `BlogCircleIcon`. */
+export const MultiLevelMenuBlogCircleIcon = styled(BlogCircleIcon).attrs(
+  whiteIcon,
+)``;
+/** @deprecated Use `NewsIcon`. */
+export const MultiLevelMenuBlogNewsIcon = styled(NewsIcon).attrs(whiteIcon)``;
 
-export const MultiLevelMenuArrowRight45 = styled(ArrowNarrowRightIcon)<{
+/** @deprecated Use `MultilevelMenu`. */
+export const MultiLevelMenuArrowRight45 = styled(ArrowNarrowRightIcon).attrs<{
   $hidden?: boolean;
-}>`
-  transform: rotate(-45deg);
-  display: ${({ $hidden }) => ($hidden ? 'none' : 'inline-flex')};
-  path {
-    fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
-  }
-  @media (max-width: 650px) {
-    display: none;
-  }
-`;
+}>(({ $hidden }) => ({
+  className: getMultiLevelMenuArrowRight45ClassName(!!$hidden),
+}))``;
+
+/** @deprecated Use `MultilevelMenu`. */
 export const MultiLevelMenuSecondLevelArrowRight45 = styled(
-  MultiLevelMenuArrowRight45,
-)`
-  background: transparent;
-  border-radius: 50%;
-  padding: 6px;
-  transition: background 0.2s ease-in-out;
-`;
+  ArrowNarrowRightIcon,
+).attrs<{
+  $hidden?: boolean;
+}>(({ $hidden }) => ({
+  className: getMultiLevelMenuSecondLevelArrowRight45ClassName(!!$hidden),
+}))``;

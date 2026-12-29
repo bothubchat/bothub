@@ -1,11 +1,16 @@
 import React, { forwardRef, useId, useMemo } from 'react';
 import { type Components, type Options } from 'react-markdown';
 import { useMessage } from '@/ui/components/message/context';
+import { useTheme } from '@/ui/theme';
 import {
   MessageComponentsProps,
   MessageParagraph,
 } from '@/ui/components/message/components';
-import { MessageMarkdownLine, MessageMarkdownStyled } from './styled';
+import { getMessageColorStyle } from '../components/class-names';
+import {
+  getMessageMarkdownClassName,
+  getMessageMarkdownLineClassName,
+} from './class-names';
 import {
   MessageMarkdownComponentsProvider,
   messageMarkdownComponents,
@@ -48,6 +53,7 @@ export const MessageMarkdown = forwardRef<HTMLDivElement, MessageMarkdownProps>(
     ref,
   ) => {
     const { typing, variant, color } = useMessage();
+    const { mode } = useTheme();
     const isDisabled = forceMarkdown ? false : variant === 'user';
     const id = useId();
     const stableComponents = useStableComponents(components);
@@ -101,17 +107,21 @@ export const MessageMarkdown = forwardRef<HTMLDivElement, MessageMarkdownProps>(
       [id],
     );
 
+    // Strings: a new theme or color with the same classes keeps the node.
+    const className = getMessageMarkdownClassName(variant, color, mode);
+    const lineClassName = getMessageMarkdownLineClassName(
+      disableTyping ? false : typing,
+      color,
+    );
+
     const markdownNode = useMemo(
       () => (
-        <MessageMarkdownStyled
+        <div
           ref={ref}
-          $variant={variant}
-          $color={color}
+          className={className}
+          style={getMessageColorStyle(color)}
         >
-          <MessageMarkdownLine
-            $typing={disableTyping ? false : typing}
-            $color={color}
-          >
+          <div className={lineClassName}>
             <MarkdownBlocks
               blocks={blocks}
               openCodeStart={openCodeStart}
@@ -121,13 +131,13 @@ export const MessageMarkdown = forwardRef<HTMLDivElement, MessageMarkdownProps>(
               remarkRehypeOptions={remarkRehypeOptions}
               components={markdownComponents}
             />
-          </MessageMarkdownLine>
-        </MessageMarkdownStyled>
+          </div>
+        </div>
       ),
       [
         typing,
-        disableTyping,
-        variant,
+        className,
+        lineClassName,
         color,
         blocks,
         openCodeStart,

@@ -1,0 +1,101 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Scrollbar, split into classes:
+// `.root` is the scrolling element every Scrollbar renders (the former
+// ScrollbarContent: `className` and `ref.element`), `.wrapper` the element
+// around it with `scrollShadows` (ScrollbarStyled), `.shadows` the layer of
+// the shadows (ScrollbarShadows).
+
+.root {
+  position: relative;
+  width: inherit;
+  height: inherit;
+  overflow: auto;
+}
+
+// `overflow="visible"`.
+.visible {
+  overflow: visible;
+}
+
+// The scrollbar of an element that isn't `disabled`. Its size is a variable:
+// a `.size-N` class or, for other sizes, Scrollbar sets it inline, scaled
+// like the px the styled component interpolated. None on a touch screen.
+.enabled {
+  &::-webkit-scrollbar {
+    width: var(--bothub-scrollbar-size);
+    height: var(--bothub-scrollbar-size);
+    background: bh.$colors-gray-scale-gray4;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: bh.$tokens-accent-adaptive;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: bh.$tokens-scrollbar-track;
+  }
+
+  &::-webkit-scrollbar-corner {
+    display: none;
+  }
+
+  @include bh.touch {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+// `variant="secondary"`: rounded by half the size. Separate rules, not a
+// selector list: a browser drops a whole list for one pseudo-element it
+// doesn't know.
+.secondary {
+  &::-webkit-scrollbar {
+    border-radius: var(--bothub-scrollbar-radius);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--bothub-scrollbar-radius);
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: var(--bothub-scrollbar-radius);
+  }
+}
+
+.disabled {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// The sizes the library and the apps use, already scaled by the build: most
+// scrollbars need no inline style.
+@each $size in (0, 5, 6) {
+  .size-#{$size} {
+    --bothub-scrollbar-size: #{$size}px;
+    --bothub-scrollbar-radius: #{$size * 0.5}px;
+  }
+}
+
+.wrapper {
+  position: relative;
+  width: inherit;
+  height: inherit;
+  overflow: hidden;
+}
+
+// `overflow="visible"`.
+.wrapper-visible {
+  overflow: visible;
+}
+
+.shadows {
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  pointer-events: none;
+}

@@ -1,0 +1,14 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  width: 100%;
+  margin: 14px 0;
+  border: none;
+  border-top: 1px solid bh.$tokens-divider;
+  opacity: 0.5;
+}
+
+// In a message of any color but the default one.
+.colored {
+  border-top-color: bh.$default-colors-base-white;
+}

@@ -1,0 +1,69 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former TableStyled (`.root`), TableContent (`.content`,
+// `.full-width`), TableHead (`.head`), TableBody (`.body`) and TableRow
+// (`.row`). The cells and their text are TableCell elements: the
+// `bh-table-cell` classes of the cell module, which comes first
+// (class-names.ts); these selectors keep the specificity of the former
+// `${TableRow}` / `${TableCellStyled}` component selectors.
+.root {
+  display: flex;
+  width: 100%;
+}
+
+.content {
+  border-collapse: separate;
+  border-spacing: 0;
+
+  .row {
+    &:not(:first-child) > :global(.bh-table-cell) {
+      border-top: none;
+    }
+
+    :global(.bh-table-cell) {
+      &:not(:first-child) {
+        border-left: none;
+      }
+    }
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.head {
+  :global(.bh-table-cell) {
+    background: bh.$colors-gray-scale-gray4;
+
+    :global(.bh-table-cell__text) {
+      color: bh.$default-colors-gray-scale-gray6;
+    }
+  }
+
+  .row:last-child > :global(.bh-table-cell) {
+    border-bottom: none;
+  }
+
+  .row:first-child {
+    :global(.bh-table-cell):first-child {
+      border-top-left-radius: 8px;
+    }
+
+    :global(.bh-table-cell):last-child {
+      border-top-right-radius: 8px;
+    }
+  }
+}
+
+.body {
+  .row:last-child {
+    :global(.bh-table-cell):first-child {
+      border-bottom-left-radius: 8px;
+    }
+
+    :global(.bh-table-cell):last-child {
+      border-bottom-right-radius: 8px;
+    }
+  }
+}

@@ -6,23 +6,11 @@ import {
   ValueType,
 } from '@/ui/components/select-field/types';
 import {
-  SelectFieldCheckBox,
-  SelectFieldCheckBoxLeftSide,
-  SelectFieldCheckBoxMail,
-  SelectFieldCheckBoxName,
-  SelectFieldCheckBoxWrapper,
-  SelectFieldDivider,
-  SelectFieldEmpty,
-  SelectFieldEmptyText,
-  SelectFieldOptionLabel,
-  SelectFieldOptionSide,
-  SelectFieldOptionsStyled,
-  SelectFieldRadio,
-  SelectFieldRadioDescription,
-  SelectFieldRadioLabel,
-  SelectFieldRadioLabelWrapper,
-  SelectFieldRadioTitleAndRadio,
-} from './styled';
+  getSelectFieldEmptyClassName,
+  getSelectFieldOptionsClassName,
+  getSelectFieldRadioClassName,
+  selectFieldOptionsClasses as classes,
+} from './class-names';
 import { Tooltip, TooltipConsumer } from '@/ui/components/tooltip';
 import { IconProvider } from '@/ui/components/icon';
 import { useTheme } from '@/ui/theme';
@@ -30,12 +18,16 @@ import { useEventCallback } from '@/ui/utils';
 import { SelectFieldCollapseOption } from '../collapse';
 import { SearchDataIcon } from '@/ui/icons/search-data';
 import { Radio } from '@/ui/components/radio';
+import { Typography } from '@/ui/components/typography';
 import {
-  SelectFieldOptionStyled,
-  SelectFieldOptionText,
-} from '../select-field-option/styled';
+  getSelectFieldOptionClassName,
+  getSelectFieldOptionStyle,
+  getSelectFieldOptionTextClassName,
+  getSelectFieldOptionTextVariant,
+  selectFieldOptionClasses,
+} from '../select-field-option/class-names';
 import { SelectFieldOption } from '../select-field-option';
-import { StarsIcon } from '@/ui/icons';
+import { StarsIcon } from '@/ui/icons/stars';
 import { Checkbox } from '@/ui/components/checkbox';
 import { SelectFieldCheckboxGroupOption } from '../checkbox-group';
 import {
@@ -49,6 +41,9 @@ import {
 } from '../../../helpers';
 
 const MAX_LABEL_LENGTH = 64;
+
+const radioLabelVariant = (size: SelectFieldSize) =>
+  size === 'large' ? 'body-m-semibold' : 'input-sm';
 
 const getLongLabel = (item: SelectFieldDataItemComplex): string | null =>
   typeof item.label === 'string' && item.label.length > MAX_LABEL_LENGTH
@@ -94,26 +89,28 @@ const SelectFieldStringOption = memo(
     size,
     selectedColor,
     onClick,
-  }: SelectFieldStringOptionProps) => (
-    <SelectFieldOptionStyled
-      $selected={selected}
-      $disabled={false}
-      $size={size}
-      $selectedColor={selectedColor}
-      data-test={item}
-      data-index={index}
-      onClick={onClick}
-    >
-      <SelectFieldOptionSide>
-        <SelectFieldOptionText
-          $selected={selected}
-          $size={size}
-        >
-          {item}
-        </SelectFieldOptionText>
-      </SelectFieldOptionSide>
-    </SelectFieldOptionStyled>
-  ),
+  }: SelectFieldStringOptionProps) => {
+    const state = { selected, disabled: false, size, selectedColor };
+
+    return (
+      <div
+        className={getSelectFieldOptionClassName(state)}
+        style={getSelectFieldOptionStyle(state)}
+        data-test={item}
+        data-index={index}
+        onClick={onClick}
+      >
+        <div className={selectFieldOptionClasses.side}>
+          <Typography
+            variant={getSelectFieldOptionTextVariant(size)}
+            className={getSelectFieldOptionTextClassName(selected)}
+          >
+            {item}
+          </Typography>
+        </div>
+      </div>
+    );
+  },
 );
 
 interface SelectFieldItemOptionProps {
@@ -130,9 +127,11 @@ const SelectFieldRadioOption = memo(
         <Tooltip {...getOptionTooltipProps(item)}>
           <TooltipConsumer>
             {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-              <SelectFieldRadio
-                $selected={item.selected}
-                $disabled={item.disabled}
+              <div
+                className={getSelectFieldRadioClassName(
+                  item.selected,
+                  item.disabled,
+                )}
                 onPointerDown={handleTooltipMouseEnter}
                 onPointerLeave={handleTooltipMouseLeave}
                 onMouseEnter={handleTooltipMouseEnter}
@@ -141,19 +140,24 @@ const SelectFieldRadioOption = memo(
                 data-test={item.label}
                 data-index={index}
               >
-                <SelectFieldRadioTitleAndRadio>
+                {/* A label around the Radio below, the former styled label. */}
+                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+                <label className={classes['radio-title-and-radio']}>
                   {item.icon && (
                     <IconProvider size={size === 'large' ? 24 : 16}>
                       {item.icon}
                     </IconProvider>
                   )}
                   {item.label && (
-                    <SelectFieldRadioLabelWrapper>
-                      <SelectFieldRadioLabel $size={size}>
+                    <div className={classes['radio-label-wrapper']}>
+                      <Typography
+                        variant={radioLabelVariant(size)}
+                        className={classes['radio-label']}
+                      >
                         {item.label}
-                      </SelectFieldRadioLabel>
+                      </Typography>
                       {item.best_model && <StarsIcon size={18} />}
-                    </SelectFieldRadioLabelWrapper>
+                    </div>
                   )}
                   <Radio
                     type="radio"
@@ -162,14 +166,14 @@ const SelectFieldRadioOption = memo(
                     disabled={item.disabled}
                     icon={item.disabled ? item.end : undefined}
                   />
-                </SelectFieldRadioTitleAndRadio>
+                </label>
 
                 {item.description && (
-                  <SelectFieldRadioDescription>
+                  <Typography variant="body-m-regular">
                     {item.description}
-                  </SelectFieldRadioDescription>
+                  </Typography>
                 )}
-              </SelectFieldRadio>
+              </div>
             )}
           </TooltipConsumer>
         </Tooltip>
@@ -177,18 +181,22 @@ const SelectFieldRadioOption = memo(
     }
 
     return (
-      <SelectFieldRadio
+      <div
+        className={getSelectFieldRadioClassName(item.selected, item.disabled)}
         data-test={item.label}
         data-index={index}
-        $selected={item.selected}
-        $disabled={item.disabled}
         onClick={onClick}
       >
-        <SelectFieldRadioTitleAndRadio>
+        {/* A label around the Radio below, the former styled label. */}
+        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+        <label className={classes['radio-title-and-radio']}>
           {typeof item.label === 'string' && item.label.length && (
-            <SelectFieldRadioLabel $size={size}>
+            <Typography
+              variant={radioLabelVariant(size)}
+              className={classes['radio-label']}
+            >
               {item.label}
-            </SelectFieldRadioLabel>
+            </Typography>
           )}
           {typeof item.label !== 'string' && item.label}
           <Radio
@@ -198,14 +206,12 @@ const SelectFieldRadioOption = memo(
             disabled={item.disabled}
             icon={item.disabled ? item.end : undefined}
           />
-        </SelectFieldRadioTitleAndRadio>
+        </label>
 
         {item.description && (
-          <SelectFieldRadioDescription>
-            {item.description}
-          </SelectFieldRadioDescription>
+          <Typography variant="body-m-regular">{item.description}</Typography>
         )}
-      </SelectFieldRadio>
+      </div>
     );
   },
 );
@@ -216,12 +222,13 @@ const SelectFieldCheckboxOption = memo(
     const includeLabel = Boolean(item.label);
 
     return (
-      <SelectFieldCheckBox
+      <div
+        className={classes.checkbox}
         data-index={index}
         onClick={onClick}
       >
-        <SelectFieldCheckBoxWrapper>
-          <SelectFieldCheckBoxLeftSide>
+        <div className={classes['checkbox-wrapper']}>
+          <div className={classes['checkbox-left-side']}>
             {item.icon && (
               <IconProvider
                 size={16}
@@ -230,21 +237,29 @@ const SelectFieldCheckboxOption = memo(
                 {item.icon}
               </IconProvider>
             )}
-            <SelectFieldCheckBoxName>
+            <Typography
+              variant="body-s-medium"
+              className={classes['checkbox-name']}
+            >
               {includeLabel ? item.label : item.email}
-            </SelectFieldCheckBoxName>
-          </SelectFieldCheckBoxLeftSide>
+            </Typography>
+          </div>
 
           <Checkbox
             displayFlex
             checked={item.selected}
             size={16}
           />
-        </SelectFieldCheckBoxWrapper>
+        </div>
         {includeLabel && item.email && (
-          <SelectFieldCheckBoxMail>{item.email}</SelectFieldCheckBoxMail>
+          <Typography
+            variant="body-s-regular"
+            className={classes['checkbox-mail']}
+          >
+            {item.email}
+          </Typography>
         )}
-      </SelectFieldCheckBox>
+      </div>
     );
   },
 );
@@ -400,9 +415,13 @@ const SelectFieldOptionsComponent = ({
   );
 
   return (
-    <SelectFieldOptionsStyled
-      $size={size}
+    <div
       {...props}
+      className={
+        props.className
+          ? `${getSelectFieldOptionsClassName(size)} ${props.className}`
+          : getSelectFieldOptionsClassName(size)
+      }
     >
       {data.map((item, index) => {
         if (typeof item === 'string') {
@@ -421,26 +440,29 @@ const SelectFieldOptionsComponent = ({
 
         if (item.type === 'divider') {
           return (
-            <SelectFieldDivider
+            <div
               key={item.id ?? item.value ?? `divider-${index}`}
+              className={classes.divider}
             />
           );
         }
 
         if (item.type === 'label') {
           return (
-            <SelectFieldOptionLabel
+            <Typography
               key={item.id ?? item.value ?? `label-${index}`}
+              variant="body-m-medium"
+              className={classes['option-label']}
             >
               {item.label}
-            </SelectFieldOptionLabel>
+            </Typography>
           );
         }
 
         if (item.type === 'empty' && item.label) {
           return (
-            <SelectFieldEmpty
-              $size={size}
+            <div
+              className={getSelectFieldEmptyClassName(size)}
               key={item.id ?? item.value ?? `empty-${index}`}
             >
               <IconProvider
@@ -449,8 +471,13 @@ const SelectFieldOptionsComponent = ({
               >
                 {item.icon ?? <SearchDataIcon />}
               </IconProvider>
-              <SelectFieldEmptyText>{item.label}</SelectFieldEmptyText>
-            </SelectFieldEmpty>
+              <Typography
+                variant="input-sm"
+                className={classes['empty-text']}
+              >
+                {item.label}
+              </Typography>
+            </div>
           );
         }
 
@@ -524,7 +551,7 @@ const SelectFieldOptionsComponent = ({
           />
         );
       })}
-    </SelectFieldOptionsStyled>
+    </div>
   );
 };
 

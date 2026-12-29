@@ -1,9 +1,14 @@
 import { PropsWithChildren } from 'react';
-import * as S from './styled';
 import { ArrowDownIcon } from '@/ui/icons';
+import { Scrollbar } from '../scrollbar';
 import { UseSliderProps, useSlider } from './useSlider';
 import { ArrowsSize } from './types';
-import { useTheme } from '@/ui/theme';
+import {
+  getSliderArrowClassName,
+  getSliderStyle,
+  getSliderWrapperClassName,
+  sliderClasses as classes,
+} from './class-names';
 
 type SliderProps = {
   arrowsSize?: ArrowsSize;
@@ -11,6 +16,10 @@ type SliderProps = {
 } & UseSliderProps &
   PropsWithChildren;
 
+/**
+ * A row that scrolls horizontally, with arrows at the sides that have more
+ * to scroll to. Styled with an SCSS module.
+ */
 export const Slider = ({
   arrowsSize = 'md',
   gap = 10,
@@ -24,48 +33,55 @@ export const Slider = ({
     onScrollRight,
     scrollbarRef,
   } = useSlider({ options });
-  const { mode } = useTheme();
 
   return (
-    <S.SliderContainer>
-      <S.SliderArrow
-        $hidden={isLeftDisabled}
-        $arrowsSize={arrowsSize}
-        $mode={mode}
+    <div
+      className={classes.root}
+      style={getSliderStyle(gap)}
+    >
+      <div
+        className={getSliderArrowClassName({
+          left: true,
+          arrowsSize,
+          hidden: isLeftDisabled,
+        })}
         data-test="slider-left-arrow"
       >
-        <S.SliderIconContainer
+        <button
+          className={classes['icon-container']}
           type="button"
           disabled={isLeftDisabled}
           onClick={onScrollLeft}
         >
           <ArrowDownIcon />
-        </S.SliderIconContainer>
-      </S.SliderArrow>
+        </button>
+      </div>
 
-      <S.SliderWrapper
+      <Scrollbar
         ref={scrollbarRef}
-        $gap={gap}
+        className={getSliderWrapperClassName(gap)}
       >
         {children}
-      </S.SliderWrapper>
+      </Scrollbar>
 
-      <S.SliderArrow
-        $hidden={isRightDisabled}
-        $arrowsSize={arrowsSize}
-        $mode={mode}
-        $isLeftArrow={false}
+      <div
+        className={getSliderArrowClassName({
+          left: false,
+          arrowsSize,
+          hidden: isRightDisabled,
+        })}
         data-test="slider-right-arrow"
       >
-        <S.SliderIconContainer
+        <button
+          className={classes['icon-container']}
           type="button"
           disabled={isRightDisabled}
           onClick={onScrollRight}
         >
           <ArrowDownIcon />
-        </S.SliderIconContainer>
-      </S.SliderArrow>
-    </S.SliderContainer>
+        </button>
+      </div>
+    </div>
   );
 };
 

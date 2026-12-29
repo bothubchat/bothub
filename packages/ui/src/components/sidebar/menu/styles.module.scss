@@ -1,0 +1,134 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of SidebarMenu and SidebarMenuItem,
+// split into classes.
+
+.root {
+  z-index: bh.$z-index-menu;
+}
+
+// A react-spring element: its opacity and scale are animated inline.
+.list {
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  margin-top: 20px;
+  z-index: 1;
+  left: 0;
+  list-style-type: none;
+}
+
+// A popup of the open sidebar.
+.list-open {
+  gap: 20px;
+  position: absolute;
+  background: bh.$colors-gray-scale-gray7;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  padding: 20px;
+  border-radius: 8px;
+  width: 100%;
+}
+
+// A column of icons in the collapsed one.
+.list-collapsed {
+  gap: 10px;
+  padding: 0;
+  width: fit-content;
+}
+
+.item {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.item-icon {
+  display: flex;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  opacity: 0.75;
+  background: bh.$colors-gray-scale-gray4;
+}
+
+.item-icon-active {
+  opacity: 1;
+  background: bh.$colors-gray-scale-gray3;
+
+  svg path {
+    fill: bh.$colors-accent-primary;
+  }
+}
+
+// A Typography `body-m-medium`.
+.item-text {
+  opacity: 0.75;
+}
+
+.item-text-active {
+  opacity: 1;
+}
+
+.item-text-collapsed {
+  display: none;
+}
+
+// After the collapsed one: on a tablet the items always have their text.
+.item-text {
+  @include bh.dashboard-tablet {
+    display: block;
+  }
+}
+
+// The name of an item next to its icon in the collapsed sidebar.
+.tooltip {
+  transition:
+    all 0.2s ease-in-out,
+    left 150ms ease-in-out;
+  position: fixed;
+  display: flex;
+  align-items: center;
+  z-index: 100;
+
+  @include bh.dashboard-tablet {
+    display: none;
+  }
+}
+
+.tooltip-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  left: 64px;
+}
+
+.tooltip-visible {
+  opacity: 0.8;
+  left: 90px;
+}
+
+.tooltip-hovered {
+  left: 74px;
+  opacity: 1;
+}
+
+.tooltip-arrow {
+  display: inline-flex;
+  position: relative;
+  rotate: 90deg;
+}
+
+// A Typography `body-s-medium`. The color of the arrow too (item/tooltip.tsx).
+.tooltip-text {
+  display: inline-flex;
+  background: bh.$tokens-divider;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-left: -2px;
+}

@@ -1,0 +1,52 @@
+// The rules of the former ImageImg, ImagePicture and ImageSkeleton. The
+// Skeleton CSS comes first (class-names.ts): `.skeleton` overrides its
+// radius at the same specificity.
+
+// Every <img> of an Image, the selector of `${ImageImg}`. No rules of its
+// own: the modifiers below add what the styled component interpolated.
+.root {
+  /* ImageImg */
+}
+
+// While the skeleton is shown.
+.hidden {
+  display: none !important;
+}
+
+// A lazy image with `display: none` would never start loading.
+.hidden-lazy {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+// `width` and `height`, only when set: custom properties set inline, already
+// scaled like the values interpolated into the styled component.
+.width {
+  width: var(--bothub-image-width);
+}
+
+.height {
+  height: var(--bothub-image-height);
+}
+
+.picture-hidden {
+  display: none;
+}
+
+.skeleton {
+  border-radius: 0px;
+}
+
+// A number `width` or `height` wins over the className of a styled(Image),
+// which the skeleton gets too. The value is the one Image gives Skeleton,
+// already scaled: Skeleton sets it inline as its own size property.
+.skeleton-width {
+  width: var(--bothub-skeleton-width) !important;
+}
+
+.skeleton-height {
+  height: var(--bothub-skeleton-height) !important;
+}

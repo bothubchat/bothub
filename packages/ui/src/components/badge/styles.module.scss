@@ -1,0 +1,52 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former BadgeStyled, split into classes. A Badge has the
+// root class, a `variant` class and the `brick` and `skeleton` modifiers,
+// in this order: each one wins over the ones above it.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0px 12px;
+  height: 26px;
+  cursor: default;
+  border-radius: 13px;
+}
+
+.info {
+  background: bh.$tokens-badge-background;
+}
+
+.blue {
+  background: bh.$colors-accent-primary;
+}
+
+.critic,
+.error {
+  background: bh.$colors-critic;
+}
+
+.success {
+  background: bh.$colors-green;
+}
+
+.brick {
+  border-radius: 6px;
+}
+
+.skeleton {
+  background: bh.$colors-gray-scale-gray2;
+  cursor: progress;
+}
+
+// The text of a badge (Typography `body-s-medium`) and its skeleton: the
+// Typography and Skeleton CSS comes first, these classes win over it.
+.text {
+  color: bh.$default-colors-base-white;
+  cursor: inherit;
+  white-space: nowrap;
+}
+
+.placeholder {
+  border-radius: 8px;
+}

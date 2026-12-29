@@ -1,0 +1,150 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former CheckboxStyled, CheckboxBlock, CheckboxInput,
+// CheckboxBlockSkeleton, CheckboxLabel and CheckboxCheckedIcon, in the order
+// the styled components were declared. The Typography and Skeleton CSS comes
+// first (class-names.ts): the label and the skeleton override some of their
+// rules at the same specificity.
+
+// The label element: the root class and the modifiers of the props, each
+// one after the rule it overrides.
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  cursor: pointer;
+}
+
+.prevent-scroll {
+  position: relative;
+}
+
+.display-flex {
+  display: flex;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.row-reverse {
+  flex-direction: row-reverse;
+}
+
+// `checkedColor` is set inline on the block as
+// `--bothub-checkbox-checked-color`; without it the accent colors apply.
+.block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: bh.$colors-gray-scale-gray3;
+  border: 1px solid bh.$colors-gray-scale-gray1;
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  &:hover {
+    border-color: var(
+      --bothub-checkbox-checked-color,
+      #{bh.$colors-accent-primary}
+    );
+  }
+
+  svg {
+    visibility: hidden;
+  }
+}
+
+// The skeleton instead of the input and the block. Common sizes are
+// classes, the build scales them like the px the styled component
+// interpolated; other sizes are Skeleton's own size properties.
+.skeleton {
+  border-radius: 2px;
+}
+
+@each $size in (16, 18, 20, 24) {
+  .skeleton-size-#{$size} {
+    width: #{$size}px;
+    height: #{$size}px;
+  }
+}
+
+// A Typography `input-sm`.
+.label {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  cursor: inherit;
+}
+
+// The default checked icon. Its path is drawn with `currentColor`; the fill
+// is set here instead of an inline color, so an IconProvider above doesn't
+// change it (CheckboxCheckedIcon always passed its own `fill`). The rule of
+// a disabled checkbox below wins over it, as it won over the attribute.
+.icon path {
+  fill: bh.$tokens-accent-icon;
+}
+
+.input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  cursor: pointer;
+  position: absolute;
+
+  &:checked + span {
+    border-color: var(
+      --bothub-checkbox-checked-color,
+      #{bh.$colors-accent-primary}
+    );
+    background: var(
+      --bothub-checkbox-checked-color,
+      #{bh.$colors-accent-primary}
+    );
+
+    svg {
+      visibility: visible;
+    }
+  }
+
+  &:checked:not(:disabled) + .block:hover {
+    border-color: var(
+      --bothub-checkbox-checked-color,
+      #{bh.$colors-accent-strong}
+    );
+    background: var(
+      --bothub-checkbox-checked-color,
+      #{bh.$colors-accent-strong}
+    );
+  }
+
+  &:disabled + .block {
+    border-color: bh.$colors-gray-scale-gray1;
+    background: bh.$colors-gray-scale-gray1;
+    cursor: not-allowed;
+
+    svg {
+      path {
+        fill: bh.$colors-gray-scale-gray6;
+      }
+    }
+  }
+
+  &:focus-visible + .block {
+    border-color: bh.$colors-base-white;
+  }
+}
+
+.input-prevent-scroll {
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}

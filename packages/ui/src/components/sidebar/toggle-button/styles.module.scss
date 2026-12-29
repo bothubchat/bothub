@@ -1,0 +1,13 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former SidebarToggleButtonStyled, a Button of the `text`
+// variant: its CSS comes first (index.tsx).
+.root {
+  &:hover svg path {
+    stroke: bh.$tokens-accent-contrast !important;
+  }
+
+  @include bh.mobile {
+    display: none;
+  }
+}

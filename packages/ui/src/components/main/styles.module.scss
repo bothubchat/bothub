@@ -1,0 +1,8 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  overflow: clip;
+  min-width: bh.$mobile-min-width;
+  width: 100%;
+  opacity: 1;
+}

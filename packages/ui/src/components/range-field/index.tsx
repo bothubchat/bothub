@@ -1,17 +1,17 @@
 import React from 'react';
+import Slider from 'rc-slider';
 import { Tooltip, TooltipConsumer, useTooltip } from '@/ui/components/tooltip';
-import {
-  RangeFieldErrorText,
-  RangeFieldLabel,
-  RangeFieldFormattedValue,
-  RangeFieldRange,
-  RangeFieldRangeThumb,
-  RangeFieldSkeleton,
-  RangeFieldStyled,
-} from './styled';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography, TypographyProps } from '@/ui/components/typography';
 import { RangeFieldValue } from './types';
 import { useControllableState } from '@/ui/utils';
 import { FieldLabel } from '@/ui/components/field-label';
+import {
+  getRangeFieldClassName,
+  getRangeFieldRangeClassName,
+  getRangeFieldThumbClassName,
+  rangeFieldClasses as classes,
+} from './class-names';
 
 export interface RangeFieldProps {
   className?: string;
@@ -29,6 +29,29 @@ export interface RangeFieldProps {
   onPointerLeave?: React.PointerEventHandler<HTMLDivElement>;
 }
 
+// What a styled() wrapper passes on besides `className`, which goes to the
+// slider: with `forwardedAs` it picks the slider element as `as`, like it
+// did when RangeField rendered a styled slider. `theme` and `forwardedAs`
+// never reached it.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/** The label of the field (FieldLabel renders it for a text label). */
+const RangeFieldLabelElement: React.FC<TypographyProps> = (props) => (
+  <Typography
+    {...props}
+    variant="input-sm"
+    className={classes.label}
+  />
+);
+
+// rc-slider's handle props (`index`, `prefixCls`, `value`, …) reach the
+// thumb element, as they did through the former styled span.
+type ThumbProps = React.HTMLAttributes<HTMLSpanElement>;
+
 export const RangeField: React.FC<RangeFieldProps> = ({
   label,
   error,
@@ -42,6 +65,7 @@ export const RangeField: React.FC<RangeFieldProps> = ({
   onChange,
   formatValue: preview,
   onPointerLeave,
+  className,
   ...props
 }) => {
   const { handleTooltipMouseEnter, handleTooltipMouseLeave } = useTooltip();
@@ -55,14 +79,21 @@ export const RangeField: React.FC<RangeFieldProps> = ({
     onChange,
   });
 
+  const {
+    as: SliderComponent = Slider,
+    ...sliderProps
+  }: typeof props & StyledComponentProps = props;
+  delete sliderProps.forwardedAs;
+  delete sliderProps.theme;
+  const rangeClassName = getRangeFieldRangeClassName(disabled);
+
   return (
-    <RangeFieldStyled
-      $fullWidth={fullWidth}
-      $disabled={disabled}
+    <div
+      className={getRangeFieldClassName(fullWidth, disabled)}
       onPointerLeave={onPointerLeave}
     >
       <FieldLabel
-        as={RangeFieldLabel}
+        as={RangeFieldLabelElement}
         label={label}
         skeleton={skeleton}
         labelProps={{
@@ -71,7 +102,7 @@ export const RangeField: React.FC<RangeFieldProps> = ({
         }}
       />
       {preview && (
-        <RangeFieldFormattedValue>{preview(value)}</RangeFieldFormattedValue>
+        <div className={classes['formatted-value']}>{preview(value)}</div>
       )}
       {!skeleton && (
         <Tooltip
@@ -84,28 +115,33 @@ export const RangeField: React.FC<RangeFieldProps> = ({
               handleTooltipMouseLeave,
               handleTooltipPointerMove,
             }) => (
-              <RangeFieldRange
-                {...props}
+              <SliderComponent
+                {...sliderProps}
+                className={
+                  className ? `${rangeClassName} ${className}` : rangeClassName
+                }
                 min={min}
                 max={max}
                 step={step}
                 value={value}
-                $disabled={disabled}
                 disabled={disabled}
                 classNames={{
                   track: 'custom-track',
                 }}
-                handleRender={(node, handleProps) => (
-                  <RangeFieldRangeThumb
-                    {...handleProps}
+                handleRender={(
+                  node: React.ReactElement,
+                  handleProps: object,
+                ) => (
+                  <span
+                    {...(handleProps as ThumbProps)}
                     key={node.key}
-                    $disabled={disabled}
+                    className={getRangeFieldThumbClassName(disabled)}
                     onPointerMove={handleTooltipPointerMove}
                     onPointerEnter={handleTooltipMouseEnter}
                     onPointerLeave={handleTooltipMouseLeave}
                   >
                     {node}
-                  </RangeFieldRangeThumb>
+                  </span>
                 )}
                 onChange={setValue}
               />
@@ -113,9 +149,16 @@ export const RangeField: React.FC<RangeFieldProps> = ({
           </TooltipConsumer>
         </Tooltip>
       )}
-      {skeleton && <RangeFieldSkeleton />}
-      {error && <RangeFieldErrorText>{error}</RangeFieldErrorText>}
-    </RangeFieldStyled>
+      {skeleton && <Skeleton className={classes.skeleton} />}
+      {error && (
+        <Typography
+          variant="input-sm"
+          className={classes['error-text']}
+        >
+          {error}
+        </Typography>
+      )}
+    </div>
   );
 };
 

@@ -1,0 +1,16 @@
+// The rules of the former styled parts of the time and the label of a
+// message in the row under it: "edited 14:20".
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+// Under a bubble the time also has the `reveal` class of Message.
+.text {
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}

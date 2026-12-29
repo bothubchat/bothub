@@ -1,0 +1,39 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former PromptCardStyled (`.root`) and PromptCardContent
+// (`.content`). The padding of each breakpoint was a range of `adaptive()`.
+.root {
+  display: flex;
+  width: 100%;
+  max-width: 1290px;
+  background: bh.$colors-gray-scale-gray3;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: inset 0px 0px 0px 1px bh.$colors-accent-primary;
+  }
+
+  &:focus {
+    cursor: default;
+    box-shadow: inset 0px 0px 0px 1px bh.$colors-accent-primary;
+  }
+
+  @include bh.desktop {
+    padding: 16px;
+  }
+
+  @include bh.tablet-only {
+    padding: 14px;
+  }
+
+  @include bh.mobile {
+    padding: 10px;
+  }
+}
+
+.content {
+  display: flex;
+  gap: 8px;
+}

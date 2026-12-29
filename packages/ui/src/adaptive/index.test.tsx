@@ -3,7 +3,6 @@ import { cleanup } from '@testing-library/react';
 import * as StyledComponents from 'styled-components';
 import { css, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { Container } from '@/ui/components/container';
 import { defaultTheme } from '@/ui/theme';
 import { adaptive } from './index';
 
@@ -39,22 +38,6 @@ describe('adaptive', () => {
     expect(getStyles()).toMatch(
       new RegExp(
         `@media \\(min-width: ?${parseInt(mobile.maxWidth) + 1}px\\) and \\(max-width: ?${miniTablet.maxWidth}\\) ?\\{[^}]*outline-offset: ?7px`,
-      ),
-    );
-  });
-});
-
-describe('Container', () => {
-  afterEach(() => {
-    cleanup();
-  });
-
-  test('uses the tablet padding below the tablet breakpoint', () => {
-    customRender(<Container />);
-
-    expect(getStyles()).toMatch(
-      new RegExp(
-        `@media \\(max-width: ?${defaultTheme.tablet.maxWidth}\\) ?\\{[^}]*padding: ?0px 30px`,
       ),
     );
   });

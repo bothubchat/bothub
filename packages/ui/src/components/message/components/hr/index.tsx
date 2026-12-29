@@ -1,16 +1,21 @@
 import React from 'react';
-import { MessageHrStyled } from './styled';
 import { useMessage } from '../../context';
+import { joinClassName, takeElement } from '../class-names';
+import { getMessageHrClassName } from './class-names';
 
 export type MessageHrProps = React.ComponentProps<'hr'>;
 
-export const MessageHr: React.FC<MessageHrProps> = (props) => {
+export const MessageHr: React.FC<MessageHrProps> = ({
+  className,
+  ...props
+}) => {
   const { color } = useMessage();
+  const Component = takeElement(props, 'hr');
 
   return (
-    <MessageHrStyled
-      $messageColor={color}
+    <Component
       {...props}
+      className={joinClassName(getMessageHrClassName(color), className)}
     />
   );
 };

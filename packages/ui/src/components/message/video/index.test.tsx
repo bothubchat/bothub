@@ -9,9 +9,16 @@ import {
   type MockInstance,
 } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { TestProvider } from '@/ui/tests/TestProvider';
 import { MessageVideo, MessageVideoProps } from '.';
+import classes from './styles.module.scss';
+import speedClasses from './speed/styles.module.scss';
+import timeLineClasses from './timeline/styles.module.scss';
+import { VIDEO_CONTROLS_HIDE_DELAY } from './utils';
+import volumeClasses from './volume/styles.module.scss';
 
 const DURATION = 600;
 
@@ -84,6 +91,7 @@ describe('MessageVideo', () => {
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -293,5 +301,273 @@ describe('MessageVideo', () => {
     });
 
     expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  test('renders the classes of the SCSS modules', () => {
+    expect(Object.keys(classes)).toEqual([
+      'button',
+      'button-desktop',
+      'speed-button',
+      'speed-text',
+      'bar',
+      'spacer',
+      'time',
+      'controls',
+      'controls-visible',
+      'controls-full-screen',
+      'center',
+      'center-visible',
+      'center-play',
+      'big-play',
+      'badge',
+      'shade',
+      'shade-ended',
+      'shade-controls',
+      'replay',
+      'replay-text',
+      'spinner',
+      'spin',
+      'mini-progress',
+      'mini-progress-visible',
+      'error',
+      'error-icon',
+      'error-text',
+      'error-title',
+      'error-description',
+      'skeleton',
+      'video',
+      'root',
+      'cursor-hidden',
+      'full-screen',
+    ]);
+
+    const { videoEl, playerEl } = renderReady({ downloadVideo: () => {} });
+    const button = (name: string | RegExp) =>
+      screen
+        .getAllByRole('button', { name, hidden: true })
+        .map((el) => el.className);
+
+    expect(playerEl.className).toBe('bh-message-video');
+    expect(videoEl).toHaveClass('bh-message-video__video');
+    expect(videoEl.nextElementSibling?.className).toBe(
+      'bh-message-video__shade',
+    );
+    // The big button of a video that hasn't started, the middle one of touch
+    // devices and the one in the controls.
+    expect(button('Воспроизвести')).toEqual([
+      'bh-message-video__big-play',
+      'bh-message-video__button bh-message-video__center-play',
+      'bh-message-video__button bh-message-video__button-desktop',
+    ]);
+    expect(button('Назад на 10 секунд')).toEqual(['bh-message-video__button']);
+    expect(button(/^Скорость/)).toEqual([
+      'bh-message-video__button bh-message-video__speed-button',
+    ]);
+    expect(button('Скачать видео')).toEqual(['bh-message-video__button']);
+    expect(screen.getByText('10:00')).toHaveClass(
+      'bh-typography__body-xs-medium',
+      'bh-message-video__badge',
+    );
+    expect(screen.getByText('0:00 / 10:00')).toHaveClass(
+      'bh-typography__body-s-medium',
+      'bh-message-video__time',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Выключить звук' }).parentElement,
+    ).toHaveClass(volumeClasses.root);
+    expect(screen.getByLabelText('Громкость')).toHaveClass(volumeClasses.input);
+    expect(screen.getByLabelText('Громкость').parentElement).toHaveClass(
+      volumeClasses.slider,
+    );
+
+    const timeLine = screen.getByLabelText('Перемотка').parentElement!;
+    expect(timeLine.className).toBe('bh-message-video-timeline');
+    expect(
+      Array.from(timeLine.children).map((el) => el.classList.item(0)),
+    ).toEqual([
+      timeLineClasses.rail,
+      timeLineClasses.thumb,
+      'bh-typography',
+      timeLineClasses.input,
+    ]);
+    expect(timeLine.children[2]).toHaveClass(
+      'bh-typography__body-xs-medium',
+      timeLineClasses.preview,
+    );
+  });
+
+  test('the state of the playback is classes', () => {
+    vi.useFakeTimers();
+    const { container, videoEl, playerEl } = renderReady();
+    const classOf = (part: string) =>
+      container.querySelector(`.bh-message-video__${part}`)?.className;
+
+    expect(classOf('controls')).toBe('bh-message-video__controls');
+    expect(classOf('center')).toBe('bh-message-video__center');
+    expect(classOf('mini-progress')).toBe('bh-message-video__mini-progress');
+
+    // Playing with the controls on screen.
+    fireEvent.play(videoEl);
+    expect(playerEl.className).toBe('bh-message-video');
+    expect(classOf('controls')).toBe(
+      'bh-message-video__controls bh-message-video__controls-visible',
+    );
+    expect(classOf('center')).toBe(
+      'bh-message-video__center bh-message-video__center-visible',
+    );
+    expect(classOf('shade')).toBe(
+      'bh-message-video__shade bh-message-video__shade-controls',
+    );
+    expect(classOf('mini-progress')).toBe('bh-message-video__mini-progress');
+
+    // Some time without the pointer: the controls and the cursor hide.
+    act(() => {
+      vi.advanceTimersByTime(VIDEO_CONTROLS_HIDE_DELAY);
+    });
+    expect(playerEl.className).toBe(
+      'bh-message-video bh-message-video__cursor-hidden',
+    );
+    expect(classOf('controls')).toBe('bh-message-video__controls');
+    expect(classOf('shade')).toBe('bh-message-video__shade');
+    expect(classOf('mini-progress')).toBe(
+      'bh-message-video__mini-progress bh-message-video__mini-progress-visible',
+    );
+
+    fireEvent.ended(videoEl);
+    fireEvent.pause(videoEl);
+    expect(classOf('shade')).toBe(
+      'bh-message-video__shade bh-message-video__shade-ended bh-message-video__shade-controls',
+    );
+    expect(classOf('center')).toBe('bh-message-video__center');
+    expect(classOf('replay')).toBe('bh-message-video__replay');
+    expect(classOf('replay-text')).toContain('bh-typography__body-m-semibold');
+  });
+
+  test('shows the spinner of a long stall', () => {
+    vi.useFakeTimers();
+    const { videoEl } = renderReady();
+    fireEvent.play(videoEl);
+    fireEvent.waiting(videoEl);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(screen.getByRole('status')).toHaveClass('bh-message-video__spinner');
+  });
+
+  test('fullscreen is a class of the player and its parts', () => {
+    const { container, playerEl } = renderReady();
+    try {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        get: () => playerEl,
+      });
+      fireEvent(document, new Event('fullscreenchange'));
+      fireEvent.click(screen.getByRole('button', { name: /^Скорость/ }));
+
+      expect(playerEl.className).toBe(
+        'bh-message-video bh-message-video__full-screen',
+      );
+      expect(
+        container.querySelector('.bh-message-video__controls')?.className,
+      ).toBe(
+        'bh-message-video__controls bh-message-video__controls-full-screen',
+      );
+      expect(screen.getByLabelText('Перемотка').parentElement?.className).toBe(
+        'bh-message-video-timeline bh-message-video-timeline__full-screen',
+      );
+      expect(screen.getByRole('menu').className).toBe(
+        'bh-message-video-speed bh-message-video-speed__full-screen',
+      );
+      expect(screen.getByText('0:00 / 10:00')).toHaveClass(
+        'bh-typography__body-m-medium',
+      );
+      expect(container.querySelector(`.${classes['speed-text']}`)).toHaveClass(
+        'bh-typography__body-m-semibold',
+      );
+    } finally {
+      Reflect.deleteProperty(document, 'fullscreenElement');
+    }
+  });
+
+  test('the chosen rate has the selected class', () => {
+    renderReady();
+    fireEvent.click(screen.getByRole('button', { name: /^Скорость 1×$/ }));
+
+    const options = screen.getAllByRole('menuitemradio');
+    const selected = options.filter((option) =>
+      option.classList.contains(speedClasses['option-selected']),
+    );
+
+    expect(screen.getByRole('menu').className).toBe('bh-message-video-speed');
+    options.forEach((option) => {
+      expect(option).toHaveClass(speedClasses.option);
+      expect(option.firstElementChild).toHaveClass(
+        'bh-typography__body-m-medium',
+        speedClasses['option-text'],
+      );
+    });
+    expect(selected).toEqual([
+      screen.getByRole('menuitemradio', { name: '1×' }),
+    ]);
+    expect(selected[0].lastElementChild).toHaveClass(speedClasses.check);
+  });
+
+  test('scrubbing marks the timeline until the pointer is up', () => {
+    renderReady();
+    const timeLine = screen.getByLabelText('Перемотка').parentElement!;
+
+    fireEvent.pointerDown(timeLine);
+    expect(timeLine.getAttribute('data-scrubbing')).toBe('true');
+
+    fireEvent.pointerUp(window);
+    expect(timeLine.getAttribute('data-scrubbing')).toBeNull();
+  });
+
+  test('the rules of the player win over those of Typography and Skeleton', () => {
+    const { container, videoEl } = renderReady();
+    defineValue(videoEl, 'error', { code: 4 });
+    fireEvent.error(videoEl);
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveClass('bh-message-video__error');
+    // `text-align: left` of Typography, whose CSS comes first.
+    expect(
+      getComputedStyle(screen.getByText('Не удалось загрузить видео'))
+        .textAlign,
+    ).toBe('center');
+    expect(
+      getComputedStyle(
+        screen.getByText('Ссылка устарела или пропало соединение'),
+      ).textAlign,
+    ).toBe('center');
+
+    cleanup();
+    const loading = customRender(video());
+    const skeleton = loading.container.querySelector('.bh-skeleton')!;
+    expect(container).not.toBe(loading.container);
+    expect(skeleton).toHaveClass(
+      'bh-skeleton__rectangular',
+      'bh-message-video__skeleton',
+    );
+    expect(getComputedStyle(skeleton).position).toBe('absolute');
+  });
+
+  test('renders no styled-components CSS', () => {
+    const sheet = new ServerStyleSheet();
+    try {
+      const html = renderToString(
+        sheet.collectStyles(<TestProvider>{video()}</TestProvider>),
+      );
+
+      expect(html).toContain('bh-message-video__skeleton');
+      expect(sheet.getStyleTags()).not.toMatch(
+        /aspect-ratio|color-mix|--video-/,
+      );
+    } finally {
+      sheet.seal();
+    }
   });
 });

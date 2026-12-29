@@ -1,0 +1,241 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ImageFullScreen* styled parts, split into
+// classes: `.root` is the fixed layer in the portal, the other classes are
+// named after their parts. Lengths are scaled by the build; the layer scales
+// its content down on short screens (`--bothub-scale`).
+.root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  padding-top: 34px;
+  z-index: bh.$z-index-modal + 1;
+  pointer-events: none;
+
+  @media (max-height: 600px) {
+    --bothub-scale: 0.8;
+  }
+
+  @media (max-height: 460px) {
+    --bothub-scale: 0.6;
+  }
+
+  @media (max-height: 440px) {
+    --bothub-scale: 0.5;
+  }
+}
+
+// A Backdrop and a Container: their modules set none of these properties.
+.backdrop {
+  pointer-events: auto;
+}
+
+.container {
+  height: 100%;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  z-index: bh.$z-index-modal + 1;
+}
+
+.top-block {
+  display: flex;
+  flex-shrink: 0;
+  width: 100%;
+  background: bh.$colors-gray-scale-gray4;
+  border-bottom: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 17px;
+  overflow: hidden;
+  padding: 16px 24px;
+  pointer-events: auto;
+}
+
+.top-block-content {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// A Typography `body-m-medium`, which sets no cursor.
+.author-name {
+  cursor: default;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.carousel {
+  position: relative;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.carousel-container {
+  display: flex;
+  will-change: transform;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+  height: 100%;
+
+  transition: transform 0.3s ease-in-out;
+}
+
+.slide {
+  width: 100vw;
+  flex-shrink: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & > * {
+    pointer-events: all;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// A ZoommableImage: its image (an Image) and, while it loads, the skeleton
+// of the Image.
+.image {
+  & > * > img {
+    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-height: 60vh;
+    pointer-events: none;
+    user-select: none;
+    max-width: 80vw;
+
+    @include bh.mobile {
+      max-width: 256px;
+    }
+
+    @media (max-height: 600px) {
+      max-width: 256px;
+      max-height: 256px;
+    }
+  }
+
+  & > div > span {
+    max-height: min(60vh, 512px);
+    max-width: 512px;
+
+    @include bh.mobile {
+      max-width: 256px;
+    }
+
+    @media (max-width: 600px) {
+      max-width: 256px;
+      max-height: 256px;
+    }
+
+    @media (max-height: 600px) {
+      max-width: 256px;
+      max-height: 256px;
+    }
+  }
+}
+
+// The buttons are as far apart as the image of the active slide is wide:
+// its width is set inline as `--bothub-image-fullscreen-image-width`,
+// scaled like the px the styled component interpolated.
+.carousel-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  right: 0px;
+  width: 100vw;
+  z-index: 1;
+  pointer-events: none;
+  gap: calc(var(--bothub-image-fullscreen-image-width) + 48px);
+
+  @include bh.mobile {
+    gap: calc(var(--bothub-image-fullscreen-image-width) + 48px);
+  }
+
+  @media (max-height: 600px) {
+    gap: calc(min(256px, var(--bothub-image-fullscreen-image-width)) + 48px);
+  }
+}
+
+// A Button, which sets no pointer-events.
+.carousel-button {
+  pointer-events: auto;
+}
+
+.preview {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: bh.$colors-gray-scale-gray3;
+  margin-top: 20px;
+  pointer-events: auto;
+  padding: 10px;
+
+  @include bh.mobile {
+    padding: 8px;
+  }
+}
+
+.preview-images {
+  display: flex;
+  gap: 10px;
+}
+
+// Positions the hidden lazy image over the skeleton while it loads.
+.preview-image-wrapper {
+  display: inline-flex;
+  position: relative;
+}
+
+// A 64px Image with a skeleton, which gets the class too. The Skeleton and
+// Image CSS comes first (class-names.ts): `width: auto` and the radius win
+// over theirs at the same specificity (the skeleton keeps its `!important`
+// size).
+.preview-image {
+  display: inline-flex;
+  width: auto;
+  border-radius: 10px;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: 0.225s opacity;
+  object-fit: cover;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.preview-image-active {
+  opacity: 1;
+}

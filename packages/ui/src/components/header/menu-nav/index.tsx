@@ -1,27 +1,46 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { SpringValue, useSpring } from '@react-spring/web';
-import {
-  HeaderMenuNavStyled,
-  HeaderMenuNavList,
-  HeaderMenuNavItem,
-  HeaderMenuNavContent,
-  HeaderMenuNavContentList,
-  HeaderMenuNavMainLink,
-  HeaderMenuNavTextLink,
-  HeaderMenuNavContentChildList,
-  HeaderMenuNavArrowIcon,
-  HeaderMenuNavItemArrowIcon,
-  HeaderMenuNavItemBgIcon,
-  HeaderMenuNavMainLinkContainer,
-  HeaderMenuNavLabel,
-  HeaderMenuNavContentMobile,
-  HeaderMenuNavLink,
-  HeaderMenuNavTextDescription,
-} from './styled';
+// The CSS of Typography and Icon first: the label and the texts are
+// Typography elements, the arrows icons with the classes of this module, as
+// the styled(…) parts were. Their modules, not the components: a bundler
+// keeps a bare import only of a file with side effects, and the package
+// marks the compiled SCSS (`*.scss.js`) so.
+import '@/ui/components/typography/styles.module.scss';
+import '@/ui/components/icon/styles.module.scss';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { animated, SpringValue, useSpring } from '@react-spring/web';
 import { MenuItem, MenuItemChild, MenuItemCollapse, MenuItems } from './config';
 import { IconProvider } from '@/ui/components/icon';
 import { Divider } from '@/ui/components/divider';
-import { ArrowDownIcon } from '@/ui/icons';
+import { Typography } from '@/ui/components/typography';
+import { ArrowDownIcon, ArrowNarrowDownIcon } from '@/ui/icons';
+import classes from './styles.module.scss';
+
+const itemArrowIcon = (
+  <ArrowNarrowDownIcon
+    fill="#fff"
+    size={18}
+    className={classes['item-arrow-icon']}
+  />
+);
+
+const columnsProperty = '--bothub-header-menu-nav-columns';
+
+/** The class of a child list with `columns`, and its count if no class has it. */
+const getChildListColumns = (
+  columns = 1,
+): { className: string; style?: React.CSSProperties } => {
+  if (columns === 2) {
+    return {
+      className: `${classes['content-child-list']} ${classes['content-child-list-columns-2']}`,
+    };
+  }
+  if (columns > 1) {
+    return {
+      className: `${classes['content-child-list']} ${classes['content-child-list-columns']}`,
+      style: { [columnsProperty]: columns } as React.CSSProperties,
+    };
+  }
+  return { className: classes['content-child-list'] };
+};
 
 export const HeaderMenuNav: React.FC<{
   items: MenuItems[];
@@ -119,10 +138,14 @@ export const HeaderMenuNav: React.FC<{
   }, [clearTimeouts]);
 
   return (
-    <HeaderMenuNavStyled onMouseLeave={handleClose}>
-      <HeaderMenuNavList>
+    <div
+      className={classes.root}
+      onMouseLeave={handleClose}
+    >
+      <ul className={classes.list}>
         {items?.map((item) => (
-          <HeaderMenuNavItem
+          <li
+            className={classes.item}
             key={item.id}
             onMouseEnter={() => handleMouseEnterParent(item.id)}
             onPointerDown={(e) => {
@@ -130,18 +153,20 @@ export const HeaderMenuNav: React.FC<{
               handleMouseEnterParent(item.id);
             }}
           >
-            <HeaderMenuNavLabel
+            <Typography
               variant={isDesktop ? 'body-m-semibold' : 'body-l-semibold'}
+              className={classes.label}
               data-test={item.label}
             >
               {item.label}
               {!isDesktop && item.children && item.children.length > 0 && (
                 <ArrowDownIcon />
               )}
-            </HeaderMenuNavLabel>
+            </Typography>
 
             {!isDesktop && item.id === parent?.id && (
-              <HeaderMenuNavContentMobile
+              <div
+                className={classes['content-mobile']}
                 key={item.id}
                 onPointerUp={handleMouseEnterContent}
               >
@@ -162,15 +187,19 @@ export const HeaderMenuNav: React.FC<{
                   child={child}
                   handleMouseEnterContent={handleMouseEnterContent}
                 />
-              </HeaderMenuNavContentMobile>
+              </div>
             )}
-          </HeaderMenuNavItem>
+          </li>
         ))}
-      </HeaderMenuNavList>
+      </ul>
 
       {isDesktop && (
-        <HeaderMenuNavContent
-          $open={parent !== null}
+        <div
+          className={
+            parent !== null
+              ? `${classes.content} ${classes['content-open']}`
+              : classes.content
+          }
           onPointerUp={handleMouseEnterContent}
           onMouseEnter={handleMouseEnterContent}
         >
@@ -191,9 +220,9 @@ export const HeaderMenuNav: React.FC<{
             child={child}
             handleMouseEnterContent={handleMouseEnterContent}
           />
-        </HeaderMenuNavContent>
+        </div>
       )}
-    </HeaderMenuNavStyled>
+    </div>
   );
 };
 
@@ -206,12 +235,13 @@ const HeaderLinkSubMenu: React.FC<{
   child !== null &&
   (child?.type === 'link' || child?.type === 'button') &&
   child?.children && (
-    <HeaderMenuNavContentChildList
+    <animated.div
+      className={classes['content-child-list']}
       onPointerUp={handleMouseEnterContent}
       onMouseEnter={handleMouseEnterContent}
     >
       {child.children}
-    </HeaderMenuNavContentChildList>
+    </animated.div>
   );
 
 const HeaderCollapseSubMenu: React.FC<{
@@ -227,62 +257,79 @@ const HeaderCollapseSubMenu: React.FC<{
   child !== null &&
   child?.type === 'collapse' &&
   !!child?.children?.length && (
-    <HeaderMenuNavContentChildList
-      $columns={child?.columns}
+    <HeaderCollapseSubMenuList
+      columns={child?.columns}
       style={springsChildContent}
       onPointerUp={handleMouseEnterContent}
       onMouseEnter={handleMouseEnterContent}
     >
       {child.children.map((item, index) => {
+        const linkClassName =
+          child.height === 'fit'
+            ? `${classes.link} ${classes['link-height-fit']}`
+            : classes.link;
+
         switch (item.type) {
           case 'link':
             return (
-              <HeaderMenuNavLink
+              <a
                 key={item.id}
-                $height={child.height}
+                className={linkClassName}
                 href={item.href}
                 onMouseEnter={handleMouseEnterContent}
                 onPointerUp={handleMouseEnterContent}
                 data-test={item.label}
               >
-                <HeaderMenuNavMainLinkContainer>
+                <div className={classes['main-link-container']}>
                   <IconProvider size={18}>{item.icon}</IconProvider>
-                  <HeaderMenuNavTextLink>{item.label}</HeaderMenuNavTextLink>
-                  <HeaderMenuNavItemBgIcon>
-                    <HeaderMenuNavItemArrowIcon />
-                  </HeaderMenuNavItemBgIcon>
-                </HeaderMenuNavMainLinkContainer>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['text-link']}
+                  >
+                    {item.label}
+                  </Typography>
+                  <div className={classes['item-bg-icon']}>{itemArrowIcon}</div>
+                </div>
                 {item.description && (
-                  <HeaderMenuNavTextDescription>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['text-description']}
+                  >
                     {item.description}
-                  </HeaderMenuNavTextDescription>
+                  </Typography>
                 )}
-              </HeaderMenuNavLink>
+              </a>
             );
           case 'button':
             return (
-              <HeaderMenuNavLink
+              // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+              <button
                 key={item.id}
-                as="button"
-                $height={child.height}
+                className={linkClassName}
                 onClick={item.onClick}
                 onMouseEnter={handleMouseEnterContent}
                 onPointerUp={handleMouseEnterContent}
                 data-test={item.label}
               >
-                <HeaderMenuNavMainLinkContainer>
+                <div className={classes['main-link-container']}>
                   <IconProvider size={18}>{item.icon}</IconProvider>
-                  <HeaderMenuNavTextLink>{item.label}</HeaderMenuNavTextLink>
-                  <HeaderMenuNavItemBgIcon>
-                    <HeaderMenuNavItemArrowIcon />
-                  </HeaderMenuNavItemBgIcon>
-                </HeaderMenuNavMainLinkContainer>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['text-link']}
+                  >
+                    {item.label}
+                  </Typography>
+                  <div className={classes['item-bg-icon']}>{itemArrowIcon}</div>
+                </div>
                 {item.description && (
-                  <HeaderMenuNavTextLink>
+                  <Typography
+                    variant="body-m-regular"
+                    className={classes['text-link']}
+                  >
                     {item.description}
-                  </HeaderMenuNavTextLink>
+                  </Typography>
                 )}
-              </HeaderMenuNavLink>
+              </button>
             );
           case 'divider':
             return <Divider key={`child-divider-${index}`} />;
@@ -290,8 +337,23 @@ const HeaderCollapseSubMenu: React.FC<{
             return null;
         }
       })}
-    </HeaderMenuNavContentChildList>
+    </HeaderCollapseSubMenuList>
   );
+
+/** The list of a collapse item, with the columns it asks for. */
+const HeaderCollapseSubMenuList: React.FC<
+  React.ComponentProps<typeof animated.div> & { columns?: number }
+> = ({ columns, style, ...props }) => {
+  const { className, style: columnsStyle } = getChildListColumns(columns);
+
+  return (
+    <animated.div
+      {...props}
+      className={className}
+      style={columnsStyle ? { ...style, ...columnsStyle } : style}
+    />
+  );
+};
 
 const HeaderFirstLevelSubMenu: React.FC<{
   parent: MenuItems | null;
@@ -305,15 +367,22 @@ const HeaderFirstLevelSubMenu: React.FC<{
   };
 }> = ({ parent, child, handleMouseEnterChild, springsChildContent }) =>
   !!parent?.children?.length && (
-    <HeaderMenuNavContentList style={springsChildContent}>
+    <animated.div
+      className={classes['content-list']}
+      style={springsChildContent}
+    >
       {parent.children.map((item, index) => {
         if (item.type === 'divider') {
           return <Divider key={`divider-${index}`} />;
         }
 
         return (
-          <HeaderMenuNavMainLink
-            $active={child?.type !== 'divider' && child?.id === item.id}
+          <a
+            className={
+              child?.type !== 'divider' && child?.id === item.id
+                ? `${classes['main-link']} ${classes['main-link-active']}`
+                : classes['main-link']
+            }
             onMouseEnter={() => handleMouseEnterChild(item)}
             onPointerUp={() => handleMouseEnterChild(item)}
             key={item.id}
@@ -321,18 +390,23 @@ const HeaderFirstLevelSubMenu: React.FC<{
             {...(item.type === 'link' && { href: item.href })}
             data-test={item.label}
           >
-            <HeaderMenuNavMainLinkContainer>
+            <div className={classes['main-link-container']}>
               <IconProvider size={18}>{item.icon}</IconProvider>
-              <HeaderMenuNavTextLink>{item.label}</HeaderMenuNavTextLink>
-              {item.type === 'collapse' && <HeaderMenuNavArrowIcon />}
-              {['link', 'button'].includes(item.type) && (
-                <HeaderMenuNavItemArrowIcon />
+              <Typography
+                variant="body-m-regular"
+                className={classes['text-link']}
+              >
+                {item.label}
+              </Typography>
+              {item.type === 'collapse' && (
+                <ArrowDownIcon className={classes['arrow-icon']} />
               )}
-            </HeaderMenuNavMainLinkContainer>
-          </HeaderMenuNavMainLink>
+              {['link', 'button'].includes(item.type) && itemArrowIcon}
+            </div>
+          </a>
         );
       })}
-    </HeaderMenuNavContentList>
+    </animated.div>
   );
 
 export * from './config';

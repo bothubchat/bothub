@@ -1,18 +1,12 @@
 import React, { useCallback } from 'react';
-import {
-  FileFieldBlock,
-  FileFieldErrorText,
-  FileFieldFile,
-  FileFieldFileDeleteButton,
-  FileFieldFiles,
-  FileFieldIcon,
-  FileFieldInput,
-  FileFieldLabel,
-  FileFieldPlaceholder,
-  FileFieldStyled,
-} from './styled';
-import { BadgeText } from '@/ui/components/badge';
+import { Badge } from '@/ui/components/badge';
+import { badgeClasses } from '@/ui/components/badge/class-names';
+import { Button } from '@/ui/components/button';
 import { IconProvider } from '@/ui/components/icon';
+import { Typography } from '@/ui/components/typography';
+import { themeVar, useTheme } from '@/ui/theme';
+import { AttachIcon } from '@/ui/icons/attach';
+import { CloseIcon } from '@/ui/icons/close';
 import { TooltipConsumer } from '../tooltip/context';
 import {
   AttachFileIcon,
@@ -22,6 +16,11 @@ import {
   XlsIcon,
 } from '@/ui/icons';
 import { useControllableState } from '@/ui/utils';
+import {
+  fileFieldClasses as classes,
+  getFileFieldBlockClassName,
+  getFileFieldClassName,
+} from './class-names';
 
 export type FileFieldChangeEventHandler = (files: File[]) => unknown;
 
@@ -42,6 +41,27 @@ export interface FileFieldProps
   open?: boolean;
 }
 
+// A styled() wrapper with `forwardedAs` picks the root element, as it did
+// when FileField rendered a styled component; `theme` and `forwardedAs`
+// don't reach the DOM.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/** The icon without an `icon` prop, as FileFieldIcon rendered it. */
+const FileFieldDefaultIcon: React.FC = () => {
+  const theme = useTheme();
+
+  return (
+    <AttachIcon
+      size={16}
+      fill={themeVar(theme, 'colors.base.white')}
+    />
+  );
+};
+
 export const FileField: React.FC<FileFieldProps> = ({
   label,
   files: initialFiles,
@@ -55,7 +75,8 @@ export const FileField: React.FC<FileFieldProps> = ({
   onChange,
   id,
   open = true,
-  icon = <FileFieldIcon />,
+  icon = <FileFieldDefaultIcon />,
+  className,
   ...props
 }) => {
   const [files, setFiles] = useControllableState<File[]>({
@@ -92,41 +113,60 @@ export const FileField: React.FC<FileFieldProps> = ({
     [setFiles],
   );
 
+  const {
+    as: Component = 'div',
+    ...elementProps
+  }: typeof props & StyledComponentProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const state = { error: !!error, disabled, open };
+  const classNames = getFileFieldClassName({ ...state, fullWidth });
+
   return (
     <TooltipConsumer>
       {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-        <FileFieldStyled
+        <Component
           onMouseEnter={handleTooltipMouseEnter}
           onMouseLeave={handleTooltipMouseLeave}
-          $error={!!error}
-          $disabled={disabled}
-          $fullWidth={fullWidth}
-          $open={open}
-          {...props}
+          {...elementProps}
+          className={className ? `${classNames} ${className}` : classNames}
         >
           {typeof label === 'string' && open && (
-            <FileFieldLabel>{label}</FileFieldLabel>
+            <Typography
+              variant="input-sm"
+              className={classes.label}
+            >
+              {label}
+            </Typography>
           )}
           {typeof label !== 'string' && label}
-          <FileFieldBlock
-            $error={!!error}
-            $open={open}
-            $disabled={disabled}
-          >
+          {/* The same elements as the former styled parts: the block is a
+              label around the input. */}
+          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+          <label className={getFileFieldBlockClassName(state)}>
             {icon}
-            <FileFieldInput
+            {/* Always `multiple`, as the former input's attrs set it:
+                `multiple={false}` keeps only the first chosen file. */}
+            <input
               id={id}
+              className={classes.input}
+              type="file"
               disabled={disabled}
-              multiple={multiple}
+              multiple
               accept={accept}
               value=""
               onChange={handleInputChange}
             />
             {placeholder && files.length === 0 && open && (
-              <FileFieldPlaceholder>{placeholder}</FileFieldPlaceholder>
+              <Typography
+                variant="input-sm"
+                className={classes.placeholder}
+              >
+                {placeholder}
+              </Typography>
             )}
             {files.length > 0 && open && (
-              <FileFieldFiles>
+              <div className={classes.files}>
                 {files.map((file) => {
                   let iconNode: React.ReactNode;
 
@@ -143,24 +183,41 @@ export const FileField: React.FC<FileFieldProps> = ({
                   }
 
                   return (
-                    <FileFieldFile key={file.name}>
+                    <Badge
+                      key={file.name}
+                      brick
+                    >
                       <IconProvider size={12}>{iconNode}</IconProvider>
-                      <BadgeText>
+                      <Typography
+                        variant="body-s-medium"
+                        className={badgeClasses.text}
+                      >
                         {!fullNameFiles && file.name.length > 18 && '...'}
                         {fullNameFiles ? file.name : file.name.slice(-18)}
-                      </BadgeText>
-                      <FileFieldFileDeleteButton
+                      </Typography>
+                      <Button
+                        variant="text"
+                        iconSize={12}
                         disabled={disabled}
                         onClick={handleFileDelete.bind(null, file)}
-                      />
-                    </FileFieldFile>
+                      >
+                        <CloseIcon />
+                      </Button>
+                    </Badge>
                   );
                 })}
-              </FileFieldFiles>
+              </div>
             )}
-          </FileFieldBlock>
-          {error && <FileFieldErrorText>{error}</FileFieldErrorText>}
-        </FileFieldStyled>
+          </label>
+          {error && (
+            <Typography
+              variant="input-md"
+              className={classes['error-text']}
+            >
+              {error}
+            </Typography>
+          )}
+        </Component>
       )}
     </TooltipConsumer>
   );

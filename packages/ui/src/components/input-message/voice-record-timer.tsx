@@ -1,10 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
+import { Typography } from '@/ui/components/typography';
 import { formatSeconds } from '@/ui/utils';
-import {
-  InputMessageVoiceRecord,
-  InputMessageVoiceRecordDot,
-  InputMessageVoiceRecordTimeText,
-} from './styled';
+import { inputMessageClasses as classes } from './class-names';
 
 export interface InputMessageVoiceRecordTimerProps {
   paused: boolean;
@@ -39,11 +36,14 @@ export const InputMessageVoiceRecordTimer: React.FC<InputMessageVoiceRecordTimer
     }, [paused, getRecordingTime]);
 
     return (
-      <InputMessageVoiceRecord>
-        <InputMessageVoiceRecordDot />
-        <InputMessageVoiceRecordTimeText>
+      <div className={classes['voice-record']}>
+        <span className={classes['voice-record-dot']} />
+        <Typography
+          variant="body-s-medium"
+          className={classes['voice-record-time']}
+        >
           {formatSeconds(seconds)}
-        </InputMessageVoiceRecordTimeText>
-      </InputMessageVoiceRecord>
+        </Typography>
+      </div>
     );
   });

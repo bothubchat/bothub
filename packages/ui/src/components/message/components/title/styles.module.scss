@@ -1,0 +1,34 @@
+@use 'sass:list';
+@use '@/ui/styles/scss' as bh;
+
+// The sizes of the titles: the markdown container has the same ones for its
+// plain tags.
+$sizes: (
+  'h1': 32px 42px,
+  'h2': 28px 36px,
+  'h3': 24px 32px,
+  'h4': 20px 26px,
+  'h5': 18px 24px,
+  'h6': 16px 22px,
+);
+
+.root {
+  margin: 10px 0px;
+  line-height: 1;
+  color: bh.$colors-base-white;
+}
+
+// In a message of any color but the default one.
+.colored {
+  color: bh.$default-colors-base-white;
+}
+
+@each $name, $size in $sizes {
+  .#{$name} {
+    font-weight: 600;
+    font-style: normal;
+    font-size: list.nth($size, 1);
+    line-height: list.nth($size, 2);
+    --bothub-typing-cursor-size: #{list.nth($size, 2)};
+  }
+}

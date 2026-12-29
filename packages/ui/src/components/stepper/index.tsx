@@ -1,5 +1,8 @@
 import React, { memo } from 'react';
-import * as S from './styled';
+import { Typography } from '@/ui/components/typography';
+import { CheckSmallIcon } from '@/ui/icons';
+import { getStepClassNames, stepperClasses as classes } from './class-names';
+import type { StepStatus } from './types';
 
 export interface StepperProps {
   activeStep: number;
@@ -8,32 +11,42 @@ export interface StepperProps {
 }
 
 export const Stepper = memo((props: StepperProps) => (
-  <S.StepperStyled className={props.className}>
+  <div
+    className={
+      props.className ? `${classes.root} ${props.className}` : classes.root
+    }
+  >
     {props.stepLabels.map((label, index) => {
-      const status = getStatus(props.activeStep, index);
+      const classNames = getStepClassNames(getStatus(props.activeStep, index));
 
       return (
         <React.Fragment key={index}>
-          <S.StepperStepPoint $status={status}>
-            <S.StepperStepPointValue $status={status}>
+          <div className={classNames.point}>
+            <Typography
+              variant="body-l-semibold"
+              className={classNames.value}
+            >
               {label}
-            </S.StepperStepPointValue>
+            </Typography>
 
-            <S.CheckIconContainer $status={status}>
-              <S.CheckIcon />
-            </S.CheckIconContainer>
-          </S.StepperStepPoint>
+            <div className={classNames.check}>
+              <CheckSmallIcon
+                size={24}
+                className={classes['check-icon']}
+              />
+            </div>
+          </div>
 
           {index < props.stepLabels.length - 1 && (
-            <S.StepperLine $status={status} />
+            <div className={classNames.line} />
           )}
         </React.Fragment>
       );
     })}
-  </S.StepperStyled>
+  </div>
 ));
 
-const getStatus = (activeStep: number, index: number) => {
+const getStatus = (activeStep: number, index: number): StepStatus => {
   if (activeStep === index) {
     return 'active';
   }

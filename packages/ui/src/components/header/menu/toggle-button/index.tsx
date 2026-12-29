@@ -1,7 +1,14 @@
+// The CSS of Button first: the toggle button is a Button with the class of
+// this module, as HeaderMenuToggleButtonStyled was styled(Button). Its
+// module, not the component: a bundler keeps a bare import only of a file
+// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
+// so.
+import '@/ui/components/button/styles.module.scss';
 import React, { useCallback } from 'react';
+import { Button } from '../../../button';
 import { HeaderMenuToggleIcon } from './icon';
-import { HeaderMenuToggleButtonStyled } from './styled';
 import { useHeader } from '../../context';
+import classes from './styles.module.scss';
 
 type HeaderTabletToggleEventHandler = () => unknown;
 
@@ -16,7 +23,7 @@ export const HeaderMenuToggleButton: React.FC<HeaderMenuToggleButtonProps> = ({
   onTabletOpen,
   'aria-label': ariaLabel,
 }) => {
-  const { variant, isMenuOpen, setIsMenuOpen } = useHeader();
+  const { isMenuOpen, setIsMenuOpen } = useHeader();
 
   const toggleMenu = useCallback(() => {
     if (onTabletOpen) {
@@ -27,13 +34,13 @@ export const HeaderMenuToggleButton: React.FC<HeaderMenuToggleButtonProps> = ({
   }, [onTabletOpen, setIsMenuOpen]);
 
   return (
-    <HeaderMenuToggleButtonStyled
-      $variant={variant}
+    <Button
+      className={classes.root}
       aria-label={ariaLabel}
       aria-expanded={isOpen ?? isMenuOpen}
       onClick={toggleMenu}
     >
       <HeaderMenuToggleIcon isOpen={isOpen} />
-    </HeaderMenuToggleButtonStyled>
+    </Button>
   );
 };

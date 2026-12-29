@@ -1,0 +1,6 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  color: bh.$colors-base-white;
+  font-style: italic;
+}

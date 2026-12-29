@@ -1,0 +1,110 @@
+@use '@/ui/styles/scss' as bh;
+
+// Фон кода: тёмный остров в обеих темах, темнее страницы чата. Цвета
+// подсветки подобраны под тёмный фон и в светлой теме остаются теми же
+$code-background: #0d1220;
+
+.root {
+  background-color: $code-background;
+}
+
+// The `code` element, plain or highlighted.
+.code {
+  overflow-x: auto;
+  line-height: 1.55;
+  padding: 14px 16px;
+  display: block;
+
+  // The scrollbar of the page, as in `ScrollbarStyle` (scrollbar/style).
+  // Separate rules, not a selector list: a browser drops a whole list for one
+  // pseudo-element it doesn't know.
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: bh.$colors-gray-scale-gray4;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: bh.$colors-accent-primary-light;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: bh.$colors-gray-scale-gray5;
+  }
+
+  &::-webkit-scrollbar-corner {
+    display: none;
+  }
+
+  span {
+    line-height: 1.55;
+  }
+
+  @include bh.dashboard-mini-tablet-only {
+    font-size: 14px !important;
+
+    span {
+      font-size: 14px !important;
+    }
+  }
+
+  @include bh.dashboard-mobile {
+    font-size: 12px !important;
+
+    span {
+      font-size: 12px !important;
+    }
+  }
+
+  @include bh.touch {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+// Until highlight.js is loaded.
+.plain {
+  background-color: $code-background;
+  color: #fff;
+}
+
+// Тема подсветки (`.hljs`) приносит свой фон тем же весом селектора и
+// загружается позже: перекрываем двумя классами
+.code.highlighted {
+  background-color: $code-background;
+}
+
+// The line a streamed message ends with, for the typing cursor of the
+// markdown container.
+.last-line {
+  /* the selector of the typing cursor */
+}
+
+// The colors of selected text by the color of the message, as in
+// message/components/styles.module.scss, over the ones of the highlighted
+// code. `custom` is a color without a class of its own, inherited from the
+// code block.
+.default::selection,
+.default *::selection {
+  background: bh.$tokens-accent-contrast !important;
+  color: bh.$tokens-message-accent-default !important;
+}
+
+.green::selection,
+.green *::selection {
+  background: bh.$default-colors-base-white !important;
+  color: bh.$colors-gpt3 !important;
+}
+
+.purple::selection,
+.purple *::selection {
+  background: bh.$default-colors-base-white !important;
+  color: bh.$colors-gpt4 !important;
+}
+
+.custom::selection,
+.custom *::selection {
+  background: bh.$default-colors-base-white !important;
+  color: var(--bothub-message-color) !important;
+}

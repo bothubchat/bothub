@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
-import { DateBadgeStyled, DateBadgeText } from './styled';
+// The Typography CSS first: the text overrides its font and color at the
+// same specificity. The module, not only the component: a bundler keeps a
+// bare import only of a file with side effects.
+import '@/ui/components/typography/styles.module.scss';
+import { Typography } from '@/ui/components/typography';
+import classes from './styles.module.scss';
 
 const localeMap = {
   ru: 'ru-RU',
@@ -37,9 +42,14 @@ export const DateBadge: React.FC<DateBadgeProps> = React.memo(
     }
 
     return (
-      <DateBadgeStyled>
-        <DateBadgeText>{parsedDate}</DateBadgeText>
-      </DateBadgeStyled>
+      <div className={classes.root}>
+        <Typography
+          variant="body-m-medium"
+          className={classes.text}
+        >
+          {parsedDate}
+        </Typography>
+      </div>
     );
   },
 );

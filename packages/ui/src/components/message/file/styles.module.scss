@@ -1,0 +1,126 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MessageFile* styled parts, split into classes
+// (class-names.ts picks them).
+
+// Карточка файла из макета: плитка с типом, имя и размер
+.root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 12px;
+  background: bh.$tokens-surface-raised;
+  color: bh.$tokens-text-strong;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 120ms ease-out;
+
+  &:hover {
+    border-color: bh.$colors-gray-scale-gray2;
+  }
+
+  &:focus-visible {
+    outline: 2px solid bh.$tokens-border-focus;
+    outline-offset: 1px;
+  }
+}
+
+// С превью картинки плитка крупнее, а поля карточки меньше
+.with-preview {
+  padding: 6px 12px 6px 6px;
+}
+
+// Плитка с расширением файла: «PDF», «DOCX». Цвет типа задаёт класс
+// `.tile-…` или, если он другой, `style`: им написано расширение, им же
+// подкрашена плитка
+.tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  // Подложка — тот же цвет, что и надпись, но едва заметный
+  background: color-mix(
+    in srgb,
+    var(--bothub-message-file-tint) 16%,
+    transparent
+  );
+  color: var(--bothub-message-file-tint);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+// Цвета из tints.ts
+.tile-pdf {
+  --bothub-message-file-tint: #ff8a8a;
+}
+
+.tile-document {
+  --bothub-message-file-tint: #8db2ff;
+}
+
+.tile-table {
+  --bothub-message-file-tint: #6ee7b7;
+}
+
+.tile-slides {
+  --bothub-message-file-tint: #fdba74;
+}
+
+.tile-other {
+  --bothub-message-file-tint: #9ca3af;
+}
+
+// Превью картинки в карточке: вместо плитки с расширением
+.preview {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  font-size: 12px;
+  line-height: 16px;
+  color: bh.$tokens-text-secondary;
+  white-space: nowrap;
+}
+
+// Несколько файлов: стопкой, у того же края, что и сообщение
+.files {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 6px;
+  max-width: 100%;
+}

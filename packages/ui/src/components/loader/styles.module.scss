@@ -1,0 +1,24 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former LoaderStyled. The colors of the spinner were
+// `fill`/`stroke` attributes read with `useTheme()`; as CSS properties they
+// follow the theme variables. No other rule sets them on these elements.
+.root {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  cursor: progress;
+}
+
+.background {
+  fill: bh.$colors-gray-scale-gray3;
+}
+
+.track {
+  stroke: bh.$colors-gray-scale-gray3;
+}
+
+.indicator {
+  stroke: bh.$colors-accent-primary;
+}

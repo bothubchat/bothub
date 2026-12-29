@@ -1,14 +1,14 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDelayedVisible } from '@/ui/utils';
 import { LoaderCircularGradient2Icon } from '@/ui/icons/loader-circular-gradient-2';
+import { ChevronDownLineIcon } from '@/ui/icons/chevron-down-line';
 import { MessageMarkdown } from '../markdown';
 import {
-  ReasoningBlockButton,
-  ReasoningBlockButtonArrow,
-  ReasoningBlockContentWrapper,
-  ReasoningBlockHeader,
-  ReasoningBlockStyled,
-} from './styled';
+  getReasoningBlockArrowClassName,
+  getReasoningBlockClassName,
+  getReasoningBlockContentClassName,
+  reasoningBlockClasses as classes,
+} from './class-names';
 
 import { useMeasure } from '@/ui/utils/useMeasure';
 import { reasoningComponentsOverride } from './markdown-components';
@@ -71,26 +71,30 @@ export const MessageReasoningBlock = ({
   }, [isReasoning]);
 
   return (
-    <ReasoningBlockStyled $fullWidth={fullWidth}>
-      <ReasoningBlockHeader>
-        <ReasoningBlockButton
+    <div className={getReasoningBlockClassName(fullWidth)}>
+      <div className={classes.header}>
+        {/* eslint-disable-next-line react/button-has-type */}
+        <button
+          className={classes.button}
           onClick={handleToggle}
           disabled={isReasoning || !content}
         >
           {buttonText}
           {!isReasoning && !!content && (
-            <ReasoningBlockButtonArrow
-              $isOpen={isOpen}
+            <ChevronDownLineIcon
+              className={getReasoningBlockArrowClassName(isOpen)}
               size={14}
             />
           )}
-        </ReasoningBlockButton>
+        </button>
         {isReasoning && <LoaderCircularGradient2Icon size={16} />}
-      </ReasoningBlockHeader>
+      </div>
       {mounted && (
-        <ReasoningBlockContentWrapper
-          $isReasoning={!!isReasoning}
-          $fullWidth={fullWidth}
+        <div
+          className={getReasoningBlockContentClassName(
+            !!isReasoning,
+            fullWidth,
+          )}
           style={{
             // @ts-expect-error
             '--reasoning-block-animation-duration': `${animationDuration / 1000}s`,
@@ -117,8 +121,8 @@ export const MessageReasoningBlock = ({
               )}
             </div>
           </div>
-        </ReasoningBlockContentWrapper>
+        </div>
       )}
-    </ReasoningBlockStyled>
+    </div>
   );
 };

@@ -1,0 +1,58 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderNavDropdownItemStyled,
+// HeaderNavDropdownItemContent, HeaderNavDropdownInfo,
+// HeaderNavDropdownTitle and HeaderNavDropdownText. The title and the text
+// are Typography elements (they were styled(Typography)): its CSS comes
+// first (index.tsx).
+
+.root {
+  display: flex;
+
+  @include bh.tablet {
+    width: 100%;
+  }
+}
+
+.content {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  padding: 14px;
+  border-radius: 8px;
+  width: 100%;
+
+  transform: scale(1);
+  background: rgba(255, 255, 255, 0);
+  transition:
+    transform 0.2s ease-out,
+    background 0.2s ease-out;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.text {
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 4px;
+}

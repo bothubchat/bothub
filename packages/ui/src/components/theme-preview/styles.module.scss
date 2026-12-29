@@ -1,0 +1,34 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ThemePreviewScreenVersion: the picture of each
+// screen, shown only at the widths of that screen.
+@mixin display-on($desktop, $tablet, $mobile) {
+  @include bh.dashboard-desktop {
+    display: $desktop;
+  }
+
+  @include bh.dashboard-tablet-only {
+    display: $tablet;
+  }
+
+  @include bh.dashboard-mobile {
+    display: $mobile;
+  }
+}
+
+.root {
+  display: flex;
+  justify-content: center;
+}
+
+.desktop {
+  @include display-on(flex, none, none);
+}
+
+.tablet {
+  @include display-on(none, flex, none);
+}
+
+.mobile {
+  @include display-on(none, none, flex);
+}

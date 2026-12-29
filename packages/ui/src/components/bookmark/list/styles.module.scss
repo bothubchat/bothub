@@ -1,0 +1,33 @@
+// The rules of the former styled parts of Bookmarks, split into classes.
+// The dashboard `adaptive()` blocks of the content and the scrollbar were
+// `merge: true` with only a desktop style: rules without a media query.
+.root {
+  display: flex;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.list {
+  display: flex;
+  overflow: hidden;
+}
+
+// The scrolling element of the Scrollbar (its `className`): the Scrollbar CSS
+// comes first.
+.scrollbar {
+  display: flex;
+  overflow: auto;
+  padding-left: 20px;
+  padding-bottom: 8px;
+}
+
+.list-content {
+  display: flex;
+  gap: 20px;
+}

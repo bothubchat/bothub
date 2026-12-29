@@ -1,5 +1,5 @@
 import { createGlobalStyle, css } from 'styled-components';
-import { ScrollbarStyle } from '@/ui/components/scrollbar';
+import { ScrollbarStyle } from '@/ui/components/scrollbar/style';
 import { themeVar } from '@/ui/theme';
 
 export interface BothubGlobalStyleProps {

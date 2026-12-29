@@ -1,0 +1,46 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former AdaptiveButtonStyled and AdaptiveButtonTooltip.
+// On mobile the button shows only its icons and the tooltip its label;
+// above, the tooltip is hidden. index.tsx imports the Button and Tooltip
+// CSS first: these classes override their padding and display at the same
+// specificity.
+
+// `bh-button__label`: the label of a string child of Button.
+.root {
+  @include bh.mobile {
+    :global(.bh-button__label) {
+      display: none;
+    }
+  }
+}
+
+// The padding of an icon button, by variant and size (none for the outline,
+// gradient and success variants).
+.icon-small {
+  @include bh.mobile {
+    padding: 10px;
+  }
+}
+
+.icon-md {
+  @include bh.mobile {
+    padding: 14px;
+  }
+}
+
+.flat {
+  @include bh.mobile {
+    padding: 0px;
+  }
+}
+
+.tooltip {
+  @include bh.desktop {
+    display: none;
+  }
+
+  @include bh.tablet-only {
+    display: none;
+  }
+}

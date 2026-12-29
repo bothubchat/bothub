@@ -1,0 +1,38 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Referrals and of
+// CreateReferralButton.
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.buttons {
+  display: flex;
+  gap: 34px;
+
+  @include bh.dashboard-desktop {
+    margin-top: 34px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    margin-top: 30px;
+  }
+
+  @include bh.dashboard-mobile {
+    margin-top: 24px;
+  }
+}
+
+// A `small` Button: its CSS comes first.
+.create-button {
+  @include bh.dashboard-mobile {
+    width: 100%;
+  }
+}

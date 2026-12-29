@@ -1,0 +1,46 @@
+@use '@/ui/styles/scss' as bh;
+
+// Sizes, colors and opacity come from custom properties set inline by
+// `Skeleton` (properties.ts), so these keyframes and classes don't change
+// per value.
+@keyframes pulse {
+  0% {
+    background: var(--bothub-skeleton-color-from);
+    opacity: var(--bothub-skeleton-opacity-from, 1);
+  }
+  85% {
+    background: var(--bothub-skeleton-color-to);
+    opacity: var(--bothub-skeleton-opacity-to, 1);
+  }
+  100% {
+    background: var(--bothub-skeleton-color-from);
+    opacity: var(--bothub-skeleton-opacity-from, 1);
+  }
+}
+
+.root {
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+  width: var(--bothub-skeleton-width, var(--skeleton-width, 40px));
+  height: var(--bothub-skeleton-height, var(--skeleton-height, 40px));
+  background: bh.$colors-gray-scale-gray1;
+  cursor: progress;
+  --bothub-skeleton-color-from: #{bh.$tokens-skeleton-from};
+  --bothub-skeleton-color-to: #{bh.$tokens-skeleton-to};
+  animation: pulse 2s infinite forwards;
+  overflow: hidden;
+}
+
+// `variant`; without one a skeleton is rounded.
+.rounded {
+  border-radius: var(--skeleton-radius, 4px);
+}
+
+.circular {
+  border-radius: 50%;
+}
+
+.rectangular {
+  border-radius: 0px;
+}

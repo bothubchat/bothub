@@ -1,4 +1,6 @@
 import type { Preview } from '@storybook/react';
+// The CSS of every SCSS module, in the order of the package's styles.css.
+import '../packages/ui/src/styles/css-modules';
 
 export const preview: Preview = {
   parameters: {

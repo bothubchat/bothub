@@ -1,36 +1,31 @@
 import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
-import {
-  TextFieldErrorText,
-  TextFieldInput,
-  TextFieldBlock,
-  TextFieldLabel,
-  TextFieldStyled,
-  TextFieldSkeleton,
-  TextFieldClearButton,
-  TextFieldColorPreview,
-  TextFieldColor,
-  TextFieldColorInput,
-  TextFieldShowpassButton,
-} from './styled';
 import { IconProvider, IconProviderProps } from '@/ui/components/icon';
+import { Button } from '@/ui/components/button';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography, TypographyProps } from '@/ui/components/typography';
 import { useTheme } from '@/ui/theme';
 import { SearchCircleIcon } from '@/ui/icons/search-circle';
-import { TextFieldType, Variant } from './types';
+import { CloseIcon } from '@/ui/icons/close';
 import { EyeIcon } from '@/ui/icons/eye';
 import { FieldLabel } from '@/ui/components/field-label';
+import { TextFieldType, Variant } from './types';
+import {
+  getTextFieldBlockClassName,
+  getTextFieldClassName,
+  getTextFieldInputClassName,
+  textFieldClasses as classes,
+} from './class-names';
 
 export type TextFieldValueChangeEventHandler = (value: string) => unknown;
 
 export interface TextFieldProps
   extends Omit<
-    React.ComponentProps<typeof TextFieldStyled>,
+    React.ComponentPropsWithRef<'div'>,
     | 'onChange'
     | 'onFocus'
     | 'onBlur'
     | 'onMouseEnter'
     | 'onMouseLeave'
-    | '$fullWidth'
-    | '$disabled'
     | 'autoFocus'
   > {
   label?: string | boolean | React.ReactNode;
@@ -65,6 +60,25 @@ export interface TextFieldProps
   hidePasswordAriaLabel?: string;
 }
 
+// What a styled() wrapper passes on besides the field props: with
+// `forwardedAs` it picks the root element as `as`, like it did when
+// TextField rendered a styled component. `theme` and `forwardedAs` never
+// reached the DOM.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
+/** The label of the field (FieldLabel renders it for a text label). */
+const TextFieldLabelElement: React.FC<TypographyProps> = (props) => (
+  <Typography
+    {...props}
+    variant="input-sm"
+    className={classes.label}
+  />
+);
+
 export const TextField: React.FC<TextFieldProps> = ({
   label,
   placeholder,
@@ -96,6 +110,7 @@ export const TextField: React.FC<TextFieldProps> = ({
   clearAriaLabel,
   showPasswordAriaLabel,
   hidePasswordAriaLabel,
+  className,
   ...props
 }) => {
   const theme = useTheme();
@@ -151,24 +166,36 @@ export const TextField: React.FC<TextFieldProps> = ({
     return type;
   }, [type, showPassword]);
 
+  const {
+    as: Component = 'div',
+    ...elementProps
+  }: typeof props & StyledComponentProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const classNames = getTextFieldClassName(fullWidth, disabled);
+
   return (
-    <TextFieldStyled
-      {...props}
-      $fullWidth={fullWidth}
-      $disabled={disabled}
+    <Component
+      {...elementProps}
+      className={className ? `${classNames} ${className}` : classNames}
     >
       <FieldLabel
-        as={TextFieldLabel}
+        as={TextFieldLabelElement}
         label={label}
         skeleton={skeleton}
         labelProps={{ id: labelId }}
       />
       {!skeleton && (
-        <TextFieldBlock
-          $error={!!error}
-          $disabled={disabled}
-          $skeleton={false}
-          $variant={variant}
+        // The same elements as the former styled parts: the block is a label
+        // around the input, the swatch a label around the color input.
+        // eslint-disable-next-line jsx-a11y/label-has-associated-control
+        <label
+          className={getTextFieldBlockClassName({
+            variant,
+            error: !!error,
+            disabled,
+            skeleton: false,
+          })}
           style={inputStyles}
         >
           {(type === 'search' || startIcon) && (
@@ -181,19 +208,24 @@ export const TextField: React.FC<TextFieldProps> = ({
             typeof CSS === 'object' &&
             typeof CSS.supports === 'function' &&
             CSS.supports('background', value ?? '#000') && (
-              <TextFieldColor>
-                <TextFieldColorInput
+              // eslint-disable-next-line jsx-a11y/label-has-associated-control
+              <label className={classes.color}>
+                <input
+                  type="color"
+                  className={classes['color-input']}
                   value={value ?? '#000'}
                   onChange={handleChange}
                 />
-                <TextFieldColorPreview
+                <span
+                  className={classes['color-preview']}
                   style={{ background: value ?? '#000' }}
                 />
-              </TextFieldColor>
+              </label>
             )}
-          <TextFieldInput
+          <input
             ref={inputRef}
             id={inputId}
+            className={getTextFieldInputClassName(variant)}
             value={value}
             type={inputType}
             name={name}
@@ -206,7 +238,8 @@ export const TextField: React.FC<TextFieldProps> = ({
             onBlur={onBlur}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            $variant={variant}
+            // The caller's own choice, passed on as before.
+            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus={autoFocus}
             autoComplete={autoComplete}
             aria-labelledby={typeof label === 'string' ? labelId : undefined}
@@ -215,7 +248,8 @@ export const TextField: React.FC<TextFieldProps> = ({
             aria-describedby={error ? errorId : undefined}
           />
           {!!value && type === 'password' && (
-            <TextFieldShowpassButton
+            <button
+              className={classes['showpass-button']}
               onClick={handlePasswordToggle}
               type="button"
               data-test="show-password"
@@ -228,34 +262,47 @@ export const TextField: React.FC<TextFieldProps> = ({
                 fill={theme.colors.grayScale.gray1}
                 size={16}
               />
-            </TextFieldShowpassButton>
+            </button>
           )}
           {(clearable || type === 'search') && value && (
-            <TextFieldClearButton
-              $big={bigClearButton}
+            <Button
+              variant="text"
+              iconSize={bigClearButton ? 16 : 12}
+              className={classes['clear-button']}
               onClick={handleClear}
               aria-label={clearAriaLabel}
-            />
+            >
+              <CloseIcon />
+            </Button>
           )}
           {type !== 'search' && endIcon && (
             <IconProvider {...iconProps}>{endIcon}</IconProvider>
           )}
-        </TextFieldBlock>
+        </label>
       )}
       {skeleton && (
-        <TextFieldBlock
-          $error={false}
-          $hover={false}
-          $focus={false}
-          $disabled={false}
-          $skeleton
-          $variant={variant}
+        // eslint-disable-next-line jsx-a11y/label-has-associated-control
+        <label
+          className={getTextFieldBlockClassName({
+            variant,
+            error: false,
+            disabled: false,
+            skeleton: true,
+          })}
         >
-          <TextFieldSkeleton />
-        </TextFieldBlock>
+          <Skeleton className={classes.skeleton} />
+        </label>
       )}
-      {error && <TextFieldErrorText id={errorId}>{error}</TextFieldErrorText>}
-    </TextFieldStyled>
+      {error && (
+        <Typography
+          variant="input-sm"
+          id={errorId}
+          className={classes['error-text']}
+        >
+          {error}
+        </Typography>
+      )}
+    </Component>
   );
 };
 

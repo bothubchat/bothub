@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import {
+  CloseIcon,
   LoaderCircularGradientIcon,
   PauseIcon,
   PlayIcon,
@@ -7,11 +8,18 @@ import {
 } from '@/ui/icons';
 import { Button } from '@/ui/components/button';
 import { Typography } from '@/ui/components/typography';
+import { Progress } from '@/ui/components/progress';
 import { FileSize } from '@/ui/components/file-size';
 import { FileIcon } from '@/ui/components/file-icon';
-import * as S from './styled';
 import { UploadedFileStatus } from './types';
 import { useTheme } from '@/ui/theme';
+import {
+  getUploadedFileClassName,
+  getUploadedFileProgressBarClassName,
+  getUploadedFileProgressValueClassName,
+  getUploadedFileStatusChipTextClassName,
+  uploadedFileClasses as classes,
+} from './class-names';
 
 export type Primary = { variant?: 'primary'; sizeInBytes: number };
 
@@ -33,6 +41,10 @@ export type UploadedFileProps = {
   waitUpload?: boolean;
 } & (Primary | Secondary);
 
+/**
+ * A file being uploaded: its name, size, status and progress, with pause,
+ * resume, retry and delete buttons. Styled with an SCSS module.
+ */
 export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
   (
     {
@@ -56,36 +68,38 @@ export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
     const theme = useTheme();
     const isSecondary = props.variant === 'secondary';
     const isPrimary = !isSecondary;
+    const rootClassName = getUploadedFileClassName(isPrimary, fullWidth);
 
     return (
-      <S.UploadedFileStyled
+      <div
         ref={ref}
-        $fullWidth={fullWidth}
-        $isPrimary={isPrimary}
-        className={className}
+        className={className ? `${rootClassName} ${className}` : rootClassName}
       >
-        <S.UploadedFileHeader>
+        <div className={classes.header}>
           {isPrimary ? (
             <>
-              <S.UploadedFileIcon>
+              <div className={classes.icon}>
                 <FileIcon
                   filename={filename}
                   size={18}
                 />
-              </S.UploadedFileIcon>
+              </div>
 
-              <S.UploadedFileInfo>
+              <div className={classes.info}>
                 <Typography variant="body-s-medium">{filename}</Typography>
-                <S.UploadedFileSize>
+                <Typography
+                  variant="body-xs-medium"
+                  className={classes.size}
+                >
                   <FileSize sizeInBytes={props.sizeInBytes} />
-                </S.UploadedFileSize>
-              </S.UploadedFileInfo>
+                </Typography>
+              </div>
             </>
           ) : (
             <Typography variant="body-m-medium">{filename}</Typography>
           )}
 
-          <S.UploadedFileActions>
+          <div className={classes.actions}>
             {waitUpload && (
               <LoaderCircularGradientIcon
                 size={18}
@@ -117,11 +131,14 @@ export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
             {status === 'done' && (
               <>
                 {typeof doneLabel === 'string' ? (
-                  <S.UploadedFileStatusChip>
-                    <S.UploadedFileStatusChipText $status={status}>
+                  <div className={classes['status-chip']}>
+                    <Typography
+                      variant="body-s-medium"
+                      className={getUploadedFileStatusChipTextClassName(status)}
+                    >
                       {doneLabel}
-                    </S.UploadedFileStatusChipText>
-                  </S.UploadedFileStatusChip>
+                    </Typography>
+                  </div>
                 ) : (
                   doneLabel
                 )}
@@ -130,11 +147,14 @@ export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
             {status === 'error' && (
               <>
                 {typeof errorLabel === 'string' ? (
-                  <S.UploadedFileStatusChip>
-                    <S.UploadedFileStatusChipText $status={status}>
+                  <div className={classes['status-chip']}>
+                    <Typography
+                      variant="body-s-medium"
+                      className={getUploadedFileStatusChipTextClassName(status)}
+                    >
                       {errorLabel}
-                    </S.UploadedFileStatusChipText>
-                  </S.UploadedFileStatusChip>
+                    </Typography>
+                  </div>
                 ) : (
                   errorLabel
                 )}
@@ -148,43 +168,53 @@ export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
               </>
             )}
             {onDelete && (
-              <S.UploadedFileDeleteButton
+              <Button
+                className={classes['delete-button']}
                 variant="text"
-                startIcon={<S.UploadedFileCloseIcon />}
+                startIcon={<CloseIcon className={classes['close-icon']} />}
                 onClick={'action' in onDelete ? onDelete.action : onDelete}
                 disabled={
                   'disabled' in onDelete ? onDelete.disabled : undefined
                 }
               />
             )}
-          </S.UploadedFileActions>
-        </S.UploadedFileHeader>
+          </div>
+        </div>
 
-        <S.UploadedFileFooter>
-          <S.UploadedFileProgressBar
-            $status={status}
-            $isPrimary={isPrimary}
+        <div className={classes.footer}>
+          <Progress
+            className={getUploadedFileProgressBarClassName(status, isPrimary)}
+            fullWidth
             value={progress}
             min={0}
             max={100}
           />
           {isSecondary && props.loading ? (
-            <S.UploadedFileLoaderIcon $mode={theme.mode} />
+            <LoaderCircularGradientIcon
+              className={
+                theme.mode === 'light'
+                  ? classes['loader-icon-light']
+                  : undefined
+              }
+            />
           ) : (
-            <S.UploadedFileProgressValue
-              $status={status}
-              $isMax={progress === 100}
+            <Typography
+              variant="body-s-medium"
+              className={getUploadedFileProgressValueClassName(
+                progress === 100,
+                status,
+              )}
             >
               {progress}%
-            </S.UploadedFileProgressValue>
+            </Typography>
           )}
-        </S.UploadedFileFooter>
+        </div>
 
         {bottomContent}
-      </S.UploadedFileStyled>
+      </div>
     );
   },
 );
 
 export * from './types';
-export { UploadedFileStatusChip, UploadedFileStatusChipText } from './styled';
+export * from './styled';

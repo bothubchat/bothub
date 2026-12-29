@@ -1,12 +1,9 @@
 import React, { useEffect } from 'react';
-import { useTransition } from '@react-spring/web';
-import {
-  HeaderMenuContent,
-  HeaderMenuOpenGlobalStyle,
-  HeaderMenuStyled,
-} from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { useHeader } from '../context';
 import { HeaderMenuProvider } from './context';
+import { useBodyLock } from './body-lock';
+import classes from './styles.module.scss';
 
 export interface HeaderMenuProps extends React.PropsWithChildren {
   isPreset?: boolean;
@@ -17,6 +14,8 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = ({
   children,
 }) => {
   const { variant, isMenuOpen } = useHeader();
+
+  useBodyLock(isMenuOpen);
 
   useEffect(() => {
     if (isMenuOpen) {
@@ -48,21 +47,26 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = ({
     config: { duration: 150 },
   });
 
+  const contentClassName =
+    variant === 'main'
+      ? `${classes.content} ${classes['content-main']}`
+      : isPreset
+        ? `${classes.content} ${classes['content-dashboard']}`
+        : `${classes.content} ${classes['content-dashboard']} ${classes['content-not-preset']}`;
+
   return (
     <HeaderMenuProvider isInMenu>
-      {isMenuOpen && <HeaderMenuOpenGlobalStyle />}
       {menuTransition(
         (style, item) =>
           item && (
-            <HeaderMenuStyled>
-              <HeaderMenuContent
-                $isPreset={isPreset}
-                $variant={variant}
+            <div className={classes.root}>
+              <animated.div
+                className={contentClassName}
                 style={style}
               >
                 {children}
-              </HeaderMenuContent>
-            </HeaderMenuStyled>
+              </animated.div>
+            </div>
           ),
       )}
     </HeaderMenuProvider>

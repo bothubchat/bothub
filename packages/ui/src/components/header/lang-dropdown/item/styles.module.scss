@@ -1,0 +1,19 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderLangDropdownItemStyled.
+.root {
+  display: inline-flex;
+  width: 100%;
+  justify-content: center;
+  line-height: 22px;
+  padding: 6px 0px;
+  color: bh.$colors-base-white;
+  font-weight: 700;
+  font-size: 16px;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    color: bh.$colors-accent-primary-light;
+  }
+}

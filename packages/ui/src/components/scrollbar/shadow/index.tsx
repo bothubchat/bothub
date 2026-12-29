@@ -1,9 +1,13 @@
 import React from 'react';
-import { useTransition } from '@react-spring/web';
-import { ScrollbarShadowContent, ScrollbarShadowStyled } from './styled';
+import { animated, useTransition } from '@react-spring/web';
 import { ScrollbarShadowSide } from './types';
 import { useScrollbar } from '../context';
-import { useTheme } from '@/ui/theme';
+import {
+  getScrollbarSize,
+  joinClassNames,
+  scrollbarProperties,
+} from '../class-names';
+import classes from './styles.module.scss';
 
 export interface ScrollbarShadowProps {
   side: ScrollbarShadowSide;
@@ -11,11 +15,78 @@ export interface ScrollbarShadowProps {
   color?: string;
 }
 
+const sizeClassNames = classes as Readonly<Record<string, string | undefined>>;
+
+// Along a side the shadow leaves the scrollbar out, but when disabled.
+const sideClassNames: Record<
+  ScrollbarShadowSide,
+  { side: string; size: string; disabled: string; gradient: string }
+> = {
+  left: {
+    side: classes.left,
+    size: classes.vertical,
+    disabled: classes['vertical-disabled'],
+    gradient: classes['gradient-left'],
+  },
+  right: {
+    side: classes.right,
+    size: classes.vertical,
+    disabled: classes['vertical-disabled'],
+    gradient: classes['gradient-right'],
+  },
+  top: {
+    side: classes.top,
+    size: classes.horizontal,
+    disabled: classes['horizontal-disabled'],
+    gradient: classes['gradient-top'],
+  },
+  bottom: {
+    side: classes.bottom,
+    size: classes.horizontal,
+    disabled: classes['horizontal-disabled'],
+    gradient: classes['gradient-bottom'],
+  },
+};
+
+const getShadowClassName = (
+  side: ScrollbarShadowSide,
+  scrollbarSize: number,
+  disabled: boolean,
+): string => {
+  const sideClasses = sideClassNames[side];
+
+  return disabled
+    ? joinClassNames(classes.root, sideClasses.side, sideClasses.disabled)
+    : joinClassNames(
+        classes.root,
+        sideClasses.side,
+        sideClasses.size,
+        sizeClassNames[`size-${scrollbarSize}`],
+      );
+};
+
+/**
+ * The inline style of a shadow: only a scrollbar size without a class sets
+ * its variable.
+ */
+const getShadowStyle = (
+  scrollbarSize: number,
+  disabled: boolean,
+): React.CSSProperties | undefined =>
+  disabled || sizeClassNames[`size-${scrollbarSize}`] !== undefined
+    ? undefined
+    : ({
+        [scrollbarProperties.size]: getScrollbarSize(scrollbarSize),
+      } as React.CSSProperties);
+
+/**
+ * A shadow at a side of a Scrollbar with `scrollShadows`, shown while there
+ * is more to scroll to that side. Styled with an SCSS module.
+ */
 export const ScrollbarShadow: React.FC<ScrollbarShadowProps> = ({
   side,
   ...props
 }) => {
-  const theme = useTheme();
   const {
     scrollbarSize,
     scrollShadows,
@@ -27,8 +98,10 @@ export const ScrollbarShadow: React.FC<ScrollbarShadowProps> = ({
   } = useScrollbar();
 
   const size: number = props.size ?? scrollShadows?.size ?? 60;
-  const color: string =
-    props.color ?? scrollShadows?.color ?? theme.colors.grayScale.gray4;
+  // Without a color the gradient comes from the CSS (the background of a
+  // scrollbar, `gray4` of the theme).
+  const color: string | undefined =
+    props.color ?? scrollShadows?.color ?? undefined;
 
   const isLeft: boolean = side === 'left';
   const isRight: boolean = side === 'right';
@@ -68,18 +141,26 @@ export const ScrollbarShadow: React.FC<ScrollbarShadowProps> = ({
   return transition(
     (style, item) =>
       item && (
-        <ScrollbarShadowStyled
-          $side={side}
-          $scrollbarSize={scrollbarSize}
-          $disabled={disabled}
+        <span
+          className={getShadowClassName(side, scrollbarSize, disabled)}
+          style={getShadowStyle(scrollbarSize, disabled)}
         >
-          <ScrollbarShadowContent
-            style={{
-              ...style,
-              background: `linear-gradient(to ${side}, rgba(0, 0, 0, 0), ${color})`,
-            }}
+          <animated.span
+            className={
+              color === undefined
+                ? joinClassNames(classes.content, sideClassNames[side].gradient)
+                : classes.content
+            }
+            style={
+              color === undefined
+                ? style
+                : {
+                    ...style,
+                    background: `linear-gradient(to ${side}, rgba(0, 0, 0, 0), ${color})`,
+                  }
+            }
           />
-        </ScrollbarShadowStyled>
+        </span>
       ),
   );
 };

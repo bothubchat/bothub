@@ -1,0 +1,23 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former DateBadgeStyled and DateBadgeText. The text is a
+// Typography `body-m-medium`: the Typography CSS comes first (index.tsx),
+// `.text` wins over its font and color.
+
+// Плашка даты из макета: пилюля на поверхности карточек
+.root {
+  display: flex;
+  width: fit-content;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  background-color: bh.$tokens-surface-raised;
+  pointer-events: none; // allow to select text in message under this badge
+}
+
+.text {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: bh.$tokens-text-secondary;
+}

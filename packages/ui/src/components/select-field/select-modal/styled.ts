@@ -1,9 +1,22 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
+import type React from 'react';
 import { animated } from '@react-spring/web';
 import { SelectFieldPlacement, SelectFieldSize } from '../types';
 import { ScrollableTabs } from '@/ui/components/scrollable-tabs';
 import { TextField } from '@/ui/components/text-field';
-import { themeVar } from '@/ui/theme';
+import {
+  getSelectModalClassName,
+  getSelectModalGroupsClassName,
+  getSelectModalPositionWrapperClassName,
+  getSelectModalWidthStyle,
+  selectModalClasses as classes,
+} from './class-names';
+
+// SelectModal renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own, with
+// their class as component id. They are called without a template literal,
+// so that babel-plugin-styled-components doesn't replace the id.
 
 export interface SelectModalStyledProps {
   $contentWidth?: number;
@@ -12,46 +25,15 @@ export interface SelectModalStyledProps {
   $placement: SelectFieldPlacement;
 }
 
-export const SelectModalStyled = styled(animated.div)<SelectModalStyledProps>`
-  display: flex;
-  position: absolute;
-  z-index: ${({ theme }) => theme.zIndex.select};
-  width: ${({ $contentWidth }) => $contentWidth}px;
-  min-width: 200px;
-  width: 100%;
-  box-sizing: border-box;
-  transition: opacity 0.2s;
-
-  ${({ $disablePortal, $placement }) => {
-    if (!$disablePortal) return;
-    switch ($placement) {
-      case 'bottom-center':
-      case 'bottom-left':
-        return css`
-          top: unset !important;
-          left: 0 !important;
-          bottom: 0 !important;
-          right: unset !important;
-        `;
-      case 'top-left':
-      case 'top-right':
-      default:
-        return css`
-          top: unset !important;
-          left: 0 !important;
-          bottom: 100% !important;
-          right: unset !important;
-        `;
-    }
-  }}
-
-  ${({ $isOpen }) =>
-    !$isOpen &&
-    css`
-      opacity: 0;
-      pointer-events: none;
-    `}
-`;
+/**
+ * @deprecated Use `SelectModal`. `$contentWidth` has never changed the
+ * styles (a `width: 100%` of the same rule won over it).
+ */
+export const SelectModalStyled = styled(animated.div)
+  .attrs<SelectModalStyledProps>(({ $isOpen, $disablePortal, $placement }) => ({
+    className: getSelectModalClassName($isOpen, $disablePortal, $placement),
+  }))
+  .withConfig({ componentId: classes.root })({});
 
 export interface SelectModalPositionWrapperProps {
   $blur: boolean;
@@ -60,84 +42,67 @@ export interface SelectModalPositionWrapperProps {
   $compactWidth?: boolean;
 }
 
-export const SelectModalPositionWrapper = styled.div<SelectModalPositionWrapperProps>`
-  display: flex;
-  position: absolute;
-  ${({ $width, $compactWidth }) =>
-    !$compactWidth &&
-    css`
-      width: ${$width || '100%'};
-    `};
-  box-sizing: border-box;
-  padding: 6px 0 6px 8px;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  border-radius: 10px;
-  background: ${({ theme, $blur }) => {
-    if ($blur) {
-      return themeVar(theme, 'tokens.surfaceGlass');
-    }
+/** @deprecated Use `SelectModal`. */
+export const SelectModalPositionWrapper = styled.div
+  .attrs<SelectModalPositionWrapperProps>(
+    ({ $blur, $placement, $width, $compactWidth, style }) => {
+      const widthStyle = getSelectModalWidthStyle($width, $compactWidth);
 
-    return themeVar(theme, 'tokens.surfaceElevated');
-  }};
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  ${({ $placement }) => {
-    if ($placement.includes('top')) {
-      return css`
-        bottom: 0px;
-        margin-bottom: 10px;
-      `;
-    }
-    return css`
-      top: 0px;
-      margin-top: 10px;
-    `;
-  }}
-`;
+      return {
+        className: getSelectModalPositionWrapperClassName({
+          blur: $blur,
+          placement: $placement,
+          width: $width,
+          compactWidth: $compactWidth,
+        }),
+        style: widthStyle
+          ? ({ ...widthStyle, ...style } as React.CSSProperties)
+          : style,
+      };
+    },
+  )
+  .withConfig({ componentId: classes['position-wrapper'] })({});
 
-export const SelectModalContent = styled.div`
-  display: flex;
-  width: 100%;
-`;
+/** @deprecated Use `SelectModal`. */
+export const SelectModalContent = styled.div
+  .attrs({ className: classes.content })
+  .withConfig({ componentId: classes.content })({});
 
 export interface SelectModalGroupsProps {
   $size: SelectFieldSize;
 }
 
-export const SelectModalGroups = styled.div<SelectModalGroupsProps>`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  gap: ${({ $size }) => {
-    switch ($size) {
-      case 'small':
-        return 4;
-      case 'md':
-        return 6;
-      case 'large':
-        return 8;
-    }
-  }}px;
-`;
+/** @deprecated Use `SelectModal`. */
+export const SelectModalGroups = styled.div
+  .attrs<SelectModalGroupsProps>(({ $size }) => ({
+    className: getSelectModalGroupsClassName($size),
+  }))
+  .withConfig({ componentId: classes.groups })({});
 
-export const SelectModalTabsContainer = styled.div`
-  width: 100%;
-  padding-right: 8px;
-`;
+/** @deprecated Use `SelectModal` with `tabs`. */
+export const SelectModalTabsContainer = styled.div
+  .attrs({ className: classes['tabs-container'] })
+  .withConfig({ componentId: classes['tabs-container'] })({});
 
+/**
+ * @deprecated Use `SelectModal` with `tabs`. ScrollableTabs takes no
+ * `className`: this part has never had styles of its own.
+ */
 export const SelectModalTabs = styled(ScrollableTabs).attrs({
   variant: 'secondary',
   component: 'button',
 })``;
 
-export const SelectModalSearch = styled(TextField).attrs({
-  fullWidth: true,
-  variant: 'secondary',
-})`
-  padding-right: 8px;
-`;
+/** @deprecated Use `SelectModal` with `search`. */
+export const SelectModalSearch = styled(TextField)
+  .attrs({
+    fullWidth: true,
+    variant: 'secondary',
+    className: classes.search,
+  })
+  .withConfig({ componentId: classes.search })({});
 
-export const SelectModalAfter = styled.div`
-  width: calc(100% - 6px);
-`;
+/** @deprecated Use `SelectModal` with `after`. */
+export const SelectModalAfter = styled.div
+  .attrs({ className: classes.after })
+  .withConfig({ componentId: classes.after })({});

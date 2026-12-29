@@ -1,0 +1,73 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former Wrapper, Checkbox, HiddenLabel and TextLabel of
+// `styled.ts`. `--switch-width` is scaled by the build like the px the
+// styled component wrote.
+
+// The wrapper.
+.root {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+
+  --switch-width: 56px;
+}
+
+// The input; the toggle is the label right after it.
+.input {
+  position: absolute;
+  height: 0;
+  width: 0;
+  margin: 0;
+  opacity: 0;
+
+  &:focus-visible + label {
+    outline: 2px solid bh.$colors-accent-primary;
+    outline-offset: 2px;
+  }
+
+  &:checked + label {
+    background-color: bh.$colors-accent-primary;
+
+    &:after {
+      left: calc(100% - 4px);
+      transform: translateX(-100%);
+    }
+  }
+}
+
+// The toggle (the former HiddenLabel). The fallbacks of `--switch-width`
+// were written without a unit, as before: the wrapper always sets it.
+.toggle {
+  cursor: pointer;
+  text-indent: -9999px;
+  width: var(--switch-width, 56);
+  aspect-ratio: 56 / 26;
+  background: bh.$colors-gray-scale-gray2;
+  display: block;
+  border-radius: 100px;
+  position: relative;
+
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 4px;
+    bottom: 0;
+    margin: auto;
+    width: calc(var(--switch-width, 56) * 0.33);
+    height: calc(var(--switch-width, 56) * 0.33);
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s linear;
+  }
+}
+
+// The text label (the former TextLabel). The font last: its media query
+// would split the rule, the other declarations don't overlap with it.
+.label {
+  color: bh.$colors-base-white;
+  cursor: pointer;
+  @include bh.typography('body-m-medium');
+}

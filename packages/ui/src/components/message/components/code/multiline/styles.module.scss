@@ -1,0 +1,89 @@
+@use '@/ui/styles/scss' as bh;
+
+// Блок кода — карточка: строка с языком и копированием, под ней код,
+// под кодом строка со вторым копированием
+.root {
+  display: flex;
+  flex-direction: column;
+  // В колонке сообщения блок занимает всю ширину, а не жмётся по коду
+  align-self: stretch;
+  border: 1px solid bh.$colors-gray-scale-gray3;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 12px 0px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: bh.$tokens-surface-raised;
+  min-height: 38px;
+  padding: 0 6px 0 14px;
+}
+
+.head-user {
+  background: bh.$default-colors-base-white;
+}
+
+// In an answer of any color but the default one.
+.head-colored {
+  background: bh.$tokens-code-accent;
+}
+
+// Нижняя строка с копированием, чтобы не листать длинный код к шапке. Она
+// под кодом, а не поверх него: не закрывает последнюю строку и не уезжает
+// при прокрутке кода вбок
+.footer {
+  justify-content: flex-end;
+}
+
+// Over the font and the color of Typography (class-names.ts). The colors of
+// a message: `-custom` is any color without a class of its own, set inline.
+.language {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: bh.$tokens-text-secondary;
+
+  &::selection {
+    background: bh.$default-colors-base-white;
+    color: bh.$colors-accent-primary;
+  }
+}
+
+.language-green {
+  color: bh.$tokens-message-accent-green;
+
+  &::selection {
+    background: bh.$colors-gpt3;
+    color: bh.$default-colors-base-white;
+  }
+}
+
+.language-purple {
+  color: bh.$tokens-message-accent-purple;
+
+  &::selection {
+    background: bh.$colors-gpt4;
+    color: bh.$default-colors-base-white;
+  }
+}
+
+.language-custom {
+  color: var(--bothub-message-color);
+
+  &::selection {
+    background: var(--bothub-message-color);
+    color: bh.$default-colors-base-white;
+  }
+}
+
+.language-user {
+  color: bh.$colors-accent-primary;
+}
+
+.body > div > pre {
+  margin: 0px;
+}

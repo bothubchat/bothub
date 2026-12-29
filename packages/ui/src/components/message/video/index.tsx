@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/ui/components/button';
 import { IconProvider } from '@/ui/components/icon';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
 import { DownloadLineIcon } from '@/ui/icons/download-line';
 import { ErrorIcon } from '@/ui/icons/error';
 import { Forward10LineIcon } from '@/ui/icons/forward-10-line';
@@ -12,34 +14,19 @@ import { ReplayLineIcon } from '@/ui/icons/replay-line';
 import { Rewind10LineIcon } from '@/ui/icons/rewind-10-line';
 import { useDelayedVisible } from '@/ui/utils';
 import { useMediaPlayback } from '../use-media-playback';
+import {
+  getVideoCenterClassName,
+  getVideoClassName,
+  getVideoControlsClassName,
+  getVideoMiniProgressClassName,
+  getVideoShadeClassName,
+  videoCenterPlayClassName,
+  videoClasses as classes,
+  videoDesktopButtonClassName,
+  videoSpeedButtonClassName,
+} from './class-names';
 import { defaultMessageVideoLabels, MessageVideoLabels } from './labels';
 import { MessageVideoSpeedMenu } from './speed';
-import {
-  MessageVideoBadge,
-  MessageVideoBar,
-  MessageVideoBigPlay,
-  MessageVideoButton,
-  MessageVideoCenter,
-  MessageVideoCenterPlay,
-  MessageVideoContainer,
-  MessageVideoControls,
-  MessageVideoError,
-  MessageVideoErrorDescription,
-  MessageVideoErrorIcon,
-  MessageVideoErrorText,
-  MessageVideoErrorTitle,
-  MessageVideoMiniProgress,
-  MessageVideoReplay,
-  MessageVideoReplayText,
-  MessageVideoShade,
-  MessageVideoSkeleton,
-  MessageVideoSpacer,
-  MessageVideoSpeedButton,
-  MessageVideoSpeedText,
-  MessageVideoSpinner,
-  MessageVideoStyled,
-  MessageVideoTime,
-} from './styled';
 import { MessageVideoTimeLine } from './timeline';
 import {
   canRequestElementFullscreen,
@@ -85,6 +72,10 @@ const getPlayLabel = (
   return isPlayed ? labels.pause : labels.play;
 };
 
+/**
+ * A video player with its own controls: progress, volume, speed and
+ * fullscreen. Styled with an SCSS module.
+ */
 export const MessageVideo: React.FC<MessageVideoProps> = ({
   src,
   isLoading: externalLoading = false,
@@ -219,6 +210,8 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
     isReady &&
     hasStarted &&
     (!isPlayed || isActive || isScrubbing || isSpeedMenuOpen);
+
+  const areControlsHidden = isPlayed && !areControlsVisible;
 
   const togglePlay = useCallback(() => {
     if (isPlayed) {
@@ -573,23 +566,27 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
   };
 
   return (
-    <MessageVideoContainer
+    <div
       ref={containerRef}
+      className={getVideoClassName(isFullScreen, areControlsHidden)}
       role="group"
       aria-label={labels.player}
       aria-busy={isLoading}
+      // The keys of the player work while the focus is in it.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       style={{ '--video-aspect': String(aspect) } as React.CSSProperties}
-      $isFullScreen={isFullScreen}
-      $hideCursor={isPlayed && !areControlsVisible}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onKeyDown={handleKeyDown}
     >
-      <MessageVideoStyled
+      {/* A generated video has no captions. */}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <video
         key={src}
         ref={videoRef}
+        className={classes.video}
         src={src}
         playsInline
         preload="metadata"
@@ -607,13 +604,11 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
         onError={handleVideoError}
       />
 
-      <MessageVideoShade
-        $isEnded={isEnded}
-        $areControlsVisible={areControlsVisible}
-      />
+      <div className={getVideoShadeClassName(isEnded, areControlsVisible)} />
 
       {isSpinnerVisible && (
-        <MessageVideoSpinner
+        <span
+          className={classes.spinner}
           role="status"
           aria-label={labels.loading}
         />
@@ -625,62 +620,82 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
       >
         {isReady && !hasStarted && (
           <>
-            <MessageVideoBigPlay
+            <button
               type="button"
+              className={classes['big-play']}
               aria-label={labels.play}
               onClick={handleStart}
             >
               <PlayButtonIcon size={48} />
-            </MessageVideoBigPlay>
+            </button>
             {duration > 0 && (
-              <MessageVideoBadge aria-hidden>{durationText}</MessageVideoBadge>
+              <Typography
+                variant="body-xs-medium"
+                className={classes.badge}
+                aria-hidden
+              >
+                {durationText}
+              </Typography>
             )}
           </>
         )}
 
         {isReady && isEnded && (
-          <MessageVideoReplay
+          <button
             type="button"
+            className={classes.replay}
             onClick={handleStart}
           >
             <ReplayLineIcon size={20} />
-            <MessageVideoReplayText>{labels.replay}</MessageVideoReplayText>
-          </MessageVideoReplay>
+            <Typography
+              variant="body-m-semibold"
+              className={classes['replay-text']}
+            >
+              {labels.replay}
+            </Typography>
+          </button>
         )}
 
         {isReady && (
           <>
-            <MessageVideoCenter $isVisible={areControlsVisible && !isEnded}>
-              <MessageVideoButton
+            <div
+              className={getVideoCenterClassName(
+                areControlsVisible && !isEnded,
+              )}
+            >
+              <button
                 type="button"
+                className={classes.button}
                 aria-label={labels.rewind}
                 onClick={() => seekBy(-VIDEO_TOUCH_SEEK_STEP)}
               >
                 <Rewind10LineIcon size={28} />
-              </MessageVideoButton>
-              <MessageVideoCenterPlay
+              </button>
+              <button
                 type="button"
+                className={videoCenterPlayClassName}
                 aria-label={playLabel}
                 onClick={togglePlay}
               >
                 {renderPlayIcon(44)}
-              </MessageVideoCenterPlay>
-              <MessageVideoButton
+              </button>
+              <button
                 type="button"
+                className={classes.button}
                 aria-label={labels.forward}
                 onClick={() => seekBy(VIDEO_TOUCH_SEEK_STEP)}
               >
                 <Forward10LineIcon size={28} />
-              </MessageVideoButton>
-            </MessageVideoCenter>
+              </button>
+            </div>
 
-            <MessageVideoMiniProgress
-              $isVisible={isPlayed && !areControlsVisible}
-            />
+            <div className={getVideoMiniProgressClassName(areControlsHidden)} />
 
-            <MessageVideoControls
-              $isVisible={areControlsVisible}
-              $isFullScreen={isFullScreen}
+            <div
+              className={getVideoControlsClassName(
+                areControlsVisible,
+                isFullScreen,
+              )}
             >
               <MessageVideoTimeLine
                 ref={seekInputRef}
@@ -691,15 +706,15 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
                 onSeek={seekTo}
                 onScrubChange={handleScrubChange}
               />
-              <MessageVideoBar>
-                <MessageVideoButton
+              <div className={classes.bar}>
+                <button
                   type="button"
-                  $only="desktop"
+                  className={videoDesktopButtonClassName}
                   aria-label={playLabel}
                   onClick={togglePlay}
                 >
                   {renderPlayIcon(playIconSize)}
-                </MessageVideoButton>
+                </button>
                 <MessageVideoVolume
                   volume={volume}
                   isMuted={isMuted}
@@ -710,33 +725,44 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
                   onToggleMute={toggleMute}
                   onVolumeChange={handleVolumeChange}
                 />
-                <MessageVideoTime $isFullScreen={isFullScreen}>
+                <Typography
+                  variant={isFullScreen ? 'body-m-medium' : 'body-s-medium'}
+                  className={classes.time}
+                >
                   {timeText}
-                </MessageVideoTime>
-                <MessageVideoSpacer />
-                <MessageVideoSpeedButton
+                </Typography>
+                <div className={classes.spacer} />
+                <button
                   ref={speedButtonRef}
                   type="button"
+                  className={videoSpeedButtonClassName}
                   aria-label={`${labels.speed} ${rateText}`}
                   aria-haspopup="menu"
                   aria-expanded={isSpeedMenuOpen}
                   onClick={toggleSpeedMenu}
                 >
-                  <MessageVideoSpeedText $isFullScreen={isFullScreen}>
+                  <Typography
+                    variant={
+                      isFullScreen ? 'body-m-semibold' : 'body-s-semibold'
+                    }
+                    className={classes['speed-text']}
+                  >
                     {rateText}
-                  </MessageVideoSpeedText>
-                </MessageVideoSpeedButton>
+                  </Typography>
+                </button>
                 {downloadVideo && (
-                  <MessageVideoButton
+                  <button
                     type="button"
+                    className={classes.button}
                     aria-label={labels.download}
                     onClick={downloadVideo}
                   >
                     <DownloadLineIcon size={iconSize} />
-                  </MessageVideoButton>
+                  </button>
                 )}
-                <MessageVideoButton
+                <button
                   type="button"
+                  className={classes.button}
                   aria-label={
                     isFullScreen
                       ? labels.exitFullscreen
@@ -749,9 +775,9 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
                   ) : (
                     <FullscreenLineIcon size={iconSize} />
                   )}
-                </MessageVideoButton>
-              </MessageVideoBar>
-            </MessageVideoControls>
+                </button>
+              </div>
+            </div>
 
             {isSpeedMenuOpen && (
               <MessageVideoSpeedMenu
@@ -769,16 +795,30 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
       </IconProvider>
 
       {hasError && !isLoading && (
-        <MessageVideoError role="alert">
-          <MessageVideoErrorIcon aria-hidden>
+        <div
+          className={classes.error}
+          role="alert"
+        >
+          <span
+            className={classes['error-icon']}
+            aria-hidden
+          >
             <ErrorIcon size={22} />
-          </MessageVideoErrorIcon>
-          <MessageVideoErrorText>
-            <MessageVideoErrorTitle>{labels.errorTitle}</MessageVideoErrorTitle>
-            <MessageVideoErrorDescription>
+          </span>
+          <div className={classes['error-text']}>
+            <Typography
+              variant="body-m-semibold"
+              className={classes['error-title']}
+            >
+              {labels.errorTitle}
+            </Typography>
+            <Typography
+              variant="body-s-regular"
+              className={classes['error-description']}
+            >
               {labels.errorDescription}
-            </MessageVideoErrorDescription>
-          </MessageVideoErrorText>
+            </Typography>
+          </div>
           <Button
             variant="primary"
             size="small"
@@ -786,16 +826,17 @@ export const MessageVideo: React.FC<MessageVideoProps> = ({
           >
             {labels.retry}
           </Button>
-        </MessageVideoError>
+        </div>
       )}
 
       {isLoading && (
-        <MessageVideoSkeleton
+        <Skeleton
+          className={classes.skeleton}
           variant="rectangular"
           fullWidth
           height="100%"
         />
       )}
-    </MessageVideoContainer>
+    </div>
   );
 };

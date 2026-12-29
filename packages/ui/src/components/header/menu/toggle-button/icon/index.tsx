@@ -1,6 +1,6 @@
 import React from 'react';
 import { useHeader } from '../../../context';
-import { StyledBurgerIcon, StyledLine } from './styled';
+import classes from './styles.module.scss';
 
 export type HeaderMenuToggleIconProps = {
   isOpen?: boolean;
@@ -13,10 +13,14 @@ export const HeaderMenuToggleIcon: React.FC<HeaderMenuToggleIconProps> =
     const resultIsOpen = typeof isOpen !== 'undefined' ? isOpen : isMenuOpen;
 
     return (
-      <StyledBurgerIcon $isOpen={resultIsOpen}>
-        <StyledLine />
-        <StyledLine />
-        <StyledLine />
-      </StyledBurgerIcon>
+      <div
+        className={
+          resultIsOpen ? `${classes.root} ${classes.open}` : classes.root
+        }
+      >
+        <div className={classes.line} />
+        <div className={classes.line} />
+        <div className={classes.line} />
+      </div>
     );
   });

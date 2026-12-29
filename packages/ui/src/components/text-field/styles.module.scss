@@ -1,0 +1,250 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of TextField, split into classes.
+// The Typography and Skeleton CSS comes first (class-names.ts): the label,
+// the error text and the skeleton override some of their rules.
+
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 420px;
+  box-sizing: border-box;
+  cursor: default;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+// A Typography `input-sm`.
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  width: 100%;
+  cursor: inherit;
+}
+
+// The block around the input: the root class, a variant class and the
+// state modifiers. The state classes come in the order of the former
+// branches, each one winning over the ones above it: the accent border of
+// hover and focus, then the error, then disabled and skeleton.
+.block {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: text;
+}
+
+.block-primary {
+  padding: 0px 16px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background: bh.$tokens-field-background;
+}
+
+// Any variant but primary.
+.block-secondary {
+  padding: 0px 10px;
+  background: bh.$colors-gray-scale-gray7;
+}
+
+// The real states of a field, as in the former styled block: `:where` keeps
+// the specificity of a single class, so overrides from wrappers still apply.
+// A browser without `:where` (Chrome 87) shows no focus colors, as before;
+// never put it in one selector list with other states.
+.block:where(:hover, :focus-within) {
+  border-color: bh.$colors-accent-primary;
+}
+
+.block-primary:where(:focus-within) {
+  background: bh.$tokens-field-focus-background;
+}
+
+.block-secondary:where(:focus-within) {
+  background: bh.$tokens-field-focus-background-secondary;
+}
+
+// The states forced by `$hover` / `$focus` of TextFieldBlock.
+.block-highlighted {
+  border-color: bh.$colors-accent-primary;
+}
+
+.block-primary-focus {
+  background: bh.$tokens-field-focus-background;
+}
+
+.block-secondary-focus {
+  background: bh.$tokens-field-focus-background-secondary;
+}
+
+.block-error {
+  border-color: bh.$colors-critic;
+}
+
+.block-disabled {
+  cursor: not-allowed;
+  border-color: bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray3;
+}
+
+// Wins over disabled: a skeleton shows the progress cursor.
+.block-skeleton {
+  cursor: progress;
+  border-color: bh.$colors-gray-scale-gray2;
+  background: bh.$colors-gray-scale-gray3;
+}
+
+// The icons of a field without the disabled state and the skeleton; those
+// had no fill rule at all.
+.block-icons > svg path {
+  fill: bh.$colors-gray-scale-gray1;
+}
+
+.block-icons:where(:focus-within) > svg path {
+  fill: bh.$tokens-field-focus-icon;
+}
+
+// Forced by `$focus`.
+.block-icons-focus > svg path {
+  fill: bh.$tokens-field-focus-icon;
+}
+
+// The clear button shows on hover and focus, never in a disabled field
+// (without `.block-clearable`).
+.block .clear-button {
+  visibility: hidden;
+}
+
+// Forced by `$focus`.
+.block-clear-shown .clear-button {
+  visibility: visible;
+}
+
+.block-clearable:hover .clear-button,
+.block-clearable:focus-within .clear-button {
+  visibility: visible;
+}
+
+// The input: the root class and a variant class.
+.input {
+  display: inline-flex;
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  color: bh.$colors-base-white;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  cursor: inherit;
+
+  &:hover ~ .block {
+    border-color: bh.$colors-accent-primary;
+  }
+
+  &::placeholder {
+    color: bh.$colors-gray-scale-gray1;
+  }
+
+  &:focus::placeholder {
+    color: bh.$tokens-border-focus;
+  }
+
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:active {
+    caret-color: bh.$colors-base-white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: bh.$colors-base-white;
+    box-shadow: 0 0 0 100px bh.$tokens-surface-elevated inset !important;
+  }
+
+  &:-webkit-autofill:focus {
+    caret-color: bh.$colors-base-white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: bh.$colors-base-white;
+    box-shadow: 0 0 0 100px bh.$tokens-surface-elevated inset !important;
+  }
+
+  &::-webkit-search-decoration,
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-results-button,
+  &::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+// TextFieldInput with `type="color"`; TextField renders the color picker with
+// an input of its own.
+.input-color {
+  display: none;
+}
+
+.input-primary {
+  padding: 14px 0px;
+}
+
+// Any variant but primary.
+.input-secondary {
+  padding: 8px 0px;
+}
+
+// `type="color"`: the swatch opens the native color input.
+.color {
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.color-input {
+  display: none;
+}
+
+// Its color is set inline: a class per color would be a new rule for
+// every typed value.
+.color-preview {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.showpass-button {
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+
+  position: relative;
+}
+
+// A Typography `input-sm`.
+.error-text {
+  display: inline-flex;
+  margin-top: 8px;
+  color: bh.$colors-critic;
+}
+
+// A Skeleton.
+.skeleton {
+  width: 100%;
+  height: 18px;
+  margin: 14px 0px;
+}

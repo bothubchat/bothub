@@ -1,20 +1,23 @@
 import React, { memo, useCallback, useRef } from 'react';
+import { Button } from '@/ui/components/button';
 import { CheckSmallIcon } from '@/ui/icons';
+import { ArrowUpLineIcon } from '@/ui/icons/arrow-up-line';
 import { LoaderCircularIcon } from '@/ui/icons/loader-circular';
 import { MicLineIcon } from '@/ui/icons/mic-line';
 import { PaperclipLineIcon } from '@/ui/icons/paperclip-line';
+import { PauseIcon } from '@/ui/icons/pause';
+import { PlayIcon } from '@/ui/icons/play';
 import { StopSquareIcon } from '@/ui/icons/stop-square';
 import {
-  InputMessageSendButton,
-  InputMessageSendIcon,
-  InputMessageStopButton,
-  InputMessageUploadFile,
-  InputMessageUploadFileInput,
-  InputMessageUploadFileLabel,
-  InputMessageVoiceButton,
-  InputMessageVoicePauseButton,
-  InputMessageVoicePlayButton,
-} from './styled';
+  getInputMessageUploadButtonClassName,
+  getInputMessageVoiceButtonClassName,
+  inputMessageClasses as classes,
+  inputMessageSendButtonClassName,
+} from './class-names';
+
+// One element each: the memoized Button doesn't render again with its parent.
+const pauseIcon = <PauseIcon />;
+const playIcon = <PlayIcon />;
 
 export interface InputMessageUploadControlProps {
   filesCount: number;
@@ -47,15 +50,17 @@ export const InputMessageUploadControl: React.FC<InputMessageUploadControlProps>
       }, []);
 
       return (
-        <InputMessageUploadFile>
-          <InputMessageUploadFileLabel
-            $disabled={isDisabled}
+        <div className={classes.upload}>
+          <button
+            type="button"
+            className={getInputMessageUploadButtonClassName(isDisabled)}
             aria-label={attachAriaLabel}
             onClick={handleOpenFiles}
           >
             <PaperclipLineIcon size={18} />
-          </InputMessageUploadFileLabel>
-          <InputMessageUploadFileInput
+          </button>
+          <input
+            className={classes['upload-input']}
             ref={fileInputRef}
             key={filesCount}
             type="file"
@@ -64,7 +69,7 @@ export const InputMessageUploadControl: React.FC<InputMessageUploadControlProps>
             disabled={isDisabled}
             onChange={onFileInputChange}
           />
-        </InputMessageUploadFile>
+        </div>
       );
     },
   );
@@ -135,19 +140,31 @@ export const InputMessageSendControls: React.FC<InputMessageSendControlsProps> =
         <>
           {isVoiceRecording &&
             (isVoicePaused ? (
-              <InputMessageVoicePlayButton
+              // Keys: pause and resume are two buttons, not one that changes
+              <Button
+                key="resume"
+                variant="text"
+                className={classes['voice-pause-button']}
                 aria-label={resumeVoiceAriaLabel}
                 onClick={onVoiceResume}
-              />
+              >
+                {playIcon}
+              </Button>
             ) : (
-              <InputMessageVoicePauseButton
+              <Button
+                key="pause"
+                variant="text"
+                className={classes['voice-pause-button']}
                 aria-label={pauseVoiceAriaLabel}
                 onClick={onVoicePause}
-              />
+              >
+                {pauseIcon}
+              </Button>
             ))}
           {voice && (
-            <InputMessageVoiceButton
-              $isRecording={isVoiceRecording}
+            <button
+              type="button"
+              className={getInputMessageVoiceButtonClassName(isVoiceRecording)}
               disabled={disabled || sendDisabled}
               aria-label={
                 isVoiceRecording ? stopVoiceAriaLabel : voiceAriaLabel
@@ -159,20 +176,24 @@ export const InputMessageSendControls: React.FC<InputMessageSendControlsProps> =
               data-test="submit-message"
             >
               <MicLineIcon size={18} />
-            </InputMessageVoiceButton>
+            </button>
           )}
           {!hiddenSend && !isVoiceRecording && sendAddon}
           {!hiddenSend && !isVoiceRecording && onStop && (
-            <InputMessageStopButton
+            <button
+              type="button"
+              className={inputMessageSendButtonClassName}
               aria-label={stopAriaLabel}
               onClick={handleStop}
               data-test="stop-generation"
             >
               <StopSquareIcon size={18} />
-            </InputMessageStopButton>
+            </button>
           )}
           {!hiddenSend && !isVoiceRecording && !onStop && (
-            <InputMessageSendButton
+            <button
+              type="button"
+              className={inputMessageSendButtonClassName}
               disabled={disabled || sendDisabled || isVoiceRecording}
               aria-busy={sendLoading || undefined}
               aria-label={
@@ -186,9 +207,9 @@ export const InputMessageSendControls: React.FC<InputMessageSendControlsProps> =
               ) : isEditing ? (
                 <CheckSmallIcon fill="currentColor" />
               ) : (
-                <InputMessageSendIcon size={18} />
+                <ArrowUpLineIcon size={18} />
               )}
-            </InputMessageSendButton>
+            </button>
           )}
         </>
       );

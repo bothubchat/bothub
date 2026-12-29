@@ -1,0 +1,21 @@
+// The rules of the former NotificationsStyled (`.root`, rendered into the
+// portal) and NotificationList (`.items`).
+.root {
+  display: flex;
+  position: fixed;
+  z-index: 101;
+  bottom: 0px;
+  right: 0px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 100%;
+  gap: 20px;
+}

@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
-import { TooltipCode, TooltipLabel, TooltipLabelBold } from './styled';
+import { Typography } from '@/ui/components/typography';
+import { tooltipClasses } from './class-names';
 
 /*
  * The markdown chunk of tooltips, loaded by `loadTooltipMarkdown` only when a
@@ -7,12 +8,41 @@ import { TooltipCode, TooltipLabel, TooltipLabelBold } from './styled';
  */
 
 const markdownComponents: Components = {
-  p: ({ children }) => <TooltipLabel component="p">{children}</TooltipLabel>,
-  b: ({ children }) => <TooltipLabelBold>{children}</TooltipLabelBold>,
-  strong: ({ children }) => (
-    <TooltipLabelBold component="strong">{children}</TooltipLabelBold>
+  p: ({ children }) => (
+    <Typography
+      component="p"
+      variant="body-s-medium"
+      className={tooltipClasses.label}
+    >
+      {children}
+    </Typography>
   ),
-  code: ({ children }) => <TooltipCode>{children}</TooltipCode>,
+  b: ({ children }) => (
+    <Typography
+      variant="body-s-semibold"
+      className={tooltipClasses['label-bold']}
+    >
+      {children}
+    </Typography>
+  ),
+  strong: ({ children }) => (
+    <Typography
+      component="strong"
+      variant="body-s-semibold"
+      className={tooltipClasses['label-bold']}
+    >
+      {children}
+    </Typography>
+  ),
+  code: ({ children }) => (
+    <Typography
+      component="code"
+      variant="body-s-medium"
+      className={tooltipClasses.code}
+    >
+      {children}
+    </Typography>
+  ),
 };
 
 export interface TooltipMarkdownContentProps {

@@ -7,17 +7,28 @@ import React, {
   useState,
 } from 'react';
 
-import * as S from './styled';
-import { SearchSimpleIcon } from '@/ui/icons';
+import { animated } from '@react-spring/web';
+import { SearchSimpleIcon } from '@/ui/icons/search-simple';
 
 import { Portal } from '@/ui/components/portal';
-import { ScrollableTabsProps } from '@/ui/components/scrollable-tabs';
+import {
+  ScrollableTabs,
+  ScrollableTabsProps,
+} from '@/ui/components/scrollable-tabs';
+import { TextField } from '@/ui/components/text-field';
 import { useEventCallback } from '@/ui/utils';
 
 import { SelectFieldGroup } from './select-field-group';
 import { SelectFieldOptions } from './option';
 import { filterData } from './filterData';
 import { getSelectFieldItemKey } from '../helpers';
+import {
+  getSelectModalClassName,
+  getSelectModalGroupsClassName,
+  getSelectModalPositionWrapperClassName,
+  getSelectModalWidthStyle,
+  selectModalClasses as classes,
+} from './class-names';
 
 import { UseSelectFieldReturnType } from '../useSelectField';
 import {
@@ -246,11 +257,8 @@ export const SelectModal = ({
 
   return (
     <SelectModalWrapper>
-      <S.SelectModalStyled
-        $isOpen={isOpen}
-        $contentWidth={contentWidth}
-        $disablePortal={disablePortal}
-        $placement={placement}
+      <animated.div
+        className={getSelectModalClassName(isOpen, disablePortal, placement)}
         ref={selectModalRef}
         inert={!isOpen}
         style={{
@@ -286,12 +294,15 @@ export const SelectModal = ({
           }),
         }}
       >
-        <S.SelectModalPositionWrapper
-          $blur={blur}
-          $placement={placement}
-          $width={modalWidth}
-          $compactWidth={compactWidth}
+        <div
+          className={getSelectModalPositionWrapperClassName({
+            blur,
+            placement,
+            width: modalWidth,
+            compactWidth,
+          })}
           style={{
+            ...getSelectModalWidthStyle(modalWidth, compactWidth),
             ...(typeof contentHeight === 'number' &&
               contentHeight >= 0 && {
                 height: `calc(var(--bothub-scale, 1) * ${contentHeight}px)`,
@@ -301,18 +312,23 @@ export const SelectModal = ({
             }),
           }}
         >
-          <S.SelectModalContent>
-            <S.SelectModalGroups $size={size}>
+          <div className={classes.content}>
+            <div className={getSelectModalGroupsClassName(size)}>
               {!!tabs && (
-                <S.SelectModalTabsContainer>
-                  <S.SelectModalTabs
+                <div className={classes['tabs-container']}>
+                  <ScrollableTabs
                     {...tabs}
+                    variant="secondary"
+                    component="button"
                     onClick={onTabClick}
                   />
-                </S.SelectModalTabsContainer>
+                </div>
               )}
               {search && (
-                <S.SelectModalSearch
+                <TextField
+                  fullWidth
+                  variant="secondary"
+                  className={classes.search}
                   startIcon={<SearchSimpleIcon />}
                   placeholder={searchPlaceholder}
                   value={searchValue}
@@ -331,9 +347,9 @@ export const SelectModal = ({
                 <SelectFieldGroup
                   scrollTop={scrollTop.current}
                   onScrollTopChange={handleScrollTopChange}
-                  $size={size}
-                  $disableScrollbar={disableScrollbar}
-                  $followContentHeight={!!contentHeight}
+                  size={size}
+                  disableScrollbar={disableScrollbar}
+                  followContentHeight={!!contentHeight}
                 >
                   <SelectFieldOptions
                     value={value}
@@ -349,7 +365,7 @@ export const SelectModal = ({
                 empty
               )}
               {isContentMounted && after && (
-                <S.SelectModalAfter>
+                <div className={classes.after}>
                   <SelectFieldOptions
                     value={value}
                     data={after}
@@ -358,12 +374,12 @@ export const SelectModal = ({
                     onOptionClick={handleStableOptionClick}
                     selectedColor={selectedColor}
                   />
-                </S.SelectModalAfter>
+                </div>
               )}
-            </S.SelectModalGroups>
-          </S.SelectModalContent>
-        </S.SelectModalPositionWrapper>
-      </S.SelectModalStyled>
+            </div>
+          </div>
+        </div>
+      </animated.div>
     </SelectModalWrapper>
   );
 };

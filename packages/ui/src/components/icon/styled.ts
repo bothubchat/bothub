@@ -15,8 +15,13 @@ const getSizeStyle = (
   return `${property}: ${value};`;
 };
 
-// Plain strings instead of nested css`` keep the per-render style
-// evaluation cheap: this component is rendered for every icon.
+// Icon renders a plain svg with the classes of `styles.module.scss`, its
+// size in a custom property it always sets. IconStyled is kept for apps that
+// render it directly, with its own rules: the module's size rule would turn
+// a missing `width` or `height` into `unset` instead of leaving it to the
+// attribute.
+
+/** @deprecated Use `Icon`, or `iconClassName` as a selector. */
 export const IconStyled: React.FC<React.ComponentProps<'svg'>> = styled.svg`
   display: inline-flex;
   flex-shrink: 0;

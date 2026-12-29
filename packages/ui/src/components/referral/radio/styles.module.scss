@@ -1,0 +1,98 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of ReferralRadio, split into classes,
+// and of the parts the apps put into it (the table) and around it (the
+// group).
+
+.root {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 463px;
+  background: bh.$tokens-radio-background;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 324px;
+}
+
+// Not a skeleton.
+.checked {
+  border-color: bh.$colors-accent-primary;
+}
+
+// Neither checked nor a skeleton.
+.hoverable:hover {
+  border-color: bh.$colors-accent-primary;
+}
+
+// The label of the radio.
+.content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 16px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.content-checked {
+  cursor: default;
+}
+
+.content-skeleton {
+  cursor: progress;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.body {
+  display: flex;
+  width: 100%;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  row-gap: 12px;
+}
+
+.table-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+// Typography `body-m-semibold`: its CSS comes first.
+.table-cell {
+  display: inline-flex;
+  --skeleton-width: 100px;
+}
+
+// Typography `body-m-regular`.
+.table-head-cell {
+  display: inline-flex;
+  color: bh.$colors-gray-scale-gray1;
+  --skeleton-width: 240px;
+}
+
+// A `.table-cell` too.
+.table-selected-cell {
+  display: inline-flex;
+  color: bh.$colors-accent-primary;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+}

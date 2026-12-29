@@ -1,0 +1,8 @@
+// The rules of the former TooltipArrowStyled. Its transform depends on the
+// placement and is set inline by TooltipArrow, as before.
+.root {
+  display: inline-flex;
+  position: relative;
+  top: -1.5px;
+  margin: 0px 10px;
+}

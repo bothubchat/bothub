@@ -124,4 +124,20 @@ describe('MessageBlockScroller', () => {
     unmount();
     expect(resizeObserver.disconnected).toBe(true);
   });
+
+  test('has the classes of a Scrollbar and no inline style', () => {
+    renderScroller();
+    const scroller = getScroller();
+
+    expect(scroller.parentElement!.className).toBe('bh-scrollbar__wrapper');
+    expect(scroller.className).toBe(
+      'bh-scrollbar bh-scrollbar__enabled bh-scrollbar__secondary bh-scrollbar__size-6',
+    );
+    expect(scroller).not.toHaveAttribute('style');
+
+    setLayout(scroller, { scrollWidth: 600 });
+    ResizeObserverStub.instances[0].notify();
+
+    expect(getShadows(scroller)!.className).toBe('bh-scrollbar__shadows');
+  });
 });

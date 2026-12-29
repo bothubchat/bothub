@@ -1,12 +1,11 @@
 import React, { useCallback } from 'react';
-import {
-  RadioCircle,
-  RadioCircleDot,
-  RadioInput,
-  RadioLabel,
-  RadioStyled,
-} from './styled';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import {
+  getRadioCircleClassName,
+  getRadioClassName,
+  radioClasses,
+} from './class-names';
 
 export type RadioValueChangeEventHandler = (checked: boolean) => unknown;
 
@@ -17,6 +16,14 @@ export interface RadioProps extends React.ComponentProps<'input'> {
   onValueChange?: RadioValueChangeEventHandler;
   icon?: React.ReactNode;
 }
+
+// The input props reach the <input>, which was RadioInput: `as` from the
+// `forwardedAs` of a styled() wrapper picked its element, `theme` never
+// reached the DOM.
+type RadioInputProps = React.ComponentProps<'input'> & {
+  as?: React.ElementType;
+  theme?: unknown;
+};
 
 export const Radio: React.FC<RadioProps> = ({
   className,
@@ -35,14 +42,19 @@ export const Radio: React.FC<RadioProps> = ({
     [onChange, onValueChange],
   );
 
+  const { as: Input = 'input', ...inputProps }: RadioInputProps = props;
+  delete inputProps.theme;
+  const classNames = getRadioClassName(props.disabled ?? false);
+
   return (
-    <RadioStyled
-      $disabled={props.disabled ?? false}
-      className={className}
-    >
+    // The input is inside the label (a variable element: the `as` of a
+    // styled() wrapper picks it), which the rule doesn't see.
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control
+    <label className={className ? `${classNames} ${className}` : classNames}>
       {!skeleton && (
-        <RadioInput
-          {...props}
+        <Input
+          {...inputProps}
+          className={radioClasses.input}
           type="radio"
           onChange={handleChange}
         />
@@ -50,24 +62,29 @@ export const Radio: React.FC<RadioProps> = ({
       {!skeleton && (
         <>
           {icon || (
-            <RadioCircle $skeleton={false}>
-              <RadioCircleDot />
-            </RadioCircle>
+            <span className={getRadioCircleClassName(false)}>
+              <span className={radioClasses.dot} />
+            </span>
           )}
         </>
       )}
-      {skeleton && (
-        <RadioCircle
-          $skeleton
-          as={Skeleton}
-        />
+      {skeleton && <Skeleton className={getRadioCircleClassName(true)} />}
+      {typeof label !== 'boolean' && label && (
+        <Typography
+          variant="body-m-medium"
+          className={radioClasses.label}
+        >
+          {label}
+        </Typography>
       )}
-      {typeof label !== 'boolean' && label && <RadioLabel>{label}</RadioLabel>}
       {skeleton && label && (
-        <RadioLabel>
+        <Typography
+          variant="body-m-medium"
+          className={radioClasses.label}
+        >
           <Skeleton />
-        </RadioLabel>
+        </Typography>
       )}
-    </RadioStyled>
+    </label>
   );
 };

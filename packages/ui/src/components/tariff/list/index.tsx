@@ -1,8 +1,9 @@
 import React, { PropsWithChildren } from 'react';
-import { TariffListStyled } from './styled';
+import classes from './styles.module.scss';
 
 type TariffListProps = PropsWithChildren;
 
+/** The grid of the tariff cards. Styled with an SCSS module. */
 export const TariffList: React.FC<TariffListProps> = ({ children }) => (
-  <TariffListStyled>{children}</TariffListStyled>
+  <form className={classes.root}>{children}</form>
 );

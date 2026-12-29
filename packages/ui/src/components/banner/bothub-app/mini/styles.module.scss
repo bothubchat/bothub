@@ -1,0 +1,52 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of BothubAppBannerMini.
+.root {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &:before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    transition: opacity 0.3s ease-in-out;
+    opacity: 0.2;
+    outline: 2px solid rgba(0, 0, 0, 0.3);
+    outline-offset: -2px;
+    background: bh.$colors-premium-gradient;
+  }
+
+  &:hover {
+    &:before {
+      opacity: 0.4;
+    }
+  }
+}
+
+// A `blue` Badge: its CSS comes first.
+.badge {
+  width: fit-content;
+  z-index: 1;
+  margin-right: 8px;
+}
+
+// Typography `body-l-regular`: its CSS comes first.
+.title {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+// Typography `body-m-medium`.
+.text {
+  z-index: 1;
+}

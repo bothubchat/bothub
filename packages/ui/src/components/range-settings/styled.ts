@@ -1,123 +1,38 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import React from 'react';
 import Slider, { SliderProps } from 'rc-slider';
-import { themeVar } from '@/ui/theme';
+import {
+  getRangeSettingsSliderClassName,
+  rangeSettingsClasses as classes,
+} from './class-names';
 
-export const RangeSettingsRoot = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+// RangeSettings renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept because the package
+// exports them (no app uses them): they add those classes and no rules of
+// their own. The component id of each one is its class, so a
+// `${RangeSettingsSlider}` selector still selects the slider of every
+// RangeSettings. Called without a template literal, so that
+// babel-plugin-styled-components doesn't replace the id.
 
-export const RangeSettingsTrack = styled.div`
-  flex: 1;
-  min-width: 0;
-  box-sizing: border-box;
-`;
+/** @deprecated Use `RangeSettings` with a `toggle`. */
+export const RangeSettingsRoot = styled.div
+  .attrs({ className: classes.root })
+  .withConfig({ componentId: classes.root })({});
+
+/** @deprecated Use `RangeSettings` with a `toggle`. */
+export const RangeSettingsTrack = styled.div
+  .attrs({ className: classes.track })
+  .withConfig({ componentId: classes.track })({});
 
 export interface RangeSettingsSliderProps {
   $disabled: boolean;
 }
 
+/** @deprecated Use `RangeSettings`. */
 export const RangeSettingsSlider: React.FC<
   SliderProps<number> & RangeSettingsSliderProps
-> = styled(Slider)`
-  position: relative;
-  width: 100%;
-  height: 16px;
-  padding: 8px 0;
-  box-sizing: border-box;
-  touch-action: none;
-
-  &,
-  & * {
-    box-sizing: border-box;
-  }
-
-  .rc-slider-rail {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 100%;
-    height: 16px;
-    border-radius: 8px;
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-  }
-
-  .rc-slider-track {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    height: 16px;
-    border-radius: 16px 0 0 16px;
-    opacity: 0.7;
-    background: ${({ theme, $disabled }) => {
-      if (!$disabled) {
-        return themeVar(theme, 'colors.gradient.elite');
-      }
-      return themeVar(theme, 'colors.grayScale.gray1');
-    }};
-    ${({ $disabled }) =>
-      $disabled &&
-      css`
-        cursor: not-allowed;
-      `}
-    ${({ $disabled }) =>
-      !$disabled &&
-      css`
-        cursor: pointer;
-      `}
-  }
-
-  .rc-slider-handle {
-    position: absolute;
-    top: 50%;
-    z-index: 1;
-    border: none;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    margin-top: -16px;
-    background: ${({ theme, $disabled }) => {
-      if (!$disabled) {
-        return themeVar(theme, 'default.colors.base.white');
-      }
-      return themeVar(theme, 'colors.grayScale.gray1');
-    }};
-    outline: none;
-    ${({ $disabled }) =>
-      $disabled &&
-      css`
-        cursor: not-allowed;
-      `}
-    ${({ $disabled }) =>
-      !$disabled &&
-      css`
-        cursor: pointer;
-      `}
-    box-shadow: ${({ theme }) => themeVar(theme, 'tokens.thumbShadow')};
-    &::before {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      content: attr(aria-valuetext);
-      font-size: 10px;
-      line-height: 1;
-      font-weight: 600;
-      background-image: ${({ theme, $disabled }) =>
-        $disabled
-          ? themeVar(theme, 'default.colors.gradient.enterprise')
-          : themeVar(theme, 'default.colors.gradient.enterprise')};
-      color: transparent;
-      background-clip: text;
-      -webkit-background-clip: text;
-
-      pointer-events: none;
-    }
-  }
-`;
+> = styled(Slider)
+  .attrs<RangeSettingsSliderProps>(({ $disabled }) => ({
+    className: getRangeSettingsSliderClassName($disabled),
+  }))
+  .withConfig({ componentId: classes.slider })({});

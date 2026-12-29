@@ -10,8 +10,9 @@ import React, {
 import { findNearestScrollableParent, useEscapeLayer } from '@/ui/utils';
 import { Button, ButtonProps } from '../button';
 import { Portal } from '../portal';
-import * as S from './styled';
+import { Scrollbar } from '../scrollbar';
 import { MenuPosition } from './types';
+import { getMenuContentClassName, menuClasses as classes } from './class-names';
 import { getMenuCoords, MenuCoords } from './utils/getMenuCoords';
 
 export type { MenuPosition } from './types';
@@ -38,11 +39,24 @@ type BaseMenuProps = {
 export type MenuProps = BaseMenuProps &
   Omit<React.ComponentProps<'div'>, keyof BaseMenuProps>;
 
+// What a styled() wrapper may pass on besides the div props: with
+// `forwardedAs` it picks the root element as `as`, like it did when Menu
+// rendered a styled root. `theme` and `forwardedAs` never reached the DOM.
+type StyledComponentProps = {
+  as?: React.ElementType;
+  forwardedAs?: unknown;
+  theme?: unknown;
+};
+
 const defaultCoords: MenuCoords = { top: 0, left: 0 };
 
 const isSameCoords = (a: MenuCoords, b: MenuCoords) =>
   a.top === b.top && a.left === b.left && a.minWidth === b.minWidth;
 
+/**
+ * A button (or a custom trigger) that opens a menu next to it, in a portal
+ * by default. Styled with an SCSS module.
+ */
 export const Menu: React.FC<MenuProps> = ({
   children,
   trigger,
@@ -343,13 +357,18 @@ export const Menu: React.FC<MenuProps> = ({
   const MenuPortalWrapper = disablePortal ? React.Fragment : Portal;
 
   const menuContent = isOpen ? (
-    <S.MenuContent
+    // The same element as the former styled content: not focusable itself,
+    // its items are.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
       ref={setContentRef}
       id={contentId}
       role="menu"
-      $position={position}
-      $disablePortal={disablePortal}
-      $visible={contentVisible}
+      className={getMenuContentClassName({
+        visible: contentVisible,
+        position,
+        disablePortal,
+      })}
       style={{
         top: coords.top,
         left: coords.left,
@@ -363,18 +382,36 @@ export const Menu: React.FC<MenuProps> = ({
         }
       }}
     >
-      <S.MenuContentScrollbarWrapper>
-        <S.MenuContentInner ref={measureRef}>{children}</S.MenuContentInner>
-      </S.MenuContentScrollbarWrapper>
-    </S.MenuContent>
+      <Scrollbar
+        variant="secondary"
+        className={classes.scrollbar}
+      >
+        <div
+          ref={measureRef}
+          className={classes.inner}
+        >
+          {children}
+        </div>
+      </Scrollbar>
+    </div>
   ) : null;
 
+  const {
+    as: Component = 'div',
+    ...rootProps
+  }: typeof props & StyledComponentProps = props;
+  delete rootProps.forwardedAs;
+  delete rootProps.theme;
+
   return (
-    <S.MenuRoot
-      className={className}
-      {...props}
+    <Component
+      {...rootProps}
+      className={className ? `${classes.root} ${className}` : classes.root}
     >
-      <S.MenuTriggerWrapper ref={triggerRef}>
+      <div
+        ref={triggerRef}
+        className={classes.trigger}
+      >
         {renderedTrigger ?? (
           <Button
             {...buttonProps}
@@ -387,9 +424,9 @@ export const Menu: React.FC<MenuProps> = ({
             {buttonLabel}
           </Button>
         )}
-      </S.MenuTriggerWrapper>
+      </div>
 
       {menuContent && <MenuPortalWrapper>{menuContent}</MenuPortalWrapper>}
-    </S.MenuRoot>
+    </Component>
   );
 };

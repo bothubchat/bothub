@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { useControllableState } from '@/ui/utils';
-import * as S from './styled';
+import classes from './styles.module.scss';
 
 type BaseSwitchProps = {
   id?: string;
@@ -14,6 +14,14 @@ type BaseSwitchProps = {
 export type SwitchProps = BaseSwitchProps &
   Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof BaseSwitchProps>;
 
+// The input props reach the <input>, which was a styled component: `as`
+// from the `forwardedAs` of a styled() wrapper picked its element, `theme`
+// never reached the DOM.
+type SwitchInputProps = Omit<SwitchProps, keyof BaseSwitchProps> & {
+  as?: React.ElementType;
+  theme?: unknown;
+};
+
 export const Switch = ({
   id,
   name,
@@ -23,7 +31,7 @@ export const Switch = ({
   className,
   checked,
   defaultChecked,
-  ...inputProps
+  ...props
 }: SwitchProps) => {
   const localId = useId();
   const elId = id || localId;
@@ -35,17 +43,37 @@ export const Switch = ({
     onChange,
   });
 
+  const { as: Input = 'input', ...inputProps }: SwitchInputProps = props;
+  delete inputProps.theme;
+
   return (
-    <S.Wrapper className={className}>
-      <S.Checkbox
+    <div className={className ? `${classes.root} ${className}` : classes.root}>
+      <Input
+        type="checkbox"
         id={elId}
         name={name}
         checked={value}
-        onChange={(event) => setValue(event.target.checked)}
+        onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+          setValue(event.target.checked)
+        }
         {...inputProps}
+        className={classes.input}
       />
-      <S.HiddenLabel htmlFor={elId} />
-      {label && <S.TextLabel htmlFor={elId}>{label}</S.TextLabel>}
-    </S.Wrapper>
+      {/* The toggle: it draws the input and has no text, the text label
+          (or the props of the input) names it. */}
+      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
+      <label
+        className={classes.toggle}
+        htmlFor={elId}
+      />
+      {label && (
+        <label
+          className={classes.label}
+          htmlFor={elId}
+        >
+          {label}
+        </label>
+      )}
+    </div>
   );
 };

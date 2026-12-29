@@ -1,20 +1,22 @@
 import React, { useCallback } from 'react';
-import {
-  HeaderNavLinkIcon,
-  HeaderNavLinkStyled,
-  HeaderNavLinkStyledProps,
-} from './styled';
 import { useHeaderMenu } from '../../menu/context';
 import { useHeader } from '../../context';
+import { getHeaderNavLinkClassName, headerNavLinkClasses } from './class-names';
 
-export type HeaderNavLinkProps = Omit<
-  React.ComponentProps<typeof HeaderNavLinkStyled>,
-  keyof HeaderNavLinkStyledProps
-> & {
+export type HeaderNavLinkProps = React.ComponentPropsWithRef<'a'> & {
   as?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   to?: string;
   active?: boolean;
   icon?: React.ReactNode;
+};
+
+// Not reaching the DOM, as when HeaderNavLink rendered a styled component.
+type HeaderNavLinkElementProps = Omit<
+  HeaderNavLinkProps,
+  'as' | 'to' | 'icon' | 'active' | 'children' | 'className'
+> & {
+  forwardedAs?: unknown;
+  theme?: unknown;
 };
 
 export const HeaderNavLink: React.FC<HeaderNavLinkProps> = ({
@@ -22,6 +24,7 @@ export const HeaderNavLink: React.FC<HeaderNavLinkProps> = ({
   to,
   icon,
   active = false,
+  className,
   children,
   ...props
 }) => {
@@ -37,18 +40,21 @@ export const HeaderNavLink: React.FC<HeaderNavLinkProps> = ({
     [onClick, setIsMenuOpen],
   );
 
+  const elementProps: HeaderNavLinkElementProps = props;
+  delete elementProps.forwardedAs;
+  delete elementProps.theme;
+  const Component: React.ElementType = as ?? 'a';
+  const classNames = getHeaderNavLinkClassName(variant, isInMenu, active);
+
   return (
-    <HeaderNavLinkStyled
-      {...props}
-      as={as}
+    <Component
+      {...elementProps}
       to={to}
-      $variant={variant}
-      $inMenu={isInMenu}
-      $active={active}
+      className={className ? `${classNames} ${className}` : classNames}
       onClick={handleClick}
     >
-      {icon && <HeaderNavLinkIcon>{icon}</HeaderNavLinkIcon>}
+      {icon && <div className={headerNavLinkClasses.icon}>{icon}</div>}
       {children}
-    </HeaderNavLinkStyled>
+    </Component>
   );
 };

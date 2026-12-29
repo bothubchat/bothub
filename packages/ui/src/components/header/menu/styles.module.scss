@@ -1,0 +1,79 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former HeaderMenuStyled, HeaderMenuContent and
+// HeaderMenuOpenGlobalStyle. The content is a react-spring element: its
+// opacity and transform are animated inline. The media queries are the
+// strings `adaptive()` rendered (ranges, not `merge`).
+
+.root {
+  position: relative;
+}
+
+// While a menu is open (body-lock.ts sets the attribute), the page doesn't
+// scroll under it. HeaderMenuOpenGlobalStyle rendered this rule only then.
+:global(body[data-bothub-header-menu-open]) {
+  overflow: hidden;
+  max-height: 100vh;
+  max-height: 100lvh;
+}
+
+.content {
+  background: bh.$colors-base-black;
+  overflow: auto;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  z-index: bh.$z-index-header-menu;
+}
+
+.content-main {
+  @include bh.desktop {
+    display: none;
+    height: calc(100vh - bh.$header-height);
+  }
+
+  @include bh.tablet-only {
+    height: calc(100vh - bh.$header-height);
+  }
+
+  @include bh.mobile {
+    height: calc(100vh - bh.$header-mobile-height);
+  }
+}
+
+.content-dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: fixed;
+  gap: 40px;
+
+  @include bh.dashboard-desktop {
+    display: none;
+    height: calc(100vh - bh.$dashboard-header-height);
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 42px 18px;
+    height: calc(100vh - bh.$dashboard-header-tablet-height);
+  }
+
+  // A preset menu had `calc(100vh - -10)` here, an invalid height the
+  // browser dropped: it has none.
+  @include bh.dashboard-mobile {
+    padding: 32px 16px;
+  }
+}
+
+// The dashboard menu without `isPreset`: shown on no screen.
+.content-not-preset {
+  @include bh.dashboard-tablet-only {
+    display: none;
+  }
+
+  @include bh.dashboard-mobile {
+    display: none;
+    height: calc(100vh - bh.$dashboard-header-mobile-height);
+  }
+}

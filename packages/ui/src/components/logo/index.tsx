@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { LogoStyled } from './styled';
 import { useTheme } from '@/ui/theme';
 import { isBright } from '@/ui/utils/colors';
+import classes from './styles.module.scss';
+import { getLogoSizeStyle } from './properties';
 
 export interface LogoProps {
   size?: number;
@@ -12,6 +13,8 @@ export const Logo: React.FC<LogoProps> = ({
   size = 29,
   'aria-label': ariaLabel,
 }) => {
+  // The colors are SVG attributes computed from the theme: they depend on its
+  // scheme, its mode and how bright a custom theme is.
   const theme = useTheme();
 
   const botFill = useMemo(() => {
@@ -38,10 +41,15 @@ export const Logo: React.FC<LogoProps> = ({
       : theme.colors.base.black;
   }, [theme]);
 
+  const width = size * 3.3448;
+  const height = size;
+
   return (
-    <LogoStyled
-      width={size * 3.3448}
-      height={size}
+    <svg
+      className={classes.root}
+      style={getLogoSizeStyle(width, height)}
+      width={width}
+      height={height}
       viewBox="0 0 97 29"
       fill="none"
       aria-label={ariaLabel}
@@ -77,6 +85,6 @@ export const Logo: React.FC<LogoProps> = ({
         d="M86.5613 9.6513C87.6412 9.6513 88.6311 9.94027 89.531 10.5182C90.4394 11.0961 91.1508 11.8776 91.665 12.8625C92.1878 13.8393 92.4492 14.9097 92.4492 16.0737C92.4492 17.8401 91.875 19.3501 90.7266 20.6036C89.5867 21.849 88.1983 22.4718 86.5613 22.4718C84.9415 22.4718 83.6774 21.8897 82.7689 20.7257V22.2276H78.5523V4.71848H82.7689V11.3973C83.6774 10.2333 84.9415 9.6513 86.5613 9.6513ZM85.5586 18.65C86.3214 18.65 86.9727 18.4018 87.5126 17.9052C88.0526 17.4005 88.3226 16.7901 88.3226 16.0737C88.3226 15.3493 88.0526 14.7388 87.5126 14.2422C86.9813 13.7457 86.3299 13.4974 85.5586 13.4974C84.7787 13.4974 84.1188 13.7457 83.5788 14.2422C83.0389 14.7388 82.7689 15.3493 82.7689 16.0737C82.7689 16.7901 83.0389 17.4005 83.5788 17.9052C84.1188 18.4018 84.7787 18.65 85.5586 18.65Z"
         fill={hubFill}
       />
-    </LogoStyled>
+    </svg>
   );
 };

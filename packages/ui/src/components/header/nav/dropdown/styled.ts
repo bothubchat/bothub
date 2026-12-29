@@ -1,102 +1,50 @@
-import { styled, css } from 'styled-components';
+import { styled } from 'styled-components';
 import { animated } from '@react-spring/web';
-import { HeaderNavLinkStyled } from '../link/styled';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
-import { themeVar } from '@/ui/theme';
+import { HeaderVariant } from '../../types';
+import {
+  getHeaderNavDropdownBodyClassName,
+  getHeaderNavDropdownClassName,
+  getHeaderNavDropdownHeadClassName,
+  headerNavDropdownClasses,
+} from './class-names';
 
-export const HeaderNavDropdownStyled = styled.div<{ $inMenu: boolean }>`
-  display: flex;
-  flex-direction: column;
-  ${({ $inMenu }) =>
-    $inMenu &&
-    css`
-      width: 100%;
-    `}
-`;
+// HeaderNavDropdown renders plain elements with the classes of
+// `styles.module.scss`. The styled parts below are kept for apps that use
+// them directly; they add those classes and no rules of their own.
 
-export const HeaderNavDropdownArrow = styled(ArrowDownIcon)`
-  pointer-events: none;
-  transition: transform 0.2s ease-in-out;
-`;
+/** @deprecated Use `HeaderNavDropdown`. */
+export const HeaderNavDropdownStyled = styled.div.attrs<{ $inMenu: boolean }>(
+  ({ $inMenu }) => ({ className: getHeaderNavDropdownClassName($inMenu) }),
+)``;
 
-export const HeaderNavDropdownHead = styled(HeaderNavLinkStyled)<{
+/** @deprecated Use `HeaderNavDropdown`. */
+export const HeaderNavDropdownArrow = styled(ArrowDownIcon).attrs({
+  className: headerNavDropdownClasses.arrow,
+})``;
+
+/** @deprecated Use `HeaderNavDropdown`. */
+export const HeaderNavDropdownHead = styled.a.attrs<{
+  $variant: HeaderVariant;
   $active: boolean;
   $inMenu: boolean;
-}>`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  ${({ $active }) =>
-    $active
-      ? css`
-          color: ${({ theme }) =>
-            themeVar(theme, 'colors.accent.primaryLight')};
-          > ${HeaderNavDropdownArrow} path {
-            stroke: ${({ theme }) =>
-              themeVar(theme, 'colors.accent.primaryLight')};
-          }
-        `
-      : css`
-          &:hover {
-            color: ${({ theme }) => themeVar(theme, 'colors.accent.primary')};
-            > ${HeaderNavDropdownArrow} path {
-              stroke: ${({ theme }) =>
-                themeVar(theme, 'colors.accent.primary')};
-            }
-          }
-        `}
-  ${({ $inMenu }) =>
-    $inMenu &&
-    css`
-      width: 100%;
-      justify-content: space-between;
-    `}
-`;
+}>(({ $variant, $active, $inMenu }) => ({
+  className: getHeaderNavDropdownHeadClassName($variant, $inMenu, $active),
+}))``;
 
-export const HeaderNavDropdownBody = styled(animated.div)<{ $inMenu: boolean }>`
-  ${({ theme, $inMenu }) => {
-    if ($inMenu) {
-      return css`
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        background: ${themeVar(theme, 'colors.grayScale.gray3')};
-        padding: 10px;
-        border-radius: 6px;
-        margin-top: 14px;
-        width: 100%;
-      `;
-    }
+/** @deprecated Use `HeaderNavDropdown`. */
+export const HeaderNavDropdownBody = styled(animated.div).attrs<{
+  $inMenu: boolean;
+}>(({ $inMenu }) => ({
+  className: getHeaderNavDropdownBodyClassName($inMenu),
+}))``;
 
-    return css`
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      background: ${themeVar(theme, 'colors.grayScale.gray3')};
-      border: 1px solid ${themeVar(theme, 'colors.grayScale.gray2')};
-      border-radius: 17px;
-      padding: 20px;
-      position: absolute;
-      margin-top: 50px;
-      width: 100%;
-      max-width: 700px;
-      transform-origin: top left;
-    `;
-  }}
-  will-change: transform, opacity;
-`;
-
-export const HeaderNavDropdownList = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  column-gap: 40px;
-  row-gap: 28px;
-  width: 100%;
-  @media (max-width: 775px) {
-    grid-template-columns: 1fr;
-  }
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-    row-gap: 10px;
-  }
-`;
+/**
+ * The grid of HeaderNavDropdownItem in a dropdown. Its component id is its
+ * class (`bh-header-nav-dropdown__list`), so `${HeaderNavDropdownList}` in
+ * a styled component selects it. Called without a template literal, so
+ * that babel-plugin-styled-components doesn't replace the id.
+ */
+export const HeaderNavDropdownList = styled.div
+  .attrs({ className: headerNavDropdownClasses.list })
+  .withConfig({ componentId: headerNavDropdownClasses.list })({});

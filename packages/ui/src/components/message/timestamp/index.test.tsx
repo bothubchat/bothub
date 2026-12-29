@@ -1,7 +1,9 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { customRender } from '@/ui/tests';
+import { MessageProvider } from '../context';
 import { MessageTimestamp } from '.';
+import classes from './styles.module.scss';
 
 const TIME = new Date(2026, 0, 1, 9, 5).getTime();
 
@@ -49,5 +51,53 @@ describe('MessageTimestamp', () => {
     const { container } = customRender(<MessageTimestamp />);
 
     expect(container.textContent).toBe('');
+  });
+
+  test('hides the time of a user message until hover, not the label', () => {
+    const renderTimestamp = (variant: 'user' | 'assistant') => {
+      const { container } = customRender(
+        <MessageProvider
+          variant={variant}
+          color="default"
+          typing={false}
+        >
+          <MessageTimestamp
+            time={TIME}
+            edited
+            editedText="edited"
+          />
+        </MessageProvider>,
+      );
+      const root = container.firstElementChild!;
+      const [time, label] = Array.from(root.children);
+      const result = {
+        root: root.className,
+        time: time.className,
+        reveal: time.getAttribute('data-message-reveal'),
+        label: label.className,
+        labelReveal: label.getAttribute('data-message-reveal'),
+      };
+      cleanup();
+      return result;
+    };
+
+    expect(classes).toEqual({
+      root: 'bh-message-timestamp',
+      text: 'bh-message-timestamp__text',
+    });
+    expect(renderTimestamp('user')).toEqual({
+      root: classes.root,
+      time: `${classes.text} bh-message__reveal`,
+      reveal: 'true',
+      label: classes.text,
+      labelReveal: null,
+    });
+    expect(renderTimestamp('assistant')).toEqual({
+      root: classes.root,
+      time: classes.text,
+      reveal: null,
+      label: classes.text,
+      labelReveal: null,
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { useSpring } from '@react-spring/web';
+import { animated, useSpring } from '@react-spring/web';
 
 import { CopyLineIcon } from '@/ui/icons/copy-line';
 import { CheckLineIcon } from '@/ui/icons/check-line';
@@ -7,8 +7,8 @@ import { ActionButton } from '../action-button';
 import { MessageActionEventHandler } from '../../types';
 import { ACTION_ICON_SIZE } from '../constants';
 
-import { MessageActionsButtonIconStyled } from './styled';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
+import classes from './styles.module.scss';
 
 export const CopyButton = ({
   onCopy,
@@ -46,13 +46,19 @@ export const CopyButton = ({
       tooltipLabel={tooltipLabel}
     >
       {!copied ? (
-        <MessageActionsButtonIconStyled style={copySpring}>
+        <animated.div
+          className={classes.icon}
+          style={copySpring}
+        >
           <CopyLineIcon size={ACTION_ICON_SIZE} />
-        </MessageActionsButtonIconStyled>
+        </animated.div>
       ) : (
-        <MessageActionsButtonIconStyled style={markSpring}>
+        <animated.div
+          className={classes.icon}
+          style={markSpring}
+        >
           <CheckLineIcon size={ACTION_ICON_SIZE} />
-        </MessageActionsButtonIconStyled>
+        </animated.div>
       )}
     </ActionButton>
   );

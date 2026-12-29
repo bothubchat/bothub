@@ -1,0 +1,107 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former ScrollbarShadowStyled (`.root` and the side
+// classes) and ScrollbarShadowContent (`.content`), split into classes.
+
+.root {
+  display: inline-flex;
+  position: absolute;
+  z-index: bh.$z-index-scrollbar-shadow;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.left {
+  top: 0px;
+  left: 0px;
+}
+
+.right {
+  top: 0px;
+  right: 0px;
+}
+
+.top {
+  top: 0px;
+  left: 0px;
+}
+
+.bottom {
+  bottom: 0px;
+  left: 0px;
+}
+
+// Along its side a shadow leaves the scrollbar out: its size is a `.size-N`
+// class or, for other sizes, set inline. The whole side on a touch screen,
+// where there is no scrollbar, and when the Scrollbar is disabled.
+.vertical {
+  height: calc(100% - var(--bothub-scrollbar-size));
+
+  @include bh.touch {
+    height: 100%;
+  }
+}
+
+.horizontal {
+  width: calc(100% - var(--bothub-scrollbar-size));
+
+  @include bh.touch {
+    width: 100%;
+  }
+}
+
+.vertical-disabled {
+  height: 100%;
+}
+
+.horizontal-disabled {
+  width: 100%;
+}
+
+// The sizes of the scrollbar classes (`scrollbar/styles.module.scss`).
+@each $size in (0, 5, 6) {
+  .size-#{$size} {
+    --bothub-scrollbar-size: #{$size}px;
+  }
+}
+
+.content {
+  display: inline-flex;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+// The gradient when neither the shadow nor the Scrollbar sets a color: to
+// the background of a scrollbar. With a color it is set inline, as before.
+.gradient-left {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0),
+    bh.$colors-gray-scale-gray4
+  );
+}
+
+.gradient-right {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0),
+    bh.$colors-gray-scale-gray4
+  );
+}
+
+.gradient-top {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0),
+    bh.$colors-gray-scale-gray4
+  );
+}
+
+.gradient-bottom {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0),
+    bh.$colors-gray-scale-gray4
+  );
+}

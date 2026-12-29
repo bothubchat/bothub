@@ -1,0 +1,144 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former AccordionStyled, AccordionHead, AccordionLabel,
+// AccordionArrow, AccordionBody, AccordionBodyContent and AccordionText, in
+// the order they were declared. Each part has its class and the modifiers
+// of its props (`variant`, open), each one after the rule it overrides. The
+// Typography CSS comes first (class-names.ts): the label and the text are
+// Typography elements, as the styled(Typography) parts were.
+
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+}
+
+// The head; `variant` other than `default` (`with-icon`) has no border and
+// a more opaque background.
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  cursor: pointer;
+  border-radius: 20px;
+  transition:
+    border-bottom 0.3s,
+    border-radius 0.3s;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: bh.$colors-gray-scale-gray4;
+    opacity: 0.75;
+  }
+}
+
+.head-default {
+  border: 1px solid bh.$colors-gray-scale-gray2;
+
+  &::before {
+    opacity: 0.5;
+  }
+}
+
+.head-open {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+// A Typography `body-m-semibold`.
+.label {
+  position: relative;
+  z-index: 1;
+}
+
+// An ArrowDownIcon of 24px.
+.arrow {
+  transform: rotate(0deg);
+  transition: transform 0.2s ease-in-out;
+}
+
+.arrow-open {
+  transform: rotate(180deg);
+}
+
+// The body. Its grid rows, padding and opacity are transitioned between
+// the open and the closed classes.
+.body {
+  display: grid;
+  background-color: bh.$tokens-gray4-alpha75;
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  transition:
+    grid-template-rows 0.3s,
+    padding 0.3s,
+    opacity 0.3s;
+}
+
+// `border-top: 0` again after the border, as it came after it in the
+// styled rule.
+.body-default {
+  background-color: bh.$colors-gray-scale-gray3;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  border-top: 0;
+}
+
+.body-open {
+  padding: 18px;
+  grid-template-rows: 1fr;
+}
+
+// Open and not `default`.
+.body-with-icon-open {
+  padding-top: 0px;
+}
+
+.body-closed {
+  padding: 0 18px;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Keeps the content clipped while the body expands.
+@keyframes body-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+.content {
+  min-height: 0;
+}
+
+.content-open {
+  animation: body-clip 0.3s;
+}
+
+.content-closed {
+  overflow: hidden;
+}
+
+// A string child, a Typography `body-m-regular` paragraph.
+.text {
+  white-space: pre-wrap;
+}
+
+.text-closed {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,16 +1,12 @@
 import React, { useCallback } from 'react';
-import {
-  BookmarkCardBody,
-  BookmarkCardChatList,
-  BookmarkCardChats,
-  BookmarkCardContent,
-  BookmarkCardHead,
-  BookmarkCardMain,
-  BookmarkCardName,
-  BookmarkCardStyled,
-  BookmrakCardLine,
-} from './styled';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Typography } from '@/ui/components/typography';
+import {
+  bookmarkCardClasses as classes,
+  getBookmarkCardClassName,
+  getBookmarkCardLineClassName,
+  getBookmarkCardLineStyle,
+} from './class-names';
 
 export interface BookmarkCardProps extends React.PropsWithChildren {
   name?: string;
@@ -20,6 +16,10 @@ export interface BookmarkCardProps extends React.PropsWithChildren {
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => unknown;
 }
 
+const lineClassName = getBookmarkCardLineClassName(false);
+const skeletonLineClassName = getBookmarkCardLineClassName(true);
+
+/** A card of a bookmark with its chats. Styled with an SCSS module. */
 export const BookmarkCard: React.FC<BookmarkCardProps> = ({
   name,
   actions,
@@ -36,40 +36,42 @@ export const BookmarkCard: React.FC<BookmarkCardProps> = ({
   );
 
   return (
-    <BookmarkCardStyled
-      $skeleton={skeleton}
+    <div
+      className={getBookmarkCardClassName(skeleton)}
       onClick={handleClick}
     >
-      <BookmarkCardContent>
+      <div className={classes.content}>
         {!skeleton && (
-          <BookmrakCardLine
-            $skeleton={false}
-            $color={color}
+          <div
+            className={lineClassName}
+            style={getBookmarkCardLineStyle(color)}
           />
         )}
         {skeleton && (
-          <BookmrakCardLine
-            $skeleton
-            as={Skeleton}
+          <Skeleton
             variant="rectangular"
+            className={skeletonLineClassName}
           />
         )}
-        <BookmarkCardMain>
-          <BookmarkCardHead>
-            <BookmarkCardName>
+        <div className={classes.main}>
+          <div className={classes.head}>
+            <Typography
+              variant="body-m-semibold"
+              className={classes.name}
+            >
               {!skeleton && name}
               {skeleton && <Skeleton />}
-            </BookmarkCardName>
+            </Typography>
             {actions}
-          </BookmarkCardHead>
-          <BookmarkCardBody>
-            <BookmarkCardChats>
-              <BookmarkCardChatList>{children}</BookmarkCardChatList>
-            </BookmarkCardChats>
-          </BookmarkCardBody>
-        </BookmarkCardMain>
-      </BookmarkCardContent>
-    </BookmarkCardStyled>
+          </div>
+          <div className={classes.body}>
+            <div className={classes.chats}>
+              <div className={classes['chat-list']}>{children}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

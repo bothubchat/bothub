@@ -1,0 +1,59 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former styled parts of Messages, split into classes:
+// `.scroller` is the scrolling element of its Scrollbar.
+
+.root {
+  display: flex;
+  position: relative;
+  width: 100%;
+}
+
+.scroller {
+  overflow: auto;
+  height: 100%;
+
+  @include bh.dashboard-desktop {
+    padding: 43px 34px;
+    padding-bottom: 106px;
+  }
+
+  @include bh.dashboard-tablet-only {
+    padding: 43px 24px;
+    padding-bottom: 106px;
+  }
+
+  @include bh.dashboard-mobile {
+    padding: 24px 16px;
+    padding-bottom: 78px;
+  }
+}
+
+// Centered by its own margins: no extra flex wrapper around it.
+.container {
+  display: flex;
+  // Keeps the scroll at the bottom when messages are added.
+  flex-direction: column-reverse;
+  width: 100%;
+  // `theme.dashboard.chat.containerWidth`, set inline (theme/chat-width.ts).
+  max-width: var(--bothub-chat-width, #{bh.$dashboard-chat-container-width});
+  margin: 0 auto;
+}
+
+.full-width {
+  max-width: none;
+}
+
+.start {
+  display: flex;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  width: inherit;
+  row-gap: 24px;
+}

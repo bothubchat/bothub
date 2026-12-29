@@ -1,4 +1,5 @@
 import { Middleware } from 'stylis';
+import { MIN_FONT_SIZE, MIN_LINE_HEIGHT } from '../../scale/static';
 
 export const BothubStyleSheetDashboardPlugin: Middleware = (element) => {
   if (
@@ -21,8 +22,7 @@ export const BothubStyleSheetDashboardPlugin: Middleware = (element) => {
   }
 };
 
-const MIN_FONT_SIZE = 12;
-const MIN_LINE_HEIGHT = 16;
+export { MIN_FONT_SIZE, MIN_LINE_HEIGHT };
 
 export const BothubStyleSheetMainPlugin: Middleware = (element) => {
   if (

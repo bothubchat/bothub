@@ -4,16 +4,17 @@ import { LightIcon } from '@/ui/icons/light';
 import { SystemIcon } from '@/ui/icons/system';
 import { IconProvider } from '@/ui/components/icon';
 import {
-  ThemeSwitcherItem,
-  ThemeSwitcherItemBackground,
-  ThemeSwitcherItemContent,
-  ThemeSwitcherList,
-  ThemeSwitcherStyled,
-} from './styled';
+  getThemeSwitcherItemBackgroundClassName,
+  themeSwitcherClasses as classes,
+} from './class-names';
 import { ThemeSwitcherMode } from './types';
-import { ThemeMode, useTheme } from '@/ui/theme';
+import type { ThemeMode } from '@/ui/theme';
+import { themeVariableName } from '@/ui/theme/vars';
 
 const items: Array<ThemeSwitcherMode> = ['light', 'dark', 'system'];
+
+const activeFill = `var(${themeVariableName('colors.base.white')})`;
+const inactiveFill = `var(${themeVariableName('colors.grayScale.gray1')})`;
 
 export type ThemeSwitcherChangeEventHandler = (mode: ThemeMode) => unknown;
 
@@ -32,8 +33,6 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
   onChange,
   onSystemClick,
 }) => {
-  const theme = useTheme();
-
   const [mode, setMode] = useState<ThemeSwitcherMode>(
     initialMode ?? defaultMode,
   );
@@ -62,21 +61,13 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
   );
 
   return (
-    <ThemeSwitcherStyled>
-      <ThemeSwitcherList>
-        <ThemeSwitcherItemBackground $mode={mode} />
+    <div className={classes.root}>
+      <span className={classes.list}>
+        <span className={getThemeSwitcherItemBackgroundClassName(mode)} />
         {items.map((itemMode) => {
           const isActive = itemMode === mode;
 
-          let fill: string;
-
           let icon: React.ReactNode;
-
-          if (isActive) {
-            fill = theme.colors.base.white;
-          } else {
-            fill = theme.colors.grayScale.gray1;
-          }
 
           switch (itemMode) {
             case 'dark':
@@ -91,24 +82,26 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           }
 
           return (
-            <ThemeSwitcherItem
+            // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+            <button
               key={itemMode}
+              className={classes.item}
               onClick={() => handleClick(itemMode)}
               data-test={`theme-${itemMode}`}
             >
-              <ThemeSwitcherItemContent>
+              <span className={classes['item-content']}>
                 <IconProvider
                   size={20}
-                  fill={fill}
+                  fill={isActive ? activeFill : inactiveFill}
                 >
                   {icon}
                 </IconProvider>
-              </ThemeSwitcherItemContent>
-            </ThemeSwitcherItem>
+              </span>
+            </button>
           );
         })}
-      </ThemeSwitcherList>
-    </ThemeSwitcherStyled>
+      </span>
+    </div>
   );
 };
 

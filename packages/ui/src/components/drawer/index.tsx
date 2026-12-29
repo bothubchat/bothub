@@ -1,9 +1,11 @@
 import { PropsWithChildren, useEffect, useId, useRef, useState } from 'react';
 
 import { createPortal } from 'react-dom';
-import * as S from './styled';
+import { NestedThemeScope } from '@/ui/theme/nested';
 import { CloseIcon } from '@/ui/icons/close';
+import { Typography } from '@/ui/components/typography';
 import { useEventCallback, useEscapeLayer } from '@/ui/utils';
+import classes from './styles.module.scss';
 
 export type DrawerProps = {
   title?: string | null;
@@ -11,7 +13,7 @@ export type DrawerProps = {
   onClose?(): void;
 };
 
-// Matches the transitions in ./styled
+// Matches the transitions in ./styles.module.scss
 const transitionDuration = 200;
 
 export const Drawer = ({
@@ -93,40 +95,42 @@ export const Drawer = ({
     return null;
   }
 
-  const openedClassName = isOpened ? '_opened' : undefined;
+  // `_opened` is a global class (see the SCSS module), as it always was
+  const openedClassName = isOpened ? ' _opened' : '';
 
   return createPortal(
-    <>
-      <S.Overlay
-        className={openedClassName}
+    <NestedThemeScope>
+      <div
+        className={`${classes.overlay}${openedClassName}`}
         onClick={requestClose}
       />
-      <S.Component
+      <div
         ref={componentRef}
-        className={openedClassName}
+        className={`${classes.root}${openedClassName}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
       >
-        <S.Header>
+        <div className={classes.header}>
           {title && (
-            <S.Title
+            <Typography
               id={titleId}
               variant="body-xl-semibold"
             >
               {title}
-            </S.Title>
+            </Typography>
           )}
-          <S.CloseButton
+          <button
+            className={classes['close-button']}
             onClick={requestClose}
             type="button"
           >
             <CloseIcon />
-          </S.CloseButton>
-        </S.Header>
-        <S.Content>{children}</S.Content>
-      </S.Component>
-    </>,
+          </button>
+        </div>
+        <div className={classes.content}>{children}</div>
+      </div>
+    </NestedThemeScope>,
     document.body,
   );
 };

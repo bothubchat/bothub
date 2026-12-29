@@ -1,74 +1,45 @@
-import { css, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { Skeleton } from '@/ui/components/skeleton';
+import {
+  getImageImgStyles,
+  getImageSize,
+  imageClasses,
+  joinClassNames,
+} from './class-names';
+
+// Image renders plain elements with the classes of `styles.module.scss`. The
+// styled parts below are kept for apps that use them directly; they add
+// those classes and no rules of their own.
 
 export interface ImageImgProps {
   $hidden: boolean;
   $lazy?: boolean;
 }
 
-export const ImageImg = styled.img<ImageImgProps>`
-  ${({ $hidden, $lazy }) => {
-    if (!$hidden) {
-      return css``;
-    }
-
-    // A lazy image with display: none would never start loading.
-    if ($lazy) {
-      return css`
-        position: absolute !important;
-        top: 0;
-        left: 0;
-        opacity: 0 !important;
-        pointer-events: none !important;
-      `;
-    }
-
-    return css`
-      display: none !important;
-    `;
-  }}
-  ${({ width }) => {
-    if (typeof width === 'undefined') {
-      return css``;
-    }
-    if (typeof width === 'number') {
-      return css`
-        width: ${width}px;
-      `;
-    }
-
-    return css`
-      width: ${width};
-    `;
-  }}
-  ${({ height }) => {
-    if (typeof height === 'undefined') {
-      return css``;
-    }
-    if (typeof height === 'number') {
-      return css`
-        height: ${height}px;
-      `;
-    }
-
-    return css`
-      height: ${height};
-    `;
-  }}
-`;
+/**
+ * The <img> of an Image. Its component id is the class every <img> of an
+ * Image has (`bh-image`), so `${ImageImg}` in a styled component selects
+ * them. Called without a template literal, so that
+ * babel-plugin-styled-components doesn't replace the id.
+ */
+export const ImageImg = styled.img
+  .attrs<ImageImgProps>(({ $hidden, $lazy, width, height }) =>
+    getImageImgStyles({ hidden: $hidden, lazy: $lazy, width, height }),
+  )
+  .withConfig({ componentId: imageClasses.root })({});
 
 export interface ImagePictureProps {
   $hidden: boolean;
 }
 
-export const ImagePicture = styled.picture<ImagePictureProps>`
-  ${({ $hidden }) =>
-    $hidden &&
-    css`
-      display: none;
-    `}
-`;
+/** @deprecated Use `Image` with an adaptive `src`. */
+export const ImagePicture = styled.picture.attrs<ImagePictureProps>(
+  ({ $hidden }) => ({
+    className: $hidden ? imageClasses['picture-hidden'] : undefined,
+  }),
+)``;
 
+/** @deprecated Use `Image` with an adaptive `src`. */
 export const ImageSource = styled.source``;
 
 export interface ImageSkeletonProps {
@@ -76,16 +47,16 @@ export interface ImageSkeletonProps {
   $height?: string | number;
 }
 
-export const ImageSkeleton = styled(Skeleton)<ImageSkeletonProps>`
-  ${({ $width }) =>
-    typeof $width === 'number' &&
-    css`
-      width: ${$width}px !important;
-    `}
-  ${({ $height }) =>
-    typeof $height === 'number' &&
-    css`
-      height: ${$height}px !important;
-    `}
-  border-radius: 0px;
-`;
+/** @deprecated Use `Image` with `loading="skeleton"`. */
+export const ImageSkeleton = styled(Skeleton).attrs<ImageSkeletonProps>(
+  ({ $width, $height, width, height }) => ({
+    className: joinClassNames(
+      imageClasses.skeleton,
+      typeof $width === 'number' && imageClasses['skeleton-width'],
+      typeof $height === 'number' && imageClasses['skeleton-height'],
+    ),
+    width: typeof $width === 'number' ? getImageSize('width', $width) : width,
+    height:
+      typeof $height === 'number' ? getImageSize('height', $height) : height,
+  }),
+)``;

@@ -1,0 +1,86 @@
+@use '@/ui/styles/scss' as bh;
+
+// The rules of the former MultiLevelFirstLevelMenuLi,
+// MultiLevelMenuFirstLevelHeader, MultiLevelMenuFirstLevelHeaderContent and
+// MultiLevelMenuArrowRight (MultiLevelMenuFirstLevelTitle had none). The
+// arrow is an ArrowDownIcon: the Icon CSS comes first (index.tsx).
+
+.li {
+  display: flex;
+  list-style: none;
+  align-items: start;
+  transition: all 0.5s ease-in;
+
+  @media (max-width: 650px) {
+    flex-direction: column;
+  }
+}
+
+// An item with children.
+.li-got-child:hover {
+  width: auto;
+}
+
+// A `div` for an item with children, else a link.
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 250px;
+  width: 250px;
+  border: 1px solid;
+  border-color: transparent;
+  padding: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease-in-out;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+// The item whose children the second level shows.
+.header-active {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 100, 242, 0.2) -0.39%,
+    rgba(212, 28, 242, 0.2) 99.61%
+  );
+  border-color: bh.$colors-gray-scale-gray3;
+}
+
+.header:hover,
+.li:hover .header {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 100, 242, 0.2) -0.39%,
+    rgba(212, 28, 242, 0.2) 99.61%
+  );
+  border: 1px solid;
+  border-color: bh.$colors-gray-scale-gray3;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.header {
+  @media (max-width: 650px) {
+    margin-bottom: 10px;
+    width: 100%;
+    max-width: none;
+    flex-grow: 1;
+  }
+}
+
+.header-content {
+  display: flex;
+  column-gap: 12px;
+  align-items: center;
+}
+
+.arrow-right {
+  transform: rotate(-90deg);
+
+  @media (max-width: 650px) {
+    display: none;
+  }
+}
