@@ -163,7 +163,7 @@ client целиком (production-сборка, мок API, чат на 100 со
 | `packages/ui/build/css-order.ts`, `src/styles/css-modules.ts` | Порядок CSS модулей (см. «Порядок CSS»). `yarn css:generate` записывает список, тест проверяет, что он актуален и что каждый модуль идёт после тех, чьи правила перекрывает |
 | `scssBundle()` в `packages/ui/build/scss.ts` | Vite-плагин Storybook: так же, как сборка пакета, — классы в модулях, весь CSS одним файлом в том же порядке (`preview.ts` импортирует `css-modules.ts`) |
 | `packages/ui/build/class-names.ts` | Имена классов: `bh-<папка компонента>` для `.root`, `bh-<папка>__<класс>` для остальных. Одинаковые во всех сборках |
-| `packages/ui/build/postcss-scale.ts` | Масштаб (см. ниже) |
+| `packages/ui/src/styles/scale/postcss.ts` | Масштаб (см. ниже); `src/postcss-scale.ts` — тот же плагин для приложений |
 | `packages/ui/build/postcss-assets.ts` | Картинки из `url('./assets/x.svg')` (путь от файла модуля) встраиваются в CSS data URI — та же строка, что давал импорт картинки в styled-шаблон. Картинка приходит с CSS компонента (кешируется вместе с ним) и не попадает в JS. Не передавать картинки через `style`: data URI оказался бы в HTML каждого элемента |
 | `packages/ui/build/generate-scss.ts` | `yarn css:generate`: партиалы `src/styles/scss` из TS-темы и `*.module.d.scss.ts` с именами классов каждого модуля. `build/scss.test.ts` проверяет, что файлы актуальны |
 | `src/styles/scss/_index.scss` | `@use '@/ui/styles/scss' as bh;` — цвета и токены, брейкпоинты, константы темы, типографика |
@@ -198,10 +198,30 @@ client целиком (production-сборка, мок API, чат на 100 со
   - Непересекающиеся диапазоны (как `adaptive({ desktop, tablet, mobile })`): `desktop`, `tablet-only`, `dashboard-desktop`, `dashboard-tablet-only`, `dashboard-tablet-above-mini-tablet`, `dashboard-mini-tablet-only`.
   - `touch`.
 - **Типографика** (`_typography.scss`): `bh.typography($variant)` — двойник `getTypographyStyles()`, оба строятся из `typography/variants.ts`.
+- **Полоса прокрутки** (`_scrollbar.scss`): `bh.scrollbar` — двойник `ScrollbarStyle`.
+
+## SCSS в приложениях
+
+Приложение пишет свои стили теми же инструментами, рядом со `styled`-компонентами:
+
+```scss
+@use '@bothub-chat/ui/scss' as bh; // dist/scss, те же bh.*
+```
+
+- **Масштаб** — PostCSS-плагин `@bothub-chat/ui/postcss-scale`. По умолчанию берёт только `.scss` вне `node_modules`: `styles.css` кита уже с масштабом, а обычный CSS (сбросы, шрифты) и раньше его не получал. Другие файлы — опция `include`.
+- **Vite**: `yarn add -D sass`, в конфиге `import bothubScale from '@bothub-chat/ui/postcss-scale'` и `css: { postcss: { plugins: [bothubScale()] } }`.
+- **Next.js**: `yarn add -D sass autoprefixer`, `postcss.config.js` с `module.exports = { plugins: ['@bothub-chat/ui/postcss-scale', 'autoprefixer'] }`. Свой конфиг заменяет стандартный целиком, поэтому autoprefixer нужно назвать самим.
+- **Порядок**: `import '@bothub-chat/ui/styles.css'` — первым в точке входа (Next.js — в корневом клиентском модуле), раньше SCSS приложения. Тогда класс приложения перекрывает класс кита при той же специфичности: `<Badge className={classes.badge} />`.
+- **Части кита** в селекторах — по классу: `:global(.bh-badge__text)` вместо `${BadgeText}`.
+- **`${Component}` своего приложения** в селекторах работает, только пока сам компонент остаётся `styled`: родителя и часть переводить вместе.
+- **Значения из пропсов** — CSS-переменные через `style`, масштаб для них в JS: `calc(var(--bothub-scale, 1) * Npx)`.
+- **Константы темы** (`bh.$z-index-…`, брейкпоинты) подставляются при сборке, вложенная тема их не меняет.
+
+Проверено на упакованном ките: Vite 6, Next.js 15.5 с webpack и с Turbopack. `styled`-блок и такой же SCSS-блок совпали по цветам, отступам, высоте в `vh` и типографике при 1280, 900 и 400 px и масштабе 1 и 1,25. Turbopack отдаёт PostCSS файл `styles.module.scss` под именем `styles.module.scss.module.css`, плагин это учитывает.
 
 ## Тема
 
-- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** С `cssVariables` — все, как раньше. Без него — только `staticStyleThemePaths` (`src/theme/static-styles.ts`), сейчас 111. `theme/static-styles.test.ts` сканирует `*.module.scss` и сверяет список: забыть путь при переводе компонента не получится.
+- **Корневой `ThemeProvider` всегда задаёт на `:root` переменные, которые читают SCSS-модули.** Все 160 цветов и токенов, с `cssVariables` и без него: SCSS приложений читает и те, которые самому киту не нужны. До волны 5 без `cssVariables` ставились только 111, которые читает кит. `theme/scss-variables.test.ts` проверяет, что каждая переменная, написанная в SCSS строкой, существует и что набор одинаков во всех темах.
 - **Вложенный `ThemeProvider`** оборачивает детей в `<div data-bothub-theme style="display: contents; --bothub-…">` с переменными, которые отличаются от внешних. Обёртка есть всегда, чтобы смена темы не перемонтировала детей. Селекторы вида `parent > child` через неё не проходят, и `div` недопустим прямо внутри `<table>`, `<tbody>`, `<tr>`, `<ul>`, `<p>`, `<svg>`: вложенный провайдер ставить снаружи таких элементов. Portal рендерит вне обёртки, поэтому внутри вложенного провайдера оборачивает детей в свою с каждой переменной, которая отличается от корня (`NestedThemeScope`, `theme/nested.tsx`): модалки и подсказки берут цвета вложенной темы, как раньше из контекста. То же делает каждый `createPortal` библиотеки (Drawer, Datepicker, ColorPicker, шторка действий сообщения), `theme/nested.test.tsx` это проверяет.
 - **Порталы самого приложения.** `createPortal` приложения рендерит вне обёртки, под переменными `:root`: компоненты кита в нём берут тему корневого провайдера. Поэтому тему приложения должен задавать корневой провайдер. В client снаружи стоял лишний `BothubUIProvider disableGlobalStyle` (это просто `ThemeProvider` с тёмной темой), а настоящая тема была вложенной: в светлой теме меню и шторки приложения показывали бы кит в тёмных цветах. Лишний провайдер нужно убрать.
 - **Обычный `ThemeProvider` из styled-components** переменных не задаёт: SCSS-компоненты внутри него — в цветах ближайшего провайдера пакета. Кто показывает чужую тему, ставит её переменные сам: ThemeButton (`theme-schemes`) задаёт на превью 8 нужных переменных, портал подсказок их повторяет (вложенный `ThemeProvider` пакета замедлял ThemeSchemes втрое).
@@ -210,7 +230,7 @@ client целиком (production-сборка, мок API, чат на 100 со
 
 ## Масштаб
 
-Все приложения оборачиваются в `BothubStyleSheetManager`. Его stylis-плагин переписывает каждое `Npx` (кроме ±1px и `background`/`background-image`) в `calc(var(--bothub-scale, 1) * Npx)`, вариант `main` не даёт шрифтам опуститься ниже 12/16 px, а `Nvh` становится `calc(var(--bothub-vh, 1vh) * N)`. Статический CSS через stylis не проходит, поэтому то же делает PostCSS-плагин при сборке (`build/postcss-scale.ts`, логика — `scaleValue()` в `src/styles/scale/static.ts`, те же регулярные выражения в том же порядке).
+Все приложения оборачиваются в `BothubStyleSheetManager`. Его stylis-плагин переписывает каждое `Npx` (кроме ±1px и `background`/`background-image`) в `calc(var(--bothub-scale, 1) * Npx)`, вариант `main` не даёт шрифтам опуститься ниже 12/16 px, а `Nvh` становится `calc(var(--bothub-vh, 1vh) * N)`. Статический CSS через stylis не проходит, поэтому то же делает PostCSS-плагин при сборке (`src/styles/scale/postcss.ts`, логика — `scaleValue()` в `src/styles/scale/static.ts`, те же регулярные выражения в том же порядке).
 
 Пока рядом есть styled-компоненты, масштаб включается «выключателем»: статический CSS масштабируется ровно тогда, когда масштабируются styled-соседи.
 
@@ -248,7 +268,7 @@ calc((1vh + var(--bothub-ui-scale-on, 0) * (var(--bothub-vh, 1vh) - 1vh)) * 100)
 - **Публичные styled-части**, которыми пользуются приложения (`BadgeText` в client: `${BadgeText} { … }`), остаются тонкими styled-обёртками без своих правил: добавляют класс из модуля, а `componentId` равен этому классу. Вызов без шаблонной строки, иначе babel-plugin-styled-components заменит id. Остальные — `@deprecated`.
 - **Миксины для styled-шаблонов приложений** (`getTypographyStyles`, 23 вызова) остаются styled-миксинами в отдельном модуле, экспортируются из корня пакета, а не из `index` компонента: иначе компонент тянет styled-components и не работает в серверных компонентах.
 - **Порядок CSS между компонентами.** Если модуль перекрывает правила другого переведённого компонента при той же специфичности (Badge — цвет Typography и радиус Skeleton), это объявляется голым импортом его модуля: `import '@/ui/components/typography/styles.module.scss'` (см. `badge/class-names.ts`). По этим импортам и по импортам компонентов (компонент перекрывает то, что рендерит) `yarn css:generate` строит порядок модулей в `src/styles/css-modules.ts`, и весь CSS пакета собирается одним файлом в этом порядке.
-- **Ветки по `theme.mode`** уже стали токенами; новые цвета — токен в `theme/tokens.ts` и путь в `staticStyleThemePaths`.
+- **Ветки по `theme.mode`** уже стали токенами; новые цвета — токен в `theme/tokens.ts` и `yarn css:generate`.
 
 ## Порядок CSS
 
@@ -308,13 +328,15 @@ node scripts/visual/diff.mjs <shots-a> <shots-after> <diff>
 | 2б. SelectField | SelectField, LangSwitcher, BadgeSelectDropdown | сделано |
 | 3. Составные блоки | Header, Footer, Banner, Referral, Tariff, Preset, Bookmark, Notification, Table, Datepicker, ColorPicker, Slider, RangeSettings, Menu, MenuDropdown, ImageFullScreen, DeveloperKey, UploadedFile, Description, Prompt | сделано вместе с 2б: 5 агентов параллельно |
 | 4. Тяжёлые | Message, InputMessage, Sidebar, ThemeCards, ThemeSchemes, ThemeSwitcher, ThemePreview, BadgeProgress | сделано: 5 агентов параллельно |
-| 5. Завершение (мажор) | глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`), провайдеры темы и масштаба без styled-components; убрать styled-components из `peerDependencies`, `@deprecated`-части, `adaptive`, `themeVar`/`cssVariables`, выключатель масштаба; экспортировать `@bothub-chat/ui/scss` и PostCSS-плагин масштаба для приложений | следующий шаг |
+| 5а. Подготовка | инструменты для приложений (`@bothub-chat/ui/scss`, `@bothub-chat/ui/postcss-scale`), все переменные темы на `:root`, кит сам не рендерит свои styled-части (`tests/styled-parts.test.ts`) | сделано |
+| Приложения | стили client, затем admin и nextjs-client | следующий шаг |
+| 5б. Завершение (мажор) | глобальные стили и масштаб (`BothubGlobalStyle`, `BothubScaleGlobalStyle`), провайдеры темы и масштаба без styled-components; убрать styled-components из `peerDependencies`, `@deprecated`-части, `adaptive`, `themeVar`/`cssVariables`, выключатель масштаба | после приложений: они используют `styled(Часть)` и тему из провайдера кита |
 
 Оценки пилота; перенос CSS почти без правок, вероятно, их сокращает.
 
 ## Открытые вопросы
 
 1. ~~Перекрытия в ленивых чанках Vite~~: решено одним `styles.css` с точкой входа пакета (см. «Порядок CSS»). Приложению, которое импортирует кит только из ленивых чанков, — `import '@bothub-chat/ui/styles.css'` в точке входа.
-2. Публичный экспорт для приложений: `@bothub-chat/ui/scss` (партиалы) и PostCSS-плагин. Next.js принимает плагины в `postcss.config` только строкой и заменяет свой конфиг целиком (autoprefixer подключать самим), так что плагину нужен отдельный вход пакета, загружаемый `require`.
+2. ~~Публичный экспорт для приложений~~: `@bothub-chat/ui/scss` и `@bothub-chat/ui/postcss-scale` (см. «SCSS в приложениях»).
 3. Когда удалить `BadgeStyled` и `BadgeSkeleton`.
-4. Когда переведено большинство компонентов, `staticStyleThemePaths` разрастётся до всех переменных: тогда проще всегда задавать полный набор.
+4. ~~Когда переведено большинство компонентов, `staticStyleThemePaths` разрастётся до всех переменных~~: провайдер всегда задаёт полный набор.
