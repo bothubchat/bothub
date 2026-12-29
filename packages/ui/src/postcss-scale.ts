@@ -19,7 +19,8 @@ const isAppScss = (file: string) =>
  */
 const postcssScale: PluginCreator<BothubScaleOptions> = ({
   include = isAppScss,
-} = {}) => bothubScale({ include });
+  variant,
+} = {}) => bothubScale({ include, variant });
 postcssScale.postcss = true;
 
 export default postcssScale;

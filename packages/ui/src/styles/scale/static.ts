@@ -29,6 +29,11 @@ const scaleFactor = `(1 + var(${scaleProperties.enabled}, 0) * (var(--bothub-sca
 // every `-vh`, the variable names included).
 const vhUnit = `(1vh + var(${scaleProperties.enabled}, 0) * (var(--bothub-vh, 1vh) - 1vh))`;
 
+// The same lengths for a page that is always inside the manager: no switch,
+// and the minimums of `main` are known.
+const appScaleFactor = 'var(--bothub-scale, 1)';
+const appVhUnit = 'var(--bothub-vh, 1vh)';
+
 const unscaledProperties = new Set(['background', 'background-image']);
 
 /**
@@ -38,11 +43,28 @@ const unscaledProperties = new Set(['background', 'background-image']);
  * follows `--bothub-vh`. The same regular expressions, in the same order.
  *
  * `property` is the CSS property as written in CSS (`font-size`, `--x`).
+ *
+ * With `variant` the value has no switch: for an app that is always inside
+ * the manager of this variant. The package doesn't know its pages, so its own
+ * CSS keeps the switch.
  */
-export function scaleValue(property: string, value: string): string {
+export function scaleValue(
+  property: string,
+  value: string,
+  variant?: 'main' | 'dashboard',
+): string {
   if (unscaledProperties.has(property)) {
     return value;
   }
+
+  const factor = variant ? appScaleFactor : scaleFactor;
+  const vh = variant ? appVhUnit : vhUnit;
+  const withMinimum = (scaled: string, name: string, minimum: number) => {
+    if (!variant) {
+      return `max(${scaled}, var(${name}, 0px))`;
+    }
+    return variant === 'main' ? `max(${scaled}, ${minimum}px)` : scaled;
+  };
 
   return value
     .replace(/([-0-9.]+)px/g, (_match, number: string) => {
@@ -51,18 +73,22 @@ export function scaleValue(property: string, value: string): string {
         return `${px}px`;
       }
 
-      const scaled = `calc(${scaleFactor} * ${px}px)`;
+      const scaled = `calc(${factor} * ${px}px)`;
       if (property === 'font-size') {
-        return `max(${scaled}, var(${scaleProperties.fontSizeMin}, 0px))`;
+        return withMinimum(scaled, scaleProperties.fontSizeMin, MIN_FONT_SIZE);
       }
       if (property === 'line-height') {
-        return `max(${scaled}, var(${scaleProperties.lineHeightMin}, 0px))`;
+        return withMinimum(
+          scaled,
+          scaleProperties.lineHeightMin,
+          MIN_LINE_HEIGHT,
+        );
       }
       return scaled;
     })
     .replace(
       /([-0-9.]+)vh/g,
-      (_match, number: string) => `calc(${vhUnit} * ${+number})`,
+      (_match, number: string) => `calc(${vh} * ${+number})`,
     );
 }
 
