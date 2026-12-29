@@ -1,4 +1,6 @@
-// The SCSS of the package: `@use '@/ui/styles/scss' as bh;`
+// The SCSS of the package: `@use '@/ui/styles/scss' as bh;`, in an app
+// `@use '@bothub-chat/ui/scss' as bh;`. The build copies this folder to
+// `dist/scss` as it is: no `@/ui` imports here.
 //
 // - `bh.$colors-gray-scale-gray2`, `bh.$tokens-interface-text`: theme colors
 //   and tokens (CSS variables, `_theme.scss`)
@@ -7,9 +9,12 @@
 // - `bh.$z-index-modal`, `bh.$header-height`: theme constants
 // - `@include bh.typography('body-m-medium')`: the font of a Typography
 //   variant (`_typography.scss`)
+// - `@include bh.scrollbar`: the scrollbar of the page (`_scrollbar.scss`)
 //
 // Lengths are written as they are: the build scales every px like
-// BothubStyleSheetManager (packages/ui/build/postcss-scale.ts).
+// BothubStyleSheetManager (styles/scale/postcss.ts), an app's with the
+// PostCSS plugin `@bothub-chat/ui/postcss-scale`.
 @forward 'theme';
 @forward 'breakpoints';
 @forward 'typography' show typography, $typography-variants;
+@forward 'scrollbar';

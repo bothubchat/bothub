@@ -2,7 +2,10 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import type { PluginCreator } from 'postcss';
 import svgToMiniDataURI from 'mini-svg-data-uri';
-import { getSourceFile, type StaticCssPluginOptions } from './postcss-scale.ts';
+import {
+  getSourceFile,
+  type BothubScaleOptions,
+} from '../src/styles/scale/postcss.ts';
 
 const mimeTypes: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -29,7 +32,7 @@ export function toDataUri(file: string): string {
     : `data:${mimeType};base64,${source.toString('base64')}`;
 }
 
-export interface InlineAssetsOptions extends StaticCssPluginOptions {
+export interface InlineAssetsOptions extends BothubScaleOptions {
   /** Called with every file inlined, e.g. to watch it. */
   onFile?: (file: string) => void;
 }

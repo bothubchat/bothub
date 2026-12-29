@@ -1,7 +1,7 @@
 import type { PluginCreator, Result, Root } from 'postcss';
 // Relative and with the extension: .storybook/main.ts loads this file in
 // Node's own ES module loader, without the `@/ui` alias.
-import { scaleValue } from '../src/styles/scale/static.ts';
+import { scaleValue } from './static.ts';
 
 /**
  * Scales the static CSS like BothubStyleSheetManager's stylis plugins scale
@@ -11,7 +11,7 @@ import { scaleValue } from '../src/styles/scale/static.ts';
  * One pass over the finished CSS: a `Declaration` visitor would visit the
  * rewritten declarations again and scale them once more.
  */
-export interface StaticCssPluginOptions {
+export interface BothubScaleOptions {
   /**
    * The files to process, by path. Vite runs its PostCSS plugins on every
    * CSS file (Storybook's own, normalize, KaTeX): only the package SCSS is
@@ -24,7 +24,7 @@ export interface StaticCssPluginOptions {
 export const getSourceFile = (root: Root, result: Result): string =>
   (root.source?.input.file ?? result.opts.from ?? '').split('?')[0];
 
-export const bothubScale: PluginCreator<StaticCssPluginOptions> = (
+export const bothubScale: PluginCreator<BothubScaleOptions> = (
   options = {},
 ) => ({
   postcssPlugin: 'bothub-scale',

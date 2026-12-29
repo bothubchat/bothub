@@ -1,0 +1,24 @@
+@use 'theme';
+
+/// The scrollbar of the page, the SCSS twin of `ScrollbarStyle`
+/// (components/scrollbar/style). Separate rules, not a selector list: a
+/// browser drops a whole list for one pseudo-element it doesn't know.
+@mixin scrollbar {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: theme.$colors-gray-scale-gray4;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: theme.$colors-accent-primary-light;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: theme.$colors-gray-scale-gray5;
+  }
+
+  &::-webkit-scrollbar-corner {
+    display: none;
+  }
+}

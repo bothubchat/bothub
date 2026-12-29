@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import type { Plugin } from 'rollup';
 import { compileScss } from './scss';
@@ -24,6 +25,9 @@ const moduleImportPattern = /^import '@\/ui\/([^']+\.module\.scss)';$/gm;
  * CSS file of a lazily loaded chunk would come after the styles of
  * styled-components. Not named `*.module.css`: webpack (Next.js) and Vite
  * would treat it as a CSS module and rename its classes again.
+ *
+ * The partials (`styles/scss`) go to `dist/scss` as they are, for the SCSS of
+ * the apps: `@use '@bothub-chat/ui/scss' as bh;`.
  */
 export function scss(srcPath: string): Plugin {
   const indexFile = path.join(srcPath, 'styles/css-modules.ts');
@@ -94,6 +98,14 @@ export function scss(srcPath: string): Plugin {
           )
           .join('\n'),
       });
+      const partialsPath = path.join(srcPath, 'styles/scss');
+      readdirSync(partialsPath).forEach((file) =>
+        this.emitFile({
+          type: 'asset',
+          fileName: `scss/${file}`,
+          source: readFileSync(path.join(partialsPath, file), 'utf8'),
+        }),
+      );
     },
     renderChunk(code, chunk) {
       if (!code.includes(cssImportPrefix)) {

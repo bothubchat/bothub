@@ -15,26 +15,7 @@ $code-background: #0d1220;
   padding: 14px 16px;
   display: block;
 
-  // The scrollbar of the page, as in `ScrollbarStyle` (scrollbar/style).
-  // Separate rules, not a selector list: a browser drops a whole list for one
-  // pseudo-element it doesn't know.
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-    background: bh.$colors-gray-scale-gray4;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: bh.$colors-accent-primary-light;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: bh.$colors-gray-scale-gray5;
-  }
-
-  &::-webkit-scrollbar-corner {
-    display: none;
-  }
+  @include bh.scrollbar;
 
   span {
     line-height: 1.55;
