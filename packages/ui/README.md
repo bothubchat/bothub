@@ -15,7 +15,7 @@
     <li><a href="https://yarnpkg.com/">yarn</a> >= <code>1.22.19</code></li>
 </ul>
 <p>Installing peer dependencies:</p>
-<pre>yarn add react@19 react-dom@19 styled-components@6</pre>
+<pre>yarn add react@19 react-dom@19</pre>
 <p>Installing package:</p>
 <pre>yarn add @bothub-chat/ui</pre>
 
