@@ -9,8 +9,8 @@ import {
   TextFieldOverridesMatrix,
 } from './fields';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same matrices with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssFieldsDashboardMeta = Meta<typeof TextFieldMatrix>;
 

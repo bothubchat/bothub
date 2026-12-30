@@ -1,9 +1,7 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { css, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { Badge, BadgeSkeleton, BadgeStyled, BadgeText, BadgeVariant } from '.';
-import { getBadgeClassName } from './class-names';
+import { Badge, BadgeText, BadgeVariant } from '.';
 
 afterEach(() => {
   cleanup();
@@ -82,15 +80,7 @@ describe('badge', () => {
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
 
-  test('the BadgeText selector matches the text of a Badge too', () => {
-    expect(
-      css`
-        ${BadgeText} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(`.${'bh-badge__text'}`);
-
+  test('BadgeText is the text of a Badge', () => {
     const { getByText } = customRender(
       <>
         <Badge>own</Badge>
@@ -101,46 +91,9 @@ describe('badge', () => {
     );
 
     expect(getByText('own')).toHaveClass('bh-badge__text');
-    expect(getByText('child')).toHaveClass(
-      'bh-badge__text',
-      'bh-typography__body-s-medium',
+    expect(getByText('child').className.split(' ').sort()).toEqual(
+      getByText('own').className.split(' ').sort(),
     );
-  });
-
-  test('legacy styled parts render the badge classes', () => {
-    const { container } = customRender(
-      <BadgeStyled
-        $variant="success"
-        $brick
-        $rounded
-        $skeleton={false}
-      >
-        <BadgeSkeleton />
-      </BadgeStyled>,
-    );
-    const element = container.firstElementChild!;
-
-    expect(element).toHaveClass('bh-badge__success', 'bh-badge__brick');
-    expect(element.firstElementChild).toHaveClass(
-      'bh-skeleton',
-      'bh-badge__placeholder',
-    );
-  });
-
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(Badge)`
-      height: auto;
-    `;
-    const { container } = customRender(<Wrapped variant="blue">text</Wrapped>);
-    const element = container.firstElementChild!;
-
-    expect(element).toHaveClass('bh-badge__blue');
-    expect(element.classList.length).toBeGreaterThan(
-      getBadgeClassName({
-        variant: 'blue',
-        brick: false,
-        skeleton: false,
-      }).split(' ').length,
-    );
+    expect(getByText('child')).not.toHaveAttribute('$variant');
   });
 });

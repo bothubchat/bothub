@@ -3,26 +3,14 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { Button } from '@/ui/components/button';
 import {
   TariffCard,
   TariffCardArrow,
-  TariffCardEnterpriseButton,
   TariffList,
   UserTariff,
   UserTariffBadge,
-  UserTariffBadgeSkeleton,
-  UserTariffBadgeStyled,
-  UserTariffBadgeText,
 } from '.';
 import badgeClasses from './badge/styles.module.scss';
 import cardClasses from './card/styles.module.scss';
@@ -110,7 +98,7 @@ describe('UserTariffBadge', () => {
     expect(skeleton.querySelector('.bh-skeleton')).toHaveClass(
       'bh-tariff-badge__placeholder',
     );
-    // An empty text next to the skeleton, as before.
+    // An empty text next to the skeleton.
     expect(skeleton.querySelector('.bh-tariff-badge__text')).not.toBeNull();
     expect(basicSkeleton.querySelector('.bh-tariff-badge__text')).toBeNull();
   });
@@ -141,48 +129,7 @@ describe('UserTariffBadge', () => {
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
 
-  test('a styled() wrapper adds its class and picks the element with `forwardedAs`', () => {
-    const Wrapped = styled(UserTariffBadge)`
-      height: auto;
-    `;
-    const { container } = customRender(
-      <Wrapped
-        tariff="ELITE"
-        forwardedAs="span"
-      />,
-    );
-    const element = container.firstElementChild!;
-
-    expect(element.tagName).toBe('SPAN');
-    expect(element).toHaveClass('bh-tariff-badge__elite');
-    expect(element.classList.length).toBeGreaterThan(2);
-    expect(container.querySelector('[as]')).toBeNull();
-  });
-
-  test('the deprecated parts render the classes of the badge', () => {
-    const { container } = customRender(
-      <UserTariffBadgeStyled
-        $skeleton={false}
-        $tariff="FREE"
-      >
-        <UserTariffBadgeText>free</UserTariffBadgeText>
-        <UserTariffBadgeSkeleton />
-      </UserTariffBadgeStyled>,
-    );
-    const element = container.firstElementChild!;
-
-    expect(element).toHaveClass('bh-tariff-badge', 'bh-tariff-badge__free');
-    expect(element.children[0]).toHaveClass(
-      'bh-typography__body-m-medium',
-      'bh-tariff-badge__text',
-    );
-    expect(element.children[1]).toHaveClass(
-      'bh-skeleton',
-      'bh-tariff-badge__placeholder',
-    );
-  });
-
-  test('keeps the rules of the former styled component', async () => {
+  test('the rules of the tariffs and of a skeleton', async () => {
     const rules = await readRules('badge/styles.module.scss');
 
     // `#00000000`, as Sass writes it.
@@ -366,40 +313,6 @@ describe('TariffCard', () => {
     });
     expect(rules['.bh-tariff-card__basic']).toEqual({ 'grid-area': 'BASIC' });
   });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            <TariffList>
-              <TariffCard
-                {...common}
-                variant="PREMIUM"
-                popularText="Самый популярный"
-              />
-              <TariffCard
-                {...common}
-                variant="ELITE"
-                control="button"
-                button="Купить"
-                discount="-10%"
-              />
-            </TariffList>
-            <UserTariffBadge tariff="BASIC" />
-            <UserTariffBadge skeleton />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-tariff-card__card');
-      expect(html).toContain('bh-tariff-list');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
-  });
 });
 
 describe('TariffList', () => {
@@ -414,53 +327,32 @@ describe('TariffList', () => {
   });
 });
 
-describe('TariffCardEnterpriseButton and TariffCardArrow', () => {
-  test('a primary-transparent link with the enterprise class', () => {
+describe('TariffCardArrow', () => {
+  test('is an icon with its class, for a Button with the enterprise class', () => {
+    // Like client and nextjs-client.
     customRender(
-      <TariffCardEnterpriseButton
-        href="#enterprise"
-        endIcon={<TariffCardArrow fill="#fff" />}
+      <Button
+        component="button"
+        variant="primary-transparent"
+        className={cardClasses['enterprise-button']}
+        endIcon={
+          <TariffCardArrow
+            fill="#fff"
+            className="custom"
+          />
+        }
       >
         Обсудить
-      </TariffCardEnterpriseButton>,
-    );
-    const link = screen.getByText('Обсудить').closest('a')!;
-
-    expect(link).toHaveAttribute('href', '#enterprise');
-    expect(link).toHaveClass(
-      'bh-button__primary-transparent',
-      'bh-tariff-card__enterprise-button',
-    );
-    expect(link.querySelector('svg')).toHaveClass(
-      'bh-icon',
-      'bh-tariff-card__arrow',
-    );
-  });
-
-  test('styled() of the apps: attrs pick the element, the selectors are classes', () => {
-    // Like client and nextjs-client.
-    const EnterpriseContactButton = styled(TariffCardEnterpriseButton).attrs({
-      component: 'button',
-    })``;
-    const EnterpriseContactOptionArrow = styled(TariffCardArrow)`
-      flex-shrink: 0;
-    `;
-    customRender(
-      <EnterpriseContactButton endIcon={<EnterpriseContactOptionArrow />}>
-        Обсудить
-      </EnterpriseContactButton>,
+      </Button>,
     );
     const button = screen.getByText('Обсудить').closest('button')!;
 
     expect(button).toHaveClass('bh-tariff-card__enterprise-button');
-    expect(button.querySelector('svg')).toHaveClass('bh-tariff-card__arrow');
-    expect(
-      css`
-        ${TariffCardEnterpriseButton} ${TariffCardArrow} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-tariff-card__enterprise-button .bh-tariff-card__arrow');
+    expect(button.querySelector('svg')).toHaveClass(
+      'bh-icon',
+      'bh-tariff-card__arrow',
+      'custom',
+    );
   });
 
   test('the classes are those of the SCSS modules', () => {

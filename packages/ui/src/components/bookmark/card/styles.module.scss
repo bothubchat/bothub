@@ -1,9 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of BookmarkCard, split into classes.
-
-// The actions (`.actions`, BookmarkCardActions) show while the card is
-// hovered, and always on a touch screen.
 .root {
   display: flex;
   flex-direction: column;
@@ -13,16 +9,6 @@
   background: bh.$tokens-surface-tertiary;
   box-shadow: bh.$tokens-card-shadow;
   cursor: pointer;
-
-  & .actions {
-    visibility: hidden;
-  }
-
-  &:hover {
-    & .actions {
-      visibility: visible;
-    }
-  }
 
   @include bh.dashboard-desktop {
     max-width: 314px;
@@ -34,12 +20,6 @@
 
   @include bh.dashboard-mobile {
     max-width: 343px;
-  }
-
-  @include bh.touch {
-    & .actions {
-      visibility: visible !important;
-    }
   }
 }
 
@@ -92,11 +72,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.actions {
-  display: flex;
-  gap: 14px;
 }
 
 .chats {

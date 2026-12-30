@@ -16,12 +16,9 @@ export interface AccordionProps extends React.ComponentProps<'div'> {
   fullWidth?: boolean;
 }
 
-// What a styled() wrapper passes on besides the div props: with
-// `forwardedAs` it picks the element as `as`, like it did when Accordion
-// rendered a styled component; `theme` never reached the DOM.
+// `as` changes the element; it isn't in the public props.
 type AccordionRootProps = React.ComponentProps<'div'> & {
   as?: React.ElementType;
-  theme?: unknown;
 };
 
 export const Accordion: React.FC<AccordionProps> = ({
@@ -51,7 +48,6 @@ export const Accordion: React.FC<AccordionProps> = ({
   );
 
   const { as: Component = 'div', ...rootProps }: AccordionRootProps = props;
-  delete rootProps.theme;
   const state = { open: isOpen, defaultVariant: variant === 'default' };
 
   return (
@@ -107,4 +103,4 @@ export const Accordion: React.FC<AccordionProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

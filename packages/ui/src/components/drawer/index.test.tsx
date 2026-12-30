@@ -1,12 +1,5 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
-import { ServerStyleSheet } from 'styled-components';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { customRender, TestProvider } from '@/ui/tests';
 import { Drawer } from './index';
 import classes from './styles.module.scss';
@@ -173,26 +166,5 @@ describe('Drawer', () => {
       vi.advanceTimersByTime(200);
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      render(
-        sheet.collectStyles(
-          <Drawer
-            open
-            title="Settings"
-          >
-            Content
-          </Drawer>,
-        ),
-      );
-
-      expect(screen.getByRole('dialog')).toHaveClass('bh-drawer');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

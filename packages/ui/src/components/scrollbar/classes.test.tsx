@@ -1,17 +1,11 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { scaleValue } from '@/ui/styles/scale/static';
 import {
   Scrollbar,
-  ScrollbarContent,
   scrollbarContentClassName,
-  ScrollbarProvider,
   ScrollbarShadow,
-  ScrollbarShadows,
-  ScrollbarStyled,
   scrollbarWrapperClassName,
 } from '.';
 import classes from './styles.module.scss';
@@ -142,7 +136,7 @@ describe('scrollbar classes', () => {
     });
   });
 
-  test('another size is set inline, scaled like the styled component', () => {
+  test('another size is set inline, scaled like the CSS', () => {
     const { container } = customRender(
       <>
         <Scrollbar size={10} />
@@ -206,35 +200,23 @@ describe('scrollbar classes', () => {
     );
   });
 
-  test('a styled() wrapper adds its class to the scrolling element', () => {
-    const Wrapped = styled(Scrollbar)`
-      height: 100%;
-    `;
-    const { container } = customRender(<Wrapped variant="secondary" />);
-    const content = container.firstElementChild!;
-
-    expect(content).toHaveClass('bh-scrollbar', 'bh-scrollbar__secondary');
-    expect(content.classList.length).toBeGreaterThan(4);
-  });
-
-  test('a styled() override wins over the Scrollbar CSS', () => {
-    // Like MessageButtonsScrollbarWrapper.
-    const Wrapped = styled(Scrollbar)`
-      width: 100%;
-      overflow-y: hidden;
-    `;
+  test('the CSS of an app wins over the Scrollbar CSS', () => {
+    const style = document.createElement('style');
+    style.textContent = '.custom { width: 100%; overflow-y: hidden; }';
+    document.head.append(style);
     const { container } = customRender(
       <>
         <Scrollbar />
-        <Wrapped />
+        <Scrollbar className="custom" />
       </>,
     );
-    const [plain, wrapped] = Array.from(container.children);
+    const [plain, own] = Array.from(container.children);
 
     expect(getComputedStyle(plain).width).toBe('inherit');
     expect(getComputedStyle(plain).overflow).toBe('auto');
-    expect(getComputedStyle(wrapped).width).toBe('100%');
-    expect(getComputedStyle(wrapped).overflowY).toBe('hidden');
+    expect(getComputedStyle(own).width).toBe('100%');
+    expect(getComputedStyle(own).overflowY).toBe('hidden');
+    style.remove();
   });
 });
 
@@ -285,7 +267,7 @@ describe('scrollbar shadow classes', () => {
     );
   });
 
-  test('a color of the shadow or the Scrollbar: the gradient inline, as before', () => {
+  test('a color of the shadow or the Scrollbar: the gradient inline', () => {
     const { container } = customRender(
       <Scrollbar
         scrollShadows={{
@@ -323,119 +305,5 @@ describe('scrollbar shadow classes', () => {
     expect(bottom.content.style.background).toBe(
       'linear-gradient(to bottom, rgba(0, 0, 0, 0), rgb(4, 5, 6))',
     );
-  });
-});
-
-describe('scrollbar styled parts', () => {
-  test('ScrollbarStyled, ScrollbarContent and ScrollbarShadows render the classes', () => {
-    const { container } = customRender(
-      <ScrollbarStyled
-        $overflow="visible"
-        className="custom"
-      >
-        <ScrollbarContent
-          $variant="secondary"
-          $size={6}
-          $disabled={false}
-          $overflow="auto"
-          style={{ color: 'red' }}
-        />
-        <ScrollbarContent
-          $variant="secondary"
-          $size={12}
-          $disabled={false}
-          $overflow="visible"
-          style={{ color: 'red' }}
-        />
-        <ScrollbarProvider
-          scrollbarSize={6}
-          setScroll={() => {}}
-          disabled={false}
-          isLeft
-          isRight={false}
-          isTop={false}
-          isBottom={false}
-        >
-          <ScrollbarShadows>
-            <ScrollbarShadow side="left" />
-          </ScrollbarShadows>
-        </ScrollbarProvider>
-      </ScrollbarStyled>,
-    );
-    const wrapper = container.firstElementChild as HTMLElement;
-    const [content, sized, layer] = Array.from(
-      wrapper.children,
-    ) as HTMLElement[];
-
-    expect(wrapper).toHaveClass(
-      'bh-scrollbar__wrapper',
-      'bh-scrollbar__wrapper-visible',
-      'custom',
-    );
-    expect(content).toHaveClass(
-      'bh-scrollbar',
-      'bh-scrollbar__enabled',
-      'bh-scrollbar__secondary',
-      'bh-scrollbar__size-6',
-    );
-    expect(content.getAttribute('style')).toBe('color: red;');
-    expect(sized).toHaveClass('bh-scrollbar__visible');
-    expect(sized).not.toHaveClass('bh-scrollbar__size-6');
-    expect(sized.style.color).toBe('red');
-    expect(sized.style.getPropertyValue('--bothub-scrollbar-size')).toBe(
-      scaleValue('width', '12px'),
-    );
-    expect(layer).toHaveClass('bh-scrollbar__shadows');
-    expect(layer.firstElementChild).toHaveClass(
-      'bh-scrollbar-shadow',
-      'bh-scrollbar-shadow__left',
-    );
-  });
-
-  test('the styled parts as selectors select the elements of every Scrollbar', () => {
-    const rules = css`
-      > ${ScrollbarContent} {
-        padding: 0;
-      }
-      ${ScrollbarStyled} {
-        width: 100%;
-      }
-      ${ScrollbarShadows} {
-        opacity: 0;
-      }
-    `.join('');
-
-    expect(rules).toContain('> .bh-scrollbar {');
-    expect(rules).toContain('.bh-scrollbar__wrapper {');
-    expect(rules).toContain('.bh-scrollbar__shadows {');
-    expect(String(ScrollbarContent)).toBe('.bh-scrollbar');
-    expect(String(ScrollbarStyled)).toBe('.bh-scrollbar__wrapper');
-  });
-
-  test('styled-components renders no CSS for a Scrollbar and its shadows', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <>
-            <Scrollbar
-              variant="secondary"
-              size={9}
-              scrollShadows={{
-                top: <ScrollbarShadow side="top" />,
-                bottom: <ScrollbarShadow side="bottom" />,
-              }}
-            >
-              text
-            </Scrollbar>
-            <Scrollbar disabled>text</Scrollbar>
-          </>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

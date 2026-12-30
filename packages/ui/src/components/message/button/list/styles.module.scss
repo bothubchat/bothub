@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of MessageButtons, split into
-// classes: `.scroller` is the scrolling element of its Scrollbar.
+// `.scroller` is the scrolling element of the Scrollbar.
 
 .root {
   display: flex;

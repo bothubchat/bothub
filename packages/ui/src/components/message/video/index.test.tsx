@@ -9,8 +9,6 @@ import {
   type MockInstance,
 } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { TestProvider } from '@/ui/tests/TestProvider';
 import { MessageVideo, MessageVideoProps } from '.';
@@ -553,21 +551,5 @@ describe('MessageVideo', () => {
       'bh-message-video__skeleton',
     );
     expect(getComputedStyle(skeleton).position).toBe('absolute');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<TestProvider>{video()}</TestProvider>),
-      );
-
-      expect(html).toContain('bh-message-video__skeleton');
-      expect(sheet.getStyleTags()).not.toMatch(
-        /aspect-ratio|color-mix|--video-/,
-      );
-    } finally {
-      sheet.seal();
-    }
   });
 });

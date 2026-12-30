@@ -4,7 +4,7 @@ import { badgeClasses } from '@/ui/components/badge/class-names';
 import { Button } from '@/ui/components/button';
 import { IconProvider } from '@/ui/components/icon';
 import { Typography } from '@/ui/components/typography';
-import { themeVar, useTheme } from '@/ui/theme';
+import { themeVar } from '@/ui/theme';
 import { AttachIcon } from '@/ui/icons/attach';
 import { CloseIcon } from '@/ui/icons/close';
 import { TooltipConsumer } from '../tooltip/context';
@@ -41,26 +41,13 @@ export interface FileFieldProps
   open?: boolean;
 }
 
-// A styled() wrapper with `forwardedAs` picks the root element, as it did
-// when FileField rendered a styled component; `theme` and `forwardedAs`
-// don't reach the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
-/** The icon without an `icon` prop, as FileFieldIcon rendered it. */
-const FileFieldDefaultIcon: React.FC = () => {
-  const theme = useTheme();
-
-  return (
-    <AttachIcon
-      size={16}
-      fill={themeVar(theme, 'colors.base.white')}
-    />
-  );
-};
+/** The icon without an `icon` prop. */
+const defaultIcon = (
+  <AttachIcon
+    size={16}
+    fill={themeVar('colors.base.white')}
+  />
+);
 
 export const FileField: React.FC<FileFieldProps> = ({
   label,
@@ -75,7 +62,7 @@ export const FileField: React.FC<FileFieldProps> = ({
   onChange,
   id,
   open = true,
-  icon = <FileFieldDefaultIcon />,
+  icon = defaultIcon,
   className,
   ...props
 }) => {
@@ -113,12 +100,11 @@ export const FileField: React.FC<FileFieldProps> = ({
     [setFiles],
   );
 
+  // `as` changes the element; it isn't in the public props.
   const {
     as: Component = 'div',
     ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
+  }: typeof props & { as?: React.ElementType } = props;
   const state = { error: !!error, disabled, open };
   const classNames = getFileFieldClassName({ ...state, fullWidth });
 
@@ -140,13 +126,11 @@ export const FileField: React.FC<FileFieldProps> = ({
             </Typography>
           )}
           {typeof label !== 'string' && label}
-          {/* The same elements as the former styled parts: the block is a
-              label around the input. */}
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label className={getFileFieldBlockClassName(state)}>
             {icon}
-            {/* Always `multiple`, as the former input's attrs set it:
-                `multiple={false}` keeps only the first chosen file. */}
+            {/* Always `multiple`: `multiple={false}` keeps only the first
+                chosen file. */}
             <input
               id={id}
               className={classes.input}
@@ -223,4 +207,4 @@ export const FileField: React.FC<FileFieldProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

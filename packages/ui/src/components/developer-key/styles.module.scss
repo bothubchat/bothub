@@ -1,10 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former DeveloperKeyWrapper (`.root`), DeveloperKeyContent
-// (`.content`), DeveloperKeyStyled (`.key`), DeveloperKeyValue (`.value`)
-// and DeveloperKeyDeleteButton (`.delete-button`), split into classes: a
-// skeleton key and its delete button get the `-skeleton` modifier, the other
-// ones the `-interactive` one with their :hover / :focus / :active rules.
+// A skeleton key and its delete button get the `-skeleton` modifier, the
+// other ones the `-interactive` one with their :hover / :focus / :active
+// rules.
 .root {
   display: flex;
   width: 100%;

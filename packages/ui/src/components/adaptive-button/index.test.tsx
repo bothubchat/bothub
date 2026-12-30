@@ -1,6 +1,5 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { ButtonSize, ButtonVariant } from '@/ui/components/button';
 import { DownloadImgIcon } from '@/ui/icons';
@@ -85,22 +84,5 @@ describe('AdaptiveButton', () => {
       'custom',
     );
     expect(popup).toHaveTextContent('Download');
-  });
-
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(AdaptiveButton)`
-      margin: 4px;
-    `;
-    customRender(<Wrapped variant="secondary">Wrapped</Wrapped>);
-    const button = screen.getByRole('button');
-
-    expect(button).toHaveClass(
-      'bh-adaptive-button',
-      'bh-adaptive-button__icon-small',
-      'bh-button__secondary',
-    );
-    expect([...button.classList].some((name) => !name.startsWith('bh-'))).toBe(
-      true,
-    );
   });
 });

@@ -31,16 +31,6 @@ export interface TextAreaFieldProps extends React.ComponentProps<'textarea'> {
   renderTextAreaBlock?: (props: TextAreaFieldBlockProps) => React.ReactNode;
 }
 
-// What a styled() wrapper passes on besides the field props, which go to
-// the textarea: with `forwardedAs` it picks the textarea element as `as`,
-// like it did when TextAreaField rendered a styled textarea. `theme` and
-// `forwardedAs` never reached the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /** The label of the field (FieldLabel renders it for a text label). */
 const TextAreaFieldLabelElement: React.FC<TypographyProps> = (props) => (
   <Typography
@@ -93,12 +83,6 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
   );
 
   const rootClassName = getTextAreaFieldClassName(fullWidth, disabled);
-  const {
-    as: TextArea = 'textarea',
-    ...textareaProps
-  }: typeof props & StyledComponentProps = props;
-  delete textareaProps.forwardedAs;
-  delete textareaProps.theme;
 
   return (
     <div
@@ -135,8 +119,8 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
               glow,
             })}
           >
-            <TextArea
-              {...textareaProps}
+            <textarea
+              {...props}
               {...ariaProps}
               className={classes.textarea}
               disabled={disabled}
@@ -174,4 +158,4 @@ export const TextAreaField: React.FC<TextAreaFieldProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

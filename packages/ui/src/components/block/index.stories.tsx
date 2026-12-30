@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
-import { Block, BlockToolbar, BlockToolbarButtons } from '.';
+import { Block } from '.';
 import { Typography } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { Plus2Icon } from '@/ui/icons/plus-2';
+import { Toolbar as ToolbarSlot } from '@/ui/stories/slots';
 
 export type BlockMeta = Meta<typeof Block>;
 
@@ -34,11 +35,9 @@ export const Toolbar: BlockStory = {
   args: {
     ...Title.args,
     toolbar: (
-      <BlockToolbar>
-        <BlockToolbarButtons>
-          <Button startIcon={<Plus2Icon />}>Button</Button>
-        </BlockToolbarButtons>
-      </BlockToolbar>
+      <ToolbarSlot>
+        <Button startIcon={<Plus2Icon />}>Button</Button>
+      </ToolbarSlot>
     ),
   },
 };

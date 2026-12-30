@@ -1,10 +1,8 @@
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender, trackGlobalListeners } from '@/ui/tests';
 import { Message } from '@/ui/components/message';
-import { ScrollbarContent } from '@/ui/components/scrollbar';
 import {
   SidebarChat,
   SidebarDropdownItem,
@@ -165,32 +163,20 @@ describe('Messages', () => {
     );
   });
 
-  // client: the padding of the scrolling element and the place of the button;
-  // nextjs-client: the scrolling element by its part.
-  test('the overrides of the apps select its parts', () => {
-    const ClientMessages = styled(Messages)`
-      > :first-child {
-        opacity: 0.5;
-      }
-      [data-test='scroll-button'] {
-        opacity: 0.6;
-      }
-    `;
-    const NextMessages = styled(Messages)`
-      > ${ScrollbarContent} {
-        opacity: 0.7;
-      }
-    `;
+  // client: the padding of the scrolling element and the place of the button.
+  test('the selectors of the apps match its parts', () => {
     const { container } = customRender(
-      <>
-        <ClientMessages scrollButton />
-        <NextMessages />
-      </>,
+      <Messages
+        scrollButton
+        className="feed"
+      />,
     );
-    const [client, next] = Array.from(container.children);
 
-    expect(getComputedStyle(client.firstElementChild!).opacity).toBe('0.5');
-    expect(getComputedStyle(client.lastElementChild!).opacity).toBe('0.6');
-    expect(getComputedStyle(next.firstElementChild!).opacity).toBe('0.7');
+    expect(container.querySelector('.feed > :first-child')).toHaveClass(
+      'bh-scrollbar',
+    );
+    expect(
+      container.querySelector(".feed [data-test='scroll-button']"),
+    ).not.toBeNull();
   });
 });

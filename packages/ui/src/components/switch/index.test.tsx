@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { Switch } from './index';
 import classes from './styles.module.scss';
@@ -113,32 +111,5 @@ describe('Switch', () => {
     expect(input).toHaveAttribute('name', 'notifications');
     expect(input.style.opacity).toBe('0.5');
     expect(input).toBeDisabled();
-  });
-
-  test('a styled() wrapper adds its class to the wrapper', () => {
-    const Wrapped = styled(Switch)`
-      flex-direction: row-reverse;
-    `;
-    const { container } = customRender(<Wrapped label="Notifications" />);
-    const root = container.firstElementChild!;
-
-    expect(root).toHaveClass('bh-switch');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(root.lastElementChild).toHaveClass('bh-switch__label');
-    expect(container.querySelector('[theme]')).toBeNull();
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<Switch label="Notifications" />),
-      );
-
-      expect(html).toContain('bh-switch__toggle');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

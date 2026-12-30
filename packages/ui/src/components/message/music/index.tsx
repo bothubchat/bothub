@@ -28,11 +28,6 @@ export interface MessageMusicProps extends React.ComponentProps<'div'> {
   refreshSrc?: () => void;
 }
 
-// What a styled() wrapper may pass on besides the div props: with
-// `forwardedAs` it picks the root element as `as`, like it did when
-// MessageMusic rendered a styled root. `theme` never reached the DOM.
-type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
-
 /**
  * A music player: the cover, the title, the time and a slider. Styled with
  * an SCSS module; `className`, `style` and the other props go to the root.
@@ -160,15 +155,10 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
 
   const rootClassName = getMusicClassName(hasCover);
   const textClassNames = getMusicTextClassNames(variant);
-  const {
-    as: Component = 'div',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.theme;
 
   return (
-    <Component
-      {...elementProps}
+    <div
+      {...props}
       className={className ? `${rootClassName} ${className}` : rootClassName}
       role="group"
       aria-label={title ? `Music: ${title}` : 'Music player'}
@@ -271,6 +261,6 @@ export const MessageMusic: React.FC<MessageMusicProps> = ({
           </div>
         </>
       )}
-    </Component>
+    </div>
   );
 };

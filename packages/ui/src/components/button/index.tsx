@@ -42,15 +42,6 @@ export type ButtonProps = Omit<
 
 const skeletonOpacity: [number, number] = [0.15, 0.45];
 
-// What a styled() wrapper may pass on besides the button props: `as` (its
-// `forwardedAs`) never changed the element, that is `component`; `theme`
-// never reached the DOM.
-type StyledComponentProps = {
-  as?: unknown;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A button of the design system. Styled with an SCSS module: classes for its
  * variant, size and state, `color` (and the `iconFill` of an icon `text`
@@ -170,12 +161,7 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
       event.preventDefault();
     }, []);
 
-    // `props` is the rest of this render's props: a new object.
-    const elementProps: typeof props & StyledComponentProps = props;
-    delete elementProps.as;
-    delete elementProps.forwardedAs;
-    delete elementProps.theme;
-    const { className, style } = elementProps;
+    const { className, style } = props;
     // The custom fill of an icon `text` button with hover colors: the other
     // buttons give it to their icons only.
     const hasCustomIconFill =
@@ -201,7 +187,7 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
 
     return (
       <Component
-        {...elementProps}
+        {...props}
         className={className ? `${classNames} ${className}` : classNames}
         style={
           color || hasCustomIconFill
@@ -267,4 +253,4 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
 export const Button = memo(ButtonBase);
 
 export * from './types';
-export * from './styled';
+export * from './parts';

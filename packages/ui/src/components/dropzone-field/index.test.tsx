@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { createRef } from 'react';
 import { customRender, TestProvider } from '@/ui/tests';
 import { DropzoneField } from './index';
@@ -132,49 +130,22 @@ describe('DropzoneField', () => {
     expect(root).toHaveClass('bh-dropzone-field', 'custom');
     expect(root.style.width).toBe('200px');
     expect(root).toHaveAttribute('data-test', 'dropzone');
-    // Props come after the component's own attributes, as before
+    // Props come after the component's own attributes
     expect(root).toHaveAttribute('data-dragged', 'true');
     expect(ref.current).toBe(getInput(container));
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the root element', () => {
-    const Wrapped = styled(DropzoneField)`
-      padding: 0;
-    `;
+  test('`as` changes the root element', () => {
     const { container } = customRender(
-      <>
-        <Wrapped />
-        <Wrapped forwardedAs="section" />
-      </>,
+      <DropzoneField
+        {...{ as: 'section' }}
+        fullWidth
+      />,
     );
-    const [div, section] = Array.from(container.children);
+    const root = container.firstElementChild!;
 
-    expect(div).toHaveClass('bh-dropzone-field');
-    expect(div.classList.length).toBeGreaterThan(1);
-    expect(section.tagName).toBe('SECTION');
-    expect(section).toHaveClass('bh-dropzone-field');
-    expect(section).not.toHaveAttribute('as');
-    expect(section).not.toHaveAttribute('forwardedAs');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <DropzoneField
-            leftLabel="Left"
-            rightLabels={['Right']}
-            placeholder="Placeholder"
-            error="Error"
-            fullWidth
-          />,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(root.tagName).toBe('SECTION');
+    expect(root).toHaveClass('bh-dropzone-field');
+    expect(root).not.toHaveAttribute('as');
   });
 });

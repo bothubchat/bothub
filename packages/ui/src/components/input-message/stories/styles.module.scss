@@ -1,0 +1,27 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.frame-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border: 1px dashed bh.$colors-gray-scale-gray2;
+  border-radius: 10px;
+  background: none;
+  color: bh.$tokens-text-default;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+}

@@ -1,0 +1,84 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame {
+  width: 300px;
+  border: 1px dashed #555;
+}
+
+.state {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+}
+
+.anchor {
+  position: relative;
+  width: 259px;
+  height: 0;
+}
+
+.app-select {
+  width: auto;
+  :global(.bh-select-field__input) {
+    min-width: 147px;
+    padding: 11px 16px;
+
+    @include bh.mobile {
+      max-width: 190px;
+    }
+  }
+}
+
+.app-model-select {
+  width: auto;
+  pointer-events: none;
+
+  :global(.bh-select-field__input) {
+    min-width: 163px;
+    padding: 11px 16px;
+
+    div:nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+.gray-input-select {
+  min-width: 160px;
+  & > *:first-child {
+    background: bh.$colors-gray-scale-gray7;
+  }
+}
+
+.important-label {
+  color: #d32f2f;
+}
+
+.input-selector {
+  :global(.bh-select-field__input) {
+    border-color: #d32f2f;
+  }
+}
+
+.lang-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 340px;
+}
+
+.narrow-frame {
+  width: 120px;
+  border: 1px dashed #555;
+}
+
+.overridden-badge {
+  padding: 10px 16px;
+  border-radius: 8px;
+}

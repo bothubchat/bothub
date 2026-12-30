@@ -1,16 +1,15 @@
 // The CSS of Divider and Scrollbar first: the dividers and the scrolling
-// element of the body are theirs, with the classes of this module, as
-// SidebarDivider was styled(Divider) and SidebarBodyScrollbarWrapper
-// styled(Scrollbar). Their modules, not the components: a bundler keeps a
-// bare import only of a file with side effects, and the package marks the
-// compiled SCSS (`*.scss.js`) so.
+// element of the body are theirs, with the classes of this module. Their
+// modules, not the components: a bundler keeps a bare import only of a file
+// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
+// so.
 import '@/ui/components/divider/styles.module.scss';
 import '@/ui/components/scrollbar/styles.module.scss';
 import classes from './styles.module.scss';
 
 export { classes as sidebarClasses };
 
-// The classes of the parts with a state, as the styled parts rendered them.
+// The classes of the parts with a state.
 
 export const getSidebarClassName = (
   isOpen: boolean,

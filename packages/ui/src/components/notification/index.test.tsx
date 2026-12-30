@@ -2,9 +2,7 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   Notification,
   NotificationText,
@@ -205,7 +203,7 @@ describe('Notification', () => {
     });
   });
 
-  test('a node child is rendered as it is, NotificationText selects the text', () => {
+  test('a node child is rendered as it is, NotificationText is the text', () => {
     customRender(
       <Notification title="Saved">
         <NotificationText>Node</NotificationText>
@@ -217,48 +215,6 @@ describe('Notification', () => {
       'bh-typography__body-m-regular',
       'bh-notification__text',
     );
-    expect(
-      css`
-        ${NotificationText} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-notification__text');
-  });
-
-  test('a styled() wrapper styles the notification', () => {
-    const Wrapped = styled(Notification)`
-      max-width: 420px;
-    `;
-    const { container } = customRender(<Wrapped title="Saved" />);
-    const root = container.firstElementChild as HTMLElement;
-
-    expect(root).toHaveClass('bh-notification');
-    expect(root.classList.length).toBeGreaterThan(2);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <Notification
-              variant="warn"
-              title="Saved"
-              autoClose={3000}
-            >
-              Text
-            </Notification>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-notification__progress-warn');
-      expect(sheet.getStyleTags()).not.toMatch(/scaleX|line-clamp|335px/);
-    } finally {
-      sheet.seal();
-    }
   });
 
   test('the list renders the classes of its module into the portal', async () => {

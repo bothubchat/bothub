@@ -13,7 +13,7 @@ export { classes as videoClasses };
 const join = (...classNames: (string | false)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export const getVideoClassName = (
   isFullScreen: boolean,

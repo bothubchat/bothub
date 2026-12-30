@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former UploadedFile* styled parts, split into classes:
-// the root has a `variant` class (`primary` / `secondary`) and
-// `full-width`; the status chip text, the progress bar and the progress
-// value have classes for their status.
+// The root has a `variant` class (`primary` / `secondary`) and `full-width`;
+// the status chip text, the progress bar and the progress value have classes
+// for their status.
 .root {
   display: flex;
   flex-direction: column;
@@ -75,8 +74,7 @@
 }
 
 // A Typography `body-s-medium`; without a `done` or `error` status it keeps
-// the Typography color. The base class has no rules: the selector of
-// `${UploadedFileStatusChipText}`.
+// the Typography color.
 .status-chip-text {
   /* UploadedFileStatusChipText */
 }
@@ -105,7 +103,7 @@
 }
 
 // A Progress with `fullWidth`: its line and the filled part. More specific
-// than the Progress rules, as the former styled(Progress) was.
+// than the Progress rules.
 .progress-bar {
   & > div {
     height: 6px;

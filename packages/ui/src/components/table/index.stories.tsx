@@ -1,16 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableCellText,
-  TableHead,
-  TableRow,
-} from '.';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '.';
 import { InfoIcon } from '@/ui/icons';
 import { Tooltip } from '@/ui/components/tooltip';
 import { Button } from '@/ui/components/button';
+import { CellText } from '@/ui/stories/slots';
 
 export type TableMeta = Meta<typeof Table>;
 
@@ -30,7 +24,7 @@ export const Basic: TableStory = {
               size="sm"
               colSpan={2}
             >
-              <TableCellText>
+              <CellText>
                 Стоимость в Caps
                 <Tooltip
                   label={
@@ -41,7 +35,7 @@ export const Basic: TableStory = {
                     <InfoIcon />
                   </Button>
                 </Tooltip>
-              </TableCellText>
+              </CellText>
             </TableCell>
             <TableCell
               size="sm"

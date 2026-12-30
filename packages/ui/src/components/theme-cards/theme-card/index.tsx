@@ -70,7 +70,7 @@ export const ThemeCard: React.FC<ThemeCardProps> = ({
   }, [onClick, variant]);
 
   return (
-    // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+    // eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits
     <button
       className={classes.root}
       onClick={handleClick}

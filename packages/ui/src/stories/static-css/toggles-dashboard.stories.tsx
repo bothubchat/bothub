@@ -3,15 +3,14 @@ import { StoryDecorator } from '@/ui/story-decorator';
 import {
   AccordionMatrix,
   CheckboxMatrix,
-  ChipImageMatrix,
   PaginatorMatrix,
   RadioMatrix,
   SwitcherSelectMatrix,
   SwitchMatrix,
 } from './toggles';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same matrices with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssTogglesDashboardMeta = Meta<typeof CheckboxMatrix>;
 
@@ -39,10 +38,6 @@ export const Accordion: StaticCssTogglesDashboardStory = {
 
 export const SwitcherSelect: StaticCssTogglesDashboardStory = {
   render: () => <SwitcherSelectMatrix />,
-};
-
-export const ChipImage: StaticCssTogglesDashboardStory = {
-  render: () => <ChipImageMatrix />,
 };
 
 export default {

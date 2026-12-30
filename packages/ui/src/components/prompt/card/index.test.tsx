@@ -2,9 +2,7 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { standardDark } from '@/ui/theme';
 import { PromptCard } from './index';
 import classes from './styles.module.scss';
@@ -101,38 +99,12 @@ describe('PromptCard', () => {
     expect(icon().style.color).toBe(toCss(standardDark.colors.base.white));
   });
 
-  test('a styled() wrapper adds its class, tabIndex is passed', () => {
-    const Wrapped = styled(PromptCard)`
-      max-width: 300px;
-    `;
+  test('tabIndex is passed', () => {
     const { container } = customRender(
-      <Wrapped tabIndex={-1}>Write a poem</Wrapped>,
+      <PromptCard tabIndex={-1}>Write a poem</PromptCard>,
     );
-    const card = container.firstElementChild as HTMLElement;
 
-    expect(card).toHaveClass('bh-prompt-card');
-    expect(card.classList.length).toBeGreaterThan(1);
-    expect(card).toHaveAttribute('tabindex', '-1');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <PromptCard>Write a poem</PromptCard>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-prompt-card');
-      // Only the global styles of the provider.
-      expect(sheet.getStyleTags()).not.toContain('bh-prompt-card');
-      expect(sheet.getStyleTags()).not.toMatch(/box-shadow|1290px/);
-    } finally {
-      sheet.seal();
-    }
+    expect(container.firstElementChild).toHaveAttribute('tabindex', '-1');
   });
 
   test('the hover and focus rules and the padding of each breakpoint', async () => {

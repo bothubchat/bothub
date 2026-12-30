@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MessageMusic* styled parts, split into classes
-// (class-names.ts picks them). A player with a cover is narrower than one
-// without: `with-cover` / `without-cover`; the mobile rules of the player
-// win over both, they come later.
+// A player with a cover is narrower than one without: `with-cover` /
+// `without-cover`; the mobile rules of the player win over both, they come
+// later.
 
 .with-cover {
   align-items: stretch;

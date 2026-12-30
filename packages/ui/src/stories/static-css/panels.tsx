@@ -1,31 +1,13 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Globals } from '@react-spring/web';
-import { createGlobalStyle, css, styled } from 'styled-components';
-import {
-  AddDeveloperKeyButton,
-  DeveloperKey,
-  DeveloperKeyList,
-  DeveloperKeys,
-  DeveloperKeysButtons,
-  DeveloperKeysHeader,
-  DeveloperKeysIcon,
-  DeveloperKeysStyled,
-  DeveloperKeysTitle,
-} from '@/ui/components/developer-key';
+import { DeveloperKey, DeveloperKeys } from '@/ui/components/developer-key';
 import {
   DescriptionCard,
-  DescriptionCardBackground,
-  DescriptionCardBackgroundWrapper,
-  DescriptionCardBorderWrapper,
   DescriptionCardButton,
   DescriptionCardButtonsWrapper,
-  DescriptionCardContent,
   DescriptionCardGrid,
   DescriptionCardLiContent,
   DescriptionCardLiStled,
-  DescriptionCardStyled,
-  DescriptionCardTertiaryText,
-  DescriptionCardTertiaryTitle,
   DescriptionCardText,
   DescriptionCardTitle,
   DescriptionCardUlStyled,
@@ -43,12 +25,8 @@ import {
   TableBody,
   TableCell,
   TableCellSkeleton,
-  TableCellStyled,
-  TableCellText,
-  TableContent,
   TableHead,
   TableRow,
-  TableStyled,
 } from '@/ui/components/table';
 import {
   UploadedFile,
@@ -63,18 +41,9 @@ import {
   ImageFullScreenAuthorAvatar,
   ImageFullScreenAuthorName,
   ImageFullScreenAuthorTag,
-  ImageFullScreenCarouselButtons,
-  ImageFullScreenCarouselNextButton,
-  ImageFullScreenCarouselPrevButton,
   ImageFullScreenData,
-  ImageFullScreenPreview,
-  ImageFullScreenPreviewImage,
-  ImageFullScreenPreviewImages,
-  ImageFullScreenPreviewImageWrapper,
   ImageFullScreenProps,
   ImageFullScreenToolbar,
-  ImageFullScreenTopBlock,
-  ImageFullScreenTopBlockContent,
 } from '@/ui/components/image-fullscreen';
 import { PromptCard, Prompts } from '@/ui/components/prompt';
 import { AdaptiveButton } from '@/ui/components/adaptive-button';
@@ -91,66 +60,33 @@ import {
   MjWhiteIcon,
   TgCircleIcon,
 } from '@/ui/icons';
-import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { GlobalStyle } from '@/ui/styles/global-style';
+import { Theme, ThemeProvider, themeVar, useTheme } from '@/ui/theme';
 import image1 from '@/ui/components/image-fullscreen/stories/assets/image-1.png';
 import image2 from '@/ui/components/image-fullscreen/stories/assets/image-2.png';
 import image3 from '@/ui/components/image-fullscreen/stories/assets/image-3.png';
 import image4 from '@/ui/components/image-fullscreen/stories/assets/image-4.png';
 import image from '@/ui/components/image-fullscreen/stories/assets/image.png';
+import { part } from '@/ui/utils/part';
+import { Page, Row, Label } from './page';
+import { AddKeyButton, CellText } from '../slots';
+import styles from './panels.module.scss';
 
 // Every variant of DeveloperKey(s), DescriptionCard(Grid), Notification(s),
-// Table, UploadedFile, ImageFullScreen and PromptCard / Prompts, their
-// exported styled parts, the overrides the apps write with styled(), forced
-// interactive states (`data-vr-state`, see scripts/visual/shoot.mjs) and a
-// nested theme: the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md). Only the public API is used and the
-// state targets are plain DOM selectors, so the same stories run on the
-// styled-components build.
+// Table, UploadedFile, ImageFullScreen and PromptCard / Prompts, the
+// overrides the apps write, forced interactive states (`data-vr-state`, see
+// scripts/visual/shoot.mjs) and a nested theme.
 
 // The transitions of react-spring (the notifications of a list) end at
 // once, so that the screenshots of two builds show the same frame. Only the
 // stories of this matrix load this module.
 Globals.assign({ skipAnimation: true });
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Cell = part('div')({ className: styles.cell });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
+const WideCell = part(Cell)({ className: styles['wide-cell'] });
 
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 460px;
-`;
-
-const WideCell = styled(Cell)`
-  max-width: 100%;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
-
-const Frame = styled.div`
-  display: flex;
-  width: 100%;
-  border: 1px dashed #555;
-  box-sizing: border-box;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 const states = ['hover', 'focus-visible', 'active'] as const;
 
@@ -292,10 +228,9 @@ const longKey =
 // DeveloperKey, DeveloperKeys
 
 // Like the admin app: a key with a frame of its own.
-const OverriddenDeveloperKey = styled(DeveloperKey)`
-  border-color: #ff8800;
-  padding: 10px;
-`;
+const OverriddenDeveloperKey = part(DeveloperKey)({
+  className: styles['overridden-developer-key'],
+});
 
 const noop = () => {};
 
@@ -442,7 +377,7 @@ export const DeveloperKeyMatrix: React.FC = () => (
         <Frame>
           <DeveloperKeys
             title="Ключи API"
-            add={<AddDeveloperKeyButton>Добавить ключ</AddDeveloperKeyButton>}
+            add={<AddKeyButton>Добавить ключ</AddKeyButton>}
           >
             <DeveloperKey
               id="1"
@@ -467,8 +402,8 @@ export const DeveloperKeyMatrix: React.FC = () => (
             empty={<Typography>Ключей пока нет</Typography>}
             add={
               <>
-                <AddDeveloperKeyButton>Добавить ключ</AddDeveloperKeyButton>
-                <AddDeveloperKeyButton disabled>Ещё</AddDeveloperKeyButton>
+                <AddKeyButton>Добавить ключ</AddKeyButton>
+                <AddKeyButton disabled>Ещё</AddKeyButton>
               </>
             }
           />
@@ -479,11 +414,7 @@ export const DeveloperKeyMatrix: React.FC = () => (
         <Frame>
           <DeveloperKeys
             title="Ключи API"
-            add={
-              <AddDeveloperKeyButton disabled>
-                Добавить ключ
-              </AddDeveloperKeyButton>
-            }
+            add={<AddKeyButton disabled>Добавить ключ</AddKeyButton>}
           >
             {[0, 1, 2].map((index) => (
               <DeveloperKey
@@ -495,24 +426,6 @@ export const DeveloperKeyMatrix: React.FC = () => (
           </DeveloperKeys>
         </Frame>
       </WideCell>
-      <WideCell>
-        <Label>the exported parts</Label>
-        <Frame>
-          <DeveloperKeysStyled>
-            <DeveloperKeysHeader>
-              <DeveloperKeysIcon />
-              <DeveloperKeysTitle>Заголовок</DeveloperKeysTitle>
-            </DeveloperKeysHeader>
-            <DeveloperKeyList>
-              <DeveloperKey id="1">{longKey}</DeveloperKey>
-            </DeveloperKeyList>
-            <DeveloperKeysButtons>
-              <AddDeveloperKeyButton>Добавить</AddDeveloperKeyButton>
-              <Button>Кнопка</Button>
-            </DeveloperKeysButtons>
-          </DeveloperKeysStyled>
-        </Frame>
-      </WideCell>
       {states.map((state) => (
         <Cell key={state}>
           <Label>AddDeveloperKeyButton {state}</Label>
@@ -520,9 +433,9 @@ export const DeveloperKeyMatrix: React.FC = () => (
             state={state}
             target="button"
           >
-            <DeveloperKeysButtons>
-              <AddDeveloperKeyButton>Добавить ключ</AddDeveloperKeyButton>
-            </DeveloperKeysButtons>
+            <div className="bh-developer-key-list__buttons">
+              <AddKeyButton>Добавить ключ</AddKeyButton>
+            </div>
           </ForceState>
         </Cell>
       ))}
@@ -537,36 +450,30 @@ const cardText =
   'Создайте потрясающий опыт взаимодействия с искусственным интеллектом, используя Midjourney и ChatGPT для различных потребностей.';
 
 // Like nextjs-client: a title with an icon, a card with its own heights.
-const IconTitle = styled(DescriptionCardTitle)`
-  display: flex;
-  align-items: center;
-  column-gap: 10px;
-`;
+const IconTitle = part(DescriptionCardTitle)({
+  className: styles['icon-title'],
+});
 
-const HeightCard = styled(DescriptionCard)`
-  ${({ theme }) => css`
-    @media (${theme.mobile.maxWidth} < width <= ${theme.tablet.maxWidth}) {
-      height: calc(460px / var(--bothub-scale, 1));
-    }
-    @media (max-width: ${theme.mobile.maxWidth}) {
-      height: 500px;
-    }
-  `}
-`;
+/** The title and the text of a `tertiary` card, given as nodes. */
+const TertiaryTitle = part(Typography)({
+  variant: 'body-m-semibold',
+  className: 'bh-description-card__tertiary-title',
+});
 
-const AreaCard = styled(DescriptionCard).attrs({ variant: 'secondary' })`
-  border: 1px dashed #ff8800;
-`;
+const TertiaryText = part(Typography)({
+  variant: 'body-m-regular',
+  component: 'p',
+  className: 'bh-description-card__tertiary-text',
+});
 
-const CardImage = styled.div`
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 140px;
-  height: 90px;
-  background: linear-gradient(135deg, #3a6df0, #ff8800);
-  border-radius: 12px 0 0 0;
-`;
+const HeightCard = part(DescriptionCard)({ className: styles['height-card'] });
+
+const AreaCard = part(DescriptionCard)({
+  variant: 'secondary',
+  className: styles['area-card'],
+});
+
+const CardImage = part('div')({ className: styles['card-image'] });
 
 const CardList: React.FC = () => (
   <DescriptionCardUlStyled>
@@ -653,16 +560,8 @@ export const DescriptionCardMatrix: React.FC = () => (
           <DescriptionCard
             variant={variant}
             style={hoverStyle}
-            title={
-              <DescriptionCardTertiaryTitle>
-                {cardTitle}
-              </DescriptionCardTertiaryTitle>
-            }
-            text={
-              <DescriptionCardTertiaryText>
-                {cardText}
-              </DescriptionCardTertiaryText>
-            }
+            title={<TertiaryTitle>{cardTitle}</TertiaryTitle>}
+            text={<TertiaryText>{cardText}</TertiaryText>}
           />
         </Cell>
       ))}
@@ -716,35 +615,6 @@ export const DescriptionCardMatrix: React.FC = () => (
         </AreaCard>
       </Cell>
     </Row>
-    <Row>
-      {variants.map((variant) => (
-        <Cell key={variant}>
-          <Label>{variant}: the exported parts</Label>
-          <DescriptionCardStyled
-            $variant={variant}
-            $descriptionCardType="collaborate"
-          >
-            <DescriptionCardBorderWrapper $variant={variant}>
-              <DescriptionCardBackgroundWrapper $variant={variant}>
-                <DescriptionCardBackground $variant={variant} />
-                <DescriptionCardContent $variant={variant}>
-                  <DescriptionCardTitle>{cardTitle}</DescriptionCardTitle>
-                  <DescriptionCardTertiaryTitle>
-                    {cardTitle}
-                  </DescriptionCardTertiaryTitle>
-                  <DescriptionCardText>{cardText}</DescriptionCardText>
-                  <DescriptionCardTertiaryText>
-                    {cardText}
-                  </DescriptionCardTertiaryText>
-                  <CardList />
-                  <CardButtons />
-                </DescriptionCardContent>
-              </DescriptionCardBackgroundWrapper>
-            </DescriptionCardBorderWrapper>
-          </DescriptionCardStyled>
-        </Cell>
-      ))}
-    </Row>
   </Page>
 );
 
@@ -756,10 +626,9 @@ const GridCard: React.FC<{ index: number }> = ({ index }) => (
   />
 );
 
-const OverriddenGrid = styled(DescriptionCardGrid)`
-  gap: 8px;
-  border: 1px dashed #ff8800;
-`;
+const OverriddenGrid = part(DescriptionCardGrid)({
+  className: styles['overridden-grid'],
+});
 
 export const DescriptionCardGridMatrix: React.FC = () => (
   <Page>
@@ -803,12 +672,13 @@ export const DescriptionCardGridMatrix: React.FC = () => (
 // The progress bar of `autoClose` stopped at its middle, without its CSS
 // animation (a finished one would close the notification): the same frame
 // in both builds.
-const FrozenProgress = createGlobalStyle`
-  [style*='animation-duration'] {
-    animation: none !important;
-    transform: scaleX(0.5) !important;
-  }
-`;
+const FrozenProgress: React.FC = () => (
+  <GlobalStyle>
+    {
+      "[style*='animation-duration'] { animation: none !important; transform: scaleX(0.5) !important; }"
+    }
+  </GlobalStyle>
+);
 
 const notificationVariants: NotificationVariant[] = [
   'info',
@@ -819,10 +689,9 @@ const notificationVariants: NotificationVariant[] = [
 ];
 
 // Like the client app: a notification with rules of its own.
-const OverriddenNotification = styled(Notification)`
-  max-width: 420px;
-  border-color: #ff8800;
-`;
+const OverriddenNotification = part(Notification)({
+  className: styles['overridden-notification'],
+});
 
 const longTitle =
   'Очень длинный заголовок уведомления, который не помещается в две строки и обрезается многоточием в конце второй строки';
@@ -964,14 +833,14 @@ const TableHeadRows: React.FC = () => (
         size="sm"
         colSpan={2}
       >
-        <TableCellText>
+        <CellText>
           Стоимость в Caps
           <Tooltip label="Caps - это внутрення валюта БотаХаб.">
             <Button variant="text">
               <InfoIcon />
             </Button>
           </Tooltip>
-        </TableCellText>
+        </CellText>
       </TableCell>
       <TableCell
         size="sm"
@@ -1013,37 +882,21 @@ const TableBodyRows: React.FC<{ skeleton?: boolean }> = ({ skeleton }) => (
 
 // Like the client app: a table as wide as its content, the shadows in the
 // color of its block.
-const ClientTable = styled(Table).attrs(({ theme }) => ({
-  scrollShadows: {
-    color: theme.colors.grayScale.gray4,
-  },
-}))`
-  width: auto;
-  max-width: 100%;
-  margin-top: 20px;
-`;
+const ClientTable = part(Table)({
+  scrollShadows: { color: themeVar('colors.grayScale.gray4') },
+  className: styles['client-table'],
+});
 
 // Like the admin app: a selected row and cells of its own.
-const SelectedRow = styled(TableRow)<{ $selected?: boolean }>`
-  ${({ $selected }) =>
-    $selected &&
-    css`
-      td {
-        background: #2a3550;
-      }
-    `}
-`;
+const SelectedRow = part(TableRow)<{ $selected?: boolean }>(
+  ({ $selected }) => ({
+    className: $selected ? styles['selected-row'] : undefined,
+  }),
+);
 
-const OwnCell = styled(TableCell)`
-  text-align: left;
-  color: #ff8800;
-`;
+const OwnCell = part(TableCell)({ className: styles['own-cell'] });
 
-const NarrowFrame = styled.div`
-  width: 420px;
-  max-width: 100%;
-  border: 1px dashed #555;
-`;
+const NarrowFrame = part('div')({ className: styles['narrow-frame'] });
 
 export const TableMatrix: React.FC = () => (
   <Page>
@@ -1162,31 +1015,6 @@ export const TableMatrix: React.FC = () => (
         <Frame>
           <Table />
         </Frame>
-      </Cell>
-      <Cell>
-        <Label>the exported parts</Label>
-        <TableStyled>
-          <TableContent $fullWidth>
-            <TableHead>
-              <TableRow>
-                <TableCellStyled $size="sm">sm</TableCellStyled>
-                <TableCellStyled $size="md">
-                  <TableCellText>md</TableCellText>
-                </TableCellStyled>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              <TableRow>
-                <TableCellStyled $size="md">
-                  <TableCellSkeleton />
-                </TableCellStyled>
-                <TableCellStyled $size="md">
-                  <TableCellText>текст</TableCellText>
-                </TableCellStyled>
-              </TableRow>
-            </TableBody>
-          </TableContent>
-        </TableStyled>
       </Cell>
     </Row>
   </Page>
@@ -1338,15 +1166,13 @@ const fileVariants: FileVariant[] = [
 ];
 
 // Like nextjs-client: a file of another color, a status hidden on mobile.
-const OverriddenUploadedFile = styled(UploadedFile)`
-  background-color: ${({ theme }) => theme.colors.grayScale.gray7};
-`;
+const OverriddenUploadedFile = part(UploadedFile)({
+  className: styles['overridden-uploaded-file'],
+});
 
-const MobileHiddenChipText = styled(UploadedFileStatusChipText)`
-  @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-    display: none;
-  }
-`;
+const MobileHiddenChipText = part(UploadedFileStatusChipText)({
+  className: styles['mobile-hidden-chip-text'],
+});
 
 export const UploadedFileMatrix: React.FC = () => (
   <Page>
@@ -1442,11 +1268,11 @@ const toolbar = (
 
 // The transitions of the zoom and the carousel end at once: the same frame
 // in both builds.
-const NoTransitions = createGlobalStyle`
-  [role='dialog'] * {
-    transition: none !important;
-  }
-`;
+const NoTransitions: React.FC = () => (
+  <GlobalStyle>
+    {"[role='dialog'] * { transition: none !important; }"}
+  </GlobalStyle>
+);
 
 export const ImageFullScreenStory: React.FC<
   Omit<ImageFullScreenProps, 'open'> & {
@@ -1483,21 +1309,9 @@ export const ImageFullScreenStory: React.FC<
   );
 };
 
-const BackgroundCards = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-  padding: 8px;
-`;
+const BackgroundCards = part('div')({ className: styles['background-cards'] });
 
-const BackgroundCard = styled.div`
-  padding: 12px;
-  border-radius: 12px;
-  background: #3a6df0;
-  color: #fff;
-  font-size: 13px;
-  line-height: 18px;
-`;
+const BackgroundCard = part('div')({ className: styles['background-card'] });
 
 const Background: React.FC = () => (
   <BackgroundCards>
@@ -1573,61 +1387,14 @@ export const ImageFullScreenLoading: React.FC = () => (
   />
 );
 
-export const ImageFullScreenPartsMatrix: React.FC = () => (
-  <Page>
-    <WideCell>
-      <Label>top block: author, toolbar</Label>
-      <ImageFullScreenTopBlock>
-        <ImageFullScreenTopBlockContent>
-          {author}
-          {toolbar}
-        </ImageFullScreenTopBlockContent>
-      </ImageFullScreenTopBlock>
-    </WideCell>
-    <WideCell>
-      <Label>preview: active, inactive, hover, skeleton</Label>
-      <ImageFullScreenPreview>
-        <ImageFullScreenPreviewImages>
-          {images.map((item, index) => (
-            <ImageFullScreenPreviewImageWrapper key={item.url}>
-              <ImageFullScreenPreviewImage
-                $active={index === 1}
-                src={item.url}
-                alt={item.id}
-                data-vr-state={index === 2 ? 'hover' : undefined}
-              />
-            </ImageFullScreenPreviewImageWrapper>
-          ))}
-          <ImageFullScreenPreviewImageWrapper>
-            <ImageFullScreenPreviewImage
-              $active={false}
-              src="missing-preview.png"
-            />
-          </ImageFullScreenPreviewImageWrapper>
-        </ImageFullScreenPreviewImages>
-      </ImageFullScreenPreview>
-    </WideCell>
-    <WideCell>
-      <Label>carousel buttons, $imageWidth 200</Label>
-      <Frame style={{ position: 'relative', height: 80, overflow: 'hidden' }}>
-        <ImageFullScreenCarouselButtons $imageWidth={200}>
-          <ImageFullScreenCarouselPrevButton disabled />
-          <ImageFullScreenCarouselNextButton />
-        </ImageFullScreenCarouselButtons>
-      </Frame>
-    </WideCell>
-  </Page>
-);
-
 // PromptCard, Prompts
 
 const promptText =
   'Мне нужен [тип блогового поста], который напрямую обратится к моему [идеальному покупателю] и убедит его совершить [желаемое действие] на моем [сайте/продукте].';
 
-const OverriddenPromptCard = styled(PromptCard)`
-  max-width: 300px;
-  background: #2a3550;
-`;
+const OverriddenPromptCard = part(PromptCard)({
+  className: styles['overridden-prompt-card'],
+});
 
 export const PromptMatrix: React.FC = () => (
   <Page>

@@ -4,9 +4,8 @@ import type { PluginCreator, Result, Root } from 'postcss';
 import { scaleValue } from './static.ts';
 
 /**
- * Scales the static CSS like BothubStyleSheetManager's stylis plugins scale
- * the styled components: `Npx` → `calc(… * Npx)`, see `scaleValue`. Lengths
- * are written in SCSS as they are, the build adds the scale.
+ * Lengths are written in SCSS as they are, this adds the scale: `Npx` →
+ * `calc(var(--bothub-scale, 1) * Npx)`, see `scaleValue`.
  *
  * One pass over the finished CSS: a `Declaration` visitor would visit the
  * rewritten declarations again and scale them once more.
@@ -19,9 +18,8 @@ export interface BothubScaleOptions {
    */
   include?: (file: string) => boolean;
   /**
-   * The variant of BothubStyleSheetManager around every page of the app. The
-   * values then have no switch that turns the scale off without the manager:
-   * `calc(var(--bothub-scale, 1) * 14px)`, half the CSS.
+   * The scale of every page of the app (`BothubGlobalStyle`). The smallest
+   * font size is then in the CSS, not read from the page.
    */
   variant?: 'main' | 'dashboard';
 }

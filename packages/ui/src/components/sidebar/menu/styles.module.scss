@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SidebarMenu and SidebarMenuItem,
-// split into classes.
+// SidebarMenu and SidebarMenuItem.
 
 .root {
   z-index: bh.$z-index-menu;

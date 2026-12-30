@@ -1,13 +1,7 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { Datepicker, DatepickerCalendar, getCalendarDays } from './index';
 import classes from './ui/calendar/styles.module.scss';
 
@@ -246,31 +240,6 @@ describe('DatepickerCalendar classes', () => {
     expect(getDay(container, 15)).toHaveClass(
       'bh-datepicker-ui-calendar__day-between',
     );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <DatepickerCalendar
-              range
-              value={[new Date(2026, 0, 10), new Date(2026, 0, 20)]}
-              onChange={() => {}}
-              locale="en-US"
-            />
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-datepicker-ui-calendar__day-between');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });
 

@@ -29,16 +29,6 @@ export interface RangeFieldProps {
   onPointerLeave?: React.PointerEventHandler<HTMLDivElement>;
 }
 
-// What a styled() wrapper passes on besides `className`, which goes to the
-// slider: with `forwardedAs` it picks the slider element as `as`, like it
-// did when RangeField rendered a styled slider. `theme` and `forwardedAs`
-// never reached it.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /** The label of the field (FieldLabel renders it for a text label). */
 const RangeFieldLabelElement: React.FC<TypographyProps> = (props) => (
   <Typography
@@ -49,7 +39,7 @@ const RangeFieldLabelElement: React.FC<TypographyProps> = (props) => (
 );
 
 // rc-slider's handle props (`index`, `prefixCls`, `value`, …) reach the
-// thumb element, as they did through the former styled span.
+// thumb element.
 type ThumbProps = React.HTMLAttributes<HTMLSpanElement>;
 
 export const RangeField: React.FC<RangeFieldProps> = ({
@@ -79,12 +69,6 @@ export const RangeField: React.FC<RangeFieldProps> = ({
     onChange,
   });
 
-  const {
-    as: SliderComponent = Slider,
-    ...sliderProps
-  }: typeof props & StyledComponentProps = props;
-  delete sliderProps.forwardedAs;
-  delete sliderProps.theme;
   const rangeClassName = getRangeFieldRangeClassName(disabled);
 
   return (
@@ -115,15 +99,15 @@ export const RangeField: React.FC<RangeFieldProps> = ({
               handleTooltipMouseLeave,
               handleTooltipPointerMove,
             }) => (
-              <SliderComponent
-                {...sliderProps}
+              <Slider
+                {...props}
                 className={
                   className ? `${rangeClassName} ${className}` : rangeClassName
                 }
                 min={min}
                 max={max}
                 step={step}
-                value={value}
+                value={value as number | number[]}
                 disabled={disabled}
                 classNames={{
                   track: 'custom-track',
@@ -163,4 +147,4 @@ export const RangeField: React.FC<RangeFieldProps> = ({
 };
 
 export * from './types';
-export * from './styled';
+export * from './parts';

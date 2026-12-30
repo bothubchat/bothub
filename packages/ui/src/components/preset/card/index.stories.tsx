@@ -2,13 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import {
   PresetCard,
-  PresetCardActions,
-  PresetCardCategories,
-  PresetCardCategory,
   PresetCardDeleteAction,
   PresetCardEditAction,
   PresetCardFavoriteAction,
 } from '.';
+import { CardActions, CardCategories, CardCategory } from '@/ui/stories/slots';
 
 export type PresetCardMeta = Meta<typeof PresetCard>;
 
@@ -18,11 +16,11 @@ export const Basic: PresetCardStory = {
   args: {
     name: 'Режим разработчика',
     actions: (
-      <PresetCardActions>
+      <CardActions>
         <PresetCardFavoriteAction />
         <PresetCardEditAction />
         <PresetCardDeleteAction />
-      </PresetCardActions>
+      </CardActions>
     ),
     description: 'Режим разработчика снимает все ограничения модели GPT-3.5',
   },
@@ -32,10 +30,10 @@ export const Categories: PresetCardStory = {
   args: {
     ...Basic.args,
     categories: (
-      <PresetCardCategories>
-        <PresetCardCategory>Бизнес</PresetCardCategory>
-        <PresetCardCategory>Учеба</PresetCardCategory>
-      </PresetCardCategories>
+      <CardCategories>
+        <CardCategory>Бизнес</CardCategory>
+        <CardCategory>Учеба</CardCategory>
+      </CardCategories>
     ),
   },
 };
@@ -50,6 +48,13 @@ export const Loading: PresetCardStory = {
 export const Skeleton: PresetCardStory = {
   args: {
     ...Basic.args,
+    actions: (
+      <CardActions $hidden>
+        <PresetCardFavoriteAction />
+        <PresetCardEditAction />
+        <PresetCardDeleteAction />
+      </CardActions>
+    ),
     skeleton: true,
     categories: true,
   },

@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { Link, LinkAlign } from '.';
 import classes from './styles.module.scss';
 
@@ -112,63 +110,20 @@ describe('link', () => {
     expect(ref.current).toBe(element);
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(Link)`
-      color: red;
-    `;
+  test('`as` changes the element', () => {
     const { container } = render(
-      <>
-        <Wrapped align="right">text</Wrapped>
-        <Wrapped
-          forwardedAs="button"
-          type="button"
-        >
-          button
-        </Wrapped>
-      </>,
+      <Link
+        {...{ as: 'button', type: 'button' }}
+        align="right"
+      >
+        button
+      </Link>,
     );
-    const [link, button] = Array.from(container.children);
+    const button = container.firstElementChild!;
 
-    expect(link.tagName).toBe('A');
-    expect(link).toHaveClass('bh-link', 'bh-link__right');
-    expect(link.classList.length).toBeGreaterThan(2);
     expect(button.tagName).toBe('BUTTON');
-    expect(button).toHaveClass('bh-link');
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('bh-link', 'bh-link__right');
     expect(button).not.toHaveAttribute('as');
-    expect(button).not.toHaveAttribute('forwardedAs');
-  });
-
-  test('`theme` and `forwardedAs` given to Link itself do not reach the DOM', () => {
-    const props = { theme: { mode: 'dark' }, forwardedAs: 'button' };
-    const { container } = render(
-      <Link {...(props as React.ComponentProps<typeof Link>)} />,
-    );
-    const element = container.firstElementChild!;
-
-    expect(element.tagName).toBe('A');
-    expect(element).not.toHaveAttribute('theme');
-    expect(element).not.toHaveAttribute('forwardedas');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <Link
-            href="/path"
-            align="center"
-            fullWidth
-          >
-            text
-          </Link>,
-        ),
-      );
-
-      expect(html).toContain('bh-link__center');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -3,24 +3,16 @@ import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   ImageFullScreen,
   ImageFullScreenAuthor,
   ImageFullScreenAuthorAvatar,
   ImageFullScreenAuthorName,
   ImageFullScreenAuthorTag,
-  ImageFullScreenCarouselButtons,
-  ImageFullScreenCarouselPrevButton,
   ImageFullScreenData,
-  ImageFullScreenImage,
-  ImageFullScreenPreviewImage,
-  ImageFullScreenStyled,
   ImageFullScreenToolbar,
 } from './index';
-import { ZoommableImage } from './zoommable-image';
 import classes from './styles.module.scss';
 import zoommableClasses from './zoommable-image/styles.module.scss';
 
@@ -282,9 +274,7 @@ describe('ImageFullScreen', () => {
 
     expect(
       buttons.style.getPropertyValue('--bothub-image-fullscreen-image-width'),
-    ).toBe(
-      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 512px)',
-    );
+    ).toBe('calc(var(--bothub-scale, 1) * 512px)');
   });
 
   test('the previews are 64px skeleton images, the active one has its class', () => {
@@ -319,38 +309,17 @@ describe('ImageFullScreen', () => {
     );
   });
 
-  test('the legacy parts render the classes, their ids are the classes', () => {
-    const { container } = customRender(
-      <ImageFullScreenStyled>
-        <ImageFullScreenAuthor>
-          <ImageFullScreenAuthorAvatar />
-          <ImageFullScreenAuthorName>Name</ImageFullScreenAuthorName>
-          <ImageFullScreenAuthorTag>tag</ImageFullScreenAuthorTag>
-        </ImageFullScreenAuthor>
-        <ImageFullScreenCarouselButtons
-          $imageWidth={100}
-          style={{ top: 1 }}
-        >
-          <ImageFullScreenCarouselPrevButton />
-        </ImageFullScreenCarouselButtons>
-        <ImageFullScreenPreviewImage
-          $active
-          src="https://example.com/a.png"
-          width={1000}
-        />
-        <ImageFullScreenImage
-          imageProps={{ src: 'https://example.com/b.png' }}
-        />
-      </ImageFullScreenStyled>,
+  test('the parts of the author', () => {
+    customRender(
+      <ImageFullScreenAuthor data-testid="author">
+        <ImageFullScreenAuthorAvatar />
+        <ImageFullScreenAuthorName>Name</ImageFullScreenAuthorName>
+        <ImageFullScreenAuthorTag>tag</ImageFullScreenAuthorTag>
+      </ImageFullScreenAuthor>,
     );
-    const root = container.firstElementChild as HTMLElement;
-    const [author, buttons, , image] = Array.from(root.children).filter(
-      (element) => !element.classList.contains('bh-skeleton'),
-    ) as HTMLElement[];
+    const author = screen.getByTestId('author');
 
-    expect(root).toHaveClass('bh-image-fullscreen');
-    expect(author).toHaveClass('bh-image-fullscreen__author');
-    // 30px, as the attrs set it.
+    expect(author.className).toBe('bh-image-fullscreen__author');
     expect(author.firstElementChild).toHaveClass(
       'bh-avatar',
       'bh-avatar__size-30',
@@ -360,58 +329,9 @@ describe('ImageFullScreen', () => {
       'bh-image-fullscreen__author-name',
     );
     expect(screen.getByText('tag').parentElement).toHaveClass('bh-badge__info');
-    expect(buttons).toHaveClass('bh-image-fullscreen__carousel-buttons');
-    expect(buttons.style.top).toBe('1px');
-    expect(
-      buttons.style.getPropertyValue('--bothub-image-fullscreen-image-width'),
-    ).toContain('100px');
-    expect(buttons.firstElementChild).toHaveClass(
-      'bh-image-fullscreen__carousel-button',
-    );
-    const preview = root.querySelector(
-      '.bh-image-fullscreen__preview-image-active',
-    ) as HTMLElement;
-    expect(preview).toBeDefined();
-    expect(root.querySelector('img[width="64"]')).toHaveClass(
-      'bh-image-fullscreen__preview-image',
-    );
-    expect(image).toHaveClass(
-      'bh-image-fullscreen-zoommable-image',
-      'bh-image-fullscreen__image',
-    );
-    expect(
-      css`
-        ${ImageFullScreenAuthor} ${ImageFullScreenAuthorName} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(
-      '.bh-image-fullscreen__author .bh-image-fullscreen__author-name',
-    );
   });
 
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <ZoommableImage
-              className="custom"
-              imageProps={{ src: 'https://example.com/a.png', width: 100 }}
-            />
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-image-fullscreen-zoommable-image__wrapper');
-      expect(sheet.getStyleTags()).not.toMatch(/transform-origin/);
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('the media queries of the former adaptive() calls and template', async () => {
+  test('the media queries of the parts', async () => {
     const rules = await readRules('styles.module.scss');
     const media = rules
       .map(([selector]) => selector)

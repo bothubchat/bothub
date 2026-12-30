@@ -3,8 +3,6 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { scaleValue } from '@/ui/styles/scale/static';
 // eslint-disable-next-line import/no-relative-packages
 import { compileScss } from '../../../build/scss';
@@ -65,19 +63,6 @@ describe('container', () => {
     expect(section.className).toBe('custom');
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(Container)`
-      height: 100%;
-    `;
-    const { container } = render(<Wrapped forwardedAs="section" />);
-    const element = container.firstElementChild!;
-
-    expect(element.tagName).toBe('SECTION');
-    expect(element).not.toHaveAttribute('as');
-    expect(element).toHaveClass('bh-container');
-    expect(element.classList.length).toBeGreaterThan(1);
-  });
-
   test('the tablet padding applies below the tablet breakpoint', async () => {
     const srcPath = path.resolve(__dirname, '../..');
     const { css } = await compileScss(
@@ -98,16 +83,5 @@ describe('container', () => {
       ['(max-width: 1060px)', scaleValue('padding', '0px 30px')],
       ['(max-width: 550px)', scaleValue('padding', '0px 16px')],
     ]);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(sheet.collectStyles(<Container>text</Container>));
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

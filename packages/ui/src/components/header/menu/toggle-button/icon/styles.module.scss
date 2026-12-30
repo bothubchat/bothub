@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former StyledBurgerIcon and StyledLine: three lines, a
-// cross while `open`. The lines transition between the two.
+// Three lines, a cross while `open`. The lines transition between the two.
 
 .line {
   width: 100%;

@@ -1,11 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former FooterStyled, FooterContainer, FooterLogoLink,
-// FooterColumn, FooterColumnLabel, FooterNav, FooterText, FooterNavLink and
-// FooterMainColumn, in the order they were declared. The container is a
-// Container, the label and the text Typography elements (they were
-// styled(Container) and styled(Typography)): their CSS comes first
-// (class-names.ts).
+// The container is a Container, the label and the text are Typography
+// elements: their CSS comes first (class-names.ts).
 
 // `background` isn't scaled, `background-size` is.
 .root {
@@ -29,7 +25,7 @@
 }
 
 // The queries in this order: from the tablet width down to 1100px the
-// three columns of the 1100px query win, as before.
+// three columns of the 1100px query win.
 .container {
   display: grid;
   grid-template-columns: 300px 1fr 1fr 1fr 1fr;

@@ -1,6 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ColorPicker, split into classes.
 // The Typography CSS comes first (class-names.ts): `.hex` goes on a
 // Typography and overrides its color.
 
@@ -51,8 +50,8 @@
 
 // `all: unset` resets the appearance as well. Resets such as normalize.css
 // (`[type='button'] { -webkit-appearance: button }`, the same specificity)
-// may load after the package CSS, while the styled component's CSS always
-// came last: this keeps the appearance reset whatever the order.
+// may load after the package CSS: this keeps the appearance reset whatever
+// the order.
 button.bottom {
   -webkit-appearance: none;
   appearance: none;

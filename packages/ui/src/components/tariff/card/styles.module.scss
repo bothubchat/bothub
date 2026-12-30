@@ -1,8 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of TariffCard, split into classes.
-// `.root` is the outer element (the former TariffCardIsPopular), `.card` the
-// card itself (TariffCardStyled).
+// `.root` is the outer element, `.card` the card itself.
 
 .root {
   display: flex;
@@ -144,10 +142,8 @@
   white-space: nowrap;
 }
 
-// Typography `body-xl-semibold`: the text shows the background of its
-// variant. A gradient is a `background-image`, a color a `background-color`
-// (the styled component set both to the same value; the browser dropped the
-// invalid one).
+// Typography `body-xl-semibold`: the text shows the background of its variant.
+// A gradient is a `background-image`, a color a `background-color`.
 .label {
   background-clip: text;
   -webkit-background-clip: text;
@@ -220,8 +216,9 @@
   height: 100%;
 }
 
-// TariffCardEnterpriseButton: a `primary-transparent` Button link. The Button
-// CSS comes first, this class wins over its opacity and background.
+// The `button` of an ENTERPRISE card: an app gives this class to its
+// `primary-transparent` Button. The Button CSS comes first, this class wins
+// over its opacity and background.
 .enterprise-button {
   opacity: 1;
   pointer-events: all;

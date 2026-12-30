@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderMenuNav* parts, in the order they were
-// declared. The label and the texts are Typography elements, the arrows
-// icons (they were styled(Typography) and styled(…Icon)): the CSS of
-// Typography and Icon comes first (index.tsx). The content lists are
+// The label and the texts are Typography elements, the arrows icons: the CSS
+// of Typography and Icon comes first (index.tsx). The content lists are
 // react-spring elements: their opacity and transform are animated inline.
 
 .root {
@@ -134,8 +132,8 @@
   justify-content: center;
 }
 
-// The media queries of the main link come after `-active`: they won over
-// the active outline and background in the styled rule.
+// The media queries of the main link come after `-active`: they win over the
+// active outline and background.
 .main-link {
   padding: 12px 14px;
   display: flex;

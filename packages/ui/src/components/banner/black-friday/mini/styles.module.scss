@@ -1,7 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of BannerMiniBlackFriday. The root
-// also had `opacity: 0px`, which isn't valid CSS: browsers dropped it.
 .root {
   width: 100%;
   height: 80px;

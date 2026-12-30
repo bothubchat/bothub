@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { styled } from 'styled-components';
 import {
   DndContext,
   PointerSensor,
@@ -8,73 +7,28 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { Globals } from '@react-spring/web';
-import { Button, ButtonVariant } from '@/ui/components/button';
+import { Button } from '@/ui/components/button';
 import { Checkbox } from '@/ui/components/checkbox';
 import { FooterMobile } from '@/ui/components/footer';
 import { Logo } from '@/ui/components/logo';
 import {
   Sidebar,
-  SidebarAddGroupButton,
-  SidebarAvatarSkeleton,
-  SidebarBodyScrollbarWrapper,
-  SidebarBottom,
-  SidebarBoxContainer,
-  SidebarButtons,
-  SidebarButtonsStyled,
   SidebarChat,
-  SidebarContent,
-  SidebarCreateChatButton,
-  SidebarDeleteButton,
-  SidebarDivider,
   SidebarDropdownItem,
-  SidebarEditButton,
   SidebarGroup,
-  SidebarGroupsList,
-  SidebarHead,
   SidebarLangDropdown,
-  SidebarLangDropdownContent,
   SidebarLangDropdownItem,
-  SidebarLangDropdownList,
-  SidebarLangDropdownStyled,
-  SidebarLangDropdownToggler,
-  SidebarLangDropdownTogglerArrow,
-  SidebarLangDropdownTogglerIcon,
-  SidebarLangDropdownTogglerText,
   SidebarListActions,
   SidebarListChats,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarPanel,
   SidebarProvider,
-  SidebarSearchBox,
-  SidebarSearchButton,
-  SidebarSortButton,
-  SidebarStyled,
-  SidebarToggleBox,
   SidebarToggleButton,
-  SidebarToolbar,
-  SidebarTop,
   SidebarUser,
-  SidebarUserAvatarBox,
-  SidebarUserBox,
-  SidebarUserBoxAvatar,
-  SidebarUserCaps,
-  SidebarUserInfo,
   SidebarUserInfoAvatar,
-  SidebarUserInfoLogoutButton,
-  SidebarUserInfoTariff,
-  SidebarUserInfoUpdateTariffBadge,
-  SidebarUserInfoUpdateTariffBadgeText,
-  SidebarUserInfoUpdateTariffButton,
-  SidebarUserInfoUpdateTariffButtonText,
-  SidebarUserName,
   SidebarUserSkeleton,
-  SidebarUserStyled,
-  SidebarUserTextBox,
-  SidebarWrapper,
 } from '@/ui/components/sidebar';
 import { TextField } from '@/ui/components/text-field';
-import { Tooltip } from '@/ui/components/tooltip';
 import { TariffPlan } from '@/ui/components/types';
 import { Typography } from '@/ui/components/typography';
 import {
@@ -83,19 +37,27 @@ import {
   Gpt35Icon,
   ManageChatIcon,
   PresetsBigIcon,
-  SortDescendingIcon,
   TariffIcon,
   TrashIcon,
 } from '@/ui/icons';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import {
+  DeleteButton,
+  GroupsList,
+  LangList,
+  LogoutButton,
+  SidebarButtons,
+  UpdateTariffButton,
+} from '../slots';
+import { Page, Row, scaledPx } from './page';
+import styles from './sidebar.module.scss';
 
 // Sidebar and all its parts (the chat rows, the groups, the lists, the menu,
 // the lang dropdown, the actions of a row, the user info, the buttons) open
 // and collapsed, in every state and with everything that opens open, the
-// overrides apps write with styled() and a nested theme: the visual
-// regression check of their migration to SCSS modules (see
-// docs/scss-modules.md). The 900 and 375 px frames show the drawer and the
-// phone layout.
+// overrides apps write and a nested theme. The 900 and 375 px frames show
+// the drawer and the phone layout.
 
 // The open animations of react-spring end at once, so that the screenshots
 // of two builds show the same frame. Only the stories of this matrix load
@@ -104,49 +66,26 @@ Globals.assign({ skipAnimation: true });
 
 const noop = () => {};
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Label = part('code')({ className: styles.label });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 140px;
-`;
-
-const Frame = styled.div<{ $width?: number; $height?: number }>`
-  position: relative;
-  box-sizing: border-box;
-  width: ${({ $width }) => ($width ? `${$width}px` : 'auto')};
-  height: ${({ $height }) => ($height ? `${$height}px` : 'auto')};
-  border: 1px dashed #555;
-`;
+const Frame = part('div')<{ $width?: number; $height?: number }>(
+  ({ $width, $height }) => ({
+    className: styles.frame,
+    style: {
+      width: $width && scaledPx($width),
+      height: $height && scaledPx($height),
+    },
+  }),
+);
 
 // The containing block of the fixed parts inside: a transform makes an
 // element the containing block of its fixed descendants.
-const Stage = styled(Frame)`
-  transform: translateZ(0);
-`;
+const Stage = part(Frame)({ className: styles.stage });
 
 // As wide as the rows of a sidebar.
-const Column = styled.div<{ $collapsed?: boolean }>`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: ${({ $collapsed }) => ($collapsed ? '42px' : '300px')};
-`;
+const Column = part('div')<{ $collapsed?: boolean }>(({ $collapsed }) => ({
+  className: `${styles.column} ${$collapsed ? styles['column-collapsed'] : ''}`,
+}));
 
 /**
  * Opens what is inside once it has mounted: clicks the elements that match
@@ -286,13 +225,13 @@ const LangDropdown: React.FC<{ state?: string }> = ({ state }) => (
     data-vr-state={state}
     data-vr-target={state && 'button'}
   >
-    <SidebarLangDropdownList>
+    <LangList>
       <SidebarLangDropdownItem>ru</SidebarLangDropdownItem>
       <SidebarLangDropdownItem data-vr-state="hover">
         en
       </SidebarLangDropdownItem>
       <SidebarLangDropdownItem>es</SidebarLangDropdownItem>
-    </SidebarLangDropdownList>
+    </LangList>
   </SidebarLangDropdown>
 );
 
@@ -320,22 +259,6 @@ const Menu: React.FC = () => (
   </SidebarMenu>
 );
 
-const UpdateTariff: React.FC<{ tariff?: string; state?: string }> = ({
-  tariff = 'ELITE',
-  state,
-}) => (
-  <SidebarUserInfoUpdateTariffButton data-vr-state={state}>
-    <SidebarUserInfoUpdateTariffBadge>
-      <SidebarUserInfoUpdateTariffBadgeText>
-        {tariff}
-      </SidebarUserInfoUpdateTariffBadgeText>
-    </SidebarUserInfoUpdateTariffBadge>
-    <SidebarUserInfoUpdateTariffButtonText>
-      Обновить тариф
-    </SidebarUserInfoUpdateTariffButtonText>
-  </SidebarUserInfoUpdateTariffButton>
-);
-
 const User: React.FC<{ tariffPlan?: TariffPlan; alwaysOpen?: boolean }> = ({
   tariffPlan = 'FREE',
   alwaysOpen,
@@ -350,25 +273,10 @@ const User: React.FC<{ tariffPlan?: TariffPlan; alwaysOpen?: boolean }> = ({
     }
     name="Артём"
     caps="9 012 000 000 CAPS"
-    updateTariff={<UpdateTariff />}
-    logout={<SidebarUserInfoLogoutButton />}
+    updateTariff={<UpdateTariffButton tariff="ELITE" />}
+    logout={<LogoutButton />}
     alwaysOpen={alwaysOpen}
   />
-);
-
-const Buttons: React.FC = () => (
-  <>
-    <Tooltip
-      align="center"
-      placement="center-right"
-      label="Новый чат"
-    >
-      <SidebarCreateChatButton variant="primary" />
-    </Tooltip>
-    <SidebarAddGroupButton variant="secondary" />
-    <SidebarSearchButton variant="secondary" />
-    <SidebarEditButton variant="secondary" />
-  </>
 );
 
 const Rows: React.FC<{ count: number }> = ({ count }) => (
@@ -398,20 +306,20 @@ const FullSidebar: React.FC<FullSidebarProps> = ({ rows = 4, ...props }) => (
     lang={<LangDropdown />}
     menu={<Menu />}
     toggle={<SidebarToggleButton expandAriaLabel="toggle" />}
-    buttons={<Buttons />}
+    buttons={<SidebarButtons createChatLabel="Новый чат" />}
     search={
       <TextField
         placeholder="Поиск"
         type="search"
       />
     }
-    deleteButton={<SidebarDeleteButton>Удалить</SidebarDeleteButton>}
+    deleteButton={<DeleteButton>Удалить</DeleteButton>}
     banner={<Frame $height={40} />}
     user={<User />}
     aria-label="Сайдбар"
     {...props}
   >
-    <SidebarGroupsList>
+    <GroupsList>
       <SidebarGroup
         id="group-open"
         name="Открытая группа"
@@ -433,7 +341,7 @@ const FullSidebar: React.FC<FullSidebarProps> = ({ rows = 4, ...props }) => (
       <SidebarListChats>
         <Rows count={rows} />
       </SidebarListChats>
-    </SidebarGroupsList>
+    </GroupsList>
   </Sidebar>
 );
 
@@ -721,28 +629,10 @@ export const GroupsMatrix: React.FC = () => (
               edit={edit}
             >
               <Column $collapsed={!open}>
-                <SidebarGroupsList>
+                <GroupsList>
                   <GroupStates />
-                </SidebarGroupsList>
+                </GroupsList>
               </Column>
-            </InSidebar>
-          </Frame>
-        )),
-      )}
-    </Row>
-    <Row>
-      {/* The padding of the list: from the sidebar or from the prop */}
-      {[true, false].map((open) =>
-        [undefined, true, false].map((isSidebarOpen) => (
-          <Frame
-            key={`${open}-${isSidebarOpen}`}
-            $width={140}
-          >
-            <InSidebar open={open}>
-              <SidebarGroupsList $isSidebarOpen={isSidebarOpen}>
-                <Frame $height={20} />
-                <Frame $height={20} />
-              </SidebarGroupsList>
             </InSidebar>
           </Frame>
         )),
@@ -849,38 +739,13 @@ export const MenuMatrix: React.FC = () => (
   </Page>
 );
 
-/** The lang dropdown closed, hovered and open, and its styled parts. */
+/** The lang dropdown closed, hovered and open. */
 export const LangDropdownMatrix: React.FC = () => (
   <Page>
     <Row>
       <Label>closed, hover</Label>
       <LangDropdown />
       <LangDropdown state="hover" />
-    </Row>
-    <Row>
-      <Label>parts</Label>
-      {[false, true].map((open) => (
-        <Frame
-          key={String(open)}
-          $width={120}
-          $height={120}
-        >
-          <SidebarLangDropdownStyled>
-            <SidebarLangDropdownToggler $open={open}>
-              <SidebarLangDropdownTogglerIcon />
-              <SidebarLangDropdownTogglerText>
-                en
-              </SidebarLangDropdownTogglerText>
-              <SidebarLangDropdownTogglerArrow />
-            </SidebarLangDropdownToggler>
-            <SidebarLangDropdownContent>
-              <SidebarLangDropdownList>
-                <li>en</li>
-              </SidebarLangDropdownList>
-            </SidebarLangDropdownContent>
-          </SidebarLangDropdownStyled>
-        </Frame>
-      ))}
     </Row>
     <Row>
       <Label>open</Label>
@@ -942,7 +807,7 @@ const RouterLink: React.FC<React.ComponentProps<'a'> & { to?: string }> = ({
   </a>
 );
 
-/** The user info, its skeleton and the parts apps build it of. */
+/** The user info, its skeleton and its avatar. */
 export const UserInfoMatrix: React.FC = () => (
   <Page>
     <Row>
@@ -989,60 +854,6 @@ export const UserInfoMatrix: React.FC = () => (
           />
         </React.Fragment>
       ))}
-      <SidebarUserInfoAvatar tariffPlan="PREMIUM">
-        <SidebarAvatarSkeleton />
-      </SidebarUserInfoAvatar>
-      <SidebarAvatarSkeleton />
-    </Row>
-    <Row>
-      <Label>update tariff</Label>
-      {['FREE', 'Basic', 'premium', 'ELITE'].map((tariff) => (
-        <UpdateTariff
-          key={tariff}
-          tariff={tariff}
-        />
-      ))}
-      {['hover', 'active', 'hover active', 'focus focus-visible'].map(
-        (state) => (
-          <UpdateTariff
-            key={state}
-            state={state}
-          />
-        ),
-      )}
-    </Row>
-    <Row>
-      <Label>tariff, logout</Label>
-      <Frame $width={200}>
-        <SidebarUserInfoTariff>Тариф ELITE</SidebarUserInfoTariff>
-      </Frame>
-      {[undefined, 'hover', 'active', 'focus-visible'].map((state) => (
-        <SidebarUserInfoLogoutButton
-          key={String(state)}
-          data-vr-state={state}
-        />
-      ))}
-      <SidebarUserInfoLogoutButton disabled />
-    </Row>
-    <Row>
-      <Label>parts</Label>
-      <Frame $width={330}>
-        <SidebarUserStyled>
-          <SidebarUserBox>
-            <SidebarUserInfo>
-              <SidebarUserAvatarBox>
-                <SidebarUserBoxAvatar>
-                  <SidebarUserInfoAvatar />
-                </SidebarUserBoxAvatar>
-              </SidebarUserAvatarBox>
-              <SidebarUserTextBox>
-                <SidebarUserName>Имя</SidebarUserName>
-                <SidebarUserCaps>12 CAPS</SidebarUserCaps>
-              </SidebarUserTextBox>
-            </SidebarUserInfo>
-          </SidebarUserBox>
-        </SidebarUserStyled>
-      </Frame>
     </Row>
     <Row>
       <Label>FooterMobile</Label>
@@ -1062,78 +873,11 @@ export const UserInfoMatrix: React.FC = () => (
   </Page>
 );
 
-const variants: ButtonVariant[] = [
-  'primary',
-  'primary-transparent',
-  'primary-outline',
-  'secondary',
-  'text',
-];
-
 const states = [undefined, 'hover', 'active', 'hover active', 'focus-visible'];
 
-/** The buttons of the sidebar in every state, and the toggle button. */
+/** The toggle button in every state, in the open and the collapsed sidebar. */
 export const ButtonsMatrix: React.FC = () => (
   <Page>
-    {variants.map((variant) =>
-      states.map((state) => (
-        <Row key={`${variant}-${state}`}>
-          <Label>
-            {variant} {state}
-          </Label>
-          <SidebarCreateChatButton
-            variant={variant}
-            data-vr-state={state}
-          />
-          <SidebarAddGroupButton
-            variant={variant}
-            data-vr-state={state}
-          />
-          <SidebarSearchButton
-            variant={variant}
-            data-vr-state={state}
-          />
-          <SidebarEditButton
-            variant={variant}
-            data-vr-state={state}
-          />
-          <SidebarSortButton
-            variant={variant}
-            data-vr-state={state}
-          >
-            <SortDescendingIcon />
-          </SidebarSortButton>
-        </Row>
-      )),
-    )}
-    <Row>
-      <Label>disabled</Label>
-      <SidebarCreateChatButton disabled />
-      <SidebarAddGroupButton
-        variant="secondary"
-        disabled
-      />
-      <SidebarSearchButton
-        variant="primary"
-        disabled
-      />
-      <SidebarEditButton
-        variant="secondary"
-        disabled
-      />
-    </Row>
-    <Row>
-      <Label>delete</Label>
-      <Frame $width={300}>
-        <SidebarDeleteButton>Удалить выбранные</SidebarDeleteButton>
-        <SidebarDeleteButton
-          variant="secondary"
-          data-vr-state="hover"
-        >
-          Удалить выбранные
-        </SidebarDeleteButton>
-      </Frame>
-    </Row>
     {[true, false].map((open) => (
       <Row key={String(open)}>
         <Label>toggle {open ? 'open' : 'collapsed'}</Label>
@@ -1146,11 +890,6 @@ export const ButtonsMatrix: React.FC = () => (
           ))}
           <SidebarToggleButton disabled />
         </InSidebar>
-        <Frame $width={300}>
-          <SidebarButtonsStyled $open={open}>
-            <Buttons />
-          </SidebarButtonsStyled>
-        </Frame>
       </Row>
     ))}
   </Page>
@@ -1158,176 +897,46 @@ export const ButtonsMatrix: React.FC = () => (
 
 const Item: React.FC = () => <Frame $height={24}>item</Frame>;
 
-/** The exported styled parts of Sidebar, put together by hand. */
-export const PartsMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      {[true, false].map((open) =>
-        [true, false].map((scrollable) => (
-          <Frame
-            key={`${open}-${scrollable}`}
-            $height={560}
-          >
-            <SidebarStyled
-              $isOpen={open}
-              $isHide={false}
-              $isOpenOnTablet
-            >
-              <SidebarPanel>
-                <SidebarTop $isOpen={open}>
-                  <SidebarHead $isOpen={open}>
-                    <Item />
-                    <Item />
-                    <Item />
-                  </SidebarHead>
-                  <SidebarDivider $isOpen={open} />
-                  <SidebarToolbar $isOpen={open}>
-                    <SidebarButtons>
-                      <Item />
-                      <Item />
-                    </SidebarButtons>
-                    <SidebarToggleBox>
-                      <Item />
-                    </SidebarToggleBox>
-                  </SidebarToolbar>
-                  <SidebarSearchBox>
-                    <Item />
-                  </SidebarSearchBox>
-                </SidebarTop>
-                <SidebarContent>
-                  <SidebarWrapper
-                    $isOpen={open}
-                    $isScrollable={scrollable}
-                  >
-                    <SidebarBodyScrollbarWrapper $isOpen={open}>
-                      {Array.from({ length: scrollable ? 20 : 2 }, (_, i) => (
-                        <Item key={i} />
-                      ))}
-                    </SidebarBodyScrollbarWrapper>
-                  </SidebarWrapper>
-                </SidebarContent>
-                <SidebarBoxContainer>
-                  <Item />
-                </SidebarBoxContainer>
-                <SidebarBoxContainer />
-                <SidebarSearchBox />
-                <SidebarBottom>
-                  <Item />
-                </SidebarBottom>
-                <SidebarBottom />
-              </SidebarPanel>
-            </SidebarStyled>
-          </Frame>
-        )),
-      )}
-    </Row>
-  </Page>
-);
-
 // The chats list of nextjs-client: SidebarChat without a Sidebar around.
-const ChatsListStyled = styled.div`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-`;
+const ChatsListStyled = part('div')({ className: styles['chats-list-styled'] });
 
-const OverriddenSidebar = styled(Sidebar)`
-  border-radius: 4px;
-  outline: 2px solid #4caf50;
-  ${SidebarPanel} {
-    padding: 8px 0;
-    background: #20304a;
-  }
-  ${SidebarDivider} {
-    background: #e91e63;
-  }
-  ${SidebarUserStyled} {
-    border-color: #e91e63;
-  }
-  ${SidebarUserName} {
-    color: #ffc107;
-  }
-  ${SidebarGroupsList} {
-    gap: 2px;
-  }
-`;
+const OverriddenSidebar = part(Sidebar)({
+  className: styles['overridden-sidebar'],
+});
 
-const OverriddenChat = styled(SidebarChat)`
-  background: #33691e;
-  min-height: 48px;
-  border-radius: 2px;
-  & > div {
-    gap: 2px;
-  }
-  & p {
-    color: #ffc107;
-  }
-`;
+const OverriddenChat = part(SidebarChat)({
+  className: styles['overridden-chat'],
+});
 
-const OverriddenAvatar = styled(SidebarUserInfoAvatar)`
-  width: 56px;
-  height: 56px;
-  &::before {
-    border-width: 4px;
-  }
-`;
+const OverriddenAvatar = part(SidebarUserInfoAvatar)({
+  className: styles['overridden-avatar'],
+});
 
-const OverriddenToggleButton = styled(SidebarToggleButton)`
-  padding: 8px;
-  background: #33691e;
-`;
+const OverriddenToggleButton = part(SidebarToggleButton)({
+  className: styles['overridden-toggle-button'],
+});
 
-const OverriddenEditButton = styled(SidebarEditButton)`
-  padding: 16px;
-  svg path {
-    stroke: #ffc107;
-  }
-`;
+const OverriddenLangItem = part(SidebarLangDropdownItem)({
+  className: styles['overridden-lang-item'],
+});
 
-const OverriddenAddGroupButton = styled(SidebarAddGroupButton)`
-  background: #33691e;
-`;
+const OverriddenActionItem = part(SidebarDropdownItem)({
+  className: styles['overridden-action-item'],
+});
 
-const OverriddenTariffButton = styled(SidebarUserInfoUpdateTariffButton)`
-  background: #33691e;
-  padding: 12px;
-  ${SidebarUserInfoUpdateTariffBadge} {
-    background-color: #ffc107;
-  }
-  ${SidebarUserInfoUpdateTariffButtonText} {
-    color: #e91e63;
-  }
-`;
+const OverriddenListActions = part(SidebarListActions)({
+  className: styles['overridden-list-actions'],
+});
 
-const OverriddenLangItem = styled(SidebarLangDropdownItem)`
-  color: #ffc107;
-  font-size: 12px;
-`;
+const OverriddenLangDropdown = part(SidebarLangDropdown)({
+  className: styles['overridden-lang-dropdown'],
+});
 
-const OverriddenActionItem = styled(SidebarDropdownItem)`
-  padding: 2px;
-  background: #33691e;
-`;
+const OverriddenMenuItem = part(SidebarMenuItem)({
+  className: styles['overridden-menu-item'],
+});
 
-const OverriddenListActions = styled(SidebarListActions)`
-  align-self: flex-end;
-  outline: 1px solid #e91e63;
-`;
-
-const OverriddenLangDropdown = styled(SidebarLangDropdown)`
-  outline: 1px solid #e91e63;
-  ${SidebarLangDropdownTogglerText} {
-    font-size: 24px;
-  }
-`;
-
-const OverriddenMenuItem = styled(SidebarMenuItem)`
-  gap: 2px;
-  outline: 1px solid #e91e63;
-`;
-
-/** The overrides apps write with styled() and selectors of the parts. */
+/** The overrides apps write and selectors of the parts. */
 export const OverridesMatrix: React.FC = () => (
   <Page>
     <Row>
@@ -1365,7 +974,6 @@ export const OverridesMatrix: React.FC = () => (
             id="overridden-active"
             name="styled(SidebarChat)"
             active
-            forwardedAs="section"
           />
         </InSidebar>
       </Frame>
@@ -1383,10 +991,10 @@ export const OverridesMatrix: React.FC = () => (
           user={<User />}
           className="custom"
         >
-          <SidebarGroupsList>
+          <GroupsList style={{ gap: scaledPx(2) }}>
             <Item />
             <Item />
-          </SidebarGroupsList>
+          </GroupsList>
         </OverriddenSidebar>
       </Frame>
     </Row>
@@ -1399,26 +1007,8 @@ export const OverridesMatrix: React.FC = () => (
       <InSidebar>
         <OverriddenToggleButton />
       </InSidebar>
-      <OverriddenEditButton variant="primary" />
-      <OverriddenEditButton variant="secondary" />
-      <OverriddenAddGroupButton variant="secondary" />
-      <OverriddenTariffButton>
-        <SidebarUserInfoUpdateTariffBadge>
-          <SidebarUserInfoUpdateTariffBadgeText>
-            BASIC
-          </SidebarUserInfoUpdateTariffBadgeText>
-        </SidebarUserInfoUpdateTariffBadge>
-        <SidebarUserInfoUpdateTariffButtonText>
-          Обновить
-        </SidebarUserInfoUpdateTariffButtonText>
-      </OverriddenTariffButton>
       <OverriddenActionItem icon={<EditIcon />}>Действие</OverriddenActionItem>
-      <OverriddenActionItem
-        icon={<EditIcon />}
-        forwardedAs="a"
-      >
-        Действие
-      </OverriddenActionItem>
+      <OverriddenActionItem icon={<EditIcon />}>Действие</OverriddenActionItem>
       <OverriddenListActions />
       <OverriddenMenuItem icon={<ChatsIcon />}>Меню</OverriddenMenuItem>
     </Row>
@@ -1428,10 +1018,10 @@ export const OverridesMatrix: React.FC = () => (
     >
       <Opened click="button">
         <OverriddenLangDropdown lang="ru">
-          <SidebarLangDropdownList>
+          <LangList>
             <OverriddenLangItem>ru</OverriddenLangItem>
             <OverriddenLangItem data-vr-state="hover">en</OverriddenLangItem>
-          </SidebarLangDropdownList>
+          </LangList>
         </OverriddenLangDropdown>
       </Opened>
     </Frame>
@@ -1460,9 +1050,6 @@ const NestedContent: React.FC = () => (
       </Opened>
     </Stage>
     <Frame $width={200}>
-      <SidebarUserInfoTariff>Тариф</SidebarUserInfoTariff>
-      <UpdateTariff tariff="FREE" />
-      <UpdateTariff tariff="BASIC" />
       <InSidebar>
         <SidebarToggleButton data-vr-state="hover" />
       </InSidebar>

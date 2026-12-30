@@ -1,8 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled button of MessageCopyAction after a click,
-// while it has the focus: a check mark in its own color. The CSS of Button
-// comes first, these rules win over the hover colors of its icons.
+// MessageCopyAction after a click, while it has the focus: a check mark in its
+// own color. The CSS of Button comes first, these rules win over the hover
+// colors of its icons.
 .copied {
   cursor: default;
 

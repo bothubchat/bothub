@@ -25,4 +25,3 @@ export const MessageTitle: React.FC<MessageTitleProps> = ({
 };
 
 export * from './types';
-export * from './styled';

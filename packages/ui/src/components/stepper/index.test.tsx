@@ -1,9 +1,5 @@
-import type React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { CheckSmallIcon } from '@/ui/icons';
 import { Stepper } from '.';
 import classes from './styles.module.scss';
 
@@ -108,48 +104,15 @@ describe('stepper', () => {
     });
   });
 
-  test('className, and a styled() wrapper adds its class', () => {
-    const Wrapped = styled(Stepper)`
-      max-width: 590px;
-    `;
+  test('className goes after the class of the root', () => {
     const { container } = render(
-      <>
-        <Stepper
-          className="custom"
-          activeStep={0}
-          stepLabels={[1]}
-        />
-        <Wrapped
-          activeStep={0}
-          stepLabels={[1]}
-        />
-      </>,
+      <Stepper
+        className="custom"
+        activeStep={0}
+        stepLabels={[1]}
+      />,
     );
-    const [own, wrapped] = Array.from(container.children);
 
-    expect(own.className).toBe('bh-stepper custom');
-    expect(wrapped).toHaveClass('bh-stepper');
-    expect(wrapped.classList.length).toBeGreaterThan(1);
-  });
-
-  test('renders no styled-components CSS but that of the check icon', () => {
-    const collect = (element: React.ReactElement) => {
-      const sheet = new ServerStyleSheet();
-      try {
-        renderToString(sheet.collectStyles(element));
-        return sheet.getStyleTags();
-      } finally {
-        sheet.seal();
-      }
-    };
-
-    expect(
-      collect(
-        <Stepper
-          activeStep={1}
-          stepLabels={[1, 2, 3]}
-        />,
-      ),
-    ).toBe(collect(<CheckSmallIcon size={24} />));
+    expect(container.firstElementChild!.className).toBe('bh-stepper custom');
   });
 });

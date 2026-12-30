@@ -1,56 +1,25 @@
-import React from 'react';
 import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import {
   CreateReferralButton,
   ReferralCard,
-  ReferralCardAI,
-  ReferralCardAIName,
-  ReferralCardBottom,
-  ReferralCardContent,
-  ReferralCardDateCreated,
-  ReferralCardInfo,
   ReferralCardLink,
-  ReferralCardMain,
-  ReferralCardName,
-  ReferralCardPrice,
-  ReferralCardPriceProgress,
-  ReferralCardPriceRange,
-  ReferralCardPriceRangeText,
-  ReferralCardStyled,
   ReferralCardTable,
   ReferralCardTableCell,
   ReferralCardTableHeadCell,
   ReferralCardTableRow,
-  ReferralCardTop,
   ReferralCardWithdrawButton,
-  ReferralList,
   ReferralRadio,
-  ReferralRadioBody,
-  ReferralRadioContent,
   ReferralRadioGroup,
-  ReferralRadioHead,
-  ReferralRadioName,
-  ReferralRadioStyled,
   ReferralRadioTable,
   ReferralRadioTableCell,
   ReferralRadioTableHeadCell,
   ReferralRadioTableRow,
   ReferralRadioTableSelectedCell,
   Referrals,
-  ReferralsButtons,
-  ReferralsStyled,
 } from '.';
 import cardClasses from './card/styles.module.scss';
 import linkClasses from './card/link/styles.module.scss';
@@ -84,14 +53,6 @@ const readRules = async (
   });
   return rules;
 };
-
-/** The bh-* classes of an element and its descendants, in document order. */
-const bhClasses = (root: Element) =>
-  [root, ...Array.from(root.querySelectorAll('*'))].map((element) =>
-    Array.from(element.classList)
-      .filter((name) => name.startsWith('bh-'))
-      .join(' '),
-  );
 
 const price = {
   value: 16000,
@@ -219,7 +180,7 @@ describe('ReferralCard', () => {
     ).toHaveLength(2);
   });
 
-  test('the table of the apps: classes as selectors, head cells are cells', () => {
+  test('the table of a card: head cells are cells', () => {
     customRender(
       <ReferralCardTable>
         <ReferralCardTableRow>
@@ -245,14 +206,18 @@ describe('ReferralCard', () => {
     expect(screen.getByText('T2Yasv23azILMH21')).toHaveClass(
       'bh-referral-card-link__text',
     );
-    expect(
-      css`
-        ${ReferralCardTableCell}, ${ReferralCardTableHeadCell}, ${ReferralCardTable} ${ReferralCardTableRow} ${ReferralCardWithdrawButton} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(
-      '.bh-referral-card__table-cell, .bh-referral-card__table-head-cell, .bh-referral-card__table .bh-referral-card__table-row .bh-referral-card__withdraw-button',
+  });
+
+  test('the withdraw button is a Button with the class of the module', () => {
+    customRender(
+      <ReferralCardWithdrawButton disabled>Вывести</ReferralCardWithdrawButton>,
+    );
+    const button = screen.getByText('Вывести').closest('button')!;
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass(
+      'bh-button',
+      'bh-referral-card__withdraw-button',
     );
   });
 
@@ -281,92 +246,6 @@ describe('ReferralCard', () => {
     expect(
       selectors.indexOf('.bh-referral-card__table-head-cell'),
     ).toBeGreaterThan(selectors.indexOf('.bh-referral-card__table-cell'));
-  });
-
-  test('the deprecated parts render the classes of the card', () => {
-    const { container } = customRender(
-      <ReferralCardStyled>
-        <ReferralCardContent>
-          <ReferralCardTop>
-            <ReferralCardMain>
-              <ReferralCardAI>
-                <ReferralCardAIName>AI</ReferralCardAIName>
-              </ReferralCardAI>
-              <ReferralCardInfo>
-                <ReferralCardName>Программа</ReferralCardName>
-                <ReferralCardPrice>
-                  <ReferralCardPriceProgress {...price} />
-                  <ReferralCardPriceRange>
-                    <ReferralCardPriceRangeText>
-                      {price.minText}
-                    </ReferralCardPriceRangeText>
-                    <ReferralCardPriceRangeText>
-                      {price.maxText}
-                    </ReferralCardPriceRangeText>
-                  </ReferralCardPriceRange>
-                </ReferralCardPrice>
-              </ReferralCardInfo>
-            </ReferralCardMain>
-          </ReferralCardTop>
-          <ReferralCardBottom>
-            <span>withdraw</span>
-            <ReferralCardDateCreated>07.09.23</ReferralCardDateCreated>
-          </ReferralCardBottom>
-        </ReferralCardContent>
-      </ReferralCardStyled>,
-    );
-    const own = customRender(
-      <ReferralCard
-        name="Программа"
-        aiName="AI"
-        price={price}
-        withdraw={<span>withdraw</span>}
-        dateCreated="07.09.23"
-      />,
-    );
-
-    expect(bhClasses(container.firstElementChild!)).toEqual(
-      bhClasses(own.container.firstElementChild!),
-    );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            <Referrals create="create">
-              <ReferralCard
-                name="Программа"
-                aiName="AI"
-                price={price}
-                capsReward={capsReward}
-                withdraw="withdraw"
-                dateCreated="07.09.23"
-              />
-              <ReferralCard
-                skeleton
-                withdraw="withdraw"
-              />
-            </Referrals>
-            <ReferralCardLink>https://bothub.chat</ReferralCardLink>
-            <ReferralRadio
-              name="Программа"
-              checked
-              readOnly
-            />
-            <ReferralRadio skeleton />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-referral-card__info');
-      expect(html).toContain('bh-referral-radio__checked');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });
 
@@ -419,52 +298,20 @@ describe('Referrals', () => {
     );
   });
 
-  test('styled(CreateReferralButton) of the client and the selector', () => {
-    const CreateReferralButtonStyled = styled(CreateReferralButton)`
-      width: fit-content;
-    `;
+  test('CreateReferralButton is always small', () => {
     customRender(
-      <CreateReferralButtonStyled size="md">
+      <CreateReferralButton
+        size="md"
+        className="custom"
+      >
         Создать
-      </CreateReferralButtonStyled>,
+      </CreateReferralButton>,
     );
-    const button = screen.getByText('Создать').closest('button')!;
 
-    // `size` is always small, as the attrs set it.
-    expect(button).toHaveClass(
+    expect(screen.getByText('Создать').closest('button')).toHaveClass(
       'bh-button__small',
       'bh-referral-list__create-button',
-    );
-    // The class of the styled() wrapper.
-    expect(
-      Array.from(button.classList).some((name) => !name.startsWith('bh-')),
-    ).toBe(true);
-    expect(
-      css`
-        ${CreateReferralButton} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-referral-list__create-button {');
-  });
-
-  test('the deprecated parts render the classes of the list', () => {
-    const { container } = customRender(
-      <ReferralsStyled>
-        <ReferralList>
-          <span>card</span>
-        </ReferralList>
-        <ReferralsButtons />
-      </ReferralsStyled>,
-    );
-    const own = customRender(
-      <Referrals>
-        <span>card</span>
-      </Referrals>,
-    );
-
-    expect(bhClasses(container.firstElementChild!)).toEqual(
-      bhClasses(own.container.firstElementChild!),
+      'custom',
     );
   });
 });
@@ -550,7 +397,7 @@ describe('ReferralRadio', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
-  test('the table and group of the apps: classes as selectors', () => {
+  test('the table and the group of radios', () => {
     customRender(
       <ReferralRadioGroup>
         <ReferralRadioTable>
@@ -581,47 +428,8 @@ describe('ReferralRadio', () => {
     expect(
       screen.getByText('RUB').parentElement!.parentElement!.parentElement,
     ).toHaveClass('bh-referral-radio__group');
-    expect(
-      css`
-        ${ReferralRadioGroup} ${ReferralRadioTable} ${ReferralRadioTableRow} ${ReferralRadioTableCell} ${ReferralRadioTableHeadCell} ${ReferralRadioTableSelectedCell} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(
-      '.bh-referral-radio__group .bh-referral-radio__table .bh-referral-radio__table-row .bh-referral-radio__table-cell .bh-referral-radio__table-head-cell .bh-referral-radio__table-selected-cell',
-    );
-  });
-
-  test('the deprecated parts render the classes of the radio', () => {
-    const { container } = customRender(
-      <ReferralRadioStyled
-        $checked
-        $skeleton={false}
-      >
-        <ReferralRadioContent
-          $checked
-          $skeleton={false}
-        >
-          <ReferralRadioHead>
-            <ReferralRadioName>Программа</ReferralRadioName>
-          </ReferralRadioHead>
-          <ReferralRadioBody />
-        </ReferralRadioContent>
-      </ReferralRadioStyled>,
-    );
-    const parts = getParts(container.firstElementChild!);
-
-    expect(parts.root.getAttribute('class')).toContain(
-      'bh-referral-radio bh-referral-radio__checked',
-    );
-    expect(parts.label).toHaveClass(
-      'bh-referral-radio__content',
-      'bh-referral-radio__content-checked',
-    );
-    expect(parts.head).toHaveClass('bh-referral-radio__head');
-    expect(parts.body).toHaveClass('bh-referral-radio__body');
-    expect(screen.getByText('Программа')).toHaveClass(
-      'bh-typography__body-m-semibold',
+    expect(screen.getByText('RUB').parentElement!.parentElement).toHaveClass(
+      'bh-referral-radio__table',
     );
   });
 

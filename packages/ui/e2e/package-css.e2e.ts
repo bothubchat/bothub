@@ -1,85 +1,69 @@
 import type { Page } from 'playwright-core';
 import { describe, expect } from 'vitest';
-import {
-  checkpoint,
-  getStyles,
-  settle,
-  test,
-  type OpenStory,
-  type OpenStoryOptions,
-} from './harness';
+import { checkpoint, getStyles, settle, test } from './harness';
 
-// How the CSS of the SCSS modules reaches a page: only for a build that has
-// it (docs/scss-modules.md), skipped for one with styled-components alone.
-// The only tests that look at class names.
+// How the CSS of the package reaches a page, and that the CSS of an app wins
+// over it (docs/scss-modules.md). The only tests that look at class names.
+//
+// The stories stand for an app: their SCSS modules (`story-…` classes) are
+// ordinary CSS, loaded after the stylesheet of the package.
 
-/** The stylesheets of the page: with rules of the SCSS modules, or not. */
+/** The stylesheets of the page, in their order. */
 const getSheets = (page: Page) =>
   page.evaluate(() =>
-    [...document.styleSheets].map((sheet) => ({
-      isLink: sheet.ownerNode instanceof HTMLLinkElement,
-      isStyled:
-        sheet.ownerNode instanceof HTMLStyleElement &&
-        sheet.ownerNode.hasAttribute('data-styled'),
-      // Of the library itself: the rules of a styled() wrapper may select
-      // its classes too, but only inside a class of their own.
-      isLibrary: [...sheet.cssRules].some(
-        (rule) =>
-          rule instanceof CSSStyleRule && rule.selectorText.startsWith('.bh-'),
-      ),
-    })),
+    [...document.styleSheets].map((sheet) => {
+      const selectors = [...sheet.cssRules].flatMap((rule) =>
+        rule instanceof CSSStyleRule ? [rule.selectorText] : [],
+      );
+      return {
+        isLink: sheet.ownerNode instanceof HTMLLinkElement,
+        /** The components of the package. */
+        isPackage: selectors.some(
+          (selector) =>
+            selector.startsWith('.bh-') && !selector.includes('.story-'),
+        ),
+        /** The theme, the page and the scale: `<style>` of the provider. */
+        isProvider: selectors.some((selector) => selector === ':root'),
+        isApp: selectors.some((selector) => selector.startsWith('.story-')),
+      };
+    }),
   );
-
-type Skip = (condition: boolean, note?: string) => void;
-
-// Known after the first test: the build is the same for the whole file.
-let isPackageCssBuild: boolean | undefined;
-
-const openPackageStory = async (
-  openStory: OpenStory,
-  skip: Skip,
-  id: string,
-  options?: OpenStoryOptions,
-): Promise<Page> => {
-  if (isPackageCssBuild === undefined) {
-    // A story any build has.
-    const page = await openStory('ui-components-button--basic');
-    isPackageCssBuild = (await getSheets(page)).some(
-      ({ isLibrary }) => isLibrary,
-    );
-  }
-  skip(!isPackageCssBuild, 'the build has no stylesheet of the package');
-  return openStory(id, options);
-};
 
 describe('the stylesheet of the package', () => {
   [
     'ui-components-button--basic',
+    'ui-components-menu--basic',
     'ui-components-modal--auth',
-    'ui-components-fields-range--label',
     'components-message-item--basic',
+    'static-css-fields--text-field-overrides',
   ].forEach((id) => {
-    test(`one, before the styled-components: ${id}`, async ({
-      openStory,
-      skip,
-    }) => {
-      const page = await openPackageStory(openStory, skip, id);
+    test(`one file, before the CSS of an app: ${id}`, async ({ openStory }) => {
+      const page = await openStory(id);
       const sheets = await getSheets(page);
-      const library = sheets.filter(({ isLibrary }) => isLibrary);
-      expect(library).toEqual([
-        { isLink: true, isStyled: false, isLibrary: true },
+      expect(sheets.filter(({ isPackage }) => isPackage)).toEqual([
+        { isLink: true, isPackage: true, isProvider: false, isApp: false },
       ]);
-      // An override of an app wins at the same specificity.
-      expect(sheets.findIndex(({ isLibrary }) => isLibrary)).toBeLessThan(
-        sheets.findIndex(({ isStyled }) => isStyled),
-      );
+
+      const position = sheets.findIndex(({ isPackage }) => isPackage);
+      const later = sheets.slice(position + 1);
+      const isLater = (name: 'isApp' | 'isProvider') =>
+        later.filter((sheet) => sheet[name]).length ===
+        sheets.filter((sheet) => sheet[name]).length;
+      // A class of an app wins at the same specificity.
+      expect(isLater('isApp')).toBe(true);
+      // The provider sets its variables over the ones of the package.
+      expect(later.some(({ isProvider }) => isProvider)).toBe(true);
+      expect(isLater('isProvider')).toBe(true);
     });
+  });
+
+  test('the stories do have CSS of an app', async ({ openStory }) => {
+    const page = await openStory('static-css-fields--text-field-overrides');
+    expect((await getSheets(page)).some(({ isApp }) => isApp)).toBe(true);
   });
 });
 
-describe('migrated components have only the classes of their modules', () => {
-  // Stories of migrated components alone, everything in them included. Not
-  // of the parts kept as styled() wrappers for the apps (BlockToolbar, …).
+describe('components have only the classes of their modules', () => {
   const stories = [
     'components-message-action--basic',
     'components-message-input--basic',
@@ -113,12 +97,13 @@ describe('migrated components have only the classes of their modules', () => {
     'ui-components-tab-list--basic',
     'ui-components-typography--basic',
   ];
-  // rc-slider's own classes and the one RangeField gives its track.
-  const foreignClass = /^(rc-slider|custom-track)/;
+  // rc-slider's own classes, the one RangeField gives its track and what a
+  // story puts into the props of a component.
+  const foreignClass = /^(rc-slider|custom-track|story-)/;
 
   stories.forEach((id) => {
-    test(id, async ({ openStory, skip }) => {
-      const page = await openPackageStory(openStory, skip, id);
+    test(id, async ({ openStory }) => {
+      const page = await openStory(id);
       const classes = await page
         .locator('#storybook-root')
         .evaluate((root) => [
@@ -138,13 +123,9 @@ describe('migrated components have only the classes of their modules', () => {
   });
 });
 
-describe('a styled() override wins over the module', () => {
-  test('Button: idle and hover', async ({ openStory, skip }) => {
-    const page = await openPackageStory(
-      openStory,
-      skip,
-      'static-css-buttons--button-overrides',
-    );
+describe('a class of an app wins over the module', () => {
+  test('Button: idle and hover', async ({ openStory }) => {
+    const page = await openStory('static-css-buttons--button-overrides');
     const button = page.getByRole('button', {
       name: 'Overridden',
       exact: true,
@@ -168,21 +149,14 @@ describe('a styled() override wins over the module', () => {
 
   test('TextField: the root, the part and a part selector', async ({
     openStory,
-    skip,
   }) => {
-    const page = await openPackageStory(
-      openStory,
-      skip,
-      'static-css-fields--text-field-overrides',
-    );
-    const label = page.getByText('styled(TextFieldLabel)', { exact: true });
+    const page = await openStory('static-css-fields--text-field-overrides');
+    const label = page.locator('.story-static-css-fields__important-label');
     expect(await getStyles(label, ['color'])).toEqual({
       color: 'rgb(211, 47, 47)',
     });
-    const section = page.locator('section').filter({
-      hasText: 'forwardedAs section',
-    });
-    expect(await getStyles(section, ['outline-style'])).toEqual({
+    const root = page.locator('.story-static-css-fields__as-section');
+    expect(await getStyles(root, ['outline-style'])).toEqual({
       'outline-style': 'dashed',
     });
     // `label { background: none; input { text-align: center } }`

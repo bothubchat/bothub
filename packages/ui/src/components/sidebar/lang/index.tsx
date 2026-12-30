@@ -14,18 +14,9 @@ import {
 export interface SidebarLangDropdownProps
   extends React.ComponentPropsWithRef<'div'> {
   lang: string;
-  /** The element to render, like the styled component the root was. */
+  /** The element to render. */
   as?: React.ElementType;
 }
-
-// Not reaching the DOM, as when the root was a styled component.
-type SidebarLangDropdownElementProps = Omit<
-  SidebarLangDropdownProps,
-  'lang' | 'children' | 'className' | 'as'
-> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
 
 /**
  * The language of the interface in the head of the sidebar, with the list of
@@ -79,14 +70,10 @@ export const SidebarLangDropdown: React.FC<SidebarLangDropdownProps> = ({
     config: { duration: 150 },
   });
 
-  const elementProps: SidebarLangDropdownElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <SidebarLangDropdownProvider setIsOpen={setIsOpen}>
       <Component
-        {...elementProps}
+        {...props}
         className={
           className
             ? `${sidebarLangDropdownClasses.root} ${className}`
@@ -95,7 +82,7 @@ export const SidebarLangDropdown: React.FC<SidebarLangDropdownProps> = ({
         ref={dropdownRef}
       >
         <IconProvider fill={sidebarIconColors.white}>
-          {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+          {/* eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits */}
           <button
             className={getSidebarLangDropdownTogglerClassName(isOpen)}
             onClick={handleToggle}
@@ -132,5 +119,4 @@ export const SidebarLangDropdown: React.FC<SidebarLangDropdownProps> = ({
   );
 };
 
-export * from './styled';
 export * from './item';

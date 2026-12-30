@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ProgressStyled, ProgressLine and
-// ProgressLineFilled. The skeleton line is a Skeleton with the `line` class:
-// the Skeleton CSS comes first (index.tsx), these rules win over it.
+// The skeleton line is a Skeleton with the `line` class: the Skeleton CSS
+// comes first (index.tsx), these rules win over it.
 .root {
   display: inline-flex;
   width: 100%;

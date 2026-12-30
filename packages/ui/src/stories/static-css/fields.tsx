@@ -1,16 +1,9 @@
 import React from 'react';
-import { styled } from 'styled-components';
 import { EmailCircleIcon, UploadIcon } from '@/ui/icons';
 import {
   TextField,
-  TextFieldBlock,
-  TextFieldClearButton,
-  TextFieldColorPreview,
   TextFieldErrorText,
-  TextFieldInput,
   TextFieldLabel,
-  TextFieldShowpassButton,
-  TextFieldSkeleton,
   TextFieldProps,
 } from '@/ui/components/text-field';
 import {
@@ -21,56 +14,25 @@ import {
 } from '@/ui/components/text-area-field';
 import {
   FileField,
-  FileFieldBlock,
   FileFieldLabel,
   FileFieldProps,
 } from '@/ui/components/file-field';
 import { DropzoneField } from '@/ui/components/dropzone-field';
-import {
-  RangeField,
-  RangeFieldLabel,
-  RangeFieldProps,
-} from '@/ui/components/range-field';
+import { RangeField, RangeFieldProps } from '@/ui/components/range-field';
 import { Typography } from '@/ui/components/typography';
-import { Theme, ThemeProvider, themeVar, useTheme } from '@/ui/theme';
+import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, Row, RowLabel as Label } from './page';
+import styles from './fields.module.scss';
 
 // Every variant of TextField, TextAreaField, FileField, DropzoneField and
-// RangeField, their legacy styled parts, the overrides the library and the
-// apps write with styled(), forced interactive states (`data-vr-state`, see
-// scripts/visual/shoot.mjs) and a nested theme: the visual regression check
-// of their migration to SCSS modules (see docs/scss-modules.md).
+// RangeField, the overrides apps write, the interactive states
+// (`data-vr-state`, see scripts/visual/shoot.mjs) and a nested theme.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 300px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 /** A wrapper for the forced states, for fields that don't pass props on. */
-const State = styled.div`
-  display: inline-flex;
-`;
+const State = part('div')({ className: styles.state });
 
 const files = [
   new File(['a'], 'notes.txt', { type: 'text/plain' }),
@@ -187,51 +149,25 @@ const TextFieldRows: React.FC<{ variant: TextFieldProps['variant'] }> = ({
   </>
 );
 
-// Overrides written like in the library and the apps.
+// Overrides written like in the apps.
 
-// SelectModalSearch
-const SearchField = styled(TextField).attrs({
+const SearchField = part(TextField)({
   fullWidth: true,
   variant: 'secondary',
-})`
-  padding-right: 8px;
-`;
+  className: styles['search-field'],
+});
 
-// ColorPickerMenuHeaderHexCodeInput
-const HexCodeField = styled(TextField).attrs({ variant: 'secondary' })`
-  width: 81px;
-  height: 28px;
-  padding-block: 4px;
-  border-radius: 8px;
-  border: 1px solid ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
-  background-color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  label {
-    background: none;
+const HexCodeField = part(TextField)({
+  variant: 'secondary',
+  className: styles['hex-code-field'],
+});
 
-    input {
-      text-align: center;
-      font-weight: 600;
-    }
-  }
-`;
+// admin: a label with an important mark.
+const ImportantLabel = part(TextFieldLabel)({
+  className: styles['important-label'],
+});
 
-// admin: ImportantLabel
-const ImportantLabel = styled(TextFieldLabel)`
-  color: #d32f2f;
-`;
-
-const BlockSelector = styled.div`
-  ${TextFieldBlock} {
-    border-color: #d32f2f;
-  }
-  ${TextFieldClearButton} {
-    opacity: 0.5;
-  }
-`;
-
-const AsSection = styled(TextField)`
-  outline: 1px dashed #888;
-`;
+const BlockSelector = part('div')({ className: styles['block-selector'] });
 
 export const TextFieldMatrix: React.FC = () => (
   <Page>
@@ -252,8 +188,8 @@ export const TextFieldOverridesMatrix: React.FC = () => (
         />
       </Frame>
       <HexCodeField value="#1C64F2" />
-      <AsSection
-        forwardedAs="section"
+      <TextField
+        className={styles['as-section']}
         label="forwardedAs section"
         value="Value"
       />
@@ -289,48 +225,6 @@ export const TextFieldOverridesMatrix: React.FC = () => (
         />
       </BlockSelector>
     </Row>
-    <Row>
-      <Label>legacy parts</Label>
-      {(
-        [
-          { $variant: 'primary' },
-          { $variant: 'secondary' },
-          { $variant: 'primary', $focus: true },
-          { $variant: 'secondary', $focus: true },
-          { $variant: 'primary', $hover: true },
-          { $variant: 'primary', $error: true, $focus: true },
-          { $variant: 'primary', $disabled: true, $focus: true },
-          { $variant: 'secondary', $skeleton: true },
-        ] as const
-      ).map((props, index) => (
-        <Frame key={index}>
-          <TextFieldBlock
-            $error={false}
-            $disabled={false}
-            $skeleton={false}
-            {...props}
-          >
-            <EmailCircleIcon size={16} />
-            <TextFieldInput
-              $variant={props.$variant}
-              placeholder="TextFieldInput"
-            />
-            <TextFieldClearButton $big={index % 2 === 0} />
-          </TextFieldBlock>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>legacy parts</Label>
-      <TextFieldColorPreview $color="#0F9D58" />
-      <TextFieldColorPreview style={{ background: '#d32f2f' }} />
-      <TextFieldShowpassButton type="button">
-        <EmailCircleIcon size={16} />
-      </TextFieldShowpassButton>
-      <Frame>
-        <TextFieldSkeleton />
-      </Frame>
-    </Row>
   </Page>
 );
 
@@ -356,41 +250,22 @@ const textAreaCases: [string, TextAreaFieldProps][] = [
   ['glow disabled', { placeholder: 'Placeholder', glow: true, disabled: true }],
 ];
 
-// nextjs-client: ArticleGeneratorTextArea and its block
-const ArticleTextArea = styled(TextAreaField)`
-  width: 100%;
-  max-width: 100%;
+// nextjs-client: the text of an article and its block.
+const ArticleTextArea = part(TextAreaField)({
+  className: styles['article-text-area'],
+});
 
-  & > div {
-    height: auto;
-    padding-bottom: 46px;
-  }
+const ArticleTextAreaBlock = part(TextAreaFieldBlock)({
+  className: styles['article-text-area-block'],
+});
 
-  & textarea {
-    height: auto;
-    min-height: 120px;
-    max-height: 100%;
-  }
-`;
+// nextjs-client: the text of an attachment.
+const ContentTextArea = part(TextAreaField)({
+  className: styles['content-text-area'],
+});
 
-const ArticleTextAreaBlock = styled(TextAreaFieldBlock)`
-  position: relative;
-`;
-
-// nextjs-client: DocumentizerAttachmentContentTextArea
-const ContentTextArea = styled(TextAreaField)`
-  ${TextAreaFieldBlock} {
-    height: 100px;
-  }
-`;
-
-// client: ChatSettingsSystemPrompt
-const SystemPrompt = styled.div`
-  width: 300px;
-  ${TextAreaFieldBlock} {
-    transition: background-color 0.3s ease-out;
-  }
-`;
+// client: the system prompt of a chat.
+const SystemPrompt = part('div')({ className: styles['system-prompt'] });
 
 export const TextAreaFieldMatrix: React.FC = () => (
   <Page>
@@ -525,11 +400,9 @@ const fileFieldStates: ForcedState[] = [
   { name: 'active', state: 'active', target: 'label' },
 ];
 
-const FileBlockSelector = styled.div`
-  ${FileFieldBlock} {
-    border-style: dashed;
-  }
-`;
+const FileBlockSelector = part('div')({
+  className: styles['file-block-selector'],
+});
 
 export const FileFieldMatrix: React.FC = () => (
   <Page>
@@ -676,16 +549,23 @@ const rangeFieldCases: [string, RangeFieldProps][] = [
   [
     'label node',
     {
-      label: <RangeFieldLabel>RangeFieldLabel node</RangeFieldLabel>,
+      label: (
+        <Typography
+          variant="input-sm"
+          className="bh-range-field__label"
+        >
+          RangeFieldLabel node
+        </Typography>
+      ),
       value: 10,
       max: 100,
     },
   ],
 ];
 
-const OverriddenRange = styled(RangeField)`
-  height: 24px;
-`;
+const OverriddenRange = part(RangeField)({
+  className: styles['overridden-range'],
+});
 
 export const RangeFieldMatrix: React.FC = () => (
   <Page>

@@ -1,0 +1,149 @@
+.column {
+  max-width: 100%;
+}
+
+.bubble {
+  padding: 10px 14px;
+  background: #3b5bdb;
+}
+
+.pre {
+  margin: 0;
+  text-wrap: wrap;
+}
+
+.code-grid {
+  --code-line: 20px;
+  --code-pad: 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: max-content;
+  min-width: 100%;
+  background: #0d1220;
+
+  &#{&} :global(.bh-message-components-code-multiline),
+  &#{&} :global(.bh-message-components-code-multiline__body),
+  &#{&} [data-codeblock] {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  &#{&} pre {
+    margin: 0;
+  }
+
+  &#{&} code,
+  &#{&} code span {
+    font-size: 12.5px !important;
+    line-height: var(--code-line);
+  }
+
+  &#{&} code {
+    padding: var(--code-pad) 16px var(--code-pad) 12px;
+    overflow: visible;
+  }
+}
+
+.attachments-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+
+  :global(.bh-message-components-image-grid) {
+    width: 50%;
+  }
+}
+
+.preview-skeleton {
+  width: 300px;
+  max-width: 100%;
+  background: #888;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+
+  :global(.bh-message-components-image-grid) & {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 260px;
+
+  [data-message-content] > :not(:global(.bh-message-components-image)) {
+    max-width: 100%;
+  }
+}
+
+.link-button {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+
+  & code {
+    display: inline;
+    color: inherit;
+  }
+}
+
+.message-text {
+  display: contents;
+  --bothub-scale: 1.25;
+}
+
+.essay-card-title {
+  &#{&}#{&} {
+    font-size: 32px;
+    line-height: 42px;
+  }
+}
+
+.own-paragraph {
+  color: #e91e63;
+  margin: 4px;
+}
+
+.own-link {
+  color: #12b886;
+  text-decoration: none;
+}
+
+.own-bold {
+  color: #12b886;
+  font-weight: 500;
+}
+
+.own-code {
+  background: none;
+}
+
+.own-quote {
+  opacity: 1;
+  border-color: #12b886;
+}
+
+.own-image {
+  border-radius: 0;
+}
+
+.own-grid {
+  gap: 2px;
+}
+
+.own-button {
+  margin: 10px;
+}
+
+.own-buttons {
+  padding: 20px;
+}

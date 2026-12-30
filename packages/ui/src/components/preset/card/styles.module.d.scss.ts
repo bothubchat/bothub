@@ -2,9 +2,7 @@
 // `yarn css:generate`.
 declare const classes: {
   readonly root: string;
-  readonly actions: string;
   readonly progress: string;
-  readonly interactive: string;
   readonly content: string;
   readonly line: string;
   readonly 'line-skeleton': string;

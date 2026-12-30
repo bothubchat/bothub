@@ -17,7 +17,7 @@ const tariffClasses: Record<UserTariff, string> = {
   DELUXE: `${classes.root} ${classes.deluxe}`,
 };
 
-/** The classes of a badge element, as UserTariffBadgeStyled rendered them. */
+/** The classes of a badge. */
 export const getUserTariffBadgeClassName = (
   skeleton: boolean,
   tariff: UserTariff | undefined,

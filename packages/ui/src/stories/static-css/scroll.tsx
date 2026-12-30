@@ -1,21 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import { Globals } from '@react-spring/web';
-import { styled } from 'styled-components';
 import {
   Scrollbar,
-  ScrollbarContent,
   ScrollbarProps,
-  ScrollbarProvider,
   ScrollbarRef,
   ScrollbarShadow,
-  ScrollbarShadows,
-  ScrollbarStyled,
 } from '@/ui/components/scrollbar';
-import { ScrollbarStyle } from '@/ui/components/scrollbar/style';
-import { Tab, Tabs, TabStyled, TabText } from '@/ui/components/tab';
+import { Tab, Tabs } from '@/ui/components/tab';
 import { MenuTabs } from '@/ui/components/menu-tabs';
 import { ScrollableTabs } from '@/ui/components/scrollable-tabs';
-import { Block, BlockBodyScrollbarWrapper } from '@/ui/components/block';
+import { Block } from '@/ui/components/block';
 import { Typography } from '@/ui/components/typography';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
 import {
@@ -23,66 +17,28 @@ import {
   ImageGenerationIcon,
   TextGenerationIcon,
 } from '@/ui/icons';
+import { part } from '@/ui/utils/part';
+import { Page, Row, RowLabel as Label } from './page';
+import styles from './scroll.module.scss';
 
-// Every variant of Scrollbar (sizes, variants, shadows, the styled parts and
-// the mixin), Tab, Tabs, MenuTabs and ScrollableTabs with their forced
-// interactive states, the overrides the library and the apps write with
-// styled(), and a nested theme: the visual regression check of their
-// migration to SCSS modules (see docs/scss-modules.md).
+// Every variant of Scrollbar (sizes, variants, shadows and `bh.scrollbar`),
+// Tab, Tabs, MenuTabs and ScrollableTabs with their forced interactive
+// states, the overrides the apps write and a nested theme.
 //
 // The shadows of the scrollbars appear without their spring animation, so
 // that screenshots of two builds can be compared.
 Globals.assign({ skipAnimation: true });
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
+const Cell = part('div')({ className: styles.cell });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
-
-const CellLabel = styled.code`
-  color: #888;
-  font-size: 10px;
-`;
+const CellLabel = part('code')({ className: styles['cell-label'] });
 
 // A box with a fixed size: the scrollbar inside inherits it.
-const Box = styled.div`
-  width: 160px;
-  height: 110px;
-  border: 1px dashed #555;
-`;
+const Box = part('div')({ className: styles.box });
 
-const WideBox = styled.div`
-  width: 320px;
-  border: 1px dashed #555;
-`;
+const WideBox = part('div')({ className: styles['wide-box'] });
 
-const Frame = styled.div`
-  width: 100%;
-  max-width: 720px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 const Lines: React.FC<{ count?: number; wide?: boolean }> = ({
   count = 10,
@@ -182,80 +138,24 @@ const propShadows = {
 
 const sizes: (number | undefined)[] = [undefined, 6, 5, 0, 2, 3, 10, 7.5];
 
-// Overrides written like in the library and the apps.
+// Overrides written like in the apps.
 
-// Like MessageButtonsScrollbarWrapper, ModalWindowBodyScrollbarWrapper.
-const OverriddenScrollbar = styled(Scrollbar).attrs({
+const OverriddenScrollbar = part(Scrollbar)({
   variant: 'secondary',
-})`
-  width: 100%;
-  overflow-y: hidden;
-  height: 100%;
-`;
+  className: styles['overridden-scrollbar'],
+});
 
-// Like nextjs-client: `> ${ScrollbarContent} { padding }`.
-const ContentSelector = styled.div`
-  width: 160px;
-  height: 110px;
-  border: 1px dashed #555;
-  > ${ScrollbarContent} {
-    padding: 8px 16px;
-  }
-`;
+// Like nextjs-client: the padding of the content.
+const ContentSelector = part('div')({ className: styles['content-selector'] });
 
-// Like MessageButtonsStyled: `${ScrollbarStyled} { width: 100% }`.
-const WrapperSelector = styled.div`
-  width: 160px;
-  height: 110px;
-  border: 1px dashed #555;
-  ${ScrollbarStyled} {
-    outline: 2px solid #ff8800;
-  }
-`;
+const WrapperSelector = part('div')({ className: styles['wrapper-selector'] });
 
-// Like the global style and the code of a message.
-const MixinBox = styled.div`
-  width: 160px;
-  height: 110px;
-  overflow: auto;
-  border: 1px dashed #555;
-  ${ScrollbarStyle}
-`;
+/** The scrollbar of the page on an element of an app: `bh.scrollbar`. */
+const MixinBox = part('div')({ className: styles['mixin-box'] });
 
-const OverriddenPseudo = styled(Scrollbar)`
-  &::-webkit-scrollbar {
-    width: 12px;
-  }
-`;
-
-// Like MessageBlockScroller: the parts assembled by hand.
-const ScrollbarParts: React.FC = () => (
-  <ScrollbarStyled $overflow="auto">
-    <ScrollbarContent
-      $variant="secondary"
-      $size={6}
-      $disabled={false}
-      $overflow="auto"
-    >
-      <Lines wide />
-    </ScrollbarContent>
-    <ScrollbarProvider
-      scrollbarSize={6}
-      scrollShadows={{ color: '#ff8800', size: 30 }}
-      setScroll={() => {}}
-      disabled={false}
-      isLeft
-      isRight
-      isTop={false}
-      isBottom={false}
-    >
-      <ScrollbarShadows>
-        <ScrollbarShadow side="left" />
-        <ScrollbarShadow side="right" />
-      </ScrollbarShadows>
-    </ScrollbarProvider>
-  </ScrollbarStyled>
-);
+const OverriddenPseudo = part(Scrollbar)({
+  className: styles['overridden-pseudo'],
+});
 
 const ScrollbarRows: React.FC = () => (
   <>
@@ -416,11 +316,6 @@ const ShadowRows: React.FC = () => (
 const PartRows: React.FC = () => (
   <Row>
     <Label>parts, overrides</Label>
-    <Labeled label="styled parts">
-      <Box>
-        <ScrollbarParts />
-      </Box>
-    </Labeled>
     <Labeled label="styled(Scrollbar)">
       <Box>
         <OverriddenScrollbar>
@@ -550,10 +445,7 @@ const State: React.FC<
   </span>
 );
 
-const OverriddenTab = styled(Tab)`
-  padding: 4px 8px;
-  border-radius: 0px;
-`;
+const OverriddenTab = part(Tab)({ className: styles['overridden-tab'] });
 
 const tabChildren = (
   <>
@@ -595,22 +487,6 @@ const TabRows: React.FC = () => (
         </State>
       </Row>
     ))}
-    <Row>
-      <Label>TabStyled, TabText</Label>
-      <TabStyled $active={false}>
-        <TabText $active={false}>inactive</TabText>
-      </TabStyled>
-      <TabStyled $active>
-        <TabText $active>active</TabText>
-      </TabStyled>
-      <State state="hover">
-        <TabStyled $active={false}>
-          <TabText $active={false}>hover</TabText>
-        </TabStyled>
-      </State>
-      <TabText $active={false}>TabText</TabText>
-      <TabText $active>TabText active</TabText>
-    </Row>
     <Row>
       <Label>Tabs</Label>
       <Frame>
@@ -799,10 +675,7 @@ export const ScrollableTabsMatrix: React.FC = () => (
 
 // Block: the scrollbar of its body.
 
-const BlockBox = styled.div`
-  width: 320px;
-  height: 260px;
-`;
+const BlockBox = part('div')({ className: styles['block-box'] });
 
 export const BlockScrollMatrix: React.FC = () => (
   <Page>
@@ -825,11 +698,6 @@ export const BlockScrollMatrix: React.FC = () => (
         >
           <Lines count={2} />
         </Block>
-      </BlockBox>
-      <BlockBox>
-        <BlockBodyScrollbarWrapper>
-          <Lines count={20} />
-        </BlockBodyScrollbarWrapper>
       </BlockBox>
     </Row>
   </Page>

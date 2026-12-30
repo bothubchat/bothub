@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { Paginator } from './index';
 import classes from './styles.module.scss';
@@ -143,25 +141,5 @@ describe('Paginator', () => {
       'bh-pagination__caret',
       'bh-pagination__caret-next',
     );
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <Paginator
-            current={2}
-            lastPage={10}
-            onChange={() => {}}
-          />,
-        ),
-      );
-
-      expect(html).toContain('bh-pagination__item');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

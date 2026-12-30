@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { customRender } from '@/ui/tests';
-import { getStyledCss } from '@/ui/tests/styled-css';
 import { ThemePreview, ThemePreviewProps } from './index';
 import classes from './styles.module.scss';
 
@@ -74,9 +73,5 @@ describe('ThemePreview', () => {
       // The title of the chat, always this color.
       '#222B44',
     ]);
-  });
-
-  test('renders no styled-components CSS', () => {
-    expect(getStyledCss(<ThemePreview colors={colors} />)).toBe('');
   });
 });

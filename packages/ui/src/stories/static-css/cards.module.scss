@@ -1,0 +1,24 @@
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 460px;
+  max-width: 100%;
+}
+
+.wide-cell {
+  width: 100%;
+}
+
+.create-referral-button-styled {
+  width: fit-content;
+}
+
+.enterprise-contact-option-arrow {
+  flex-shrink: 0;
+}
+
+.tabs-styled {
+  width: 100%;
+  overflow: hidden;
+}

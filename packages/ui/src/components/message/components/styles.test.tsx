@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   readScssRules,
   readValues,
-  renderAdaptiveQueries,
+  getAdaptiveQueries,
   type ScssRule,
 } from '@/ui/tests/scss-rules';
 
@@ -43,19 +43,19 @@ describe('styles of the message components', () => {
     });
   });
 
-  test('the media queries are those adaptive() rendered', async () => {
+  test('the media queries are those of the breakpoints', async () => {
     const queriesOf = async (folder: string) => [
       ...new Set(
         (await read(folder)).map(({ media }) => media).filter(Boolean),
       ),
     ];
 
-    expect(await queriesOf('image')).toEqual(renderAdaptiveQueries(['touch']));
+    expect(await queriesOf('image')).toEqual(getAdaptiveQueries(['touch']));
     expect(await queriesOf('image/grid')).toEqual(
-      renderAdaptiveQueries(['mobile'], { merge: true }),
+      getAdaptiveQueries(['mobile'], { merge: true }),
     );
     expect(await queriesOf('code/multiline/content')).toEqual(
-      renderAdaptiveQueries(['miniTablet', 'mobile', 'touch'], {
+      getAdaptiveQueries(['miniTablet', 'mobile', 'touch'], {
         variant: 'dashboard',
       }),
     );
@@ -76,7 +76,6 @@ describe('styles of the message components', () => {
     const image = await read('image');
     const buttons = '.bh-message-components-image-button-list';
 
-    // The specificity of the former `${MessageImageButtonsStyled}` selectors.
     expect(selectorsOf(image)).toEqual([
       '.bh-message-components-image',
       `.bh-message-components-image ${buttons}`,
@@ -98,32 +97,12 @@ describe('styles of the message components', () => {
     ]);
   });
 
-  test('the table selects the cells by the class of the cell module', async () => {
-    const table = await read('table');
-    const cell = '.bh-message-components-table-cell';
-    const content = '.bh-message-components-table__content';
-    const row = '.bh-message-components-table__row';
-
-    expect(selectorsOf(table)).toEqual([
-      '.bh-message-components-table',
-      content,
-      `${content} ${row}:first-child ${cell}`,
-      `${content} ${row}:not(:first-child) ${cell}`,
-      `${content} ${row}:last-child ${cell}`,
-      `${content} ${row} ${cell}`,
-      `${content} ${row} ${cell}:last-child`,
-      `${content} .bh-message-components-table__head~.bh-message-components-table__body ${row}:first-child ${cell}`,
-    ]);
-  });
-
   test('the classes one module selects of another exist', async () => {
     const folders = [
       'image',
       'image/grid',
       'image/button',
       'image/button/list',
-      'table',
-      'table/cell',
     ];
     const own = await Promise.all(
       folders.map(async (folder) => ({

@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderMenuStyled, HeaderMenuContent and
-// HeaderMenuOpenGlobalStyle. The content is a react-spring element: its
-// opacity and transform are animated inline. The media queries are the
-// strings `adaptive()` rendered (ranges, not `merge`).
+// The content is a react-spring element: its opacity and transform are
+// animated inline.
 
 .root {
   position: relative;

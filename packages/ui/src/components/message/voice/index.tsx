@@ -69,11 +69,6 @@ const MessageVoiceWaveClip: React.FC<MessageVoiceWaveClipProps> = memo(
   ),
 );
 
-// What a styled() wrapper may pass on besides the div props: with
-// `forwardedAs` it picks the root element as `as`, like it did when
-// MessageVoice rendered a styled root. `theme` never reached the DOM.
-type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
-
 /**
  * A voice message: the wave, the time and the text of the voice (its
  * children). Styled with an SCSS module; `className`, `style` and the other
@@ -210,15 +205,9 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
     ? theme.tokens.voiceInputIcon
     : undefined;
 
-  const {
-    as: Component = 'div',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.theme;
-
   return (
-    <Component
-      {...elementProps}
+    <div
+      {...props}
       className={className ? `${classes.root} ${className}` : classes.root}
     >
       {/* Its text is shown by the button on the right. */}
@@ -317,6 +306,6 @@ export const MessageVoice: React.FC<MessageVoiceProps> = ({
           {children}
         </Typography>
       )}
-    </Component>
+    </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { createRef } from 'react';
+import { createRef } from 'react';
 import {
   describe,
   test,
@@ -9,8 +9,6 @@ import {
   type MockInstance,
 } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { TestProvider } from '@/ui/tests/TestProvider';
 import { MessageProvider } from '../context';
@@ -263,23 +261,6 @@ describe('MessageMusic', () => {
     expect(root.id).toBe('player');
   });
 
-  test('a styled() wrapper styles the player, `forwardedAs` picks its element', () => {
-    const Wrapped = styled(MessageMusic)`
-      max-width: 300px;
-    `;
-    const { container } = customRender(
-      <Wrapped
-        forwardedAs="section"
-        src="https://cdn.bothub.chat/song.mp3"
-      />,
-    );
-    const root = container.firstElementChild as HTMLElement;
-
-    expect(root.tagName).toBe('SECTION');
-    expect(root.classList.length).toBeGreaterThan(2);
-    expect(getComputedStyle(root).maxWidth).toBe('300px');
-  });
-
   test('the rules of the player win over those of Button and Skeleton', () => {
     const { container } = customRender(music());
     // `width: var(…)` of Skeleton, whose CSS comes first.
@@ -291,19 +272,5 @@ describe('MessageMusic', () => {
     // `border-radius: 8px` of Button.
     expect(getComputedStyle(playButton()).borderRadius).toBe('50%');
     expect(getComputedStyle(playButton()).transition).toContain('160ms');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<TestProvider>{music()}</TestProvider>),
-      );
-
-      expect(html).toContain('bh-message-music__skeleton');
-      expect(sheet.getStyleTags()).not.toMatch(/rc-slider|720px|480px/);
-    } finally {
-      sheet.seal();
-    }
   });
 });

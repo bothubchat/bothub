@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { Button } from '@/ui/components/button';
-import { TariffCard, TariffCardEnterpriseButton } from '.';
+import { TariffCard } from '.';
+import { EnterpriseButton } from '@/ui/stories/slots';
 
 export type TariffCardMeta = Meta<typeof TariffCard>;
 
@@ -69,7 +70,7 @@ export const Enterprise: TariffCardStory = {
     label: 'Enterprise',
     extraText: 'Давайте обсудим!',
     variant: 'ENTERPRISE',
-    button: <TariffCardEnterpriseButton>Обсудить</TariffCardEnterpriseButton>,
+    button: <EnterpriseButton>Обсудить</EnterpriseButton>,
     description:
       'Хватит, чтобы написать роман «Евгений Онегин» АС. Пушкина и повесть «Старик и море» Э. Хемингуэя',
   },

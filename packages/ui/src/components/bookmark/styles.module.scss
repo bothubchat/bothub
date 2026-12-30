@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former BookmarkStyled, split into classes: the root,
-// `active`, the hover of a bookmark that is neither active nor a skeleton,
-// and the pulse of a skeleton.
+// The root, `active`, the hover of a bookmark that is neither active nor a
+// skeleton, and the pulse of a skeleton.
 
 @keyframes pulse {
   0% {

@@ -9,6 +9,7 @@ import postcssModules from 'postcss-modules';
 // module loader.
 import { createScopedName } from './class-names.ts';
 import { inlineAssets } from './postcss-assets.ts';
+import { isInStories } from './stories.ts';
 import { bothubScale } from '../src/styles/scale/postcss.ts';
 
 const aliasPrefix = '@/ui/';
@@ -116,7 +117,7 @@ const moduleImportPattern = /^import '@\/ui\/([^']+\.module\.scss)';$/gm;
  * module went with the chunk of its first user, in an order the chunks
  * decide: an override could come before the rules it overrides. Compiled by
  * `compileScss`, so it is the same CSS as dist's `styles.css`, images
- * included.
+ * included. The modules of the stories are left to Vite (stories.ts).
  */
 export function scssBundle(srcPath: string) {
   const indexFile = path.join(srcPath, 'styles/css-modules.ts');
@@ -132,7 +133,11 @@ export function scssBundle(srcPath: string) {
     } else if (importer) {
       file = path.resolve(path.dirname(importer.split('?')[0]), source);
     }
-    return file && !path.relative(srcPath, file).startsWith('..') ? file : null;
+    return file &&
+      !path.relative(srcPath, file).startsWith('..') &&
+      !isInStories(srcPath, file)
+      ? file
+      : null;
   };
 
   return {

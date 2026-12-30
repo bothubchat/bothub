@@ -1,40 +1,25 @@
 import React from 'react';
-import {
-  Typography,
-  TypographyComponent,
-  TypographyProps,
-} from '@/ui/components/typography';
-import type {
-  MessageInlineCodeStyled,
-  MessageInlineCodeStyledProps,
-} from './styled';
+import { Typography, TypographyComponent } from '@/ui/components/typography';
 import { useMessage } from '../../../context';
-import {
-  getMessageColorStyle,
-  joinClassName,
-  takeElement,
-} from '../../class-names';
+import { getMessageColorStyle, joinClassName } from '../../class-names';
+import type { MessageTextProps } from '../../text';
 import { getMessageInlineCodeClassName } from './class-names';
 
-export type MessageInlineCodeProps = Omit<
-  React.ComponentProps<typeof MessageInlineCodeStyled>,
-  keyof MessageInlineCodeStyledProps
->;
+export type MessageInlineCodeProps = MessageTextProps;
 
 export const MessageInlineCode: React.FC<MessageInlineCodeProps> = ({
+  as = 'code',
   className,
   style,
   ...props
 }) => {
   const { variant, color } = useMessage();
-  const elementProps: TypographyProps = props;
-  const element = takeElement(elementProps, 'code') as TypographyComponent;
 
   return (
     <Typography
-      {...elementProps}
+      {...props}
       variant="body-l-regular"
-      component={element}
+      component={as as TypographyComponent}
       className={joinClassName(
         getMessageInlineCodeClassName(variant, color),
         className,
@@ -43,5 +28,3 @@ export const MessageInlineCode: React.FC<MessageInlineCodeProps> = ({
     />
   );
 };
-
-export * from './styled';

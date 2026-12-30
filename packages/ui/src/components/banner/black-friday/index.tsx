@@ -14,7 +14,7 @@ import {
 } from './class-names';
 
 // The picture of each width (only the one of the current width is shown).
-// Decorative images: an empty `alt` (the styled parts had none).
+// Decorative images: an empty `alt`.
 const images = {
   dashboard: [
     <img
@@ -46,7 +46,7 @@ const images = {
     <img
       alt=""
       key="tablet"
-      // main/tablet.svg was a byte-identical copy
+      // The picture of the dashboard, the same for `main`
       src={dashboardDesktop}
       className={`${classes.background} ${classes['background-main-tablet']}`}
     />,

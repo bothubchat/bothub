@@ -5,15 +5,14 @@
 // so.
 import '@/ui/components/button/styles.module.scss';
 import React, { useCallback, useState } from 'react';
-import { Button } from '@/ui/components/button';
-import type { MessageAction } from '../styled';
+import { Button, ButtonProps } from '@/ui/components/button';
 import { useMessage } from '../context';
 import { CheckSmallIcon } from '@/ui/icons/check-small';
 import { CopyIcon } from '@/ui/icons/copy';
 import { useCopiedState } from '@/ui/utils/useCopiedState';
 import classes from './styles.module.scss';
 
-export type MessageCopyActionProps = React.ComponentProps<typeof MessageAction>;
+export type MessageCopyActionProps = Omit<ButtonProps, 'variant' | 'iconSize'>;
 
 export const MessageCopyAction: React.FC<MessageCopyActionProps> = ({
   className,
@@ -41,7 +40,6 @@ export const MessageCopyAction: React.FC<MessageCopyActionProps> = ({
   }, [resetCopied]);
 
   return (
-    // A MessageAction: the variant and the icon size are fixed.
     <Button
       {...props}
       variant="text"

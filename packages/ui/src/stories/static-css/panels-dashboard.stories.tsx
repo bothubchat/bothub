@@ -8,7 +8,6 @@ import {
   ImageFullScreenCarousel,
   ImageFullScreenFirst,
   ImageFullScreenLoading,
-  ImageFullScreenPartsMatrix,
   ImageFullScreenSingle,
   ImageFullScreenToolbarStory,
   ImageFullScreenZoom,
@@ -21,8 +20,8 @@ import {
   UploadedFileMatrix,
 } from './panels';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same stories with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssPanelsDashboardMeta = Meta<typeof DeveloperKeyMatrix>;
 
@@ -87,10 +86,6 @@ export const ImageFullScreenZoomed: StaticCssPanelsDashboardStory = {
 
 export const ImageFullScreenSkeleton: StaticCssPanelsDashboardStory = {
   render: () => <ImageFullScreenLoading />,
-};
-
-export const ImageFullScreenParts: StaticCssPanelsDashboardStory = {
-  render: () => <ImageFullScreenPartsMatrix />,
 };
 
 export const Prompt: StaticCssPanelsDashboardStory = {

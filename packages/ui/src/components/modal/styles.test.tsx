@@ -1,26 +1,17 @@
 // @vitest-environment node
 import path from 'path';
 import postcss from 'postcss';
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
+import * as sass from 'sass';
 import { describe, expect, test } from 'vitest';
-import { adaptive } from '@/ui/adaptive';
-import { standardDark, themeVar, withThemeCssVariablesFlag } from '@/ui/theme';
+import { standardDark as theme, themeVar } from '@/ui/theme';
 import { scaleValue } from '@/ui/styles/scale/static';
 // The build pipeline of the package, the one Storybook and Vitest run too.
 // eslint-disable-next-line import/no-relative-packages
 import { compileScss } from '../../../build/scss';
 
 // The SCSS modules of the overlays (Portal, Backdrop, Modal, ModalWindow,
-// Drawer) against the styled-components templates they replace, copied
-// below as they were written: for every combination of props, the
-// declarations an element gets, per selector and media query, are the same.
+// Drawer): for every combination of props, the declarations an element gets,
+// per selector and media query, are the ones written below.
 
 const srcPath = path.resolve(__dirname, '../..');
 
@@ -85,32 +76,9 @@ const readCascade = (
   return cascade;
 };
 
-// A theme whose colors are the CSS variables the SCSS modules read.
-const theme = withThemeCssVariablesFlag(standardDark);
-
-/** The CSS a former styled component rendered, scaled like the build. */
-const renderFormer = <P extends object>(
-  Component: React.ComponentType<P>,
-  props: P,
-): Cascade => {
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={theme}>
-          <Component {...props} />
-        </ThemeProvider>,
-      ),
-    );
-    const classNames = /class="probe ([^"]+)"/.exec(html)?.[1].split(' ');
-    const cssText = sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, '');
-    expect(classNames).toBeDefined();
-
-    return readCascade(cssText, classNames!, true);
-  } finally {
-    sheet.seal();
-  }
-};
+/** The cascade of styles written for one element, scaled like the build. */
+const readExpected = (styles: string): Cascade =>
+  readCascade(sass.compileString(`.probe { ${styles} }`).css, ['probe'], true);
 
 const compiled = async (
   module: string,
@@ -128,16 +96,15 @@ const readModule = (
     classNames.map((name) => classes[name]),
     false,
   );
-  // `._opened` of Drawer: a global class, part of the selector as before.
+  // `._opened` of Drawer: a global class, part of the selector.
   expect(globalClassNames.every((name) => !(name in classes))).toBe(true);
 
   return cascade;
 };
 
-// The former templates, as they were written (styled(animated.div) and
-// styled(Typography) as divs: only the CSS is compared).
+const { zIndex, tablet, mobile } = theme;
 
-const FormerPortalElement = styled.div.withConfig({ componentId: 'probe' })`
+const portalStyles = `
   top: 0;
   left: 0;
   position: absolute;
@@ -145,7 +112,7 @@ const FormerPortalElement = styled.div.withConfig({ componentId: 'probe' })`
   left: 0;
 `;
 
-const FormerBackdrop = styled.div.withConfig({ componentId: 'probe' })`
+const backdropStyles = `
   display: flex;
   justify-content: center;
   align-items: center;
@@ -158,51 +125,33 @@ const FormerBackdrop = styled.div.withConfig({ componentId: 'probe' })`
   /* Constant: only the opacity is animated */
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  z-index: ${({ theme }) => theme.zIndex.backdrop};
+  z-index: ${zIndex.backdrop};
   cursor: pointer;
   overflow: auto;
   /* A full screen blur is too heavy for phones and tablets */
-  ${adaptive({
-    touch: css`
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    `,
-  })}
+  @media only screen and (hover: none) and (pointer: coarse) {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 `;
 
-interface FormerModalProps {
-  $scrollbarEnabled: boolean;
-  $align: 'center' | 'flex-start';
-  $closing?: boolean;
-}
-
-const FormerModal = styled.div.withConfig({
-  componentId: 'probe',
-})<FormerModalProps>`
+const getModalStyles = (
+  scrollModal: boolean,
+  align: 'center' | 'flex-start',
+  closing: boolean,
+) => `
   display: flex;
   justify-content: center;
-  align-items: ${({ $scrollbarEnabled, $align }) =>
-    $scrollbarEnabled ? $align : 'center'};
+  align-items: ${scrollModal ? align : 'center'};
   position: fixed;
   inset: 0;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-
-  ${({ $scrollbarEnabled }) =>
-    $scrollbarEnabled &&
-    css`
-      padding-top: 16px;
-      padding-bottom: 16px;
-    `}
-
-  ${({ $closing }) =>
-    $closing &&
-    css`
-      pointer-events: none;
-    `}
+  z-index: ${zIndex.modal};
+  ${scrollModal ? 'padding-top: 16px; padding-bottom: 16px;' : ''}
+  ${closing ? 'pointer-events: none;' : ''}
 `;
 
-const formerModalWindow = {
-  root: styled.div.withConfig({ componentId: 'probe' })`
+const modalWindowStyles = {
+  root: `
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -210,20 +159,19 @@ const formerModalWindow = {
     width: 100%;
     max-width: 494px;
     overflow: hidden;
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray3')};
-    border: 1px solid
-      ${({ theme }) => themeVar(theme, 'colors.grayScale.gray2')};
+    background: ${themeVar('colors.grayScale.gray3')};
+    border: 1px solid ${themeVar('colors.grayScale.gray2')};
     border-radius: 17px;
     position: relative;
-    z-index: ${({ theme }) => theme.zIndex.modal};
+    z-index: ${zIndex.modal};
     &:focus {
       outline: none;
     }
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+    @media (max-width: ${mobile.maxWidth}) {
       margin: 0px 10px;
     }
   `,
-  body: styled.div.withConfig({ componentId: 'probe' })`
+  body: `
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -233,35 +181,35 @@ const formerModalWindow = {
     width: 100%;
     box-sizing: border-box;
 
-    @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+    @media (max-width: ${tablet.maxWidth}) {
       padding: 18px;
       padding-right: 9px;
     }
 
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+    @media (max-width: ${mobile.maxWidth}) {
       padding: 14px 18px;
       padding-right: 9px;
     }
   `,
-  title: styled.div.withConfig({ componentId: 'probe' })`
+  title: `
     font-weight: 700;
     font-size: 22px;
     line-height: 29px;
     margin-bottom: 20px;
 
-    @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+    @media (max-width: ${tablet.maxWidth}) {
       font-size: 20px;
       line-height: 26px;
       margin-bottom: 18px;
     }
 
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+    @media (max-width: ${mobile.maxWidth}) {
       font-size: 18px;
       line-height: 24px;
       margin-bottom: 14px;
     }
   `,
-  'close-button': styled.div.withConfig({ componentId: 'probe' })`
+  'close-button': `
     display: inline-flex;
     position: absolute;
     top: 22.5px;
@@ -273,33 +221,33 @@ const formerModalWindow = {
     cursor: pointer;
 
     path {
-      fill: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray1')};
+      fill: ${themeVar('colors.grayScale.gray1')};
     }
 
     &:hover path {
-      fill: ${({ theme }) => themeVar(theme, 'tokens.accentContrast')};
+      fill: ${themeVar('tokens.accentContrast')};
     }
 
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+    @media (max-width: ${mobile.maxWidth}) {
       > svg {
         width: 18px;
         height: 18px;
       }
     }
   `,
-  'body-content': styled.div.withConfig({ componentId: 'probe' })`
+  'body-content': `
     display: flex;
     width: 100%;
     height: 100%;
   `,
-  // The former ModalWindowBodyScrollbarWrapper, a styled(Scrollbar).
-  'body-scrollbar': styled.div.withConfig({ componentId: 'probe' })`
+  // A Scrollbar: its own CSS is not here.
+  'body-scrollbar': `
     display: flex;
     width: 100%;
     height: 100%;
     max-height: 80vh;
   `,
-  content: styled.div.withConfig({ componentId: 'probe' })`
+  content: `
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -307,14 +255,14 @@ const formerModalWindow = {
     width: 100%;
     padding-right: 10px;
 
-    @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
+    @media (max-width: ${tablet.maxWidth}) {
       padding-right: 9px;
     }
   `,
 };
 
-const formerDrawer = {
-  overlay: styled.div.withConfig({ componentId: 'probe' })`
+const drawerStyles = {
+  overlay: `
     position: fixed;
     pointer-events: auto;
     width: 100%;
@@ -322,7 +270,7 @@ const formerDrawer = {
     inset: 0;
     background-color: rgba(0, 0, 0, 0.65);
     transition: opacity 0.2s linear;
-    z-index: ${({ theme }) => theme.zIndex.modal - 1};
+    z-index: ${zIndex.modal - 1};
     opacity: 0;
     &:not(._opened) {
       pointer-events: none;
@@ -331,11 +279,10 @@ const formerDrawer = {
       opacity: 1;
     }
   `,
-  root: styled.div.withConfig({ componentId: 'probe' })`
+  root: `
     padding: 56px 20px 20px 20px;
-    z-index: ${({ theme }) => theme.zIndex.modal - 1};
-    background-color: ${(props) =>
-      themeVar(props.theme, 'colors.grayScale.gray4')};
+    z-index: ${zIndex.modal - 1};
+    background-color: ${themeVar('colors.grayScale.gray4')};
     height: 100%;
     position: fixed;
     top: 0;
@@ -345,18 +292,18 @@ const formerDrawer = {
     &._opened {
       transform: translateX(-100%);
     }
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
+    @media (max-width: ${mobile.maxWidth}) {
       width: 100%;
       right: -100%;
     }
   `,
-  header: styled.div.withConfig({ componentId: 'probe' })`
+  header: `
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding-bottom: 2rem;
   `,
-  'close-button': styled.div.withConfig({ componentId: 'probe' })`
+  'close-button': `
     margin-left: auto;
     outline: none;
     background: none;
@@ -364,11 +311,11 @@ const formerDrawer = {
     cursor: pointer;
     &:hover {
       path {
-        fill: ${({ theme }) => themeVar(theme, 'colors.base.white')};
+        fill: ${themeVar('colors.base.white')};
       }
     }
   `,
-  content: styled.div.withConfig({ componentId: 'probe' })`
+  content: `
     overflow-y: scroll;
     overflow-x: hidden;
     max-height: calc(100% - 2rem);
@@ -385,16 +332,14 @@ describe('overlay styles', () => {
   test('PortalElement', async () => {
     const module = await compiled('components/portal/styles.module.scss');
 
-    expect(readModule(module, ['root'])).toEqual(
-      renderFormer(FormerPortalElement, {}),
-    );
+    expect(readModule(module, ['root'])).toEqual(readExpected(portalStyles));
   });
 
-  test('Backdrop, with the touch query of adaptive()', async () => {
+  test('Backdrop, without a blur on a touch screen', async () => {
     const module = await compiled('components/backdrop/styles.module.scss');
     const cascade = readModule(module, ['root']);
 
-    expect(cascade).toEqual(renderFormer(FormerBackdrop, {}));
+    expect(cascade).toEqual(readExpected(backdropStyles));
     expect(cascade['&']['z-index']).toBe(String(theme.zIndex.backdrop));
     expect(Object.keys(cascade)).toEqual([
       '&',
@@ -420,13 +365,7 @@ describe('overlay styles', () => {
           expect(
             readModule(module, classNames),
             `${scrollModal} ${align} ${closing}`,
-          ).toEqual(
-            renderFormer(FormerModal, {
-              $scrollbarEnabled: scrollModal,
-              $align: align,
-              $closing: closing,
-            }),
-          );
+          ).toEqual(readExpected(getModalStyles(scrollModal, align, closing)));
         });
       });
     });
@@ -437,11 +376,9 @@ describe('overlay styles', () => {
       'components/modal/modal-window/styles.module.scss',
     );
 
-    expect(Object.keys(module.classes)).toEqual(Object.keys(formerModalWindow));
-    Object.entries(formerModalWindow).forEach(([name, Former]) => {
-      expect(readModule(module, [name]), name).toEqual(
-        renderFormer(Former, {}),
-      );
+    expect(Object.keys(module.classes)).toEqual(Object.keys(modalWindowStyles));
+    Object.entries(modalWindowStyles).forEach(([name, styles]) => {
+      expect(readModule(module, [name]), name).toEqual(readExpected(styles));
     });
   });
 
@@ -449,11 +386,11 @@ describe('overlay styles', () => {
     const module = await compiled('components/drawer/styles.module.scss');
 
     expect(Object.keys(module.classes).sort()).toEqual(
-      Object.keys(formerDrawer).sort(),
+      Object.keys(drawerStyles).sort(),
     );
-    Object.entries(formerDrawer).forEach(([name, Former]) => {
+    Object.entries(drawerStyles).forEach(([name, styles]) => {
       expect(readModule(module, [name], ['_opened']), name).toEqual(
-        renderFormer(Former, {}),
+        readExpected(styles),
       );
     });
   });

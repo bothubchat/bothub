@@ -438,8 +438,7 @@ export const Message: React.FC<MessageProps> = React.memo(MessageBase);
 Message.displayName = 'Message';
 
 export * from './types';
-export * from './styled';
-export * from './mixin';
+export * from './parts';
 export { ActionButton as MessageActionButton } from './actions/action-button';
 export * from './context';
 export * from './list';

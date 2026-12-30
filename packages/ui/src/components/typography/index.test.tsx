@@ -1,10 +1,7 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { Typography, typographyClassName } from '.';
-import { getTypographyStyles } from './mixin';
 import classes from './styles.module.scss';
 import type { TypographyVariant } from './types';
 import { typographyVariantStyles } from './variants';
@@ -14,15 +11,6 @@ afterEach(() => {
 });
 
 describe('typography', () => {
-  test('builds the styles of a variant once', () => {
-    expect(getTypographyStyles('body-m-medium')).toBe(
-      getTypographyStyles('body-m-medium'),
-    );
-    expect(getTypographyStyles('h1')).not.toBe(
-      getTypographyStyles('body-m-medium'),
-    );
-  });
-
   test('renders a span with the default classes', () => {
     const { container } = render(<Typography>text</Typography>);
     const element = container.firstElementChild!;
@@ -113,42 +101,5 @@ describe('typography', () => {
     expect(element.style.color).toBe('red');
     expect(element).toHaveAttribute('id', 'id');
     expect(element).toHaveAttribute('data-test', 'value');
-  });
-
-  test('a styled() wrapper adds its class, `forwardedAs` does not reach the DOM', () => {
-    const Wrapped = styled(Typography)`
-      color: red;
-    `;
-    const { container } = render(
-      <Wrapped
-        variant="h2"
-        forwardedAs="h1"
-      />,
-    );
-    const element = container.firstElementChild!;
-
-    expect(element.tagName).toBe('SPAN');
-    expect(element).not.toHaveAttribute('as');
-    expect(element).toHaveClass(classes.h2);
-    // The root, align and variant classes, and the wrapper's own.
-    expect(element.classList.length).toBeGreaterThan(3);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <Typography variant="h1">
-            <Typography component="p">nested</Typography>
-          </Typography>,
-        ),
-      );
-
-      expect(html).toContain(classes.h1);
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

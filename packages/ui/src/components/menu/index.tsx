@@ -39,15 +39,6 @@ type BaseMenuProps = {
 export type MenuProps = BaseMenuProps &
   Omit<React.ComponentProps<'div'>, keyof BaseMenuProps>;
 
-// What a styled() wrapper may pass on besides the div props: with
-// `forwardedAs` it picks the root element as `as`, like it did when Menu
-// rendered a styled root. `theme` and `forwardedAs` never reached the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 const defaultCoords: MenuCoords = { top: 0, left: 0 };
 
 const isSameCoords = (a: MenuCoords, b: MenuCoords) =>
@@ -357,8 +348,7 @@ export const Menu: React.FC<MenuProps> = ({
   const MenuPortalWrapper = disablePortal ? React.Fragment : Portal;
 
   const menuContent = isOpen ? (
-    // The same element as the former styled content: not focusable itself,
-    // its items are.
+    // Not focusable itself, its items are.
     // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       ref={setContentRef}
@@ -396,16 +386,9 @@ export const Menu: React.FC<MenuProps> = ({
     </div>
   ) : null;
 
-  const {
-    as: Component = 'div',
-    ...rootProps
-  }: typeof props & StyledComponentProps = props;
-  delete rootProps.forwardedAs;
-  delete rootProps.theme;
-
   return (
-    <Component
-      {...rootProps}
+    <div
+      {...props}
       className={className ? `${classes.root} ${className}` : classes.root}
     >
       <div
@@ -427,6 +410,6 @@ export const Menu: React.FC<MenuProps> = ({
       </div>
 
       {menuContent && <MenuPortalWrapper>{menuContent}</MenuPortalWrapper>}
-    </Component>
+    </div>
   );
 };

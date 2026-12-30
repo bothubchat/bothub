@@ -328,11 +328,10 @@ $title-sizes: (
   }
 }
 
-// The colors of selected text by the color of the message, the same as in
-// message/components/styles.module.scss (the texts) and
-// message/components/table/cell/styles.module.scss (the cells): a test
-// compares them. `.selection-custom` is any color without a class of its own,
-// set inline on the container.
+// The colors of selected text by the color of the message, for the texts the
+// same as in message/components/styles.module.scss: a test compares them.
+// `.selection-custom` is any color without a class of its own, set inline on
+// the container.
 @mixin text-selection {
   :global(.bh-md-p),
   :global(.bh-md-b),
@@ -496,11 +495,6 @@ $title-sizes: (
     :global(.bh-message-components-code-multiline-content)
     pre
     code:last-child,
-  &:last-child
-    > :global(.bh-message-components-table)
-    *:last-child
-    > :global(.bh-message-components-table__row):last-child
-    > :global(.bh-message-components-table-cell):last-child,
   &:last-child
     > :global(.bh-md-table)
     *:last-child

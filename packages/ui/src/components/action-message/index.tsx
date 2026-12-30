@@ -4,8 +4,7 @@ import classes from './styles.module.scss';
 
 export type ActionMessageProps = React.ComponentProps<'div'>;
 
-// Rendered by a styled() wrapper with `forwardedAs`, like the styled
-// component it replaces.
+// `as` changes the element; it isn't in the public props.
 type ActionMessageElementProps = ActionMessageProps & {
   as?: React.ElementType;
 };

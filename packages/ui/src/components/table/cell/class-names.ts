@@ -10,6 +10,6 @@ export { classes as tableCellClasses };
 
 const sizeClasses = classes as Readonly<Record<string, string | undefined>>;
 
-/** The classes of a cell, as TableCellStyled rendered them. */
+/** The classes of a cell. */
 export const getTableCellClassName = (size: TableCellSize): string =>
   `${classes.root} ${sizeClasses[size] ?? ''}`.trim();

@@ -1,11 +1,9 @@
 import path from 'path';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
 import postcss from 'postcss';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { Tab, Tabs, TabStyled, TabText } from './index';
+import { Tab, Tabs } from './index';
 import classes from './styles.module.scss';
 import listClasses from './list/styles.module.scss';
 // The build pipeline of the package, the one Storybook and Vitest run too.
@@ -25,7 +23,7 @@ const expectModuleClasses = (
     ]),
   );
 
-/** The media queries of a compiled module, normalized like stylis. */
+/** The media queries of a compiled module. */
 const readMediaQueries = (cssText: string): Record<string, string[]> => {
   const queries: Record<string, string[]> = {};
   postcss.parse(cssText).walkAtRules('media', (atRule) => {
@@ -144,7 +142,7 @@ describe('Tab', () => {
       '.bh-tab__inactive:hover',
       '.bh-tab__inactive:active',
     ]);
-    // `adaptive({ merge: true, tablet })`.
+    // Merged: the desktop rule applies on a tablet too.
     expect(readMediaQueries(compiled)).toEqual({
       '.bh-tab': ['(max-width: 1060px)'],
     });
@@ -178,7 +176,6 @@ describe('Tab', () => {
       path.join(srcPath, 'components/tab/list/styles.module.scss'),
       srcPath,
     );
-    // `adaptive({ merge: true, desktop, mobile })`.
     expect(readMediaQueries(compiled)).toEqual({
       '.bh-tab-list__desktop': ['(max-width: 550px)'],
       '.bh-tab-list__mobile': ['(max-width: 550px)'],
@@ -188,59 +185,18 @@ describe('Tab', () => {
     );
   });
 
-  test('legacy styled parts render the tab classes', () => {
+  test('className goes after the classes of a tab', () => {
     const { container } = customRender(
-      <>
-        <TabStyled $active>
-          <TabText $active>active</TabText>
-        </TabStyled>
-        <TabStyled $active={false}>
-          <TabText $active={false}>inactive</TabText>
-        </TabStyled>
-      </>,
+      <Tab
+        active
+        className="custom"
+      >
+        text
+      </Tab>,
     );
-    const [active, inactive] = Array.from(container.children);
 
-    expect(active.tagName).toBe('BUTTON');
-    expect(active).toHaveClass('bh-tab', 'bh-tab__active');
-    expect(active.firstElementChild).toHaveClass(
-      'bh-typography__body-m-semibold',
-      'bh-tab__text',
-      'bh-tab__text-active',
+    expect(container.firstElementChild!.className).toBe(
+      'bh-tab bh-tab__active custom',
     );
-    expect(inactive).toHaveClass('bh-tab', 'bh-tab__inactive');
-    expect(inactive.firstElementChild).toHaveClass('bh-tab__text');
-    expect(inactive.firstElementChild).not.toHaveClass('bh-tab__text-active');
-  });
-
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(Tab)`
-      padding: 0px;
-    `;
-    const { container } = customRender(<Wrapped active>text</Wrapped>);
-    const button = container.firstElementChild!;
-
-    expect(button).toHaveClass('bh-tab', 'bh-tab__active');
-    expect(button.classList.length).toBeGreaterThan(2);
-  });
-
-  test('styled-components renders no CSS for Tab and Tabs', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <Tabs>
-            <Tab active>One</Tab>
-            <Tab>
-              <span>Two</span>
-            </Tab>
-          </Tabs>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

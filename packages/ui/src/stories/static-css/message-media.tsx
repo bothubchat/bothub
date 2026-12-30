@@ -1,15 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { css, styled } from 'styled-components';
 import {
   MessageColor,
   MessageFile,
-  MessageFileInfo,
-  MessageFileName,
-  MessageFilePreview,
   MessageFiles,
-  MessageFileSize,
-  MessageFileStyled,
-  MessageFileTile,
   MessageMusic,
   MessageMusicProps,
   MessageProvider,
@@ -20,78 +13,49 @@ import {
   MessageVoiceProps,
 } from '@/ui/components/message';
 import { AttachFileIcon } from '@/ui/icons';
+import { scaleValue } from '@/ui/styles/scale/static';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
 import cover from '@/ui/components/message/stories/assets/image-1.png';
+import { part } from '@/ui/utils/part';
+import { Page, scaledPx } from './page';
+import styles from './message-media.module.scss';
 
 // Every state of MessageVideo (with its timeline, volume and speed menu),
-// MessageMusic, MessageVoice and MessageFile(s), their exported styled
-// parts, the overrides of the apps, forced interactive states
-// (`data-vr-state`, see scripts/visual/shoot.mjs) and nested themes: the
-// visual regression check of their migration to SCSS modules (see
-// docs/scss-modules.md). Only the public API is used and the state targets
-// are plain DOM selectors, so the same stories run on the styled-components
-// build.
+// MessageMusic, MessageVoice and MessageFile(s), the overrides of the apps,
+// forced interactive states (`data-vr-state`, see scripts/visual/shoot.mjs)
+// and nested themes.
 //
 // The players get no `src`: their media element stays empty (no request, no
 // frame, no error), and `Media` plays the events of the state on it.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Row = part('div')({ className: styles.row });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-`;
+const Label = part('code')({ className: styles.label });
 
-const Label = styled.code`
-  display: block;
-  margin-bottom: 4px;
-  color: #888;
-  font-size: 11px;
-`;
-
-const Case = styled.div<{
+const Case = part('div')<{
   $width?: string;
   $height?: number;
   $frame?: boolean;
-}>`
-  width: ${({ $width = '420px' }) => $width};
-  max-width: 100%;
+}>(({ $width = '420px', $height, $frame }) => ({
+  className: [
+    styles.case,
+    $frame && styles['case-frame'],
+    $height && styles['case-height'],
+  ]
+    .filter(Boolean)
+    .join(' '),
+  style: {
+    width: scaleValue('width', $width),
+    '--case-height': $height && scaledPx($height),
+  } as React.CSSProperties,
+}));
 
-  /* A visible frame: the black translucent layers show on it. */
-  ${({ $frame }) =>
-    $frame &&
-    css`
-      & video {
-        background: linear-gradient(135deg, #f7d774, #7fc8f8, #fff) !important;
-      }
-    `}
-
-  ${({ $height }) =>
-    $height &&
-    css`
-      & > div {
-        height: ${$height}px;
-      }
-    `}
-`;
-
-const Bubble = styled.div<{ $background?: string }>`
-  display: inline-block;
-  max-width: 100%;
-  padding: 10px 14px;
-  border-radius: 16px;
-  box-sizing: border-box;
-  background: ${({ $background = '#1C64F2' }) => $background};
-`;
+const Bubble = part('div')<{ $background?: string }>(
+  ({ $background = '#1C64F2' }) => ({
+    className: styles.bubble,
+    style: { background: $background },
+  }),
+);
 
 // The media elements
 
@@ -596,14 +560,10 @@ export const VideoSpeedMenuMatrix: React.FC = () => (
 );
 
 // The client app's box of a video whose proportions are known.
-const VideoBox = styled.div<{ $ratio: number }>`
-  width: 100%;
-  max-width: max(16.25rem, calc(min(60vh, 480px) * ${({ $ratio }) => $ratio}));
-
-  > * {
-    min-width: min(16.25rem, 100%);
-  }
-`;
+const VideoBox = part('div')<{ $ratio: number }>(({ $ratio }) => ({
+  className: styles['video-box'],
+  style: { '--ratio': $ratio } as React.CSSProperties,
+}));
 
 const portrait: MediaScript = (media) => {
   setMediaState(media, {
@@ -846,11 +806,7 @@ const musicStates: { target: string; states: string[] }[] = [
   },
 ];
 
-const WideMusic = styled(MessageMusic)`
-  max-width: 100%;
-  border-radius: 0;
-  background: #223;
-`;
+const WideMusic = part(MessageMusic)({ className: styles['wide-music'] });
 
 export const MusicInteractionsMatrix: React.FC = () => (
   <Page>
@@ -1122,27 +1078,12 @@ const fileStates = [
   'visited',
 ];
 
-const CompactFile = styled(MessageFile)`
-  max-width: 180px;
-  border-radius: 4px;
-`;
+const CompactFile = part(MessageFile)({ className: styles['compact-file'] });
 
-const Attachments = styled.div<{ $align: string }>`
-  display: flex;
-  flex-direction: column;
-  align-items: ${({ $align }) => $align};
-  gap: 6px;
-  max-width: 100%;
-
-  ${MessageFiles} {
-    padding: 4px;
-    outline: 1px dashed #555;
-  }
-
-  ${MessageFileStyled}:last-child ${MessageFileName} {
-    color: #e91e63;
-  }
-`;
+const Attachments = part('div')<{ $align: string }>(({ $align }) => ({
+  className: styles.attachments,
+  style: { alignItems: $align },
+}));
 
 const files = fileNames.map((name) => (
   <MessageFile
@@ -1206,8 +1147,8 @@ export const FilesMatrix: React.FC = () => (
         size="1 KB"
         href="#"
       />
-      <CompactFile
-        forwardedAs="button"
+      <MessageFile
+        className={styles['compact-file']}
         name="A button.pdf"
         size="1 KB"
       />
@@ -1233,39 +1174,6 @@ export const FilesMatrix: React.FC = () => (
           </Attachments>
         </Case>
       ))}
-    </Row>
-    <Row>
-      <MessageFileStyled href="#">
-        <MessageFileTile $tint="#00BCD4">RAW</MessageFileTile>
-        <MessageFileInfo>
-          <MessageFileName>The parts</MessageFileName>
-          <MessageFileSize>own tint</MessageFileSize>
-        </MessageFileInfo>
-      </MessageFileStyled>
-      <MessageFileStyled
-        href="#"
-        $withPreview
-      >
-        <MessageFilePreview
-          src={cover}
-          alt=""
-        />
-        <MessageFileInfo>
-          <MessageFileName $variant="user">The parts</MessageFileName>
-          <MessageFileSize
-            $variant="user"
-            $color="green"
-          >
-            with a preview
-          </MessageFileSize>
-        </MessageFileInfo>
-      </MessageFileStyled>
-      <MessageFileTile
-        $tint="#FF8A8A"
-        style={{ width: 60 }}
-      >
-        PDF
-      </MessageFileTile>
     </Row>
   </Page>
 );

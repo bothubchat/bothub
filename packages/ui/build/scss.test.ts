@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -22,7 +23,7 @@ import {
   generatePartials,
 } from './generate-scss';
 import { inlineAssets, toDataUri } from './postcss-assets';
-import { compileScss, createViteCssOptions } from './scss';
+import { compileScss, createViteCssOptions, scssBundle } from './scss';
 
 const srcPath = path.resolve(__dirname, '../src');
 
@@ -81,6 +82,32 @@ describe('scss build', { timeout: 30_000 }, () => {
     before('typography/styles.module.scss', 'divider/styles.module.scss');
   });
 
+  test('the CSS of the stories stays out of the package', () => {
+    const story = path.join(srcPath, 'stories/static-css/page.module.scss');
+    const componentStory = path.join(
+      srcPath,
+      'components/menu/stories/styles.module.scss',
+    );
+    const component = path.join(srcPath, 'components/menu/styles.module.scss');
+    // They are there, so the checks below aren't empty.
+    [story, componentStory, component].forEach((file) =>
+      expect(existsSync(file), file).toBe(true),
+    );
+
+    // Not in styles/css-modules.ts, so not in the stylesheet of the package.
+    const order = orderCssModules(srcPath);
+    expect(order).toContain(component);
+    expect(order.filter((file) => /[\\/]stories[\\/]/.test(file))).toEqual([]);
+
+    // Storybook: Vite handles them itself, as CSS modules of their own.
+    const { resolveId } = scssBundle(srcPath);
+    const importer = path.join(srcPath, 'components/menu/index.tsx');
+    expect(resolveId(component)).toMatch(/^\0/);
+    expect(resolveId('./styles.module.scss', importer)).toMatch(/^\0/);
+    expect(resolveId(story)).toBeNull();
+    expect(resolveId('./stories/styles.module.scss', importer)).toBeNull();
+  });
+
   test('the order follows relative bare imports and skips type imports', () => {
     const fixture = mkdtempSync(path.join(tmpdir(), 'bothub-css-order-'));
     const write = (file: string, content = '') => {
@@ -126,11 +153,11 @@ describe('scss build', { timeout: 30_000 }, () => {
     // `:not()` is dropped, and tests in current browsers don't show it. Use a
     // class of the state instead.
     const allowed: Record<string, RegExp> = {
-      // As in the former styled components: only focus colors are lost.
+      // Only focus colors are lost.
       'components/file-field/styles.module.scss':
         /:has\(input:focus-visible\)$/,
-      // As in the former styled components: rules of their own next to those
-      // for `:focus-visible` and `:focus-within`, which every browser has.
+      // Rules of their own next to those for `:focus-visible` and
+      // `:focus-within`, which every browser has.
       // Without them only the focus ring of the thumb is lost and the
       // controls hide while the focus is on one of them.
       'components/message/video/styles.module.scss':
@@ -139,8 +166,8 @@ describe('scss build', { timeout: 30_000 }, () => {
         /^\.bh-message-video-timeline:has\(:focus-visible\) \.bh-message-video-timeline__thumb$/,
       'components/text-field/styles.module.scss':
         /^\.[\w-]+:where\((:hover, )?:focus-within\)( > svg path)?$/,
-      // As in the former MessageBlock: without `:has()` an empty bubble stays
-      // under the attachments of a message.
+      // Without `:has()` an empty bubble stays under the attachments of a
+      // message.
       'components/message/styles.module.scss':
         /^\.bh-message__block-user:not\(:has\(\[data-message-content\] > \*\)\)$/,
     };
@@ -182,12 +209,18 @@ describe('scss build', { timeout: 30_000 }, () => {
     expect(
       scopedName('bar', module('components/badge/progress.module.scss?used')),
     ).toBe('bh-badge-progress__bar');
+    expect(
+      scopedName('body', module('components/menu/stories/styles.module.scss')),
+    ).toBe('story-menu__body');
+    expect(
+      scopedName('row', module('stories/static-css/page.module.scss')),
+    ).toBe('story-static-css-page__row');
     expect(() =>
       scopedName('root', path.join(srcPath, '../other.module.scss')),
     ).toThrow();
   });
 
-  test('lengths are scaled like BothubStyleSheetManager scales them', async () => {
+  test('lengths follow the scale', async () => {
     const { css, classes } = await compileScss(
       path.join(srcPath, 'components/divider/styles.module.scss'),
       srcPath,

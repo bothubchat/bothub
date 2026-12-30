@@ -4,7 +4,7 @@ import classes from './styles.module.scss';
 export interface ContainerProps extends React.ComponentPropsWithRef<'div'> {
   /** No width, margin or padding: the children's own layout. */
   disabled?: boolean;
-  /** The element to render, like the styled component Container rendered. */
+  /** The element to render. */
   as?: React.ElementType;
 }
 

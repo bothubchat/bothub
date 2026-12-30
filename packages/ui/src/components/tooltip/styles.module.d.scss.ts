@@ -15,7 +15,5 @@ declare const classes: {
   readonly 'label-bold': string;
   readonly markdown: string;
   readonly code: string;
-  readonly column: string;
-  readonly image: string;
 };
 export default classes;

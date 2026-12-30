@@ -1,9 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of PresetCard, split into classes.
-
-// The actions (`.actions`, PresetCardActions) show while the card is
-// hovered, and always on a touch screen, unless it is a skeleton.
 .root {
   display: flex;
   flex-direction: column;
@@ -14,30 +10,11 @@
   background: bh.$colors-gray-scale-gray3;
   box-sizing: border-box;
   cursor: pointer;
-
-  & .actions {
-    visibility: hidden;
-  }
 }
 
 // `skeleton` or `loading`.
 .progress {
   cursor: progress;
-}
-
-// Not a skeleton.
-.interactive {
-  &:hover {
-    & .actions {
-      visibility: visible;
-    }
-  }
-
-  @include bh.touch {
-    & .actions {
-      visibility: visible;
-    }
-  }
 }
 
 .content {
@@ -82,11 +59,6 @@
   display: flex;
   justify-content: space-between;
   width: 100%;
-}
-
-.actions {
-  display: flex;
-  gap: 14px;
 }
 
 // Typography `body-m-regular`.

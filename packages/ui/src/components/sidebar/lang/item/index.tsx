@@ -3,17 +3,8 @@ import { useSidebarLangDropdown } from '../context';
 import classes from './styles.module.scss';
 
 export type SidebarLangDropdownItemProps = React.ComponentPropsWithRef<'li'> & {
-  /** The element to render, like the styled component the item was. */
+  /** The element to render. */
   as?: React.ElementType;
-};
-
-// Not reaching the DOM, as when the item was a styled component.
-type SidebarLangDropdownItemElementProps = Omit<
-  SidebarLangDropdownItemProps,
-  'onClick' | 'className' | 'as'
-> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
 };
 
 /**
@@ -33,13 +24,9 @@ export const SidebarLangDropdownItem: React.FC<
     [onClick],
   );
 
-  const elementProps: SidebarLangDropdownItemElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <Component
-      {...elementProps}
+      {...props}
       className={className ? `${classes.root} ${className}` : classes.root}
       onClick={handleClick}
     />

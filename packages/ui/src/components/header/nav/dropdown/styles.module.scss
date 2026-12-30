@@ -1,11 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderNavDropdownStyled, HeaderNavDropdownArrow,
-// HeaderNavDropdownHead, HeaderNavDropdownBody and HeaderNavDropdownList.
-// The head is a nav link (it was styled(HeaderNavLinkStyled)): it has the
-// classes of nav/link too, and their CSS comes first (class-names.ts). The
-// arrow is an ArrowDownIcon. `-in-menu`: inside the menu of a header, where
-// the dropdown is an accordion.
+// The head is a nav link: it has the classes of nav/link too, and their CSS
+// comes first (class-names.ts). The arrow is an ArrowDownIcon. `-in-menu`:
+// inside the menu of a header, where the dropdown is an accordion.
 
 .root {
   display: flex;

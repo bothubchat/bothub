@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ImageFullScreen* styled parts, split into
-// classes: `.root` is the fixed layer in the portal, the other classes are
-// named after their parts. Lengths are scaled by the build; the layer scales
-// its content down on short screens (`--bothub-scale`).
+// `.root` is the fixed layer in the portal. It scales its content down on
+// short screens (`--bothub-scale`).
 .root {
   display: flex;
   justify-content: center;
@@ -162,8 +160,8 @@
 }
 
 // The buttons are as far apart as the image of the active slide is wide:
-// its width is set inline as `--bothub-image-fullscreen-image-width`,
-// scaled like the px the styled component interpolated.
+// its width is set inline as `--bothub-image-fullscreen-image-width`, already
+// scaled.
 .carousel-buttons {
   display: flex;
   justify-content: center;

@@ -14,17 +14,6 @@ export interface UserTariffBadgeProps
   tariff?: UserTariff;
 }
 
-// What a styled() wrapper passes on besides the div props: with
-// `forwardedAs` it picks the element as `as`, like it did when the badge
-// rendered a styled component; `theme` never reached the DOM.
-type UserTariffBadgeRootProps = Omit<
-  React.ComponentProps<'div'>,
-  'children'
-> & {
-  as?: React.ElementType;
-  theme?: unknown;
-};
-
 /** The tariff of a user. Styled with an SCSS module. */
 export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
   skeleton = false,
@@ -50,14 +39,11 @@ export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
     [onMouseLeave, handleTooltipMouseLeave],
   );
 
-  const { as: Component = 'div', ...elementProps }: UserTariffBadgeRootProps =
-    props;
-  delete elementProps.theme;
   const classNames = getUserTariffBadgeClassName(skeleton, tariff);
 
   return (
-    <Component
-      {...elementProps}
+    <div
+      {...props}
       className={className ? `${classNames} ${className}` : classNames}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -77,9 +63,8 @@ export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
           {tariff?.toLowerCase()}
         </Typography>
       )}
-    </Component>
+    </div>
   );
 };
 
 export * from './types';
-export * from './styled';

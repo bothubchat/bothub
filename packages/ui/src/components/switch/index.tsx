@@ -14,14 +14,6 @@ type BaseSwitchProps = {
 export type SwitchProps = BaseSwitchProps &
   Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof BaseSwitchProps>;
 
-// The input props reach the <input>, which was a styled component: `as`
-// from the `forwardedAs` of a styled() wrapper picked its element, `theme`
-// never reached the DOM.
-type SwitchInputProps = Omit<SwitchProps, keyof BaseSwitchProps> & {
-  as?: React.ElementType;
-  theme?: unknown;
-};
-
 export const Switch = ({
   id,
   name,
@@ -43,12 +35,9 @@ export const Switch = ({
     onChange,
   });
 
-  const { as: Input = 'input', ...inputProps }: SwitchInputProps = props;
-  delete inputProps.theme;
-
   return (
     <div className={className ? `${classes.root} ${className}` : classes.root}>
-      <Input
+      <input
         type="checkbox"
         id={elId}
         name={name}
@@ -56,7 +45,7 @@ export const Switch = ({
         onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
           setValue(event.target.checked)
         }
-        {...inputProps}
+        {...props}
         className={classes.input}
       />
       {/* The toggle: it draws the input and has no text, the text label

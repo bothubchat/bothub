@@ -1,6 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of TextField, split into classes.
 // The Typography and Skeleton CSS comes first (class-names.ts): the label,
 // the error text and the skeleton override some of their rules.
 
@@ -32,9 +31,8 @@
 }
 
 // The block around the input: the root class, a variant class and the
-// state modifiers. The state classes come in the order of the former
-// branches, each one winning over the ones above it: the accent border of
-// hover and focus, then the error, then disabled and skeleton.
+// state modifiers, each one winning over the ones above it: the accent
+// border of hover and focus, then the error, then disabled and skeleton.
 .block {
   display: inline-flex;
   align-items: center;
@@ -58,10 +56,9 @@
   background: bh.$colors-gray-scale-gray7;
 }
 
-// The real states of a field, as in the former styled block: `:where` keeps
-// the specificity of a single class, so overrides from wrappers still apply.
-// A browser without `:where` (Chrome 87) shows no focus colors, as before;
-// never put it in one selector list with other states.
+// `:where` keeps the specificity of a single class, so that the CSS of an app
+// overrides these states. A browser without `:where` (Chrome 87) shows no
+// focus colors; never put it in one selector list with other states.
 .block:where(:hover, :focus-within) {
   border-color: bh.$colors-accent-primary;
 }
@@ -71,19 +68,6 @@
 }
 
 .block-secondary:where(:focus-within) {
-  background: bh.$tokens-field-focus-background-secondary;
-}
-
-// The states forced by `$hover` / `$focus` of TextFieldBlock.
-.block-highlighted {
-  border-color: bh.$colors-accent-primary;
-}
-
-.block-primary-focus {
-  background: bh.$tokens-field-focus-background;
-}
-
-.block-secondary-focus {
   background: bh.$tokens-field-focus-background-secondary;
 }
 
@@ -104,8 +88,7 @@
   background: bh.$colors-gray-scale-gray3;
 }
 
-// The icons of a field without the disabled state and the skeleton; those
-// had no fill rule at all.
+// The icons of a field without the disabled state and the skeleton.
 .block-icons > svg path {
   fill: bh.$colors-gray-scale-gray1;
 }
@@ -114,20 +97,10 @@
   fill: bh.$tokens-field-focus-icon;
 }
 
-// Forced by `$focus`.
-.block-icons-focus > svg path {
-  fill: bh.$tokens-field-focus-icon;
-}
-
 // The clear button shows on hover and focus, never in a disabled field
 // (without `.block-clearable`).
 .block .clear-button {
   visibility: hidden;
-}
-
-// Forced by `$focus`.
-.block-clear-shown .clear-button {
-  visibility: visible;
 }
 
 .block-clearable:hover .clear-button,
@@ -188,12 +161,6 @@
     -webkit-appearance: none;
     margin: 0;
   }
-}
-
-// TextFieldInput with `type="color"`; TextField renders the color picker with
-// an input of its own.
-.input-color {
-  display: none;
 }
 
 .input-primary {

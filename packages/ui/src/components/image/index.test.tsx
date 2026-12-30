@@ -1,17 +1,9 @@
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { scaleValue } from '@/ui/styles/scale/static';
-import { standardDark } from '@/ui/theme';
-import { Image, ImageImg, ImagePicture, ImageSkeleton } from './index';
+import { Image } from './index';
 import classes from './styles.module.scss';
 
 const getProperty = (element: Element | null, name: string) =>
@@ -230,7 +222,7 @@ describe('Image', () => {
         'bh-image bh-image__width bh-image__height',
       );
       expect(getProperty(sized, '--bothub-image-width')).toBe(
-        'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 64px)',
+        'calc(var(--bothub-scale, 1) * 64px)',
       );
       expect(getProperty(sized, '--bothub-image-height')).toBe('50%');
       expect(sized.getAttribute('width')).toBe('64');
@@ -379,47 +371,32 @@ describe('Image', () => {
       expect(ref.current).toBe(img);
     });
 
-    test('a styled() wrapper adds its class and keeps forwardedAs', () => {
-      const Wrapped = styled(Image)`
-        border-radius: 4px;
-      `;
+    test('`as` changes the element', () => {
       customRender(
         <>
-          <Wrapped
+          <Image
+            {...{ as: 'video' }}
             src="https://example.com/a.png"
             data-testid="img"
           />
-          <Wrapped
+          <Image
+            {...{ as: 'div' }}
             src={{ desktop: 'https://example.com/a.png' }}
             data-testid="picture"
           />
-          <Wrapped
-            src="https://example.com/a.png"
-            forwardedAs="video"
-            data-testid="video"
-          />
         </>,
       );
-      const img = screen.getByTestId('img');
 
-      expect(img.tagName).toBe('IMG');
-      expect(img).toHaveClass('bh-image');
-      expect(img.classList.length).toBeGreaterThan(1);
-      expect(screen.getByTestId('picture').tagName).toBe('PICTURE');
-      expect(screen.getByTestId('picture').classList.length).toBeGreaterThan(0);
-      expect(screen.getByTestId('video').tagName).toBe('VIDEO');
-      expect(screen.getByTestId('video')).not.toHaveAttribute('as');
+      expect(screen.getByTestId('img').tagName).toBe('VIDEO');
+      expect(screen.getByTestId('img')).toHaveClass('bh-image');
+      expect(screen.getByTestId('img')).not.toHaveAttribute('as');
+      expect(screen.getByTestId('picture').tagName).toBe('DIV');
+      expect(screen.getByTestId('picture').firstElementChild?.tagName).toBe(
+        'IMG',
+      );
     });
 
-    test('the ImageImg selector matches the <img> of an Image', () => {
-      expect(
-        css`
-          ${ImageImg} {
-            width: 100%;
-          }
-        `.join(''),
-      ).toContain('.bh-image');
-
+    test('the <img> of every Image has the class of the module', () => {
       const { container } = customRender(
         <>
           <Image src="https://example.com/a.png" />
@@ -428,78 +405,6 @@ describe('Image', () => {
       );
 
       expect(container.querySelectorAll('img.bh-image')).toHaveLength(2);
-    });
-
-    test('legacy styled parts render the image classes', () => {
-      const { container } = customRender(
-        <>
-          <ImageImg
-            src="https://example.com/a.png"
-            $hidden
-            $lazy
-            width={20}
-            className="custom"
-          />
-          <ImagePicture $hidden />
-          <ImageSkeleton
-            $width={30}
-            width={10}
-            height={10}
-          />
-        </>,
-      );
-      const img = container.querySelector('img')!;
-
-      expect(img).toHaveClass(
-        'bh-image',
-        'bh-image__hidden-lazy',
-        'bh-image__width',
-        'custom',
-      );
-      expect(getProperty(img, '--bothub-image-width')).toBe(
-        scaleValue('width', '20px'),
-      );
-      expect(container.querySelector('picture')).toHaveClass(
-        'bh-image__picture-hidden',
-      );
-      const skeleton = container.querySelector('.bh-skeleton')!;
-      expect(skeleton).toHaveClass(
-        'bh-image__skeleton',
-        'bh-image__skeleton-width',
-      );
-      expect(skeleton).not.toHaveClass('bh-image__skeleton-height');
-      expect(getProperty(skeleton, '--bothub-skeleton-width')).toBe(
-        scaleValue('width', '30px'),
-      );
-      expect(getProperty(skeleton, '--bothub-skeleton-height')).toBe('10px');
-    });
-
-    test('renders no styled-components CSS', () => {
-      const sheet = new ServerStyleSheet();
-      try {
-        renderToString(
-          sheet.collectStyles(
-            <StyledThemeProvider theme={standardDark}>
-              <Image
-                src="https://example.com/a.png"
-                width={20}
-                loading="skeleton"
-              />
-              <Image
-                src={{
-                  mobile: 'https://example.com/m.png',
-                  desktop: 'https://example.com/d.png',
-                }}
-                lazy
-              />
-            </StyledThemeProvider>,
-          ),
-        );
-
-        expect(sheet.getStyleTags()).toBe('');
-      } finally {
-        sheet.seal();
-      }
     });
   });
 });

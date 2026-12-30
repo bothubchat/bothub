@@ -10,10 +10,6 @@ export interface SectionProps extends React.ComponentProps<'div'> {
   fullHeight?: boolean;
 }
 
-// Rendered by a styled() wrapper with `forwardedAs`, like the styled
-// component it replaces.
-type SectionElementProps = SectionProps & { as?: React.ElementType };
-
 /**
  * A page section: the page background, optionally with the background
  * lines or a `bg` node behind the children, which go in a Container.
@@ -25,14 +21,9 @@ export const Section: React.FC<SectionProps> = ({
   bgLines = false,
   fullHeight = false,
   children,
+  className,
   ...props
 }) => {
-  const {
-    as: Component = 'section',
-    className,
-    ...elementProps
-  } = props as SectionElementProps;
-
   let containerNode: React.ReactNode;
   if (disableContainer) {
     containerNode = children;
@@ -77,11 +68,11 @@ export const Section: React.FC<SectionProps> = ({
     .join(' ');
 
   return (
-    <Component
-      {...elementProps}
+    <section
+      {...props}
       className={classNames}
     >
       {childrenNode}
-    </Component>
+    </section>
   );
 };

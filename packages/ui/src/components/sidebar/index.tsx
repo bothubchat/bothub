@@ -224,11 +224,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 };
 
 export * from './user-info';
-export * from './styled';
 export * from './context';
 export * from './dropdown';
 export * from './group';
-export * from './buttons';
 export * from './chat';
 export * from './toggle-button';
 export * from './menu';

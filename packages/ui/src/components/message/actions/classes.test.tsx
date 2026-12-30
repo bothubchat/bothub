@@ -1,9 +1,7 @@
 import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { standardLight, ThemeProvider } from '@/ui/theme';
 import { MessageActions } from '.';
 import { ActionButton } from './action-button';
@@ -264,54 +262,21 @@ describe('MessageActionButton', () => {
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
 
-  test('a styled() wrapper adds its class and picks the element', () => {
-    const Styled = styled(ActionButton)`
-      opacity: 0.3;
-    `;
+  test('`as` picks the element, className goes after its classes', () => {
     customRender(
-      <>
-        <Styled tooltipLabel="Like">+</Styled>
-        <Styled
-          tooltipLabel="Open"
-          forwardedAs="a"
-        >
-          +
-        </Styled>
-      </>,
+      <ActionButton
+        tooltipLabel="Open"
+        as="a"
+        className="custom"
+      >
+        +
+      </ActionButton>,
     );
-    const button = screen.getByLabelText('Like');
+    const link = screen.getByLabelText('Open');
 
-    expect(button.className).toMatch(
-      /^bh-message-actions__button bh-message-actions__button-regular \S+/,
+    expect(link.tagName).toBe('A');
+    expect(link.className).toBe(
+      'bh-message-actions__button bh-message-actions__button-regular custom',
     );
-    expect(getComputedStyle(button).opacity).toBe('0.3');
-    expect(screen.getByLabelText('Open').tagName).toBe('A');
   });
-});
-
-test('the actions render no CSS of styled-components', () => {
-  const getCss = (element?: React.ReactElement) => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(<TestProvider>{element}</TestProvider>),
-      );
-      return sheet.getStyleTags();
-    } finally {
-      sheet.seal();
-    }
-  };
-
-  expect(
-    getCss(
-      <MessageActions
-        variant="assistant"
-        disableFork={false}
-        disableDownload={false}
-        disableEncryption={false}
-        hasCacheTokens
-        addon={<ActionButton active>+</ActionButton>}
-      />,
-    ),
-  ).toBe(getCss());
 });

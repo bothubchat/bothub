@@ -1,12 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import React, { useState } from 'react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import {
   act,
   cleanup,
@@ -16,10 +9,9 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
+import { ThemeProvider } from '@/ui/theme';
 import {
   Header,
-  HeaderContainerContent,
   HeaderLangDropdown,
   HeaderLangDropdownItem,
   HeaderLangDropdownList,
@@ -29,22 +21,17 @@ import {
   HeaderMenuToggleButton,
   HeaderNav,
   HeaderNavDropdown,
-  HeaderNavDropdownHead,
   HeaderNavDropdownItem,
   HeaderNavDropdownList,
   HeaderNavLink,
-  HeaderNavStyled,
   HeaderProvider,
-  HeaderStyled,
   HeaderUser,
   HeaderUserButton,
   HeaderUserInfo,
   HeaderUserInfoItem,
   HeaderUserInfoList,
-  HeaderUserStyled,
   HeaderVariant,
   MenuItems,
-  MultiLevelMenuSecondLevelArrowRight45,
   MultilevelMenu,
 } from './index';
 import { headerMenuOpenAttribute } from './menu/body-lock';
@@ -366,18 +353,18 @@ describe('Header classes', () => {
     expect(header).toHaveAttribute('data-testid', 'header');
   });
 
-  test('a styled() wrapper adds its class and picks the element with `forwardedAs`', () => {
-    const Wrapped = styled(Header)`
-      outline: 1px solid red;
-    `;
-    const { container } = customRender(<Wrapped forwardedAs="div" />);
+  test('`as` changes the element', () => {
+    const { container } = customRender(
+      <Header
+        as="div"
+        className="custom"
+      />,
+    );
     const root = container.firstElementChild!;
 
     expect(root.tagName).toBe('DIV');
-    expect(root).toHaveClass('bh-header', 'bh-header__main');
-    expect(root.classList.length).toBeGreaterThan(2);
-    expect(container.querySelector('[as]')).toBeNull();
-    expect(container.querySelector('[theme]')).toBeNull();
+    expect(root.className).toBe('bh-header bh-header__main custom');
+    expect(root).not.toHaveAttribute('as');
   });
 
   test('the menu: classes of the variant', () => {
@@ -423,7 +410,7 @@ describe('Header classes', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const isLocked = () => document.body.hasAttribute(headerMenuOpenAttribute);
     const element = (first: boolean, second: boolean) => (
-      <ThemeProvider theme={standardDark}>
+      <ThemeProvider>
         <Header open={first} />
         <Header open={second} />
       </ThemeProvider>
@@ -750,7 +737,7 @@ describe('HeaderLangDropdown classes', () => {
     const toggler = root.querySelector('button')!;
     const [icon, text, arrow] = Array.from(toggler.children) as HTMLElement[];
 
-    // The dropdown keeps its own ref, as before.
+    // The dropdown keeps its own ref.
     expect(ref.current).toBeNull();
     expect(root.getAttribute('class')).toBe('custom');
     expect(toggler.getAttribute('class')).toBe(
@@ -780,7 +767,6 @@ describe('HeaderLangDropdown classes', () => {
     expect(item.getAttribute('class')).toBe(
       'bh-header-lang-dropdown-item item',
     );
-    // A styled part: its component id is its class too.
     expect(classList(item.parentElement)).toEqual([
       'bh-header-lang-dropdown__list',
     ]);
@@ -1157,27 +1143,9 @@ describe('MultilevelMenu classes', () => {
   });
 });
 
-describe('Header styled parts', () => {
+describe('Header parts', () => {
   afterEach(() => {
     cleanup();
-  });
-
-  test('the selectors of the parts apps use are their classes', () => {
-    const rules = css`
-      ${HeaderLogoLink}, ${HeaderNavDropdownList} {
-        color: red;
-      }
-      ${HeaderLangDropdownList}, ${HeaderUserInfoList} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules).toContain(
-      '.bh-header__logo-link, .bh-header-nav-dropdown__list',
-    );
-    expect(rules).toContain(
-      '.bh-header-lang-dropdown__list, .bh-header-user-info__list',
-    );
   });
 
   test('HeaderLogoLink renders `as` with its class', () => {
@@ -1190,128 +1158,5 @@ describe('Header styled parts', () => {
 
     expect(screen.getByTestId('logo').tagName).toBe('SPAN');
     expect(screen.getByTestId('logo')).toHaveClass('bh-header__logo-link');
-  });
-
-  test('the deprecated parts add the classes of the parts', () => {
-    const { container } = customRender(
-      <>
-        <HeaderStyled $variant="admin" />
-        <HeaderContainerContent
-          $screenSize="tablet"
-          $variant="admin"
-        />
-        <HeaderNavStyled
-          $variant="dashboard"
-          $inMenu
-        />
-        <HeaderNavDropdownHead
-          $variant="main"
-          $active
-          $inMenu={false}
-        />
-        <HeaderUserStyled
-          $variant="main"
-          $inMenu={false}
-        />
-        <MultiLevelMenuSecondLevelArrowRight45 $hidden />
-      </>,
-    );
-    const [header, content, nav, head, user, arrow] = Array.from(
-      container.children,
-    );
-
-    expect(classList(header)).toEqual([
-      'bh-header',
-      'bh-header__dashboard',
-      'bh-header__admin',
-    ]);
-    expect(classList(content)).toEqual([
-      'bh-header__container-content',
-      'bh-header__container-content-tablet',
-      'bh-header__container-content-mobile',
-    ]);
-    expect(classList(nav)).toEqual([
-      'bh-header-nav',
-      'bh-header-nav__in-menu',
-      'bh-header-nav__in-menu-dashboard',
-    ]);
-    expect(classList(head)).toEqual([
-      'bh-header-nav-link',
-      'bh-header-nav-link__bar',
-      'bh-header-nav-link__main',
-      'bh-header-nav-dropdown__head',
-      'bh-header-nav-dropdown__head-active',
-    ]);
-    expect(classList(user)).toEqual([
-      'bh-header-user',
-      'bh-header-user__bar-main',
-    ]);
-    expect(arrow).toHaveClass(
-      'bh-icon',
-      'bh-header-multi-level-menu__arrow-right-45',
-      'bh-header-multi-level-menu__arrow-right-45-hidden',
-      'bh-header-multi-level-menu__second-level-arrow-right-45',
-    );
-    expect(header).not.toHaveAttribute('$variant');
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            {(['main', 'dashboard', 'admin'] as const).map((variant) => (
-              <Header
-                key={variant}
-                variant={variant}
-                open
-                isPreset
-                logo={<span>logo</span>}
-                nav={
-                  <HeaderNav>
-                    <HeaderNavLink
-                      href="/"
-                      icon={<i />}
-                    >
-                      Link
-                    </HeaderNavLink>
-                    <HeaderNavDropdown label="Section">
-                      <HeaderNavDropdownItem
-                        icon={<i />}
-                        title="Title"
-                        text="Text"
-                      />
-                    </HeaderNavDropdown>
-                  </HeaderNav>
-                }
-                lang={langNode}
-                user={
-                  <HeaderUser>
-                    <HeaderUserButton>Sign in</HeaderUserButton>
-                    <HeaderUserInfo
-                      avatar={<i />}
-                      name="User"
-                      tokens="1000"
-                    />
-                  </HeaderUser>
-                }
-              />
-            ))}
-            <HeaderMenuNav
-              items={[{ id: 'a', label: 'A', children: [] }]}
-              isDesktop
-            />
-            <MultilevelMenu config={[{ accordion_title: 'Menu' }]} />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-header-menu__content-main');
-      expect(html).toContain('bh-header-lang-dropdown__toggler');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

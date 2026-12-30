@@ -21,7 +21,7 @@ export interface MenuContentState {
   disablePortal: boolean;
 }
 
-/** The classes of the content, as MenuContent rendered it. */
+/** The classes of the content. */
 export const getMenuContentClassName = ({
   visible,
   position,

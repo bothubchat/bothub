@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of the scrollable group of options
-// in a SelectModal, split into classes.
+// The scrollable group of options in a SelectModal.
 
 .root {
   flex: 1;

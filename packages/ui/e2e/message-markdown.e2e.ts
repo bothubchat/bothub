@@ -756,27 +756,19 @@ describe('images', () => {
     ).toBe('1');
   });
 
-  test('an upscaled one: arrows at its four sides', async ({ openStory }) => {
+  test('an upscaled one: its button shows under the mouse', async ({
+    openStory,
+  }) => {
     const page = await openMessage(openStory, 'midjourney-upscale-image');
     const image = page.getByRole('img', { name: 'MJ Image' });
-    const buttons = image
-      .locator('xpath=following-sibling::div')
-      .getByRole('button');
+    const buttons = image.locator('xpath=following-sibling::div');
+    await leave(page);
+    await settle(page);
+    expect(await getStyle(buttons, 'opacity')).toBe('0');
     await image.hover({ position: { x: 100, y: 100 } });
     await checkpoint('image-upscaled-hover', image.locator('xpath=..'));
-    expect(await buttons.count()).toBe(5);
-    const center = getCenter(await getBox(image));
-    const [left, right, top, bottom] = await Promise.all(
-      (await buttons.all())
-        .slice(0, 4)
-        .map(async (button) => getCenter(await getBox(button))),
-    );
-    expect(left.x).toBeLessThan(center.x - 100);
-    expect(right.x).toBeGreaterThan(center.x + 100);
-    expect(top.y).toBeLessThan(center.y - 100);
-    expect(bottom.y).toBeGreaterThan(center.y + 100);
-    await buttons.nth(1).hover();
-    await checkpoint('image-arrow-hover', image.locator('xpath=..'));
+    expect(await getStyle(buttons, 'opacity')).toBe('1');
+    expect(await buttons.getByRole('button').count()).toBe(1);
   });
 
   test('in progress: a badge, no buttons', async ({ openStory }) => {

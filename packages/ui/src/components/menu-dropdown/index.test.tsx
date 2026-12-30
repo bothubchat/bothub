@@ -2,15 +2,8 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { scaleValue } from '@/ui/styles/scale/static';
-import { standardDark } from '@/ui/theme';
 import { MenuDropdown } from './index';
 import { MenuDropdownNav, MenuDropdownNavLink } from './nav';
 import classes from './styles.module.scss';
@@ -156,7 +149,7 @@ describe('MenuDropdown', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
-  test('a link renders `as` with `to`, also through a styled() wrapper', () => {
+  test('a link renders `as` with `to`', () => {
     const RouterLink = ({
       to,
       children,
@@ -170,58 +163,23 @@ describe('MenuDropdown', () => {
         {children}
       </a>
     );
-    const Wrapped = styled(MenuDropdownNavLink)`
-      margin: 1px;
-    `;
     customRender(
-      <>
-        <MenuDropdownNavLink
-          as={RouterLink}
-          to="/one"
-        >
-          One
-        </MenuDropdownNavLink>
-        <Wrapped
-          forwardedAs={RouterLink}
-          to="/two"
-        >
-          Two
-        </Wrapped>
-      </>,
-    );
-    const one = screen.getByText('One').closest('a')!;
-    const two = screen.getByText('Two').closest('a')!;
-
-    expect(one.getAttribute('href')).toBe('/one');
-    expect(one).toHaveAttribute('data-router');
-    expect(two.getAttribute('href')).toBe('/two');
-    expect(two).toHaveAttribute('data-router');
-    expect(two).toHaveClass('bh-menu-dropdown-nav-link');
-    expect(two.classList.length).toBeGreaterThan(2);
-    expect(two.hasAttribute('theme')).toBe(false);
-  });
-
-  test('a styled() wrapper adds its class to the root, `forwardedAs` picks its element', () => {
-    const Wrapped = styled(MenuDropdown)`
-      margin: 1px;
-    `;
-    customRender(
-      <Wrapped
-        forwardedAs="section"
-        data-testid="dropdown"
+      <MenuDropdownNavLink
+        as={RouterLink}
+        to="/one"
+        className="custom"
       >
-        Menu content
-      </Wrapped>,
+        One
+      </MenuDropdownNavLink>,
     );
-    const root = screen.getByTestId('dropdown');
+    const link = screen.getByText('One').closest('a')!;
 
-    expect(root.tagName).toBe('SECTION');
-    expect(root.classList.length).toBeGreaterThan(0);
-    expect(root.hasAttribute('forwardedAs')).toBe(false);
-    expect(root.hasAttribute('theme')).toBe(false);
+    expect(link.getAttribute('href')).toBe('/one');
+    expect(link).toHaveAttribute('data-router');
+    expect(link).toHaveClass('bh-menu-dropdown-nav-link', 'custom');
   });
 
-  test('the block moves at the dashboard tablet width, like adaptive() did', async () => {
+  test('the block moves at the dashboard tablet width', async () => {
     const media: Record<string, string[]> = {};
     postcss.parse(await compileModule()).walkDecls('right', (decl) => {
       const parent = decl.parent?.parent as postcss.AtRule | undefined;
@@ -233,29 +191,5 @@ describe('MenuDropdown', () => {
       '': [scaleValue('right', '9px')],
       '(max-width: 1060px)': [scaleValue('right', '7px')],
     });
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <MenuDropdown>
-              <MenuDropdownNav>
-                <MenuDropdownNavLink>Link</MenuDropdownNavLink>
-              </MenuDropdownNav>
-            </MenuDropdown>
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-menu-dropdown__toggle-button');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -15,20 +15,14 @@ export { classes as presetCardClasses };
 /** The custom property a line sets inline for `color`. */
 export const presetCardColorProperty = '--bothub-preset-card-color';
 
-/** The classes of the card, as PresetCardStyled rendered it. */
+/** The classes of the card. */
 export const getPresetCardClassName = (
   skeleton: boolean,
   loading: boolean,
 ): string =>
-  [
-    classes.root,
-    (skeleton || loading) && classes.progress,
-    !skeleton && classes.interactive,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  skeleton || loading ? `${classes.root} ${classes.progress}` : classes.root;
 
-/** The classes of the line, as PresetCardLine rendered it. */
+/** The classes of the line. */
 export const getPresetCardLineClassName = (skeleton: boolean): string =>
   skeleton ? `${classes.line} ${classes['line-skeleton']}` : classes.line;
 
@@ -40,7 +34,7 @@ export const getPresetCardLineStyle = (
     ? undefined
     : ({ [presetCardColorProperty]: color } as React.CSSProperties);
 
-/** The classes of the description, as PresetCardDescription rendered it. */
+/** The classes of the description. */
 export const getPresetCardDescriptionClassName = (skeleton: boolean): string =>
   skeleton
     ? `${classes.description} ${classes['description-skeleton']}`

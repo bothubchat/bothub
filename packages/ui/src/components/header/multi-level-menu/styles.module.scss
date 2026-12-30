@@ -1,11 +1,10 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MultiLevelMenuStyled, MultiLevelMenuWrapper and
-// of the styled icons of the multi-level menu. The icons are Icon elements
-// with these classes: the Icon CSS comes first (class-names.ts).
+// The arrows are Icon elements with these classes: the Icon CSS comes first
+// (class-names.ts).
 
 // At exactly the tablet width both the tablet query and `min-width: 1060px`
-// match, as before.
+// match.
 .root {
   @include bh.tablet {
     padding: 30px 40px;
@@ -37,15 +36,6 @@
   @include bh.mobile {
     row-gap: 24px;
   }
-}
-
-// The icons with white paths (StartsIconMultiLevelMenu, …).
-.white-icon path {
-  fill: bh.$colors-base-white;
-}
-
-.flex-icon {
-  border-radius: 50%;
 }
 
 // An ArrowNarrowRightIcon pointing up and right; `-hidden` with

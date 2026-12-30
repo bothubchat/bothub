@@ -1,8 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ThreeDotsLoaderStyled and ThreeDotsLoaderDotStyled.
-// The keyframes had a global name and literal colors of the theme that
-// rendered last; these read the theme variables of each loader.
 @keyframes blink {
   0% {
     background-color: bh.$colors-gray-scale-gray3;

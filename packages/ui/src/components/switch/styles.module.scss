@@ -1,8 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former Wrapper, Checkbox, HiddenLabel and TextLabel of
-// `styled.ts`. `--switch-width` is scaled by the build like the px the
-// styled component wrote.
+// `--switch-width` is scaled by the build, like any px.
 
 // The wrapper.
 .root {
@@ -37,8 +35,8 @@
   }
 }
 
-// The toggle (the former HiddenLabel). The fallbacks of `--switch-width`
-// were written without a unit, as before: the wrapper always sets it.
+// The toggle. The fallbacks of `--switch-width` have no unit and are never
+// used: the wrapper always sets it.
 .toggle {
   cursor: pointer;
   text-indent: -9999px;
@@ -64,8 +62,8 @@
   }
 }
 
-// The text label (the former TextLabel). The font last: its media query
-// would split the rule, the other declarations don't overlap with it.
+// The text label. The font last: its media query would split the rule, the
+// other declarations don't overlap with it.
 .label {
   color: bh.$colors-base-white;
   cursor: pointer;

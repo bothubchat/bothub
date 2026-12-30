@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of TextAreaField, split into
-// classes. The Typography and Skeleton CSS comes first (class-names.ts):
-// the label, the error text and the skeleton override some of their rules.
+// The Typography and Skeleton CSS comes first (class-names.ts): the label, the
+// error text and the skeleton override some of their rules.
 
 .root {
   display: inline-flex;
@@ -32,9 +31,9 @@
   width: 100%;
 }
 
-// The block around the textarea and its state modifiers, in the order of
-// the former branches: each one wins over the ones above it (focus, then
-// error, then disabled and skeleton). `glow` came after all of them.
+// The block around the textarea and its state modifiers, each one winning over
+// the ones above it: focus, then error, then disabled and skeleton, then
+// `glow`.
 .block {
   display: flex;
   width: 100%;
@@ -72,8 +71,8 @@
   border-color: bh.$colors-accent-primary;
 }
 
-// Only a block without an error that is enabled and loaded had a hover
-// rule; :where keeps the specificity of `.block:hover`.
+// Only a block without an error that is enabled and loaded reacts to hover;
+// :where keeps the specificity of `.block:hover`.
 .block-hoverable:hover {
   border-color: bh.$colors-accent-primary;
 }

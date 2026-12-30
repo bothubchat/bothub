@@ -3,7 +3,7 @@ import type { HeaderVariant } from '../types';
 
 export { classes as headerNavClasses };
 
-/** The classes of the nav, as HeaderNavStyled rendered them. */
+/** The classes of the nav. */
 export const getHeaderNavClassName = (
   variant: HeaderVariant,
   inMenu: boolean,

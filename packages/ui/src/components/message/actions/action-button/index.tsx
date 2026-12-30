@@ -49,8 +49,6 @@ export const ActionButton = ({
   onClick,
   onMouseEnter,
   onMouseLeave,
-  // What a styled() wrapper adds: a class and, with `forwardedAs`, the
-  // element.
   className,
   as: Component = 'button',
   ...props

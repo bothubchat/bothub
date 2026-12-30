@@ -11,7 +11,7 @@ import classes from './styles.module.scss';
  * Attributes of the image itself (`loading`, `decoding`, `fetchPriority`,
  * `crossOrigin`, `referrerPolicy`, `srcSet`, `sizes`) go to the `<img>`, the
  * rest to the wrapper. `onLoad` and `onError` of the image reach the wrapper
- * as before (React dispatches them to its ancestors too).
+ * (React dispatches them to its ancestors too).
  */
 export interface AvatarProps extends React.ComponentProps<'img'> {
   variant?: AvatarVariant;
@@ -46,8 +46,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   referrerPolicy,
   srcSet,
   sizes,
-  // A styled() wrapper with `forwardedAs` picks the element, as it did when
-  // Avatar rendered a styled component.
+  // Changes the element; it isn't in the public props.
   as: Component = 'span',
   ...props
 }: AvatarProps & { as?: React.ElementType }) => {
@@ -77,8 +76,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   const rootProps = {
     ...props,
     className: rootClassName,
-    // A common size is a class, others are set inline, scaled like the px
-    // the styled component interpolated.
+    // A common size is a class, others are set inline, scaled like the px of
+    // the SCSS.
     style: {
       ...(sizeClassName === undefined && {
         [sizeProperty]: scaleValue('width', `${size}px`),

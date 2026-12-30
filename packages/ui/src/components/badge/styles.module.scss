@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former BadgeStyled, split into classes. A Badge has the
-// root class, a `variant` class and the `brick` and `skeleton` modifiers,
-// in this order: each one wins over the ones above it.
+// A Badge has the root class, a `variant` class and the `brick` and
+// `skeleton` modifiers, in this order: each one wins over the ones above it.
 .root {
   display: inline-flex;
   align-items: center;

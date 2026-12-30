@@ -18,7 +18,7 @@ vi.mock('react-markdown', async (importOriginal) => {
 
 const markdownRenders = vi.mocked(ReactMarkdown);
 
-// The whole text parsed at once, as before rendering by blocks.
+// The whole text parsed at once.
 const SingleDocument = ({ text }: { text: string }) => {
   const { remarkPlugins, rehypePlugins } = getMarkdownPlugins(true);
   return (

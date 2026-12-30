@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ScrollbarShadowStyled (`.root` and the side
-// classes) and ScrollbarShadowContent (`.content`), split into classes.
+// `.root` has a class of its side, `.content` is the gradient.
 
 .root {
   display: inline-flex;
@@ -72,8 +71,8 @@
   height: 100%;
 }
 
-// The gradient when neither the shadow nor the Scrollbar sets a color: to
-// the background of a scrollbar. With a color it is set inline, as before.
+// The gradient when neither the shadow nor the Scrollbar sets a color: to the
+// background of a scrollbar. A color is set inline.
 .gradient-left {
   background: linear-gradient(
     to left,

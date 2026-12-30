@@ -99,7 +99,7 @@ export const ThemeSchemes: React.FC<ThemeSchemesProps> = ({
             onDelete={() => onDeleteCustom?.(idx)}
           />
         ))}
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits */}
         <button
           className={classes['add-button']}
           onClick={onAddTheme}

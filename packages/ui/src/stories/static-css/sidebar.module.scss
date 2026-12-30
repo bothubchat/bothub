@@ -1,0 +1,103 @@
+.label {
+  color: #888;
+  font-size: 11px;
+  min-width: 140px;
+}
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px dashed #555;
+}
+
+.stage {
+  transform: translateZ(0);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 300px;
+}
+
+.column-collapsed {
+  width: 42px;
+}
+
+.chats-list-styled {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.overridden-sidebar {
+  border-radius: 4px;
+  outline: 2px solid #4caf50;
+  :global(.bh-sidebar__panel) {
+    padding: 8px 0;
+    background: #20304a;
+  }
+  :global(.bh-sidebar__divider) {
+    background: #e91e63;
+  }
+  :global(.bh-sidebar-user-info) {
+    border-color: #e91e63;
+  }
+  :global(.bh-sidebar-user-info__name) {
+    color: #ffc107;
+  }
+}
+
+.overridden-chat {
+  background: #33691e;
+  min-height: 48px;
+  border-radius: 2px;
+  & > div {
+    gap: 2px;
+  }
+  & p {
+    color: #ffc107;
+  }
+}
+
+.overridden-avatar {
+  width: 56px;
+  height: 56px;
+  &::before {
+    border-width: 4px;
+  }
+}
+
+.overridden-toggle-button {
+  padding: 8px;
+  background: #33691e;
+}
+
+.overridden-lang-item {
+  color: #ffc107;
+  font-size: 12px;
+}
+
+.overridden-action-item {
+  padding: 2px;
+  background: #33691e;
+}
+
+.overridden-list-actions {
+  align-self: flex-end;
+  outline: 1px solid #e91e63;
+}
+
+.overridden-lang-dropdown {
+  outline: 1px solid #e91e63;
+  :global(.bh-sidebar-lang__toggler-text) {
+    font-size: 24px;
+  }
+}
+
+.overridden-menu-item {
+  gap: 2px;
+  outline: 1px solid #e91e63;
+}

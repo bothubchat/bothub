@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import ts from 'typescript';
+import { isInStories } from './stories.ts';
 
 /*
  * The order of the package's CSS. A module may override the rules of
@@ -111,9 +112,14 @@ function parseImports(
   return { bareModules, specifiers };
 }
 
-/** Every SCSS module of the package, in the order of their CSS. */
+/**
+ * Every SCSS module of the package, in the order of their CSS. Without the
+ * ones of the stories (stories.ts).
+ */
 export function orderCssModules(srcPath: string): string[] {
-  const modules = listFiles(srcPath, /\.module\.scss$/);
+  const modules = listFiles(srcPath, /\.module\.scss$/).filter(
+    (module) => !isInStories(srcPath, module),
+  );
   const modulesByFolder = new Map<string, string[]>();
   const modulesByComponent = new Map<string, string[]>();
   modules.forEach((module) => {

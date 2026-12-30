@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former LinkStyled, split into classes: the base, `align`
-// and `fullWidth`. They set different properties, so their order doesn't
-// matter.
+// The base, `align` and `fullWidth` set different properties, so their order
+// doesn't matter.
 .root {
   font-weight: 500;
   font-size: 16px;

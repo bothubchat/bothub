@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { RangeField, RangeFieldLabel } from '.';
+import { RangeField } from '.';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { Tooltip } from '@/ui/components/tooltip';
 import { Button } from '@/ui/components/button';
+import { Typography } from '@/ui/components/typography';
 
 export type RangeFieldMeta = Meta<typeof RangeField>;
 
@@ -47,12 +48,15 @@ export const Help: RangeFieldStory = {
   args: {
     ...Basic.args,
     label: (
-      <RangeFieldLabel>
+      <Typography
+        variant="input-sm"
+        className="bh-range-field__label"
+      >
         Label
         <Tooltip label="Help">
           <Button variant="help" />
         </Tooltip>
-      </RangeFieldLabel>
+      </Typography>
     ),
   },
 };

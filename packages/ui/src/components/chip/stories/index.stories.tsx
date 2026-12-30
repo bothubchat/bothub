@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Chip, ChipImage } from '@/ui/components/chip';
+import { Chip } from '@/ui/components/chip';
 import { StoryDecorator } from '@/ui/story-decorator';
 import image from './assets/image.png';
 import { Badge as BothubBadge } from '@/ui/components/badge';
+import { ChipPicture } from '@/ui/stories/slots';
 
 export type ChipMeta = Meta<typeof Chip>;
 
@@ -25,7 +26,7 @@ export const Image: ChipStory = {
   args: {
     ...Input.args,
     image: (
-      <ChipImage
+      <ChipPicture
         src={image}
         alt="Chip image"
       />

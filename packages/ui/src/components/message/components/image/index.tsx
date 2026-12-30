@@ -147,7 +147,6 @@ export const MessageImage: React.FC<MessageImageProps> = ({
   );
 };
 
-export * from './styled';
 export * from './grid';
 export * from './button';
 export * from './context';

@@ -1,12 +1,6 @@
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { LangSwitcher, LangSwitcherProps } from './index';
 import classes from './styles.module.scss';
 
@@ -134,21 +128,5 @@ describe('LangSwitcher', () => {
         'bh-select-field bh-select-field__limited-width bh-lang-switcher__input',
       ),
     );
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <StyledThemeProvider theme={standardDark}>
-            <LangSwitcher {...props} />
-          </StyledThemeProvider>,
-        ),
-      );
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -91,5 +91,5 @@ export const HeaderNavDropdown: React.FC<HeaderNavDropdownProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './item';

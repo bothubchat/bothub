@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of BlackFridayBanner, split into
-// classes: each part has a class for `$variant` (`dashboard`, `main`) with
-// the media queries of its `adaptive()` block.
+// Each part has a class for `$variant` (`dashboard`, `main`) with its media
+// queries.
 
 .root {
   position: relative;
@@ -198,7 +197,7 @@
   color: bh.$default-colors-base-white;
 }
 
-// `adaptive({ merge: true })`: the desktop style has no media query.
+// Each range up to its width.
 .container-dashboard {
   flex-direction: column;
 

@@ -24,10 +24,7 @@ const sizeClassNames = classes as Readonly<Record<string, string | undefined>>;
 const getSizeClassName = (size: number): string | undefined =>
   sizeClassNames[`size-${size}`];
 
-/**
- * A size as the CSS value the styled component interpolated: px, scaled
- * like BothubStyleSheetManager scaled them.
- */
+/** A size as a CSS value: px, scaled like the CSS of the package. */
 export const getScrollbarSize = (size: number): string =>
   scaleValue('width', `${size}px`);
 
@@ -38,7 +35,7 @@ export interface ScrollbarClassNameOptions {
   overflow: ScrollbarOverflow;
 }
 
-/** The classes of the scrolling element, as ScrollbarContent rendered it. */
+/** The classes of the scrolling element. */
 export const getScrollbarClassName = ({
   variant,
   size,
@@ -81,7 +78,7 @@ export const getScrollbarStyle = ({
   return style;
 };
 
-/** The classes of the wrapper, as ScrollbarStyled rendered it. */
+/** The classes of the wrapper. */
 export const getScrollbarWrapperClassName = (
   overflow: ScrollbarOverflow,
 ): string =>

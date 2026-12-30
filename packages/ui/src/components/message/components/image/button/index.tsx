@@ -34,5 +34,4 @@ export const MessageImageButton: React.FC<MessageImageButtonProps> = ({
   );
 };
 
-export * from './styled';
 export * from './list';

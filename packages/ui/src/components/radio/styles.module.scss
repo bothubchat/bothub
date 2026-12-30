@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former RadioStyled, RadioCircle, RadioCircleDot,
-// RadioLabel and RadioInput, in the order the styled components were
-// declared. The Skeleton CSS comes first (class-names.ts): the circle of a
-// skeleton radio is a Skeleton and overrides its size and radius at the same
+// The Skeleton CSS comes first (class-names.ts): the circle of a skeleton
+// radio is a Skeleton and overrides its size and radius at the same
 // specificity.
 
 // The label element.
@@ -45,8 +43,7 @@
   visibility: hidden;
 }
 
-// A Typography `body-m-medium`, no rules of its own: the selector of
-// `${RadioLabel}`.
+// A Typography `body-m-medium`, no rules of its own.
 .label {
   /* RadioLabel */
 }

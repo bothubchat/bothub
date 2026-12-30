@@ -32,14 +32,6 @@ type ProgressStyle = React.CSSProperties & {
   '--sidebar-chat-progress': string;
 };
 
-// What a styled() wrapper passes on besides the props of a row: with
-// `forwardedAs` it picks the element as `as`, like it did when the row was a
-// styled component. `forwardedAs` and `theme` never reached the DOM.
-type SidebarChatElementProps = React.HTMLAttributes<HTMLElement> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 const defaultIcon = <SidebarChatIcon />;
 
 const isTruncated = (element: Element) =>
@@ -65,9 +57,8 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
   onMouseEnter,
   onMouseLeave,
   className,
-  as: Component = 'div',
   ...props
-}: SidebarChatDefaultProps & { as?: React.ElementType }) => {
+}) => {
   const { isEdit } = useSidebarEdit();
   const { attributes, listeners, setNodeRef } = useDraggable({
     disabled: !isEdit || skeleton,
@@ -81,9 +72,6 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
     return <SidebarChatSkeleton />;
   }
 
-  const elementProps: SidebarChatElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const rowClassName = active ? activeRowClassName : sidebarChatClasses.root;
   const chatIcon = icon || defaultIcon;
   const hasProgress =
@@ -104,8 +92,8 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
     >
       <TooltipConsumer>
         {(rowTooltip) => (
-          <Component
-            {...elementProps}
+          <div
+            {...props}
             className={
               className ? `${rowClassName} ${className}` : rowClassName
             }
@@ -222,7 +210,7 @@ export const SidebarChat: React.FC<SidebarChatDefaultProps> = ({
                 aria-label={progressAriaLabel}
               />
             )}
-          </Component>
+          </div>
         )}
       </TooltipConsumer>
     </Tooltip>

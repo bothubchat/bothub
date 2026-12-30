@@ -7,79 +7,27 @@ import {
   render,
   screen,
 } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { DndContext, useDroppable } from '@dnd-kit/core';
 import { Globals } from '@react-spring/web';
 import { customRender, TestProvider } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { useScrollbar } from '@/ui/components/scrollbar';
 import {
   Sidebar,
-  SidebarAddGroupButton,
-  SidebarAvatarSkeleton,
-  SidebarBodyScrollbarWrapper,
-  SidebarBottom,
-  SidebarBoxContainer,
-  SidebarButtons,
-  SidebarButtonsStyled,
   SidebarChat,
-  SidebarContent,
-  SidebarCreateChatButton,
-  SidebarDeleteButton,
-  SidebarDivider,
   SidebarDropdownItem,
-  SidebarEditButton,
   SidebarGroup,
-  SidebarGroupsList,
-  SidebarHead,
   SidebarLangDropdown,
-  SidebarLangDropdownContent,
   SidebarLangDropdownItem,
-  SidebarLangDropdownList,
-  SidebarLangDropdownStyled,
-  SidebarLangDropdownToggler,
-  SidebarLangDropdownTogglerArrow,
-  SidebarLangDropdownTogglerIcon,
-  SidebarLangDropdownTogglerText,
   SidebarListActions,
   SidebarListChats,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarPanel,
   SidebarProvider,
-  SidebarSearchBox,
-  SidebarSearchButton,
-  SidebarSortButton,
-  SidebarStyled,
-  SidebarToggleBox,
   SidebarToggleButton,
-  SidebarToolbar,
-  SidebarTop,
   SidebarUser,
-  SidebarUserAvatarBox,
-  SidebarUserBox,
-  SidebarUserBoxAvatar,
-  SidebarUserCaps,
-  SidebarUserInfo,
   SidebarUserInfoAvatar,
-  SidebarUserInfoLogoutButton,
-  SidebarUserInfoTariff,
-  SidebarUserInfoUpdateTariffBadge,
-  SidebarUserInfoUpdateTariffBadgeText,
-  SidebarUserInfoUpdateTariffButton,
-  SidebarUserInfoUpdateTariffButtonText,
-  SidebarUserName,
   SidebarUserSkeleton,
-  SidebarUserStyled,
-  SidebarUserTextBox,
-  SidebarWrapper,
 } from '.';
 
 vi.mock('@dnd-kit/core', async (importOriginal) => {
@@ -89,7 +37,7 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
 
 const noop = () => {};
 
-/** The classes of the library, without the ones of styled-components. */
+/** The classes of the sidebar modules. */
 const classList = (element: Element | null | undefined) =>
   Array.from(new Set(element?.classList)).filter((name) =>
     name.startsWith('bh-sidebar'),
@@ -446,32 +394,11 @@ describe('SidebarChat classes', () => {
     expect(button.getAttribute('class')).toBe(
       'bh-sidebar-chat__skeleton-button',
     );
-    // Without a type, as the styled button was.
     expect(button).not.toHaveAttribute('type');
     // The size over the one of a Skeleton, whose CSS comes first.
     const icon = button.querySelector('.bh-skeleton')!;
     expect(getComputedStyle(icon).width).toBe(scaleValue('width', '20px'));
     expect(getComputedStyle(icon).display).toBe('flex');
-  });
-
-  test('a styled() wrapper adds its class and picks the element with `forwardedAs`', () => {
-    const Wrapped = styled(SidebarChat)`
-      background: red;
-    `;
-    const { container } = customRender(
-      <Wrapped
-        id="chat"
-        name="Plans"
-        forwardedAs="section"
-      />,
-    );
-    const root = container.firstElementChild!;
-
-    expect(root.tagName).toBe('SECTION');
-    expect(classList(root)).toEqual(['bh-sidebar-chat']);
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(getComputedStyle(root).background).toBe('rgb(255, 0, 0)');
-    expect(container.querySelector('[as], [theme], [forwardedas]')).toBeNull();
   });
 });
 
@@ -633,24 +560,6 @@ describe('SidebarGroup classes', () => {
       scaleValue('height', '23px'),
     );
   });
-
-  test('SidebarGroupsList follows the sidebar or its prop', () => {
-    const { container } = customRender(
-      <>
-        <SidebarGroupsList />
-        <SidebarGroupsList $isSidebarOpen />
-        <SidebarGroupsList $isSidebarOpen={false} />
-      </>,
-    );
-
-    expect(
-      all(container, 'bh-sidebar-group__groups-list').map(classList),
-    ).toEqual([
-      ['bh-sidebar-group__groups-list', 'bh-sidebar-group__groups-list-auto'],
-      ['bh-sidebar-group__groups-list', 'bh-sidebar-group__groups-list-open'],
-      ['bh-sidebar-group__groups-list'],
-    ]);
-  });
 });
 
 describe('SidebarMenu classes', () => {
@@ -764,7 +673,7 @@ describe('SidebarLangDropdown classes', () => {
         className="custom"
         data-testid="lang"
       >
-        <SidebarLangDropdownList data-testid="list">
+        <ul data-testid="list">
           <SidebarLangDropdownItem
             ref={ref}
             className="item"
@@ -772,7 +681,7 @@ describe('SidebarLangDropdown classes', () => {
           >
             en
           </SidebarLangDropdownItem>
-        </SidebarLangDropdownList>
+        </ul>
       </SidebarLangDropdown>,
     );
     const root = screen.getByTestId('lang');
@@ -798,7 +707,6 @@ describe('SidebarLangDropdown classes', () => {
       'bh-sidebar-lang__toggler-open',
     ]);
     const list = screen.getByTestId('list');
-    expect(classList(list)).toEqual(['bh-sidebar-lang__list']);
     expect(classList(list.parentElement)).toEqual(['bh-sidebar-lang__content']);
     const item = screen.getByText('en');
     expect(ref.current).toBe(item);
@@ -818,20 +726,14 @@ describe('SidebarLangDropdown classes', () => {
     );
   });
 
-  test('styled() wrappers pick the elements with `forwardedAs`', () => {
-    const Dropdown = styled(SidebarLangDropdown)`
-      outline: 1px solid red;
-    `;
-    const Item = styled(SidebarLangDropdownItem)`
-      outline: 1px solid red;
-    `;
+  test('`as` picks the elements', () => {
     const { container } = customRender(
-      <Dropdown
+      <SidebarLangDropdown
         lang="ru"
-        forwardedAs="section"
+        as="section"
       >
-        <Item forwardedAs="span">en</Item>
-      </Dropdown>,
+        <SidebarLangDropdownItem as="span">en</SidebarLangDropdownItem>
+      </SidebarLangDropdown>,
     );
     fireEvent.click(screen.getByRole('button'));
 
@@ -839,7 +741,6 @@ describe('SidebarLangDropdown classes', () => {
     expect(container.firstElementChild).toHaveClass('bh-sidebar-lang');
     expect(screen.getByText('en').tagName).toBe('SPAN');
     expect(screen.getByText('en')).toHaveClass('bh-sidebar-lang-item');
-    expect(container.querySelector('[as], [theme]')).toBeNull();
   });
 });
 
@@ -906,26 +807,12 @@ describe('SidebarListActions classes', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  test('styled() wrappers pick the elements with `forwardedAs`', () => {
-    const Actions = styled(SidebarListActions)`
-      outline: 1px solid red;
-    `;
-    const Item = styled(SidebarDropdownItem)`
-      outline: 1px solid red;
-    `;
-    const { container } = customRender(
-      <>
-        <Actions forwardedAs="section" />
-        <Item forwardedAs="a">Rename</Item>
-      </>,
-    );
-    const [actions, item] = Array.from(container.children);
+  test('`as` picks the element of the menu', () => {
+    const { container } = customRender(<SidebarListActions as="section" />);
+    const actions = container.firstElementChild!;
 
     expect(actions.tagName).toBe('SECTION');
     expect(classList(actions)).toEqual(['bh-sidebar-dropdown']);
-    expect(item.tagName).toBe('A');
-    expect(classList(item)).toEqual(['bh-sidebar-dropdown__item']);
-    expect(container.querySelector('[as], [theme]')).toBeNull();
   });
 });
 
@@ -1052,58 +939,9 @@ describe('SidebarUser classes', () => {
     expect((avatars[0] as HTMLElement).style.opacity).toBe('0.5');
     expect(container.querySelector('[tariffplan]')).toBeNull();
   });
-
-  test('the name of a tariff in its color, any case', () => {
-    customRender(
-      <>
-        {['free', 'Basic', 'PREMIUM', 'ELITE'].map((tariff) => (
-          <SidebarUserInfoUpdateTariffBadgeText key={tariff}>
-            {tariff}
-          </SidebarUserInfoUpdateTariffBadgeText>
-        ))}
-      </>,
-    );
-    const block = 'bh-sidebar-user-info__update-tariff-badge-text';
-
-    expect(classList(screen.getByText('free'))).toEqual([
-      block,
-      `${block}-free`,
-    ]);
-    expect(classList(screen.getByText('Basic'))).toEqual([
-      block,
-      `${block}-basic`,
-    ]);
-    ['PREMIUM', 'ELITE'].forEach((tariff) =>
-      expect(classList(screen.getByText(tariff)), tariff).toEqual([
-        block,
-        `${block}-premium`,
-      ]),
-    );
-    // Over the color of Typography, whose CSS comes first.
-    expect(getComputedStyle(screen.getByText('free')).color).toBe(
-      'rgba(0, 0, 0, 0)',
-    );
-  });
-
-  test('the logout button is a `text` Button with the logout icon', () => {
-    const onClick = vi.fn();
-    customRender(<SidebarUserInfoLogoutButton onClick={onClick} />);
-    const button = screen.getByRole('button');
-
-    expect(button).toHaveClass(
-      'bh-button__text',
-      'bh-sidebar-user-info__logout-button',
-    );
-    // Over the hover colors of the Button, whose CSS comes first.
-    expect(getComputedStyle(button.querySelector('svg path')!).fill).toBe(
-      'var(--bothub-colors-critic)',
-    );
-    fireEvent.click(button);
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
 });
 
-describe('sidebar buttons classes', () => {
+describe('SidebarToggleButton classes', () => {
   test('the toggle button opens and collapses the sidebar', () => {
     const setIsOpen = vi.fn();
     customRender(
@@ -1138,274 +976,5 @@ describe('sidebar buttons classes', () => {
     );
     fireEvent.click(button);
     expect(setIsOpen).toHaveBeenCalledWith(false);
-  });
-
-  test('the class of a button and of its variant', () => {
-    const cases = [
-      [SidebarAddGroupButton, 'add-group-button', ['secondary']],
-      [SidebarEditButton, 'edit-button', ['primary', 'secondary']],
-      [SidebarSearchButton, 'search-button', ['primary', 'secondary']],
-    ] as const;
-    cases.forEach(([Button, name, variants]) => {
-      (['primary', 'secondary', 'text'] as const).forEach((variant) => {
-        customRender(<Button variant={variant} />);
-        const button = screen.getByRole('button');
-
-        expect(classList(button), `${name} ${variant}`).toEqual([
-          `bh-sidebar-buttons__${name}`,
-          ...((variants as readonly string[]).includes(variant)
-            ? [`bh-sidebar-buttons__${name}-${variant}`]
-            : []),
-        ]);
-        expect(button).toHaveClass(`bh-button__${variant}`);
-        expect(button.querySelector('svg')).not.toBeNull();
-        cleanup();
-      });
-    });
-  });
-
-  test('the background of a button comes after the CSS of Button', () => {
-    customRender(<SidebarAddGroupButton variant="secondary" />);
-
-    expect(getComputedStyle(screen.getByRole('button')).background).toBe(
-      'var(--bothub-tokens-surface-secondary)',
-    );
-  });
-
-  test('the buttons without rules of their own have a class too', () => {
-    customRender(
-      <>
-        <SidebarDeleteButton>Delete</SidebarDeleteButton>
-        <SidebarCreateChatButton aria-label="create" />
-        <SidebarSortButton aria-label="sort" />
-      </>,
-    );
-    const deleteButton = screen.getByText('Delete').closest('button');
-
-    expect(deleteButton).toHaveClass(
-      'bh-button__full-width',
-      'bh-sidebar-buttons__delete-button',
-    );
-    expect(deleteButton!.querySelector('svg')).not.toBeNull();
-    expect(classList(screen.getByLabelText('create'))).toEqual([
-      'bh-sidebar-buttons__create-chat-button',
-    ]);
-    expect(classList(screen.getByLabelText('sort'))).toEqual([
-      'bh-sidebar-buttons__sort-button',
-    ]);
-  });
-});
-
-describe('the exported styled parts', () => {
-  // The part and its class; the library renders the same class where it
-  // rendered the styled part.
-  const parts: [React.ElementType, string, Record<string, unknown>?][] = [
-    [
-      SidebarStyled,
-      'bh-sidebar',
-      { $isOpen: true, $isHide: false, $isOpenOnTablet: false },
-    ],
-    [SidebarPanel, 'bh-sidebar__panel'],
-    [SidebarTop, 'bh-sidebar__top', { $isOpen: true }],
-    [SidebarContent, 'bh-sidebar__content'],
-    [SidebarBottom, 'bh-sidebar__bottom'],
-    [
-      SidebarWrapper,
-      'bh-sidebar__wrapper',
-      { $isOpen: true, $isScrollable: true },
-    ],
-    [
-      SidebarBodyScrollbarWrapper,
-      'bh-sidebar__body-scrollbar',
-      { $isOpen: true },
-    ],
-    [SidebarToolbar, 'bh-sidebar__toolbar', { $isOpen: false }],
-    [SidebarButtons, 'bh-sidebar__buttons'],
-    [SidebarHead, 'bh-sidebar__head', { $isOpen: true }],
-    [SidebarDivider, 'bh-sidebar__divider', { $isOpen: false }],
-    [SidebarBoxContainer, 'bh-sidebar__box-container'],
-    [SidebarSearchBox, 'bh-sidebar__search-box'],
-    [SidebarToggleBox, 'bh-sidebar__toggle-box'],
-    [SidebarGroupsList, 'bh-sidebar-group__groups-list'],
-    [SidebarButtonsStyled, 'bh-sidebar-buttons', { $open: false }],
-    [SidebarDeleteButton, 'bh-sidebar-buttons__delete-button'],
-    [SidebarCreateChatButton, 'bh-sidebar-buttons__create-chat-button'],
-    [SidebarAddGroupButton, 'bh-sidebar-buttons__add-group-button'],
-    [SidebarEditButton, 'bh-sidebar-buttons__edit-button'],
-    [SidebarSearchButton, 'bh-sidebar-buttons__search-button'],
-    [SidebarSortButton, 'bh-sidebar-buttons__sort-button'],
-    [SidebarLangDropdownStyled, 'bh-sidebar-lang'],
-    [SidebarLangDropdownTogglerIcon, 'bh-sidebar-lang__toggler-icon'],
-    [SidebarLangDropdownTogglerText, 'bh-sidebar-lang__toggler-text'],
-    [SidebarLangDropdownTogglerArrow, 'bh-sidebar-lang__toggler-arrow'],
-    [SidebarLangDropdownToggler, 'bh-sidebar-lang__toggler', { $open: true }],
-    [SidebarLangDropdownContent, 'bh-sidebar-lang__content'],
-    [SidebarLangDropdownList, 'bh-sidebar-lang__list'],
-    [SidebarAvatarSkeleton, 'bh-sidebar-user-info__avatar-skeleton'],
-    [SidebarUserStyled, 'bh-sidebar-user-info'],
-    [SidebarUserBox, 'bh-sidebar-user-info__box'],
-    [SidebarUserInfo, 'bh-sidebar-user-info__info'],
-    [SidebarUserBoxAvatar, 'bh-sidebar-user-info__box-avatar'],
-    [SidebarUserAvatarBox, 'bh-sidebar-user-info__avatar-box'],
-    [SidebarUserTextBox, 'bh-sidebar-user-info__text-box'],
-    [SidebarUserName, 'bh-sidebar-user-info__name'],
-    [SidebarUserCaps, 'bh-sidebar-user-info__caps'],
-    [SidebarUserInfoTariff, 'bh-sidebar-user-info__tariff'],
-    [
-      SidebarUserInfoUpdateTariffButton,
-      'bh-sidebar-user-info__update-tariff-button',
-    ],
-    [
-      SidebarUserInfoUpdateTariffButtonText,
-      'bh-sidebar-user-info__update-tariff-button-text',
-    ],
-    [
-      SidebarUserInfoUpdateTariffBadge,
-      'bh-sidebar-user-info__update-tariff-badge',
-    ],
-    [
-      SidebarUserInfoUpdateTariffBadgeText,
-      'bh-sidebar-user-info__update-tariff-badge-text',
-    ],
-    [SidebarUserInfoLogoutButton, 'bh-sidebar-user-info__logout-button'],
-  ];
-
-  test.each(parts)('%# .%2$s: its selector is the class it adds', (...args) => {
-    const [Part, className, props] = args;
-    const { container } = customRender(<Part {...props} />);
-
-    expect(
-      css`
-        ${Part as never} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(`.${className} {`);
-    expect(container.querySelector(`.${className}`)).not.toBeNull();
-  });
-
-  test('styled() over a part and `as` work', () => {
-    const Wrapped = styled(SidebarUserInfoUpdateTariffButton)`
-      background: red;
-    `;
-    customRender(
-      <Wrapped
-        as="a"
-        href="#tariff"
-      >
-        Update
-      </Wrapped>,
-    );
-    const link = screen.getByRole('link');
-
-    expect(link).toHaveClass('bh-sidebar-user-info__update-tariff-button');
-    expect(getComputedStyle(link).background).toBe('rgb(255, 0, 0)');
-  });
-
-  test('a selector of a part matches what the library renders', () => {
-    const Wrapped = styled(Sidebar)`
-      ${SidebarPanel} {
-        background: red;
-      }
-      ${SidebarUserName} {
-        color: red;
-      }
-    `;
-    customRender(
-      <Wrapped
-        isOpenOnTablet={false}
-        aria-label="sidebar"
-        user={<SidebarUser name="Name" />}
-      />,
-    );
-
-    expect(
-      getComputedStyle(screen.getByLabelText('sidebar').firstElementChild!)
-        .background,
-    ).toBe('rgb(255, 0, 0)');
-    expect(getComputedStyle(screen.getByText('Name')).color).toBe(
-      'rgb(255, 0, 0)',
-    );
-  });
-});
-
-describe('sidebar without styled-components', () => {
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const sidebar = (open: boolean) => (
-        <Sidebar
-          open={open}
-          isOpenOnTablet
-          lang={<SidebarLangDropdown lang="ru" />}
-          menu={
-            <SidebarMenu>
-              <SidebarMenuItem icon={<i />}>Chats</SidebarMenuItem>
-            </SidebarMenu>
-          }
-          toggle={<SidebarToggleButton />}
-          buttons={
-            <SidebarButtonsStyled $open={open}>
-              <SidebarCreateChatButton />
-              <SidebarAddGroupButton variant="secondary" />
-              <SidebarEditButton variant="secondary" />
-              <SidebarSearchButton variant="secondary" />
-            </SidebarButtonsStyled>
-          }
-          user={
-            <SidebarUser
-              avatar={<SidebarUserInfoAvatar tariffPlan="ELITE" />}
-              logout={<SidebarUserInfoLogoutButton />}
-              updateTariff={
-                <SidebarUserInfoUpdateTariffButton>
-                  <SidebarUserInfoUpdateTariffBadgeText>
-                    ELITE
-                  </SidebarUserInfoUpdateTariffBadgeText>
-                </SidebarUserInfoUpdateTariffButton>
-              }
-            />
-          }
-        >
-          <SidebarGroupsList>
-            <SidebarGroup
-              id="group"
-              name="Group"
-              open
-            >
-              <SidebarChat
-                id="chat"
-                name="Chat"
-                active
-                actions={<SidebarListActions />}
-              />
-              <SidebarDropdownItem>Rename</SidebarDropdownItem>
-            </SidebarGroup>
-            <SidebarGroup skeleton />
-            <SidebarListChats>
-              <SidebarChat
-                id=""
-                name=""
-                skeleton
-              />
-            </SidebarListChats>
-          </SidebarGroupsList>
-          <SidebarUserSkeleton />
-        </Sidebar>
-      );
-      const html = renderToString(
-        sheet.collectStyles(
-          <StyledThemeProvider theme={standardDark}>
-            {sidebar(true)}
-            {sidebar(false)}
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-sidebar-chat__active');
-      expect(html).toContain('bh-sidebar-user-info-avatar__premium');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

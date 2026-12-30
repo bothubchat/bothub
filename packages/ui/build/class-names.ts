@@ -1,14 +1,18 @@
 import path from 'path';
+// With an extension, as in scss.ts.
+import { isInStories } from './stories.ts';
 
 /**
  * Class names of the SCSS modules: readable and the same in every build, so
- * apps and e2e tests can select them, and styled-components wrappers can use
- * them as their component id.
+ * apps and e2e tests can select them.
  *
  * `components/badge/styles.module.scss`: `.root` → `bh-badge`,
  * `.text` → `bh-badge__text`. A module with another name adds it to the
  * block: `components/badge/progress.module.scss` → `bh-badge-progress`.
  * Keyframes get the same names (`@keyframes pulse` → `bh-skeleton__pulse`).
+ *
+ * The modules of the stories (stories.ts) have a prefix of their own:
+ * `components/menu/stories/styles.module.scss` → `story-menu`.
  */
 export function createScopedName(srcPath: string) {
   return (local: string, file: string): string => {
@@ -22,8 +26,9 @@ export function createScopedName(srcPath: string) {
     const folders = segments[0] === 'components' ? segments.slice(1) : segments;
     const moduleName = fileName.replace(/\.module\.scss$/, '');
     const block = [
-      'bh',
-      ...folders,
+      ...(isInStories(srcPath, filePath)
+        ? ['story', ...folders.filter((folder) => folder !== 'stories')]
+        : ['bh', ...folders]),
       ...(moduleName === 'styles' ? [] : [moduleName]),
     ].join('-');
 

@@ -1,18 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet } from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { MessageProvider } from '../../../context';
 import type { MessageVariant } from '../../../types';
-import {
-  MessageMultilineCode,
-  MessageMultilineCodeBody,
-  MessageMultilineCodeFooter,
-  MessageMultilineCodeHead,
-  MessageMultilineCodeLanguage,
-  MessageMultilineCodeStyled,
-} from '.';
+import { MessageMultilineCode } from '.';
 
 const code = 'const a = 1;\nconst b = 2;';
 
@@ -179,87 +171,21 @@ describe('MessageMultilineCode', () => {
     );
   });
 
-  test('renders the plain code on the server, without styled-components', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <MessageProvider
-              variant="assistant"
-              color="default"
-              typing={false}
-            >
-              <MessageMultilineCode className="language-ts">
-                {code}
-              </MessageMultilineCode>
-            </MessageProvider>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain(`${block}-content__code`);
-      expect(html).not.toContain('sc-');
-      expect(sheet.getStyleTags()).not.toMatch(/monospace|0D1220|38px/i);
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('the parts select and render the classes of a code block', () => {
-    const selectors = css`
-      && ${MessageMultilineCodeStyled}, && ${MessageMultilineCodeBody} {
-        margin: 0;
-      }
-      ${MessageMultilineCodeHead} ${MessageMultilineCodeLanguage},
-      ${MessageMultilineCodeFooter} {
-        margin: 0;
-      }
-    `.join('');
-    expect(selectors).toContain(`&& .${block},`);
-    expect(selectors).toContain(`&& .${block}__body {`);
-    expect(selectors).toContain(`.${block}__head .${block}__language,`);
-    expect(selectors).toContain(`.${block}__footer {`);
-
-    const { container } = customRender(
-      <MessageMultilineCodeStyled>
-        <MessageMultilineCodeHead
-          $messageVariant="user"
-          $messageColor="default"
-        >
-          <MessageMultilineCodeLanguage
-            $messageVariant="assistant"
-            $messageColor={customColor}
+  test('renders the plain code on the server', () => {
+    expect(
+      renderToString(
+        <TestProvider>
+          <MessageProvider
+            variant="assistant"
+            color="default"
+            typing={false}
           >
-            ts
-          </MessageMultilineCodeLanguage>
-        </MessageMultilineCodeHead>
-        <MessageMultilineCodeBody />
-        <MessageMultilineCodeFooter
-          $messageVariant="assistant"
-          $messageColor="green"
-        />
-      </MessageMultilineCodeStyled>,
-    );
-    const root = container.firstElementChild as HTMLElement;
-    const [head, body, footer] = Array.from(root.children);
-    const language = head.firstElementChild as HTMLElement;
-
-    expect(root).toHaveClass(block);
-    expect(head).toHaveClass(`${block}__head`, `${block}__head-user`);
-    expect(language).toHaveClass(
-      `${block}__language-custom`,
-      'bh-typography__body-l-medium',
-    );
-    expect(language.style.getPropertyValue('--bothub-message-color')).toBe(
-      customColor,
-    );
-    expect(body).toHaveClass(`${block}__body`);
-    // The footer is a head too, `${MessageMultilineCodeHead}` selects both.
-    expect(footer).toHaveClass(
-      `${block}__head`,
-      `${block}__head-colored`,
-      `${block}__footer`,
-    );
+            <MessageMultilineCode className="language-ts">
+              {code}
+            </MessageMultilineCode>
+          </MessageProvider>
+        </TestProvider>,
+      ),
+    ).toContain(`${block}-content__code`);
   });
 });

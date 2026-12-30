@@ -15,7 +15,7 @@ const compileButton = () =>
   );
 
 describe('button styles', () => {
-  test('every rule has the specificity of the styled component', async () => {
+  test('every rule has the specificity of one class', async () => {
     const { css } = await compileButton();
     const shapes = new Set<string>();
     postcss.parse(css).walkRules((rule) => {
@@ -31,8 +31,8 @@ describe('button styles', () => {
       );
     });
 
-    // One class with the pseudo-classes and descendants of the template
-    // (`&:hover ${ButtonText}`), so styled(Button) overrides win as before.
+    // With its pseudo-classes and descendants: a class an app gives to a
+    // Button overrides it.
     expect([...shapes].sort()).toEqual(
       [
         '&',

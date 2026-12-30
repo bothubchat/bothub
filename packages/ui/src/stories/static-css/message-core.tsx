@@ -1,47 +1,20 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { css, keyframes, styled } from 'styled-components';
 import {
   Message,
-  MessageAction,
   MessageActionButton,
-  MessageActionsReserve,
-  MessageAttachments,
   MessageAvatar,
-  MessageAvatarWrapper,
   MessageBadgeProgress,
-  MessageBlock,
-  MessageBlockBottomPanel,
-  MessageBlockContent,
-  MessageBlockMeta,
-  MessageBlockScrollbarWrapper,
-  MessageBlockTextArea,
-  MessageBlockTransaction,
-  MessageBlockWrapper,
   MessageButton,
   MessageButtons,
-  MessageButtonsStyled,
-  MessageContent,
   MessageCopyAction,
-  MessageEditAction,
-  MessageImageBottomArrowButton,
-  MessageImageLeftArrowButton,
-  MessageImageRightArrowButton,
-  MessageImageTopArrowButton,
-  MessageName,
   MessageProps,
   MessageProvider,
-  messageRevealOnHover,
   Messages,
-  MessageSender,
   MessagesProps,
   MessagesRef,
   MessagesScrollProvider,
-  MessageStyled,
-  MessageStyledWithBottomPanel,
-  MessageStyledWrapper,
   MessageTag,
   MessageTags,
-  MessageTop,
   MessageTransaction,
   MessageVariant,
 } from '@/ui/components/message';
@@ -49,33 +22,31 @@ import {
   Badge,
   BadgeProgressText,
   BadgeProgressTextBold,
-  BadgeText,
 } from '@/ui/components/badge';
-import {
-  ScrollbarContent,
-  ScrollbarRef,
-  ScrollbarShadow,
-} from '@/ui/components/scrollbar';
+import { ScrollbarRef, ScrollbarShadow } from '@/ui/components/scrollbar';
 import { Skeleton } from '@/ui/components/skeleton';
-import { Typography } from '@/ui/components/typography';
-import { adaptive } from '@/ui/adaptive';
 import {
   Gpt4Icon,
   SpeakerLineIcon,
   ThumbDownLineIcon,
   ThumbUpLineIcon,
 } from '@/ui/icons';
-import { ColorSchemeNames, ThemeProvider, useTheme } from '@/ui/theme';
+import {
+  ColorSchemeNames,
+  ThemeProvider,
+  themeVar,
+  useTheme,
+} from '@/ui/theme';
 import { PausedSvgAnimations } from './panels';
+import { part } from '@/ui/utils/part';
+import { Label } from './page';
+import styles from './message-core.module.scss';
 
 // Every state of Message, its actions with the menu and the sheet, the
-// versions, the buttons and Messages, their exported styled parts, the
-// overrides the apps write with styled() and forced interactive states
-// (`data-vr-state`, see scripts/visual/shoot.mjs): the visual regression
-// check of their migration to SCSS modules (see docs/scss-modules.md). Only
-// the public API is used and the state targets are plain DOM selectors, so
-// the same stories run on the styled-components build. The animations of
-// react-spring end at once (`Globals` in panels.tsx).
+// versions, the buttons and Messages, the overrides the apps write and
+// forced interactive states (`data-vr-state`, see
+// scripts/visual/shoot.mjs). The animations of react-spring end at once
+// (`Globals` in panels.tsx).
 export { PausedSvgAnimations };
 
 /**
@@ -104,34 +75,11 @@ export const WhenFontsLoaded: React.FC<React.PropsWithChildren> = ({
   return isLoaded ? children : null;
 };
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Page = part('div')({ className: styles.page });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-`;
+const Row = part('div')({ className: styles.row });
 
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 560px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
+const Cell = part('div')({ className: styles.cell });
 
 const Case: React.FC<
   React.PropsWithChildren<{ label: string; width?: number; height?: number }>
@@ -243,11 +191,7 @@ const Hovered: React.FC<React.PropsWithChildren<{ state?: string }>> = ({
   </div>
 );
 
-const File = styled.div`
-  padding: 10px;
-  border: 1px solid #888;
-  color: #888;
-`;
+const File = part('div')({ className: styles.file });
 
 // Message
 
@@ -727,17 +671,6 @@ export const ButtonsMatrix: React.FC = () => (
       <MessageButton component="a">a link</MessageButton>
     </Row>
     <Row style={{ background: '#445' }}>
-      <MessageAction>
-        <ThumbUpLineIcon />
-      </MessageAction>
-      <MessageAction data-vr-state="hover">
-        <ThumbUpLineIcon />
-      </MessageAction>
-      <MessageAction disabled>
-        <ThumbUpLineIcon />
-      </MessageAction>
-      <MessageEditAction />
-      <MessageEditAction data-vr-state="hover" />
       <MessageCopyAction />
       <MessageCopyAction data-vr-state="hover" />
       <MessageCopyAction data-vr-state="active" />
@@ -770,137 +703,8 @@ export const ButtonsMatrix: React.FC = () => (
   </Page>
 );
 
-const ImageBox = styled.div`
-  position: relative;
-  width: 200px;
-  height: 140px;
-  background: #446;
-`;
-
-export const ImageArrowsMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      {[
-        MessageImageLeftArrowButton,
-        MessageImageRightArrowButton,
-        MessageImageTopArrowButton,
-        MessageImageBottomArrowButton,
-      ].flatMap((ArrowButton, index) =>
-        [undefined, 'hover'].map((state) => (
-          <ImageBox key={`${index} ${state}`}>
-            <ArrowButton data-vr-state={state} />
-          </ImageBox>
-        )),
-      )}
-    </Row>
-  </Page>
-);
-
-// The exported styled parts, without Message
-
-const Reveal = styled.span`
-  color: #888;
-  ${messageRevealOnHover}
-`;
-
-const PartsOf: React.FC<{ variant?: MessageVariant }> = ({ variant }) => {
-  // Only in JS code could a part miss its variant.
-  const $variant = variant as MessageVariant;
-
-  return (
-    <Case label={`parts: ${variant ?? 'no variant'}`}>
-      <MessageStyledWrapper
-        $variant={$variant}
-        $forkSelected={variant === 'assistant'}
-        data-vr-state="hover"
-      >
-        <MessageStyledWithBottomPanel $variant={$variant}>
-          <MessageStyled $variant={$variant}>
-            <MessageContent $variant={$variant}>
-              <MessageTop $variant={$variant}>
-                <MessageSender>
-                  {['default', 'green', 'purple', '#ff0000'].map((color) => (
-                    <MessageName
-                      key={color}
-                      $color={color}
-                      $variant={$variant}
-                    >
-                      {color}
-                    </MessageName>
-                  ))}
-                  <MessageTags>
-                    <MessageTag>tag</MessageTag>
-                  </MessageTags>
-                </MessageSender>
-              </MessageTop>
-              <MessageAvatarWrapper
-                $variant={$variant}
-                $hasName={variant === 'assistant'}
-              >
-                <MessageAvatar>
-                  <Gpt4Icon />
-                </MessageAvatar>
-              </MessageAvatarWrapper>
-              <MessageAttachments $variant={$variant}>
-                <File>file</File>
-              </MessageAttachments>
-              <MessageBlockWrapper>
-                <MessageBlock
-                  $variant={$variant}
-                  $hexColor="#356"
-                  $skeleton={false}
-                >
-                  <MessageBlockScrollbarWrapper>
-                    <MessageBlockContent
-                      $variant={$variant}
-                      data-message-content
-                    >
-                      <Typography>content</Typography>
-                      <MessageBlockTextArea>text area</MessageBlockTextArea>
-                    </MessageBlockContent>
-                  </MessageBlockScrollbarWrapper>
-                </MessageBlock>
-                <MessageBlock
-                  $variant={$variant}
-                  $hexColor="#653"
-                  $skeleton={false}
-                />
-              </MessageBlockWrapper>
-              <MessageBlockBottomPanel $variant={$variant}>
-                <MessageActionsReserve
-                  $variant={$variant}
-                  style={{ flexBasis: 40 }}
-                />
-                <MessageBlockTransaction $variant={$variant}>
-                  <MessageTransaction>12 caps</MessageTransaction>
-                </MessageBlockTransaction>
-                <Reveal>hidden</Reveal>
-                <Reveal data-message-reveal>revealed</Reveal>
-                <MessageBlockMeta $variant={$variant}>09:05</MessageBlockMeta>
-              </MessageBlockBottomPanel>
-            </MessageContent>
-          </MessageStyled>
-          <MessageButtonsStyled $variant={$variant}>
-            <MessageButton>button</MessageButton>
-          </MessageButtonsStyled>
-        </MessageStyledWithBottomPanel>
-      </MessageStyledWrapper>
-      <MessageBlockBottomPanel
-        $variant={$variant}
-        $inFlow
-      >
-        in flow
-      </MessageBlockBottomPanel>
-      <MessageBlockBottomPanel $variant={$variant} />
-    </Case>
-  );
-};
-
 export const PartsMatrix: React.FC = () => (
   <Page>
-    <PartsOf variant="user" />
-    <PartsOf variant="assistant" />
-    <PartsOf />
     <Row>
       <MessageAvatar />
       <MessageAvatar variant="bot" />
@@ -963,12 +767,7 @@ const ScrolledFeed: React.FC<
   );
 };
 
-const FeedBox = styled.div`
-  display: flex;
-  width: 100%;
-  height: 420px;
-  border: 1px dashed #888;
-`;
+const FeedBox = part('div')({ className: styles['feed-box'] });
 
 export const MessagesMatrix: React.FC = () => (
   <Page>
@@ -1008,172 +807,58 @@ export const MessagesMatrix: React.FC = () => (
 
 // The overrides of the apps, as they are written there
 
-// client: widgets/message/ui/styled.tsx
-const ClientMessages = styled(Messages)`
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  > :first-child {
-    scrollbar-gutter: stable both-edges;
-    padding-bottom: 180px;
-    ${adaptive({
-      variant: 'dashboard',
-      mobile: css`
-        padding-bottom: 140px;
-      `,
-    })}
-  }
-  [data-test='scroll-button'] {
-    bottom: 120px;
-  }
-  .message-sending {
-    opacity: 0.7;
-  }
-  [data-message-content] > :not(.image) {
-    max-width: 100%;
-  }
-  * {
-    overflow-anchor: none;
-  }
-`;
+// client: the feed of a chat.
+const ClientMessages = part(Messages)({ className: styles['client-messages'] });
 
-const ClientAssistantMessage = styled(Message)`
-  pointer-events: none;
-`;
+const ClientAssistantMessage = part(Message)({
+  className: styles['client-assistant-message'],
+});
 
-// client: features/agents/ui/styled.ts
-const neutralChip = css`
-  background: ${({ theme }) => theme.tokens.surfaceSecondary};
-  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.tokens.borderSecondary};
-  ${BadgeText} {
-    color: ${({ theme }) => theme.tokens.textDefault};
-  }
-`;
+// client: the tags of an agent.
+const ClientModelTag = part(MessageTag)({
+  className: styles['client-model-tag'],
+});
 
-const ClientModelTag = styled(MessageTag)`
-  ${neutralChip}
-`;
+const ClientKindTag = part(MessageTag)({
+  className: styles['client-kind-tag'],
+});
 
-const ClientKindTag = styled(MessageTag)`
-  ${neutralChip}
-  box-shadow: inset 0 0 0 1px #0a84ff;
-  &:not(:first-child) {
-    margin-left: 4px;
-  }
-  ${BadgeText} {
-    color: ${({ theme }) => theme.colors.accent.primary};
-  }
-`;
+const ClientFeedRow = part('div')({ className: styles['client-feed-row'] });
 
-const ClientFeedRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  [data-message-reveal] {
-    opacity: 1;
-  }
-  ${MessageAvatar} div:has(> [data-square-avatar]) {
-    border-radius: 0;
-    background: none;
-  }
-`;
-
-// nextjs-client: documentizer, preview-message, widgets/message
-const DocumentizerMessage = styled(Message).attrs({
+// nextjs-client: the messages of a document, of a landing and of a chat.
+const DocumentizerMessage = part(Message)({
   variant: 'assistant',
   name: 'ChatGPT',
   avatar: <Gpt4Icon />,
   tags: <MessageTag>o1-mini</MessageTag>,
   hideActions: true,
-})`
-  white-space: pre-wrap;
-  transform: translateY(24px);
-  z-index: 1;
-`;
+  className: styles['documentizer-message'],
+});
 
-const slideUp = keyframes`
-  0% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-`;
+const PreviewMessage = part(Message)({ className: styles['preview-message'] });
 
-const PreviewMessage = styled(Message)<{ $index: number }>`
-  user-select: none;
-  pointer-events: none;
-  max-width: none;
-  transform: translateY(100%);
-  opacity: 0;
-  animation: ${slideUp} 0.6s ease-in-out forwards
-    ${({ $index }) => $index * 0.6}s;
-`;
+const NextMessages = part(Messages)({ className: styles['next-messages'] });
 
-const NextMessages = styled(Messages)`
-  scroll-behavior: auto;
-  overflow-y: auto;
-  overflow-x: clip;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  row-gap: 18px;
-  > ${ScrollbarContent} {
-    padding: 12px 24px 84px 24px;
-  }
-`;
-
-const DocumentizerMessages = styled(Messages).attrs(({ theme }) => ({
+const DocumentizerMessages = part(Messages)({
   scrollShadows: {
     size: 90,
     bottom: (
       <ScrollbarShadow
         side="bottom"
-        color={theme.colors.grayScale.gray7}
+        color={themeVar('colors.grayScale.gray7')}
       />
     ),
   },
-}))`
-  overflow-y: auto;
-  overflow-x: clip;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  row-gap: 18px;
-  > ${ScrollbarContent} {
-    padding: 12px 24px 84px 24px;
-  }
-`;
+  className: styles['documentizer-messages'],
+});
 
-const FeedbackButton = styled(MessageButton)<{ $active?: boolean }>`
-  ${({ $active, theme }) =>
-    $active &&
-    `
-    border-color: ${theme.colors.accent.primary};
-    svg path {
-      stroke: ${theme.colors.accent.primary};
-    }
-  `}
-`;
+const FeedbackButton = part(MessageButton)<{ $active?: boolean }>(
+  ({ $active }) => ({
+    className: $active ? styles['feedback-button-active'] : undefined,
+  }),
+);
 
-const SelectorProbe = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  ${MessageAvatar} {
-    outline: 2px solid #ff8800;
-  }
-  ${MessageButton} {
-    outline: 2px solid #00aa66;
-  }
-  ${MessageTransaction} {
-    letter-spacing: 2px;
-  }
-  ${MessageTag} {
-    border-radius: 0;
-  }
-`;
+const SelectorProbe = part('div')({ className: styles['selector-probe'] });
 
 export const OverridesMatrix: React.FC = () => (
   <Page>
@@ -1203,7 +888,6 @@ export const OverridesMatrix: React.FC = () => (
       </Case>
       <Case label="nextjs-client: PreviewMessage">
         <PreviewMessage
-          $index={0}
           variant="user"
           hideActions
         >

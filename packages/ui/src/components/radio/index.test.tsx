@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { Radio } from './index';
 import classes from './styles.module.scss';
@@ -123,49 +121,5 @@ describe('Radio', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole('radio')).toBeChecked();
-  });
-
-  test('a styled() wrapper adds its class to the label, `forwardedAs` picks the input element', () => {
-    const Wrapped = styled(Radio).attrs({ name: 'group' })<{
-      $active: boolean;
-    }>`
-      z-index: 1;
-    `;
-    const { container } = customRender(
-      <Wrapped
-        $active
-        forwardedAs="button"
-      />,
-    );
-    const root = container.firstElementChild!;
-
-    expect(root).toHaveClass('bh-radio');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(root.firstElementChild!.tagName).toBe('BUTTON');
-    expect(root.firstElementChild).toHaveAttribute('name', 'group');
-    expect(container.querySelector('[as]')).toBeNull();
-    expect(container.querySelector('[theme]')).toBeNull();
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <Radio label="Label" />
-            <Radio
-              skeleton
-              label
-            />
-          </>,
-        ),
-      );
-
-      expect(html).toContain('bh-radio__circle');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

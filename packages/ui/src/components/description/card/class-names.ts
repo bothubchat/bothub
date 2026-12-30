@@ -14,7 +14,7 @@ const join = (...classNames: (string | false | undefined)[]): string =>
 
 const variantClasses = classes as Readonly<Record<string, string | undefined>>;
 
-/** The classes of a card, as DescriptionCardStyled rendered them. */
+/** The classes of a card. */
 export const getDescriptionCardClassName = (
   variant: DescriptionCardVariant,
   type: TDescriptionCard | undefined,
@@ -25,7 +25,7 @@ export const getDescriptionCardClassName = (
     variant === 'main' && type !== undefined && variantClasses[`main-${type}`],
   );
 
-/** As DescriptionCardBorderWrapper rendered them; `glow` follows the pointer. */
+/** The classes of the border; `glow` follows the pointer. */
 export const getDescriptionCardBorderWrapperClassName = (
   variant: DescriptionCardVariant,
   glow = false,
@@ -36,7 +36,7 @@ export const getDescriptionCardBorderWrapperClassName = (
     glow && classes['border-wrapper-glow'],
   );
 
-/** As DescriptionCardBackgroundWrapper rendered them. */
+/** The classes of the box inside the border; `glow` follows the pointer. */
 export const getDescriptionCardBackgroundWrapperClassName = (
   glow = false,
 ): string =>
@@ -45,7 +45,7 @@ export const getDescriptionCardBackgroundWrapperClassName = (
     glow && classes['background-wrapper-glow'],
   );
 
-/** As DescriptionCardContent rendered them. */
+/** The classes of the content. */
 export const getDescriptionCardContentClassName = (
   variant: DescriptionCardVariant,
 ): string => {
@@ -59,7 +59,7 @@ export const getDescriptionCardContentClassName = (
   }
 };
 
-/** As DescriptionCardBackground rendered them. */
+/** The classes of the background of a `tertiary` card. */
 export const getDescriptionCardBackgroundClassName = (
   variant: DescriptionCardVariant,
 ): string =>

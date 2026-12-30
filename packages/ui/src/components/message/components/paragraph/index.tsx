@@ -1,24 +1,14 @@
 import React from 'react';
-import {
-  Typography,
-  TypographyComponent,
-  TypographyProps,
-} from '@/ui/components/typography';
-import type {
-  MessageParagraphStyled,
-  MessageParagraphStyledProps,
-} from './styled';
+import { Typography, TypographyComponent } from '@/ui/components/typography';
 import { useMessage } from '../../context';
-import { joinClassName, takeElement } from '../class-names';
+import { joinClassName } from '../class-names';
+import type { MessageTextProps } from '../text';
 import {
   getMessageParagraphClassName,
   getMessageParagraphStyle,
 } from './class-names';
 
-export type MessageParagraphProps = Omit<
-  React.ComponentProps<typeof MessageParagraphStyled>,
-  keyof MessageParagraphStyledProps
-> & {
+export type MessageParagraphProps = MessageTextProps & {
   wrap?: boolean;
   disableMargin?: boolean;
 };
@@ -26,22 +16,19 @@ export type MessageParagraphProps = Omit<
 export const MessageParagraph: React.FC<MessageParagraphProps> = ({
   wrap = false,
   disableMargin = false,
+  as,
+  component = 'p',
   className,
   style,
   ...props
 }) => {
   const { variant, color } = useMessage();
-  const elementProps: TypographyProps = props;
-  const element = takeElement(
-    elementProps,
-    elementProps.component ?? 'p',
-  ) as TypographyComponent;
 
   return (
     <Typography
       variant="body-l-regular"
-      {...elementProps}
-      component={element}
+      {...props}
+      component={(as ?? component) as TypographyComponent}
       className={joinClassName(
         getMessageParagraphClassName(variant, color, wrap, disableMargin),
         className,
@@ -50,5 +37,3 @@ export const MessageParagraph: React.FC<MessageParagraphProps> = ({
     />
   );
 };
-
-export * from './styled';

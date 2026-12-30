@@ -17,7 +17,7 @@ export const checkboxCheckedColorProperty = '--bothub-checkbox-checked-color';
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-/** The classes of the label element, as CheckboxStyled rendered them. */
+/** The classes of the label element. */
 export const getCheckboxClassName = ({
   displayFlex = false,
   disabled = false,
@@ -40,7 +40,7 @@ export const getCheckboxClassName = ({
     rowReverse && classes['row-reverse'],
   );
 
-/** The classes of the input, as CheckboxInput rendered them. */
+/** The classes of the input. */
 export const getCheckboxInputClassName = (
   preventScrollOnFocus = false,
 ): string =>
@@ -60,8 +60,7 @@ const skeletonSizeClassNames = classes as Readonly<
 
 /**
  * The skeleton of a checkbox of `size`: the class of a common size, else
- * the size for Skeleton, scaled like BothubStyleSheetManager scaled the px
- * interpolated into CheckboxBlockSkeleton.
+ * the size for Skeleton, scaled like the px of the SCSS.
  */
 export const getCheckboxSkeletonProps = (
   size: number,

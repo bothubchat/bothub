@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled component, split into classes: the base,
-// `align`, `fullWidth` and the variant, in this order (a variant's
+// The base, `align`, `fullWidth` and the variant, in this order (a variant's
 // font-weight wins over the base's `normal`).
 .root {
   margin: 0px;

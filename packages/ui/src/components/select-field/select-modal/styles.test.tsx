@@ -3,23 +3,11 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { standardDark } from '@/ui/theme';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { Gpt35Icon, LockCircleIcon } from '@/ui/icons';
-import {
-  SelectModal,
-  SelectModalGeneralProps,
-  SelectModalGroups,
-  SelectModalPositionWrapper,
-  SelectModalSearch,
-  SelectModalStyled,
-} from './index';
+import { SelectModal, SelectModalGeneralProps } from './index';
 import type { SelectFieldPlacement, ValueType } from '../types';
 
 const noop = () => {};
@@ -290,27 +278,6 @@ describe('SelectModal classes', () => {
       groupOf({ disableScrollbar: true }).content.getAttribute('class'),
     ).toBe('bh-select-field-select-modal-select-field-group__content');
   });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <StyledThemeProvider theme={standardDark}>
-            <OpenModal
-              disablePortal
-              data={['React', { value: 'a', label: 'A', type: 'radio' }]}
-              after={['After']}
-              search
-            />
-          </StyledThemeProvider>,
-        ),
-      );
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
-  });
 });
 
 describe('SelectModal options', () => {
@@ -567,56 +534,6 @@ describe('SelectModal options', () => {
   });
 });
 
-describe('SelectModal legacy parts', () => {
-  afterEach(() => {
-    cleanup();
-  });
-
-  test('map their props to the classes', () => {
-    const { container } = customRender(
-      <>
-        <SelectModalStyled
-          $isOpen={false}
-          $disablePortal
-          $placement="top-left"
-        />
-        <SelectModalPositionWrapper
-          $blur
-          $placement="top-left"
-          $width="300px"
-          style={{ height: 10 }}
-        />
-        <SelectModalGroups $size="md" />
-        <SelectModalSearch placeholder="Search" />
-      </>,
-    );
-    const [modal, wrapper, groups, search] = Array.from(container.children);
-
-    expect(modal).toHaveClass(
-      'bh-select-field-select-modal',
-      'bh-select-field-select-modal__portal-disabled-top',
-      'bh-select-field-select-modal__closed',
-    );
-    expect(wrapper).toHaveClass(
-      'bh-select-field-select-modal__position-wrapper-custom-width',
-      'bh-select-field-select-modal__position-wrapper-blur',
-      'bh-select-field-select-modal__position-wrapper-top',
-    );
-    expect(wrapper).toHaveStyle({
-      '--bothub-select-modal-width': scaleValue('width', '300px'),
-      height: '10px',
-    });
-    expect(groups).toHaveClass('bh-select-field-select-modal__groups-md');
-    expect(search).toHaveClass(
-      'bh-text-field__full-width',
-      'bh-select-field-select-modal__search',
-    );
-    expect(String(SelectModalSearch)).toBe(
-      '.bh-select-field-select-modal__search',
-    );
-  });
-});
-
 describe('SelectModal styles', () => {
   test('the modal is above the page and placed by CSS without a portal', async () => {
     const rules = await readRules(path.join(__dirname, 'styles.module.scss'));
@@ -632,7 +549,7 @@ describe('SelectModal styles', () => {
     );
   });
 
-  test('the states of an option win in the order of the former branches', async () => {
+  test('the states of an option win in their order', async () => {
     const rules = await readRules(
       path.join(__dirname, 'option/select-field-option/styles.module.scss'),
     );

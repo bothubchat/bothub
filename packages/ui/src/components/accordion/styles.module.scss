@@ -1,11 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former AccordionStyled, AccordionHead, AccordionLabel,
-// AccordionArrow, AccordionBody, AccordionBodyContent and AccordionText, in
-// the order they were declared. Each part has its class and the modifiers
-// of its props (`variant`, open), each one after the rule it overrides. The
-// Typography CSS comes first (class-names.ts): the label and the text are
-// Typography elements, as the styled(Typography) parts were.
+// Each part has its class and the modifiers of its props (`variant`, open),
+// each one after the rule it overrides. The Typography CSS comes first
+// (class-names.ts): the label and the text are Typography elements.
 
 .root {
   width: 100%;
@@ -88,8 +85,7 @@
     opacity 0.3s;
 }
 
-// `border-top: 0` again after the border, as it came after it in the
-// styled rule.
+// `border-top: 0` again, after the border.
 .body-default {
   background-color: bh.$colors-gray-scale-gray3;
   border: 1px solid bh.$colors-gray-scale-gray2;

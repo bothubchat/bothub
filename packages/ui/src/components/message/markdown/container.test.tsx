@@ -1,10 +1,8 @@
-import React, { createRef, useState } from 'react';
+import { createRef, useState } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { act, cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
 import type { Components } from 'react-markdown';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { MessageBold, MessageParagraph } from '../components';
 import { MessageProvider } from '../context';
 import type { MessageVariant } from '../types';
@@ -175,15 +173,13 @@ describe('markdown container', () => {
 
   test('an app overrides a title with three classes', () => {
     // nextjs-client: the title of an essay card has the class of a title.
-    const Title = styled.h2`
-      &&& {
-        font-size: 33px;
-      }
-    `;
+    const style = document.createElement('style');
+    style.textContent = '.essay.essay.essay { font-size: 33px; }';
+    document.head.append(style);
     const root = render({
       children: '# a\n\n## b',
       componentsOverride: {
-        h1: ({ children }) => <Title className="bh-md-title">{children}</Title>,
+        h1: ({ children }) => <h2 className="bh-md-title essay">{children}</h2>,
       },
     });
     const [own, title] = [...root.querySelectorAll('h2')];
@@ -191,38 +187,6 @@ describe('markdown container', () => {
     expect(getComputedStyle(own).fontSize).toBe('33px');
     expect(getComputedStyle(own).fontWeight).toBe('600');
     expect(getComputedStyle(title).fontSize).not.toBe('33px');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <MessageProvider
-              variant="assistant"
-              color="green"
-              typing
-            >
-              <MessageMarkdown>
-                {
-                  '# h\n\ntext `code`\n\n```ts\nconst a = 1;\n```\n\n```doc\ntext\n```'
-                }
-              </MessageMarkdown>
-            </MessageProvider>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-md-title');
-      expect(html).toContain('bh-message-components-document-copy');
-      expect(html).toContain('bh-message-components-code-inline');
-      expect(html).not.toContain('sc-');
-      expect(sheet.getStyleTags()).not.toMatch(
-        /bh-md-|::selection|typing-cursor|ai-generated/,
-      );
-    } finally {
-      sheet.seal();
-    }
+    style.remove();
   });
 });

@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former Notification* styled parts, split into classes.
 // A notification (`.root`, an animated div) and its progress bar have a
-// `variant` class for their color; the content and its left part get
-// `-text` when there are a title and a text.
+// `variant` class for their color; the content and its left part get `-text`
+// when there are a title and a text.
 .root {
   display: flex;
   background: bh.$tokens-surface-notification;

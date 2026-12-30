@@ -374,22 +374,16 @@ export const Scrollbar = forwardRef<ScrollbarRef, ScrollbarProps>(
 
 /**
  * Every Scrollbar's scrolling element (the one `className` and `ref.element`
- * are for) has this class: a selector for it inside a styled component
- * (`& > .${scrollbarContentClassName}`), the replacement of the
- * `${ScrollbarContent}` component selector.
+ * are for) has this class: a selector for it.
  */
 export const scrollbarContentClassName = scrollbarClasses.root;
 
 /**
  * The class of the wrapper a Scrollbar with `scrollShadows` renders around
- * its scrolling element (the one `scrollbarClassName` is for): the
- * replacement of the `${ScrollbarStyled}` component selector.
+ * its scrolling element (the one `scrollbarClassName` is for).
  */
 export const scrollbarWrapperClassName = scrollbarClasses.wrapper;
 
 export * from './types';
 export * from './context';
-export * from './styled';
 export * from './shadow';
-// `ScrollbarStyle` (a styled-components mixin) is exported from the package
-// root, not from here: Scrollbar itself doesn't use it.

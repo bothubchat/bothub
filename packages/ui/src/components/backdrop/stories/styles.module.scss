@@ -1,0 +1,16 @@
+@use '@/ui/styles/scss' as bh;
+
+.page {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  background: bh.$colors-gray-scale-gray4;
+}

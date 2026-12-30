@@ -1,7 +1,6 @@
-// The rules of the former IconStyled. Every icon has a size: a `.size-N`
-// class or, for other sizes, Icon sets `--bothub-icon-size` inline, scaled
-// like the px the styled component interpolated. A styled() override of
-// `width` or `height` still wins at the same specificity.
+// Every icon has a size: a `.size-N` class or, for other sizes, Icon sets
+// `--bothub-icon-size` inline, already scaled. A variable, not `width` and
+// `height` inline: a class an app gives to an icon can override them.
 .root {
   display: inline-flex;
   flex-shrink: 0;

@@ -10,13 +10,12 @@ import {
   ImageMatrix,
   NestedTheme,
   OverridesMatrix,
-  PartsMatrix,
   ReasoningMatrix,
   SearchResultsMatrix,
 } from './message-markdown';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size (client).
+// The same stories with the `dashboard` scale, the one client
+// uses: other scales and no minimum font size.
 
 export type StaticCssMessageMarkdownDashboardMeta = Meta<typeof EdgeMatrix>;
 
@@ -42,10 +41,6 @@ export const Cursor: StaticCssMessageMarkdownDashboardStory = {
 
 export const Components: StaticCssMessageMarkdownDashboardStory = {
   render: () => <ComponentsMatrix />,
-};
-
-export const Parts: StaticCssMessageMarkdownDashboardStory = {
-  render: () => <PartsMatrix />,
 };
 
 export const Code: StaticCssMessageMarkdownDashboardStory = {

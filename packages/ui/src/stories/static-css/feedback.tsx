@@ -1,53 +1,22 @@
 import React, { useEffect, useRef } from 'react';
-import { styled } from 'styled-components';
-import { AIIcon, InfoBigIcon } from '@/ui/icons';
+import { AIIcon } from '@/ui/icons';
 import { Badge } from '@/ui/components/badge';
-import {
-  Chip,
-  ChipDeleteButton,
-  ChipImage,
-  ChipIncludes,
-  ChipStyled,
-  ChipText,
-  ChipVariant,
-} from '@/ui/components/chip';
+import { Chip, ChipVariant } from '@/ui/components/chip';
 import { DateBadge, DateBadgeLocaleProp } from '@/ui/components/date-badge';
 import { Loader, ThreeDotsLoader } from '@/ui/components/loader';
 import { Progress } from '@/ui/components/progress';
 import { Typography } from '@/ui/components/typography';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
 import chipImage from '@/ui/components/chip/stories/assets/image.png';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import { ChipPicture } from '../slots';
+import styles from './feedback.module.scss';
 
 // Every variant of Loader, ThreeDotsLoader, Progress, DateBadge and Chip,
-// the overrides the library and the apps write with styled() and a nested
-// theme: the visual regression check of their migration to SCSS modules
-// (see docs/scss-modules.md).
+// the overrides apps write and a nested theme.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 400px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 /**
  * Stops the SMIL animations (the spinner of Loader) of its children at the
@@ -81,21 +50,15 @@ const PausedSvgAnimations: React.FC<React.PropsWithChildren> = ({
   return <div ref={ref}>{children}</div>;
 };
 
-// Overrides written like in the library and the apps.
+// Overrides written like in the apps.
 
-const OverriddenLoader = styled(Loader)`
-  width: 48px;
-  height: 48px;
-  cursor: default;
-`;
+const OverriddenLoader = part(Loader)({
+  className: styles['overridden-loader'],
+});
 
-// Like NotificationIcon with the `loading` variant.
-const LoaderIcon = styled(InfoBigIcon)``;
-
-const OverriddenThreeDotsLoader = styled(ThreeDotsLoader)`
-  width: 40px;
-  height: 12px;
-`;
+const OverriddenThreeDotsLoader = part(ThreeDotsLoader)({
+  className: styles['overridden-three-dots-loader'],
+});
 
 export const LoaderMatrix: React.FC = () => (
   <PausedSvgAnimations>
@@ -105,7 +68,7 @@ export const LoaderMatrix: React.FC = () => (
         <Loader />
         <Loader className="custom" />
         <OverriddenLoader />
-        <LoaderIcon as={Loader} />
+        <Loader />
         <Typography variant="body-m-regular">
           text <Loader /> text
         </Typography>
@@ -122,29 +85,15 @@ export const LoaderMatrix: React.FC = () => (
   </PausedSvgAnimations>
 );
 
-// Like UploadedFileProgressBar and ReferralCardPriceProgress.
-const UploadedFileProgress = styled(Progress).attrs({
+// Like the progress of an uploaded file.
+const UploadedFileProgress = part(Progress)({
   fullWidth: true,
-})`
-  & > div {
-    height: 6px;
-    border-radius: 4px;
-    background-color: #444466;
+  className: styles['uploaded-file-progress'],
+});
 
-    & > div {
-      border-radius: 4px;
-      background: #22cc88;
-    }
-  }
-`;
-
-const ReferralProgress = styled(Progress).attrs({
-  fullWidth: true,
-})``;
-
-const OverriddenProgress = styled(Progress)`
-  max-width: 120px;
-`;
+const OverriddenProgress = part(Progress)({
+  className: styles['overridden-progress'],
+});
 
 const progressValues: { value?: number; min?: number; max?: number }[] = [
   {},
@@ -192,7 +141,10 @@ export const ProgressMatrix: React.FC = () => (
         <UploadedFileProgress skeleton />
       </Frame>
       <Frame>
-        <ReferralProgress value={40} />
+        <Progress
+          fullWidth
+          value={40}
+        />
       </Frame>
       <Frame>
         <OverriddenProgress value={60} />
@@ -210,15 +162,7 @@ const dateBadgeLocales: DateBadgeLocaleProp[] = [
   'pt',
 ];
 
-// Like MessagesDateBadge in the client app.
-const WrappedDateBadge = styled(DateBadge)``;
-
-const DateBadgeCenter = styled.div`
-  display: flex;
-  justify-content: center;
-  width: 400px;
-  border: 1px dashed #555;
-`;
+const DateBadgeCenter = part('div')({ className: styles['date-badge-center'] });
 
 export const DateBadgeMatrix: React.FC = () => (
   <Page>
@@ -245,7 +189,7 @@ export const DateBadgeMatrix: React.FC = () => (
     <Row>
       <Label>styled()</Label>
       <DateBadgeCenter>
-        <WrappedDateBadge
+        <DateBadge
           date="2025-03-03T12:00:00Z"
           locale="ru"
         />
@@ -260,36 +204,18 @@ const longText = 'A very long chip label that has more than 36 characters';
 
 const noop = () => {};
 
-// Like InputMessageFile, SelectFieldValueListItem, CsatChip and
-// MessageFeedbackReasonChip.
-const InputChip = styled(Chip).attrs({ variant: 'input' })``;
-
-const ListItemChip = styled(Chip)``;
-
-const FeedbackChip = styled(Chip).attrs({
+// Like the chips of a feedback in the client app.
+const FeedbackChip = part(Chip)<{ $active: boolean }>(({ $active }) => ({
   role: 'button',
   tabIndex: 0,
-})<{ $active: boolean }>`
-  cursor: pointer;
-  user-select: none;
-  ${({ $active }) =>
-    $active ? 'border-color: #ff8800; color: #ff8800;' : 'opacity: 0.75;'}
-`;
+  className: `${styles['feedback-chip']} ${$active ? styles['feedback-chip-active'] : styles['chip-inactive']}`,
+}));
 
-const CsatChip = styled(Chip)<{ $active: boolean }>`
-  cursor: pointer;
-  ${({ $active }) =>
-    $active
-      ? 'box-shadow: inset 0 0 0 1px #ff8800; & * { color: #ff8800; }'
-      : 'opacity: 0.75;'}
-`;
+const CsatChip = part(Chip)<{ $active: boolean }>(({ $active }) => ({
+  className: `${styles['csat-chip']} ${$active ? styles['csat-chip-active'] : styles['chip-inactive']}`,
+}));
 
-const OverriddenChip = styled(Chip)`
-  height: 32px;
-  padding: 0 20px;
-  border-radius: 16px;
-  background: #335;
-`;
+const OverriddenChip = part(Chip)({ className: styles['overridden-chip'] });
 
 export const ChipMatrix: React.FC = () => (
   <Page>
@@ -308,7 +234,7 @@ export const ChipMatrix: React.FC = () => (
           <Chip
             variant={variant}
             image={
-              <ChipImage
+              <ChipPicture
                 src={chipImage}
                 alt="Chip image"
               />
@@ -318,7 +244,7 @@ export const ChipMatrix: React.FC = () => (
           </Chip>
           <Chip
             variant={variant}
-            image={<ChipImage loading="skeleton" />}
+            image={<ChipPicture loading="skeleton" />}
           >
             Image skeleton
           </Chip>
@@ -329,7 +255,7 @@ export const ChipMatrix: React.FC = () => (
             variant={variant}
             start={<Badge brick>Source Image</Badge>}
             image={
-              <ChipImage
+              <ChipPicture
                 src={chipImage}
                 alt="Chip image"
               />
@@ -360,27 +286,15 @@ export const ChipMatrix: React.FC = () => (
       </React.Fragment>
     ))}
     <Row>
-      <Label>legacy parts</Label>
-      <ChipStyled $variant="default">
-        <ChipText>ChipStyled</ChipText>
-      </ChipStyled>
-      <ChipStyled $variant="input">
-        <ChipIncludes $variant="input">
-          <ChipImage src={chipImage} />
-          <ChipText>ChipIncludes</ChipText>
-        </ChipIncludes>
-        <ChipDeleteButton />
-      </ChipStyled>
-    </Row>
-    <Row>
       <Label>styled()</Label>
-      <InputChip
+      <Chip
+        variant="input"
         start={<AIIcon />}
         onDelete={noop}
       >
         file.txt
-      </InputChip>
-      <ListItemChip onDelete={noop}>List item</ListItemChip>
+      </Chip>
+      <Chip onDelete={noop}>List item</Chip>
       <FeedbackChip
         variant="input"
         $active
@@ -396,12 +310,12 @@ export const ChipMatrix: React.FC = () => (
       <CsatChip $active>Csat active</CsatChip>
       <CsatChip $active={false}>Csat inactive</CsatChip>
       <OverriddenChip>Overridden</OverriddenChip>
-      <ListItemChip
-        forwardedAs="button"
+      <Chip
+        {...{ as: 'button' }}
         variant="input"
       >
         as=&quot;button&quot;
-      </ListItemChip>
+      </Chip>
       <Chip
         className="custom"
         style={{ opacity: 0.5 }}
@@ -439,9 +353,7 @@ const NestedContent: React.FC = () => (
   </PausedSvgAnimations>
 );
 
-// A nested provider with its own colors over the page theme. ThreeDotsLoader
-// is not here: its keyframes had one global name in the styled version, so
-// the colors of the last theme rendered won for every loader on the page.
+// A nested provider with its own colors over the page theme.
 export const NestedTheme: React.FC = () => {
   const theme = useTheme();
   const customTheme: Theme = {

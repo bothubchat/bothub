@@ -8,7 +8,6 @@ import {
   ImageFullScreenCarousel,
   ImageFullScreenFirst,
   ImageFullScreenLoading,
-  ImageFullScreenPartsMatrix,
   ImageFullScreenSingle,
   ImageFullScreenToolbarStory,
   ImageFullScreenZoom,
@@ -83,10 +82,6 @@ export const ImageFullScreenZoomed: StaticCssPanelsStory = {
 
 export const ImageFullScreenSkeleton: StaticCssPanelsStory = {
   render: () => <ImageFullScreenLoading />,
-};
-
-export const ImageFullScreenParts: StaticCssPanelsStory = {
-  render: () => <ImageFullScreenPartsMatrix />,
 };
 
 export const Prompt: StaticCssPanelsStory = {

@@ -118,9 +118,6 @@ export interface InputMessageProps
   deleteFileAriaLabel?: string;
 }
 
-// What a styled() wrapper may pass on besides the props.
-type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
-
 export const InputMessage: React.FC<InputMessageProps> = ({
   className,
   placeholder,
@@ -274,13 +271,11 @@ export const InputMessage: React.FC<InputMessageProps> = ({
 
   const videoFiles = files?.filter((f) => f.native.type.startsWith('video/'));
 
-  // A styled() wrapper with `forwardedAs` picks the element of the field, as
-  // it did when that was a styled component; `theme` never reached the DOM.
+  // `as` changes the element of the field; it isn't in the public props.
   const {
     as: TextArea = 'textarea',
     ...textAreaProps
-  }: typeof props & StyledComponentProps = props;
-  delete textAreaProps.theme;
+  }: typeof props & { as?: React.ElementType } = props;
   // Пропсы InputMessage, которых нет у <textarea>: не отдаём их в DOM
   delete textAreaProps.uploadFileText;
   delete textAreaProps.configureOptions;
@@ -361,7 +356,7 @@ export const InputMessage: React.FC<InputMessageProps> = ({
                     </Typography>
                   </div>
                 </div>
-                {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+                {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
                 <button
                   className={classes['edit-close']}
                   aria-label={cancelEditAriaLabel}

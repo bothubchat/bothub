@@ -1,18 +1,6 @@
 import React from 'react';
-import { styled } from 'styled-components';
 import { Background, BackgroundVariant } from '@/ui/components/background';
-import {
-  Block,
-  BlockBody,
-  BlockBodyContent,
-  BlockBodyScrollbarWrapper,
-  BlockHead,
-  BlockStyled,
-  BlockTitle,
-  BlockToolbar,
-  BlockToolbarButtons,
-  BlockVariant,
-} from '@/ui/components/block';
+import { Block, BlockVariant } from '@/ui/components/block';
 import { Button } from '@/ui/components/button';
 import { Container } from '@/ui/components/container';
 import { Form, FormButtons, FormText } from '@/ui/components/form';
@@ -20,58 +8,25 @@ import { Main } from '@/ui/components/main';
 import { Section } from '@/ui/components/section';
 import { Typography } from '@/ui/components/typography';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, Row } from './page';
+import { Toolbar } from '../slots';
+import styles from './layout.module.scss';
 
 // Every variant of the layout primitives (Container, Section, Block, Main,
-// Background, Form), the overrides apps write with styled() and a nested
-// theme: the visual regression check of their migration to SCSS modules
-// compares screenshots of these stories before and after it (see
-// docs/scss-modules.md). Shot at 1280/900/375 px: the desktop, tablet and
-// mobile rules of Block and Section.
+// Background, Form), the overrides apps write and a nested theme. Shot at
+// 1280/900/375 px: the desktop, tablet and mobile rules of Block and
+// Section.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Label = part('code')({ className: styles.label });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
+const Outline = part('div')({ className: styles.outline });
 
-const Label = styled.code`
-  display: block;
-  color: #888;
-  font-size: 11px;
-  margin-bottom: 4px;
-`;
+const Swatch = part('div')({ className: styles.swatch });
 
-const Outline = styled.div`
-  border: 1px dashed #555;
-`;
+const BlockFrame = part('div')({ className: styles['block-frame'] });
 
-const Swatch = styled.div`
-  height: 24px;
-  background: rgba(127, 127, 255, 0.4);
-`;
-
-const BlockFrame = styled.div`
-  width: 320px;
-  height: 260px;
-`;
-
-const BackgroundFrame = styled.div`
-  position: relative;
-  overflow: hidden;
-  width: 320px;
-  height: 200px;
-  border: 1px dashed #555;
-`;
+const BackgroundFrame = part('div')({ className: styles['background-frame'] });
 
 const Labeled: React.FC<React.PropsWithChildren<{ label: string }>> = ({
   label,
@@ -99,10 +54,9 @@ const Lines: React.FC<{ count?: number }> = ({ count = 8 }) => (
 
 // Container
 
-const OverriddenContainer = styled(Container)`
-  max-width: 600px;
-  padding: 0px 8px;
-`;
+const OverriddenContainer = part(Container)({
+  className: styles['overridden-container'],
+});
 
 export const ContainerMatrix: React.FC = () => (
   <Page>
@@ -146,9 +100,12 @@ export const ContainerMatrix: React.FC = () => (
     </Labeled>
     <Labeled label='forwardedAs="section"'>
       <Outline>
-        <OverriddenContainer forwardedAs="section">
+        <Container
+          as="section"
+          className={styles['overridden-container']}
+        >
           <Swatch />
-        </OverriddenContainer>
+        </Container>
       </Outline>
     </Labeled>
   </Page>
@@ -169,10 +126,9 @@ const sectionCombinations = [false, true].flatMap((fullHeight) =>
   ),
 );
 
-const OverriddenSection = styled(Section)`
-  padding: 24px 0px;
-  background: #1d2a3a;
-`;
+const OverriddenSection = part(Section)({
+  className: styles['overridden-section'],
+});
 
 export const SectionMatrix: React.FC = () => (
   <Page>
@@ -216,12 +172,12 @@ export const SectionMatrix: React.FC = () => (
       </OverriddenSection>
     </Labeled>
     <Labeled label='styled(Section) forwardedAs="div", style'>
-      <OverriddenSection
-        forwardedAs="div"
+      <Section
+        className={styles['overridden-section']}
         style={{ minHeight: 120 }}
       >
         <Typography variant="h3">forwardedAs</Typography>
-      </OverriddenSection>
+      </Section>
     </Labeled>
   </Page>
 );
@@ -234,25 +190,14 @@ const blockVariants: BlockVariant[] = ['rounded', 'rectangular'];
 const heads = ['none', 'title', 'toolbar'] as const;
 
 const toolbar = (
-  <BlockToolbar>
-    <BlockToolbarButtons>
-      <Button>Button</Button>
-      <Button variant="secondary">Second</Button>
-    </BlockToolbarButtons>
-  </BlockToolbar>
+  <Toolbar>
+    <Button>Button</Button>
+    <Button variant="secondary">Second</Button>
+  </Toolbar>
 );
 
 // Like the organization widget of the client app.
-const OverriddenBlock = styled(Block)`
-  background: #2a1d3a;
-
-  > div:first-child {
-    @media (max-width: ${({ theme }) => theme.dashboard.mobile.maxWidth}) {
-      flex-direction: column;
-      gap: 12px;
-    }
-  }
-`;
+const OverriddenBlock = part(Block)({ className: styles['overridden-block'] });
 
 export const BlockMatrix: React.FC = () => (
   <Page>
@@ -309,47 +254,6 @@ export const BlockMatrix: React.FC = () => (
           </OverriddenBlock>
         </BlockFrame>
       </Labeled>
-      <Labeled label="legacy parts">
-        <BlockFrame>
-          <BlockStyled $variant="rounded">
-            <BlockHead $toolbar>
-              <BlockTitle>BlockStyled</BlockTitle>
-              {toolbar}
-            </BlockHead>
-            <BlockBody $head>
-              <BlockBodyScrollbarWrapper>
-                <BlockBodyContent
-                  $head
-                  $fullHeight={false}
-                >
-                  <Lines count={12} />
-                </BlockBodyContent>
-              </BlockBodyScrollbarWrapper>
-            </BlockBody>
-          </BlockStyled>
-        </BlockFrame>
-      </Labeled>
-      <Labeled label="legacy parts, rectangular">
-        <BlockFrame>
-          <BlockStyled $variant="rectangular">
-            <BlockHead $toolbar={false}>
-              <BlockTitle>BlockStyled</BlockTitle>
-            </BlockHead>
-            <BlockBody $head={false}>
-              <BlockBodyScrollbarWrapper>
-                <BlockBodyContent
-                  $head={false}
-                  $fullHeight
-                >
-                  <Outline>
-                    <Lines count={2} />
-                  </Outline>
-                </BlockBodyContent>
-              </BlockBodyScrollbarWrapper>
-            </BlockBody>
-          </BlockStyled>
-        </BlockFrame>
-      </Labeled>
     </Row>
   </Page>
 );
@@ -362,10 +266,9 @@ const backgroundVariants: BackgroundVariant[] = [
   'blue-purple-bottom-left',
 ];
 
-const OverriddenBackground = styled(Background)`
-  opacity: 0.8;
-  background-size: 40px;
-`;
+const OverriddenBackground = part(Background)({
+  className: styles['overridden-background'],
+});
 
 export const BackgroundMatrix: React.FC = () => (
   <Page>
@@ -405,10 +308,7 @@ export const BackgroundMatrix: React.FC = () => (
 
 // Main
 
-const OverriddenMain = styled(Main)`
-  overflow: hidden;
-  opacity: 0.6;
-`;
+const OverriddenMain = part(Main)({ className: styles['overridden-main'] });
 
 export const MainMatrix: React.FC = () => (
   <Page>
@@ -441,10 +341,7 @@ export const MainMatrix: React.FC = () => (
 
 // Form
 
-const OverriddenForm = styled(Form)`
-  gap: 4px;
-  padding: 12px;
-`;
+const OverriddenForm = part(Form)({ className: styles['overridden-form'] });
 
 const formContent = (
   <>

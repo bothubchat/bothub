@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ModalStyled: the fixed layer of the backdrop and
-// the window.
+// The fixed layer of the backdrop and the window.
 .root {
   display: flex;
   justify-content: center;

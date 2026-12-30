@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, waitFor } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { Typography } from '@/ui/components/typography';
 import { customRender, TestProvider } from '@/ui/tests';
 import { MessageProvider } from '../context';
@@ -59,7 +57,6 @@ describe('MessageReasoningBlock', () => {
     expect(root.className).toBe(block);
     expect(root.firstElementChild?.className).toBe(`${block}__header`);
     expect(button.className).toBe(`${block}__button`);
-    // Without a type, as before.
     expect(button).not.toHaveAttribute('type');
     expect(arrow).toHaveClass('bh-icon', `${block}__arrow`);
     expect(arrow).not.toHaveClass(`${block}__arrow-open`);
@@ -127,20 +124,5 @@ describe('MessageReasoningBlock', () => {
       getComputedStyle(root.querySelector('.bh-message-components-paragraph')!)
         .color,
     ).toBe('var(--bothub-tokens-reasoning-text)');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<TestProvider>{node()}</TestProvider>),
-      );
-
-      expect(html).toContain(`${block}__button`);
-      expect(html).not.toContain('sc-');
-      expect(sheet.getStyleTags()).not.toMatch(/fit-content|rotate\(/);
-    } finally {
-      sheet.seal();
-    }
   });
 });

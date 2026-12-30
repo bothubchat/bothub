@@ -217,4 +217,4 @@ export const UploadedFile = forwardRef<HTMLDivElement, UploadedFileProps>(
 );
 
 export * from './types';
-export * from './styled';
+export * from './parts';

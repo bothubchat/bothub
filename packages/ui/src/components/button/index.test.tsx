@@ -1,13 +1,11 @@
 import { createRef, useState } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { THEMES, Theme, ThemeMode } from '@/ui/theme';
 import { useIconOrNull } from '@/ui/components/icon';
 import { LightningIcon } from '@/ui/icons/lightning';
-import { Button, ButtonStyled, ButtonText, ButtonVariant } from '.';
+import { Button, ButtonText, ButtonVariant } from '.';
 import classes from './styles.module.scss';
 
 describe('button', () => {
@@ -283,135 +281,22 @@ describe('button', () => {
     );
   });
 
-  test('a styled() wrapper adds its class and keeps the element', () => {
-    const Wrapped = styled(Button)`
-      padding: 4px;
-    `;
-    const props = { theme: { mode: 'dark' }, as: 'div' };
-    customRender(
-      <>
-        <Wrapped variant="secondary">Wrapped</Wrapped>
-        <Wrapped
-          component="a"
-          href="#link"
-          forwardedAs="span"
-        >
-          Anchor
-        </Wrapped>
-        <Button {...(props as React.ComponentProps<typeof Button>)}>
-          Direct
-        </Button>
-      </>,
-    );
-    const wrapped = screen.getByRole('button', { name: 'Wrapped' });
-    const anchor = screen.getByText('Anchor').closest('a');
-    const direct = screen.getByRole('button', { name: 'Direct' });
-
-    expect(wrapped).toHaveClass('bh-button', 'bh-button__secondary');
-    expect(wrapped.classList.length).toBeGreaterThan(direct.classList.length);
-    // `component` picks the element, as before: `as` never did
-    expect(anchor).toHaveClass('bh-button');
-    expect(anchor).not.toHaveAttribute('as');
-    expect(direct.tagName).toBe('BUTTON');
-    expect(direct).not.toHaveAttribute('theme');
-    expect(direct).not.toHaveAttribute('as');
-  });
-
-  test('the ButtonText selector matches the label of a Button too', () => {
-    expect(
-      css`
-        ${ButtonText} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-button__label');
-
+  test('ButtonText has the classes of the label of a Button', () => {
     customRender(
       <Button>
         <ButtonText
           $variant="primary"
           $size="md"
           $disabled={false}
+          className="custom"
         >
           Child
         </ButtonText>
       </Button>,
     );
 
-    expect(screen.getByText('Child')).toHaveClass(
-      'bh-button__label',
-      'bh-button__label-md',
-      'bh-button__label-primary',
-    );
-  });
-
-  test('the legacy ButtonStyled renders the button classes', () => {
-    expect(
-      css`
-        ${ButtonStyled} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-button');
-
-    customRender(
-      <ButtonStyled
-        $icon={false}
-        $variant="gradient"
-        $size="md"
-        $corner="brick"
-        $fullWidth
-        $skeleton={false}
-        $disabled={false}
-        $disableHoverColor={false}
-        $mode="dark"
-        $color="#123456"
-        style={{ marginTop: 4 }}
-      />,
-    );
-    const button = screen.getByRole('button');
-
-    expect(button).toHaveClass(
-      'bh-button__gradient',
-      'bh-button__md',
-      'bh-button__full-width',
-      'bh-button__colored',
-      'bh-button__colored-interactive',
-    );
-    expect(button.style.getPropertyValue('--bothub-button-color')).toBe(
-      '#123456',
-    );
-    expect(button.style.marginTop).toBe('4px');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const collect = (element: React.ReactElement) => {
-      const sheet = new ServerStyleSheet();
-      try {
-        const html = renderToString(sheet.collectStyles(element));
-        return { html, styles: sheet.getStyleTags() };
-      } finally {
-        sheet.seal();
-      }
-    };
-    const buttons = collect(
-      <TestProvider disableGlobalStyle>
-        <Button
-          variant="primary-outline"
-          size="md"
-          color="#123456"
-        >
-          Text
-        </Button>
-        <Button skeleton>Skeleton</Button>
-        <Button variant="help" />
-      </TestProvider>,
-    );
-
-    expect(buttons.html).toContain('bh-button__primary-outline');
-    // The provider's global styles only.
-    expect(buttons.styles).toBe(
-      collect(<TestProvider disableGlobalStyle>{null}</TestProvider>).styles,
+    expect(screen.getByText('Child').outerHTML).toBe(
+      '<span class="bh-button__label bh-button__label-md bh-button__label-primary custom">Child</span>',
     );
   });
 

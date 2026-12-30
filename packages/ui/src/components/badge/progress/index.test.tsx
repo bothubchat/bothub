@@ -1,20 +1,8 @@
 import { fireEvent } from '@testing-library/react';
 import React from 'react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
 import { describe, expect, test, vi } from 'vitest';
 import { customRender } from '@/ui/tests';
-import { ThemeProvider } from '@/ui/theme';
-import {
-  BadgeProgress,
-  BadgeProgressBackground,
-  BadgeProgressContent,
-  BadgeProgressLine,
-  BadgeProgressLineFilled,
-  BadgeProgressStyled,
-  BadgeProgressText,
-  BadgeProgressTextBold,
-} from '.';
+import { BadgeProgress, BadgeProgressText, BadgeProgressTextBold } from '.';
 import { getBadgeProgressLoaderColor } from './class-names';
 
 describe('BadgeProgress', () => {
@@ -101,14 +89,11 @@ describe('BadgeProgress', () => {
     );
   });
 
-  test('styled() with forwardedAs, the mouse handlers and the ref keep working', () => {
-    const Wrapped = styled(BadgeProgress)`
-      margin: 3px;
-    `;
+  test('`as` changes the element, the mouse handlers keep working', () => {
     const onMouseEnter = vi.fn();
     const { container } = customRender(
-      <Wrapped
-        forwardedAs="section"
+      <BadgeProgress
+        {...{ as: 'section' }}
         onMouseEnter={onMouseEnter}
       />,
     );
@@ -116,44 +101,7 @@ describe('BadgeProgress', () => {
 
     expect(root.tagName).toBe('SECTION');
     expect(root).toHaveClass('bh-badge-progress');
-    expect(root.classList.length).toBeGreaterThan(2);
     fireEvent.mouseEnter(root);
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
-  });
-
-  test('the styled parts select the elements of a badge', () => {
-    const rules = css`
-      ${BadgeProgressStyled} ${BadgeProgressBackground} ${BadgeProgressLine} ${BadgeProgressLineFilled} ${BadgeProgressContent} ${BadgeProgressText} ${BadgeProgressTextBold} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules.match(/\.bh-badge-progress[\w-]*/g)).toEqual([
-      '.bh-badge-progress',
-      '.bh-badge-progress__background',
-      '.bh-badge-progress__line',
-      '.bh-badge-progress__line-filled',
-      '.bh-badge-progress__content',
-      '.bh-badge-progress__text',
-      '.bh-badge-progress__text-bold',
-    ]);
-  });
-
-  test('renders no styled-components classes', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider>
-            <BadgeProgress value={5}>text</BadgeProgress>
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-badge-progress__line-filled');
-      expect(html).not.toMatch(/class="[^"]*\bsc-/);
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -6,8 +6,6 @@ export * from './italic';
 export * from './strike';
 export * from './blockquote';
 export * from './hr';
-export * from './pre';
-export * from './table';
 export * from './list';
 export * from './title';
 export * from './link';

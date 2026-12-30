@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Stepper. Each part has a class
-// and one modifier class per step status that changes its rules, below it:
-// `.point-active` is the `.point` of the active step.
+// Each part has a class and one modifier class per step status that changes
+// its rules, below it: `.point-active` is the `.point` of the active step.
 .root {
   width: 100%;
   max-width: 100%;

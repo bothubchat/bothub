@@ -74,7 +74,7 @@ export const ThemeButton: React.FC<ThemeButtonProps> = React.memo(
         <div
           className={active ? activeOutlineClassName : inactiveOutlineClassName}
         >
-          {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+          {/* eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits */}
           <button
             className={classes.button}
             onClick={onClick}

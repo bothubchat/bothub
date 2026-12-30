@@ -1,7 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former BackgroundStyled: the root, the `grid` variant
-// and its repeat unless `disableRepeat`, in the order of the old template.
 .root {
   display: flex;
   justify-content: center;
@@ -26,7 +24,7 @@
   }
 }
 
-// After `.grid`, like `background-repeat` after the shorthand before.
+// Without `disableRepeat`. After `.grid`: its shorthand resets the repeat.
 .repeat {
   background-repeat: repeat;
 }

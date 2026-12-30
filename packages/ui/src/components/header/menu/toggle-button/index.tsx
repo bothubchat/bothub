@@ -1,8 +1,7 @@
 // The CSS of Button first: the toggle button is a Button with the class of
-// this module, as HeaderMenuToggleButtonStyled was styled(Button). Its
-// module, not the component: a bundler keeps a bare import only of a file
-// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
-// so.
+// this module. Its module, not the component: a bundler keeps a bare import
+// only of a file with side effects, and the package marks the compiled SCSS
+// (`*.scss.js`) so.
 import '@/ui/components/button/styles.module.scss';
 import React, { useCallback } from 'react';
 import { Button } from '../../../button';

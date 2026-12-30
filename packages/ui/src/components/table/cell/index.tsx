@@ -9,16 +9,6 @@ export interface TableCellProps
   size?: TableCellSize;
 }
 
-// What a styled() wrapper may pass on besides the cell props: with
-// `forwardedAs` it picks the element as `as`, like it did when TableCell
-// rendered a styled component. `theme` and `forwardedAs` never reached the
-// DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A cell of a Table: a string child (or TableCellSkeleton) is set as its
  * text. Styled with an SCSS module.
@@ -33,17 +23,11 @@ export const TableCell: React.FC<TableCellProps> = ({
     typeof children === 'string' ||
     (React.isValidElement(children) && children.type === TableCellSkeleton);
 
-  const {
-    as: Component = 'td',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const classNames = getTableCellClassName(size);
 
   return (
-    <Component
-      {...elementProps}
+    <td
+      {...props}
       className={className ? `${classNames} ${className}` : classNames}
     >
       {isText && (
@@ -55,10 +39,9 @@ export const TableCell: React.FC<TableCellProps> = ({
         </Typography>
       )}
       {!isText && children}
-    </Component>
+    </td>
   );
 };
 
 export * from './types';
-export * from './styled';
 export * from './skeleton';

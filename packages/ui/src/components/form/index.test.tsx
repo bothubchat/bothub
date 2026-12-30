@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { Form, FormButtons, FormText } from '.';
 import classes from './styles.module.scss';
 
@@ -41,11 +39,11 @@ describe('form', () => {
     );
   });
 
-  test('FormText is always a body-m-medium paragraph, like its attrs', () => {
+  test('FormText is always a body-m-medium paragraph', () => {
     const { getByText } = render(
       <>
         <FormText>default</FormText>
-        {/* Overridden, as by the attrs of the styled component. */}
+
         <FormText
           variant="h1"
           component="span"
@@ -112,48 +110,5 @@ describe('form', () => {
     expect(div.className).toBe('bh-form');
     expect(span.tagName).toBe('SPAN');
     expect(span.className).toBe('bh-form__buttons');
-  });
-
-  test('styled() wrappers add their classes', () => {
-    const WrappedForm = styled(Form)`
-      gap: 4px;
-    `;
-    const WrappedText = styled(FormText)`
-      color: red;
-    `;
-    const { container } = render(
-      <WrappedForm forwardedAs="section">
-        <WrappedText forwardedAs="h1">text</WrappedText>
-      </WrappedForm>,
-    );
-    const form = container.firstElementChild!;
-    const text = form.firstElementChild!;
-
-    expect(form.tagName).toBe('SECTION');
-    expect(form).not.toHaveAttribute('as');
-    expect(form).toHaveClass('bh-form');
-    expect(form.classList.length).toBeGreaterThan(1);
-    // Typography renders `component`, so `forwardedAs` doesn't change it.
-    expect(text.tagName).toBe('P');
-    expect(text).not.toHaveAttribute('as');
-    expect(text).toHaveClass('bh-form__text');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <Form>
-            <FormText>text</FormText>
-            <FormButtons />
-          </Form>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

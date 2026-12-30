@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Theme, themeVar, themeVariableName } from '@/ui/theme';
+import { getThemeValue, Theme, themeVariableName } from '@/ui/theme';
 
 // The theme values the CSS of a preview reads: only these are set inline,
 // not every variable as a nested ThemeProvider would. A test compares the
@@ -23,6 +23,6 @@ export const getPreviewStyle = (theme: Theme): React.CSSProperties =>
   Object.fromEntries(
     previewThemePaths.map((path) => [
       themeVariableName(path),
-      themeVar(theme, path),
+      getThemeValue(theme, path),
     ]),
   );

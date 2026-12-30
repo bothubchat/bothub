@@ -1,9 +1,7 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { ActionMessage } from '.';
 import classes from './styles.module.scss';
 
@@ -49,39 +47,14 @@ describe('action message', () => {
     expect(root).toHaveAttribute('id', 'action');
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(ActionMessage)`
-      justify-content: flex-start;
-    `;
+  test('`as` changes the element', () => {
     const { container } = customRender(
-      <Wrapped forwardedAs="section">text</Wrapped>,
+      <ActionMessage {...{ as: 'section' }}>text</ActionMessage>,
     );
     const root = container.firstElementChild!;
 
     expect(root.tagName).toBe('SECTION');
     expect(root).toHaveClass('bh-action-message');
-    expect(root.classList.length).toBeGreaterThan(1);
     expect(root).not.toHaveAttribute('as');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const collect = (element: React.ReactElement) => {
-      const sheet = new ServerStyleSheet();
-      try {
-        renderToString(sheet.collectStyles(element));
-        return sheet.getStyleTags();
-      } finally {
-        sheet.seal();
-      }
-    };
-
-    // The provider's global styles only.
-    expect(
-      collect(
-        <TestProvider disableGlobalStyle>
-          <ActionMessage>text</ActionMessage>
-        </TestProvider>,
-      ),
-    ).toBe(collect(<TestProvider disableGlobalStyle>{null}</TestProvider>));
   });
 });

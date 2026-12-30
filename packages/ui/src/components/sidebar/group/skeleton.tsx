@@ -12,7 +12,7 @@ export const SidebarGroupSkeleton: React.FC<PropsWithChildren> = ({
   if (!sidebarOpen) {
     return (
       <div className={sidebarGroupClasses.root}>
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits */}
         <button className={sidebarGroupClasses.button}>
           <Skeleton className={sidebarGroupClasses['skeleton-icon']} />
         </button>

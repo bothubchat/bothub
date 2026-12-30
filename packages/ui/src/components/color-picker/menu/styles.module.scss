@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ColorPickerMenu, split into
-// classes. The TextField CSS comes first (class-names.ts): `.hex-code-input`
-// goes on a TextField and overrides its width.
+// The TextField CSS comes first (class-names.ts): `.hex-code-input` goes on a
+// TextField and overrides its width.
 
 @keyframes appear {
   from {

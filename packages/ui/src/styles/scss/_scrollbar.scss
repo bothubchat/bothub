@@ -1,8 +1,7 @@
 @use 'theme';
 
-/// The scrollbar of the page, the SCSS twin of `ScrollbarStyle`
-/// (components/scrollbar/style). Separate rules, not a selector list: a
-/// browser drops a whole list for one pseudo-element it doesn't know.
+/// The scrollbar of the page on an element. Separate rules, not a selector
+/// list: a browser drops a whole list for one pseudo-element it doesn't know.
 @mixin scrollbar {
   &::-webkit-scrollbar {
     width: 6px;

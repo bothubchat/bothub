@@ -1,0 +1,84 @@
+@use '@/ui/styles/scss' as bh;
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.small-cell {
+  width: auto;
+}
+
+.wide-cell {
+  max-width: 100%;
+}
+
+.header-slots {
+  display: flex;
+  gap: 8px;
+}
+
+.client-input {
+  width: 100%;
+
+  @media (max-height: 500px) {
+    textarea {
+      max-height: 30svh;
+    }
+  }
+
+  @include bh.tablet {
+    textarea {
+      font-size: 1rem;
+      line-height: calc(22 / 15);
+    }
+  }
+}
+
+.next-input {
+  max-width: none;
+}
+
+.tokenizer-input {
+  padding: 14px;
+  height: 100%;
+  > div {
+    gap: unset;
+  }
+}
+
+.overridden-input {
+  border: 2px dashed #ff8800;
+  background: #223;
+  box-shadow: none;
+  cursor: wait;
+  opacity: 0.9;
+}
+
+.surface {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: bh.$colors-base-black;
+}
+
+.overridden-switcher {
+  :global(.bh-theme-switcher__item-background) {
+    border-color: #ff8800;
+  }
+
+  :global(.bh-theme-switcher__item):last-child {
+    background: #453;
+  }
+}

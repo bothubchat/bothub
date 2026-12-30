@@ -11,12 +11,12 @@ export { classes as notificationClasses };
 
 const variantClasses = classes as Readonly<Record<string, string | undefined>>;
 
-/** The classes of a notification, as NotificationStyled rendered them. */
+/** The classes of a notification. */
 export const getNotificationClassName = (
   variant: NotificationVariant,
 ): string => `${classes.root} ${variantClasses[variant] ?? ''}`.trim();
 
-/** The classes of the progress bar, as NotifyProgressBar rendered them. */
+/** The classes of the progress bar. */
 export const getNotificationProgressClassName = (
   variant: NotificationVariant,
 ): string =>

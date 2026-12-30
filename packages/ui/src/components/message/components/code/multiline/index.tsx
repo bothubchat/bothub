@@ -80,5 +80,3 @@ export const MessageMultilineCode: React.FC<MessageMultilineCodeProps> = ({
     </div>
   );
 };
-
-export * from './styled';

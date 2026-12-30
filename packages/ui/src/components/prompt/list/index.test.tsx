@@ -3,7 +3,6 @@ import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { PromptCard } from '@/ui/components/prompt';
 import { Prompts } from './index';
@@ -52,28 +51,10 @@ describe('Prompts', () => {
     expect(container.firstElementChild?.children).toHaveLength(1);
   });
 
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(Prompts)`
-      gap: 4px;
-    `;
-    const { container } = customRender(<Wrapped label="Prompts" />);
-
-    expect(container.firstElementChild).toHaveClass('bh-prompt-list');
-    expect(container.firstElementChild?.classList.length).toBeGreaterThan(1);
-  });
-
-  test('renders no styled-components CSS and needs no provider', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<Prompts label="Prompts" />),
-      );
-
-      expect(html).toContain('bh-prompt-list__label');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+  test('needs no provider', () => {
+    expect(renderToString(<Prompts label="Prompts" />)).toContain(
+      'bh-prompt-list__label',
+    );
   });
 
   test('the margin and gap of each breakpoint, after the Typography CSS', async () => {

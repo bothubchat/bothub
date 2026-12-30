@@ -82,7 +82,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           }
 
           return (
-            // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+            // eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits
             <button
               key={itemMode}
               className={classes.item}
@@ -106,4 +106,3 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
 };
 
 export * from './types';
-export * from './styled';

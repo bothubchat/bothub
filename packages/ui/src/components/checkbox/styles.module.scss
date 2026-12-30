@@ -1,10 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former CheckboxStyled, CheckboxBlock, CheckboxInput,
-// CheckboxBlockSkeleton, CheckboxLabel and CheckboxCheckedIcon, in the order
-// the styled components were declared. The Typography and Skeleton CSS comes
-// first (class-names.ts): the label and the skeleton override some of their
-// rules at the same specificity.
+// The Typography and Skeleton CSS comes first (class-names.ts): the label and
+// the skeleton override some of their rules at the same specificity.
 
 // The label element: the root class and the modifiers of the props, each
 // one after the rule it overrides.
@@ -62,9 +59,8 @@
   }
 }
 
-// The skeleton instead of the input and the block. Common sizes are
-// classes, the build scales them like the px the styled component
-// interpolated; other sizes are Skeleton's own size properties.
+// The skeleton instead of the input and the block. Common sizes are classes,
+// other sizes are Skeleton's own size properties.
 .skeleton {
   border-radius: 2px;
 }
@@ -87,8 +83,7 @@
 
 // The default checked icon. Its path is drawn with `currentColor`; the fill
 // is set here instead of an inline color, so an IconProvider above doesn't
-// change it (CheckboxCheckedIcon always passed its own `fill`). The rule of
-// a disabled checkbox below wins over it, as it won over the attribute.
+// change it. The rule of a disabled checkbox below wins over it.
 .icon path {
   fill: bh.$tokens-accent-icon;
 }

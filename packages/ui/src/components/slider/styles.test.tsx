@@ -2,12 +2,6 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { standardDark, standardLight } from '@/ui/theme';
@@ -127,20 +121,6 @@ describe('Slider classes', () => {
     );
   });
 
-  test('a styled() wrapper with attrs still sets the props, as in nextjs-client', () => {
-    const Wrapped = styled(Slider).attrs({ gap: 16 })``;
-    const { container } = customRender(
-      <Wrapped>
-        <Boxes />
-      </Wrapped>,
-    );
-    const root = container.firstElementChild as HTMLElement;
-
-    // Slider has never taken a className: its own classes only.
-    expect(root.className).toBe('bh-slider');
-    expect(root.children[1]).toHaveClass('bh-slider__gap-16');
-  });
-
   test('the gap classes are scaled like the inline gaps', async () => {
     const gaps: Record<string, string> = {};
     postcss.parse(await compileModule()).walkRules(/gap-\d+$/, (rule) => {
@@ -180,33 +160,5 @@ describe('Slider classes', () => {
       '-webkit-appearance: none',
       'appearance: none',
     ]);
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <Slider>
-              <Boxes />
-            </Slider>
-            <Slider
-              arrowsSize="sm"
-              gap={7}
-            >
-              <Boxes />
-            </Slider>
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-slider__arrow');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

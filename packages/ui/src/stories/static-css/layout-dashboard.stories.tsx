@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { BlockMatrix, ContainerMatrix, SectionMatrix } from './layout';
 
-// Block and Section with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// Block and Section with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssLayoutDashboardMeta = Meta<typeof BlockMatrix>;
 

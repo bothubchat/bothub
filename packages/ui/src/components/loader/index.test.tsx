@@ -1,9 +1,5 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender } from '@/ui/tests';
-import { InfoBigIcon } from '@/ui/icons';
 import { Loader, ThreeDotsLoader } from '.';
 import classes from './styles.module.scss';
 import threeDotsClasses from './three-dots-loader/styles.module.scss';
@@ -46,46 +42,6 @@ describe('loader', () => {
       'bh-loader custom',
     );
   });
-
-  test('a styled() wrapper and `as` of another styled component', () => {
-    const Wrapped = styled(Loader)`
-      width: 48px;
-    `;
-    // Like NotificationIcon with the `loading` variant.
-    const Icon = styled(InfoBigIcon)``;
-    const { container } = customRender(
-      <>
-        <Wrapped />
-        <Icon as={Loader} />
-      </>,
-    );
-    const [wrapped, icon] = Array.from(container.children);
-
-    expect(wrapped).toHaveClass('bh-loader');
-    expect(wrapped.classList.length).toBeGreaterThan(1);
-    expect(icon).toHaveClass('bh-loader');
-    expect(icon.querySelector('rect')).toHaveClass('bh-loader__background');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <Loader />
-            <ThreeDotsLoader />
-          </>,
-        ),
-      );
-
-      expect(html).toContain('bh-loader__indicator');
-      expect(html).toContain('bh-loader-three-dots-loader__dot');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
-  });
 });
 
 describe('three dots loader', () => {
@@ -115,16 +71,5 @@ describe('three dots loader', () => {
         'bh-loader-three-dots-loader__dot',
       );
     });
-  });
-
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(ThreeDotsLoader)`
-      width: 40px;
-    `;
-    const { container } = customRender(<Wrapped />);
-    const root = container.firstElementChild!;
-
-    expect(root).toHaveClass('bh-loader-three-dots-loader');
-    expect(root.classList.length).toBeGreaterThan(1);
   });
 });

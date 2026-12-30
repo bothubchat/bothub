@@ -46,5 +46,3 @@ export const MultilevelMenu: React.FC<IMultilevelMenu> = ({ config }) => {
     </nav>
   );
 };
-
-export * from './styled';

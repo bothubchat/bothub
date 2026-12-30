@@ -1,11 +1,10 @@
 import { cleanup, render } from '@testing-library/react';
 import React from 'react';
-import { ThemeProvider as StyledThemeProvider } from 'styled-components';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { InputMessage } from '@/ui/components/input-message';
 import { Messages } from '@/ui/components/message';
 import { scaleValue } from '@/ui/styles/scale/static';
-import { ThemeProvider, useTheme } from '.';
+import { ChatWidthProvider, ThemeProvider } from '.';
 import { chatWidthProperty } from './chat-width';
 
 beforeEach(() => {
@@ -27,27 +26,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** As client narrows the chat: a styled-components provider around it. */
-const NarrowChat: React.FC<React.PropsWithChildren<{ width: string }>> = ({
-  width,
-  children,
-}) => {
-  const theme = useTheme();
-  return (
-    <StyledThemeProvider
-      theme={{
-        ...theme,
-        dashboard: {
-          ...theme.dashboard,
-          chat: { ...theme.dashboard.chat, containerWidth: width },
-        },
-      }}
-    >
-      {children}
-    </StyledThemeProvider>
-  );
-};
-
 const chat = (
   <>
     <Messages>message</Messages>
@@ -65,19 +43,21 @@ const readWidths = (container: HTMLElement) =>
   });
 
 describe('the width of the chat column', () => {
-  test('is the one of the theme', () => {
+  test('is a constant of the CSS', () => {
     const { container } = render(<ThemeProvider>{chat}</ThemeProvider>);
 
-    const width = scaleValue('max-width', '1260px');
-    expect(readWidths(container)).toEqual([width, width]);
+    expect(readWidths(container)).toEqual(['', '']);
+    expect(
+      getComputedStyle(container.querySelector('.bh-input-message')!).maxWidth,
+    ).toContain(scaleValue('max-width', '1260px'));
   });
 
-  test('follows a theme an app overrides, scaled as in a styled component', () => {
+  test('is the one of ChatWidthProvider, scaled', () => {
     // client: real pixels, whatever the scale is.
     const width = 'calc(1000px / var(--bothub-scale, 1))';
     const { container, rerender } = render(
       <ThemeProvider>
-        <NarrowChat width={width}>{chat}</NarrowChat>
+        <ChatWidthProvider width={width}>{chat}</ChatWidthProvider>
       </ThemeProvider>,
     );
 
@@ -87,7 +67,7 @@ describe('the width of the chat column', () => {
 
     rerender(
       <ThemeProvider>
-        <NarrowChat width="760px">{chat}</NarrowChat>
+        <ChatWidthProvider width="760px">{chat}</ChatWidthProvider>
       </ThemeProvider>,
     );
     const start = scaleValue('max-width', '760px');

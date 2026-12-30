@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
 import { Breadcrumbs, BreadcrumbsItem } from '.';
 import classes from './styles.module.scss';
 
@@ -98,7 +96,7 @@ describe('breadcrumbs', () => {
       'bh-breadcrumbs__item',
       'bh-breadcrumbs__link',
     );
-    // The variant is fixed, as before.
+    // The variant is fixed.
     expect(getByText('text').tagName).toBe('SPAN');
     expect(getByText('text')).toHaveClass(
       'bh-typography__body-m-regular',
@@ -130,64 +128,5 @@ describe('breadcrumbs', () => {
     expect(element).toHaveClass('custom', 'bh-breadcrumbs__item');
     expect(element.style.color).toBe('red');
     expect(element).toHaveAttribute('id', 'item');
-  });
-
-  test('the BreadcrumbsItem selector is the item class', () => {
-    expect(
-      css`
-        ${BreadcrumbsItem} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain('.bh-breadcrumbs__item');
-  });
-
-  test('styled() wrappers of Breadcrumbs and of an item keep the classes', () => {
-    const WrappedBreadcrumbs = styled(Breadcrumbs)`
-      gap: 12px;
-    `;
-    const WrappedItem = styled(BreadcrumbsItem)`
-      color: red;
-    `;
-    const AnchorItem = styled(BreadcrumbsItem).attrs({ component: 'a' })``;
-    const { container, getByText } = render(
-      <WrappedBreadcrumbs>
-        <WrappedItem>wrapped</WrappedItem>
-        <AnchorItem href="/main">attrs</AnchorItem>
-      </WrappedBreadcrumbs>,
-    );
-
-    expect(container.firstElementChild).toHaveClass('bh-breadcrumbs');
-    expect(container.firstElementChild!.classList.length).toBeGreaterThan(1);
-    expect(getByText('wrapped')).toHaveClass(
-      'bh-typography__body-m-regular',
-      'bh-breadcrumbs__item',
-    );
-    expect(getByText('attrs').tagName).toBe('A');
-    expect(getByText('attrs')).toHaveClass('bh-breadcrumbs__link');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <Breadcrumbs>
-            <BreadcrumbsItem
-              component="a"
-              href="/main"
-            >
-              Main
-            </BreadcrumbsItem>
-            <BreadcrumbsItem>Model</BreadcrumbsItem>
-          </Breadcrumbs>,
-        ),
-      );
-
-      expect(html).toContain('bh-breadcrumbs__separator');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -1,0 +1,71 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 45px;
+  padding: 20px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 24px;
+  background: bh.$colors-gray-scale-gray4;
+  border-radius: 8px;
+  padding: 24px;
+  gap: 12px;
+  max-width: 1000px;
+}
+
+.item {
+  display: inline-flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  min-height: 54px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.preview {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 34px;
+  border: 1px solid bh.$colors-gray-scale-gray6;
+  color: bh.$colors-base-white;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.text {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.value {
+  display: inline-flex;
+  flex-basis: auto;
+  font-weight: 500;
+  font-size: 14px;
+  color: #bec2be;
+  line-height: 1;
+  margin-top: 5px;
+}

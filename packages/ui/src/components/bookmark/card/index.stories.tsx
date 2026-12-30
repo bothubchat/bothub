@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
+import { BookmarkCard, BookmarkCardChat } from '.';
 import {
-  BookmarkCard,
-  BookmarkCardActions,
-  BookmarkCardChat,
-  BookmarkCardDeleteAction,
-  BookmarkCardEditAction,
-} from '.';
+  PresetCardDeleteAction,
+  PresetCardEditAction,
+} from '@/ui/components/preset';
+import { CardActions } from '@/ui/stories/slots';
 
 export type BookmarkCardMeta = Meta<typeof BookmarkCard>;
 
@@ -16,10 +15,10 @@ export const Basic: BookmarkCardStory = {
   args: {
     name: 'Учёба',
     actions: (
-      <BookmarkCardActions>
-        <BookmarkCardEditAction />
-        <BookmarkCardDeleteAction />
-      </BookmarkCardActions>
+      <CardActions>
+        <PresetCardEditAction />
+        <PresetCardDeleteAction />
+      </CardActions>
     ),
     children: (
       <>

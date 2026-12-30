@@ -6,7 +6,6 @@ declare const classes: {
   readonly 'wrapper-assistant': string;
   readonly 'fork-selected': string;
   readonly column: string;
-  readonly 'column-fit': string;
   readonly 'column-user': string;
   readonly 'column-assistant': string;
   readonly root: string;
@@ -49,12 +48,7 @@ declare const classes: {
   readonly reveal: string;
   readonly 'block-transaction': string;
   readonly transaction: string;
-  readonly 'text-area': string;
   readonly buttons: string;
   readonly 'buttons-user': string;
-  readonly 'image-left-arrow': string;
-  readonly 'image-right-arrow': string;
-  readonly 'image-top-arrow': string;
-  readonly 'image-bottom-arrow': string;
 };
 export default classes;

@@ -1,7 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former TariffListStyled: a grid with an area per tariff
-// (TariffCard sets its `grid-area`), one column below 768px.
+// A grid with an area per tariff (TariffCard sets its `grid-area`), one column
+// below 768px.
 .root {
   display: grid;
   grid-template-rows: repeat(3, 1fr);

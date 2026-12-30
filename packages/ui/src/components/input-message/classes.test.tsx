@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { getStyledCss } from '@/ui/tests/styled-css';
+import { ChatWidthProvider } from '@/ui/theme';
 import {
   IInputMessageFile,
   InputMessage,
@@ -12,8 +11,7 @@ import {
 import { getInputMessageClassName } from './class-names';
 import classes from './styles.module.scss';
 
-// The classes InputMessage renders for its parts and states: what the styled
-// components rendered as rules.
+// The classes InputMessage renders for its parts and states.
 
 const fileOf = (name: string): IInputMessageFile => ({
   name,
@@ -83,7 +81,6 @@ describe('InputMessage classes', () => {
     const [content] = root.children;
     const [actions, main, buttons] = content.children;
 
-    // The own classes first, so the className of a styled() wrapper wins.
     expect(root.className).toBe(
       'bh-input-message bh-input-message__interactive custom',
     );
@@ -241,7 +238,7 @@ describe('InputMessage classes', () => {
     expect(getClasses(cancel)).toEqual(['edit-close']);
     expect(getClasses(cancel.parentElement)).toEqual(['edit-content']);
     expect(getClasses(cancel.parentElement!.parentElement)).toEqual(['edit']);
-    // As before: a button without a type.
+    // A button without a type.
     expect(cancel).not.toHaveAttribute('type');
     fireEvent.click(cancel);
     expect(resetEdit).toHaveBeenCalledTimes(1);
@@ -340,45 +337,37 @@ describe('InputMessage classes', () => {
     expect(resume).not.toBe(pause);
   });
 
-  test('a styled() wrapper styles the root, the other props reach the field', () => {
-    const Wrapped = styled(InputMessage).attrs({ autoComplete: 'off' })<{
-      $hidden?: boolean;
-    }>`
-      max-width: none;
-
-      textarea {
-        max-height: 30px;
-      }
-    `;
+  test('`className` goes to the root, the other props to the field', () => {
     const { container } = customRender(
-      <Wrapped
-        autoFocus={false}
-        placeholder="Message"
-        $hidden
-        name="message"
-        style={{ color: 'red' }}
-      />,
+      <ChatWidthProvider width="600px">
+        <InputMessage
+          autoFocus={false}
+          placeholder="Message"
+          className="custom"
+          name="message"
+          autoComplete="off"
+          style={{ color: 'red' }}
+        />
+      </ChatWidthProvider>,
     );
     const root = container.querySelector<HTMLElement>('.bh-input-message')!;
     const textarea = screen.getByPlaceholderText('Message');
 
-    expect(getComputedStyle(root).maxWidth).toBe('none');
-    expect(getComputedStyle(textarea).maxHeight).toBe('30px');
-    // `style` goes to the field; the root only has the width of the theme.
-    expect(root.getAttribute('style')).toMatch(/^--bothub-chat-width: [^;]+;$/);
+    expect(root).toHaveClass('custom');
+    // Only the width of the chat column.
+    expect(root.getAttribute('style')).toBe(
+      '--bothub-chat-width: calc(var(--bothub-scale, 1) * 600px);',
+    );
     expect(textarea).toHaveAttribute('name', 'message');
     expect(textarea).toHaveAttribute('autocomplete', 'off');
-    expect(textarea).not.toHaveAttribute('$hidden');
     expect(textarea.style.color).toBe('red');
     expect(textarea.className).toBe('bh-input-message__text-area');
   });
 
-  test('forwardedAs of a wrapper picks the element of the field', () => {
-    const Wrapped = styled(InputMessage)``;
-    const consoleError = vi.spyOn(console, 'error');
+  test('`as` changes the element of the field', () => {
     customRender(
-      <Wrapped
-        {...({ forwardedAs: 'input', theme: { custom: true } } as object)}
+      <InputMessage
+        {...{ as: 'input' }}
         autoFocus={false}
         placeholder="Message"
       />,
@@ -386,21 +375,6 @@ describe('InputMessage classes', () => {
     const field = screen.getByPlaceholderText('Message');
 
     expect(field.tagName).toBe('INPUT');
-    expect(field).not.toHaveAttribute('theme');
     expect(field).not.toHaveAttribute('as');
-    expect(consoleError).not.toHaveBeenCalled();
-  });
-
-  test('renders no styled-components CSS', () => {
-    expect(
-      getStyledCss(
-        <InputMessage
-          voice
-          files={['a.pdf', 'b.txt', 'c.docx', 'd.xlsx'].map(fileOf)}
-          sendWarning="Warning"
-          editingProps={{ isEditing: true, editString: 'Text' }}
-        />,
-      ),
-    ).toBe('');
   });
 });

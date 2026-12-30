@@ -8,16 +8,6 @@ export interface TableProps extends Omit<React.ComponentProps<'table'>, 'ref'> {
   fullWidth?: boolean;
 }
 
-// What a styled() wrapper may pass on besides the table props: with
-// `forwardedAs` it picks the element as `as`, like it did when Table
-// rendered a styled component. `theme` and `forwardedAs` never reached the
-// DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A table that scrolls horizontally, with shadows at the sides that have
  * more to scroll to; its children are TableHead and TableBody. Styled with
@@ -39,16 +29,9 @@ export const Table: React.FC<TableProps> = ({
     return null;
   }
 
-  const {
-    as: Component = 'div',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
-    <Component
-      {...elementProps}
+    <div
+      {...props}
       className={
         className ? `${tableClasses.root} ${className}` : tableClasses.root
       }
@@ -61,9 +44,9 @@ export const Table: React.FC<TableProps> = ({
           {children}
         </table>
       </Scrollbar>
-    </Component>
+    </div>
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './cell';

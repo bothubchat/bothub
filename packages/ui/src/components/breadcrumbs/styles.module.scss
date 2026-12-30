@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former BreadcrumbsContainer, BreadcrumbsItem and
-// BreadcrumbsSeparator. Items and separators are Typography elements: the
-// Typography CSS comes first (class-names.ts), `color: inherit` wins over its
-// color.
+// Items and separators are Typography elements: the Typography CSS comes
+// first (class-names.ts), `color: inherit` wins over its color.
 .root {
   display: flex;
   flex-wrap: wrap;

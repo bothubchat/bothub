@@ -13,16 +13,6 @@ export type MenuDropdownProps = React.ComponentProps<'div'> & {
   $isAdmin?: boolean;
 };
 
-// What a styled() wrapper may pass on besides the div props: with
-// `forwardedAs` it picks the root element as `as`, like it did when
-// MenuDropdown rendered a styled root. `theme` and `forwardedAs` never
-// reached the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A menu button that opens a block with the menu under it. Styled with an
  * SCSS module.
@@ -30,6 +20,7 @@ type StyledComponentProps = {
 export const MenuDropdown: React.FC<MenuDropdownProps> = ({
   children,
   disabled = false,
+  $isAdmin: _,
   ...props
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,22 +42,13 @@ export const MenuDropdown: React.FC<MenuDropdownProps> = ({
     config: { duration: 135 },
   });
 
-  const {
-    as: Component = 'div',
-    ...rootProps
-  }: typeof props & StyledComponentProps = props;
-  // Transient, it never reached the DOM.
-  delete rootProps.$isAdmin;
-  delete rootProps.forwardedAs;
-  delete rootProps.theme;
-
   return (
     <MenuDropdownProvider
       isOpen={isOpen}
       setIsOpen={setIsOpen}
     >
-      <Component
-        {...rootProps}
+      <div
+        {...props}
         ref={menuDropdownRef}
       >
         <Button
@@ -93,7 +75,7 @@ export const MenuDropdown: React.FC<MenuDropdownProps> = ({
               </animated.div>
             ),
         )}
-      </Component>
+      </div>
     </MenuDropdownProvider>
   );
 };

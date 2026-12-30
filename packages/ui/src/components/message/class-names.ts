@@ -79,25 +79,12 @@ const variantClassNames: Record<MessageVariant, MessageVariantClassNames> = {
   },
 };
 
-// Without a variant, which only the exported styled parts may be: the rules
-// of an answer where there were two branches, the base ones where there was
-// a branch for each variant.
-const otherClassNames: MessageVariantClassNames = {
-  ...variantClassNames.assistant,
-  wrapper: classes.wrapper,
-  column: `${classes.column} ${classes['column-fit']}`,
-  root: classes.root,
-  content: classes.content,
-  meta: classes.meta,
-};
-
 export const getMessageClassNames = (
-  variant: MessageVariant | undefined,
-): MessageVariantClassNames =>
-  (variant && variantClassNames[variant]) ?? otherClassNames;
+  variant: MessageVariant,
+): MessageVariantClassNames => variantClassNames[variant];
 
 export const getMessageWrapperClassName = (
-  variant: MessageVariant | undefined,
+  variant: MessageVariant,
   forkSelected: boolean | undefined,
 ): string => {
   const { wrapper } = getMessageClassNames(variant);
@@ -107,7 +94,7 @@ export const getMessageWrapperClassName = (
 
 export const getMessageNameClassName = (
   color: MessageColor,
-  variant: MessageVariant | undefined,
+  variant: MessageVariant,
 ): string => {
   const { name } = getMessageClassNames(variant);
 
@@ -122,8 +109,8 @@ export const getMessageNameClassName = (
 };
 
 export const getMessageAvatarWrapperClassName = (
-  variant: MessageVariant | undefined,
-  hasName: boolean | undefined,
+  variant: MessageVariant,
+  hasName: boolean,
 ): string => {
   const { avatarWrapper } = getMessageClassNames(variant);
 
@@ -134,8 +121,8 @@ export const getMessageAvatarWrapperClassName = (
 
 /** `inFlow`: there are `buttons` under the message. */
 export const getMessageBottomPanelClassName = (
-  variant: MessageVariant | undefined,
-  inFlow: boolean | undefined,
+  variant: MessageVariant,
+  inFlow: boolean,
 ): string => {
   const { bottomPanel } = getMessageClassNames(variant);
 
@@ -179,7 +166,7 @@ export const hasMessageColorClass = (color: MessageColor): boolean =>
 const greenBlockClassName = `${variantClassNames.user.block} ${classes['block-green']}`;
 const purpleBlockClassName = `${variantClassNames.user.block} ${classes['block-purple']}`;
 /** A bubble with a color of its own, see `getMessageBackgroundStyle`. */
-export const coloredBlockClassName = `${variantClassNames.user.block} ${classes['block-colored']}`;
+const coloredBlockClassName = `${variantClassNames.user.block} ${classes['block-colored']}`;
 
 export const getMessageBlockClassName = (
   color: MessageColor,

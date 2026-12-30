@@ -14,8 +14,5 @@ declare const classes: {
   readonly skeleton: string;
   readonly 'skeleton-name': string;
   readonly 'skeleton-icon': string;
-  readonly 'groups-list': string;
-  readonly 'groups-list-open': string;
-  readonly 'groups-list-auto': string;
 };
 export default classes;

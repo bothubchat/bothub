@@ -2,7 +2,6 @@ import postcss from 'postcss';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { customRender, TestProvider } from '@/ui/tests';
-import { getStyledCss } from '@/ui/tests/styled-css';
 import { standardDark, Theme, ThemeProvider, THEMES } from '@/ui/theme';
 import { ThemeSchemes, ThemeSchemesProps } from './index';
 import classes from './styles.module.scss';
@@ -68,7 +67,7 @@ describe('ThemeSchemes', () => {
         'bh-theme-schemes-section__buttons',
       );
     });
-    // After the themes of the user; as before, a button without a type.
+    // After the themes of the user; a button without a type.
     const add = sections[0].children[1].lastElementChild!;
     expect(add.tagName).toBe('BUTTON');
     expect(add.className).toBe('bh-theme-schemes__add-button');
@@ -108,18 +107,6 @@ describe('ThemeSchemes', () => {
       </TestProvider>,
     );
     expect(getActive(container)).toEqual([14]);
-  });
-
-  test('renders no styled-components CSS', () => {
-    expect(
-      getStyledCss(
-        <ThemeSchemes
-          activeScheme="custom"
-          customColorsArray={customColorsArray}
-          customThemeIndex={0}
-        />,
-      ),
-    ).toBe('');
   });
 });
 

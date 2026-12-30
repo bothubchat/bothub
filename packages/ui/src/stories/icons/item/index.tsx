@@ -5,7 +5,6 @@ import {
   Tooltip,
   TooltipConsumer,
 } from '@/ui/components';
-import { IconItemStyled } from './styled';
 
 export interface IconItemProps extends Omit<IconProps, 'children'> {
   name: string;
@@ -26,13 +25,14 @@ export const IconItem: React.FC<IconItemProps> = ({
     <Tooltip label={name}>
       <TooltipConsumer>
         {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-          <IconItemStyled
+          <span
+            style={{ cursor: 'pointer' }}
             onMouseEnter={handleTooltipMouseEnter}
             onMouseLeave={handleTooltipMouseLeave}
             onClick={handleClick}
           >
             {React.createElement(children, props)}
-          </IconItemStyled>
+          </span>
         )}
       </TooltipConsumer>
     </Tooltip>

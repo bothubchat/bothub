@@ -18,13 +18,6 @@ type SidebarMenuItemProps = {
 } & React.PropsWithChildren &
   React.HTMLAttributes<HTMLElement>;
 
-// `forwardedAs` and `theme` never reached the DOM, as when the item was a
-// styled component.
-type SidebarMenuItemElementProps = React.HTMLAttributes<HTMLElement> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A page in the menu of the sidebar (`as` a router link works). Styled with
  * an SCSS module.
@@ -51,13 +44,9 @@ export const SidebarMenuItem: React.FC<SidebarMenuItemProps> = ({
     setHovered(false);
   };
 
-  const elementProps: SidebarMenuItemElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <Component
-      {...elementProps}
+      {...props}
       className={
         className
           ? `${sidebarMenuClasses.item} ${className}`

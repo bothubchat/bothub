@@ -3,20 +3,10 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { CloseIcon } from '@/ui/icons';
-import {
-  Checkbox,
-  CheckboxBlock,
-  CheckboxBlockSkeleton,
-  CheckboxCheckedIcon,
-  CheckboxInput,
-  CheckboxLabel,
-  CheckboxStyled,
-} from './index';
+import { Checkbox, CheckboxLabel } from './index';
 import classes from './styles.module.scss';
 
 const compileModule = async () => {
@@ -232,82 +222,18 @@ describe('Checkbox', () => {
     expect(screen.getByRole('checkbox')).toBeChecked();
   });
 
-  test('a styled() wrapper adds its class to the label, `forwardedAs` picks the input element', () => {
-    const Wrapped = styled(Checkbox).attrs({ size: 18 })<{ $active: boolean }>`
-      z-index: 1;
-    `;
+  test('`as` changes the element of the input', () => {
     const { container } = customRender(
-      <Wrapped
-        $active
-        forwardedAs="button"
+      <Checkbox
+        {...{ as: 'button' }}
+        name="name"
       />,
     );
-    const root = container.firstElementChild!;
+    const input = container.firstElementChild!.firstElementChild!;
 
-    expect(root).toHaveClass('bh-checkbox');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(root.firstElementChild!.tagName).toBe('BUTTON');
-    expect(root.firstElementChild).toHaveClass('bh-checkbox__input');
-    expect(container.querySelector('svg')).toHaveClass('bh-icon__size-18');
+    expect(input.tagName).toBe('BUTTON');
+    expect(input).toHaveClass('bh-checkbox__input');
     expect(container.querySelector('[as]')).toBeNull();
-    expect(container.querySelector('[theme]')).toBeNull();
-  });
-
-  test('the CheckboxStyled, CheckboxLabel and CheckboxBlock selectors select a Checkbox and its parts', () => {
-    const rules = css`
-      ${CheckboxStyled} {
-        color: red;
-      }
-      ${CheckboxLabel} {
-        color: red;
-      }
-      ${CheckboxBlock} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules).toMatch(/\.bh-checkbox\s*\{/);
-    expect(rules).toContain('.bh-checkbox__label');
-    expect(rules).toContain('.bh-checkbox__block');
-  });
-
-  test('legacy styled parts render the checkbox classes', () => {
-    const { container } = customRender(
-      <CheckboxStyled
-        $disabled
-        $fullWidth={false}
-        $displayFlex
-      >
-        <CheckboxInput $preventScrollOnFocus />
-        <CheckboxBlock $checkedColor="red">
-          <CheckboxCheckedIcon />
-        </CheckboxBlock>
-        <CheckboxBlockSkeleton $size={16} />
-      </CheckboxStyled>,
-    );
-    const root = container.firstElementChild!;
-    const [input, block, skeleton] = Array.from(root.children) as HTMLElement[];
-
-    expect(root).toHaveClass(
-      'bh-checkbox',
-      'bh-checkbox__disabled',
-      'bh-checkbox__display-flex',
-    );
-    expect(root).not.toHaveClass('bh-checkbox__full-width');
-    expect(input).toHaveClass(
-      'bh-checkbox__input',
-      'bh-checkbox__input-prevent-scroll',
-    );
-    expect(block).toHaveClass('bh-checkbox__block');
-    expect(
-      block.style.getPropertyValue('--bothub-checkbox-checked-color'),
-    ).toBe('red');
-    expect(block.querySelector('svg')).toHaveClass('bh-checkbox__icon');
-    expect(skeleton).toHaveClass(
-      'bh-skeleton',
-      'bh-checkbox__skeleton',
-      'bh-checkbox__skeleton-size-16',
-    );
   });
 
   test('the skeleton size classes are scaled like the inline sizes', async () => {
@@ -339,30 +265,5 @@ describe('Checkbox', () => {
     expect(cssText).toContain(
       'background: var(--bothub-checkbox-checked-color, var(--bothub-colors-accent-strong))',
     );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <Checkbox
-              label="Label"
-              checkedColor="red"
-            />
-            <Checkbox
-              skeleton
-              label
-            />
-          </>,
-        ),
-      );
-
-      expect(html).toContain('bh-checkbox__block');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

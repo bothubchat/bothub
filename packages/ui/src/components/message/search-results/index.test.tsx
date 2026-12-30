@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { MessageReasoningBlock } from '../reasoning-block';
 import {
   MessageSearchResults,
@@ -178,28 +176,5 @@ describe('MessageSearchResults', () => {
       'var(--bothub-colors-base-white)',
     );
     expect(colorOf('[data-source-number]')).toBe('rgb(255, 255, 255)');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <MessageSearchResults
-              results={[PDF_A]}
-              regexFilterDownloadHandler={/\.pdf$/}
-              pendingMessage={false}
-            />
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-message-search-results__download');
-      expect(html).not.toContain('sc-');
-      expect(sheet.getStyleTags()).not.toMatch(/not-allowed|-webkit-mask/);
-    } finally {
-      sheet.seal();
-    }
   });
 });

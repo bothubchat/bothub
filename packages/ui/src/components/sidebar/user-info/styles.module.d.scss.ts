@@ -10,14 +10,5 @@ declare const classes: {
   readonly name: string;
   readonly caps: string;
   readonly 'avatar-skeleton': string;
-  readonly tariff: string;
-  readonly 'update-tariff-button': string;
-  readonly 'update-tariff-button-text': string;
-  readonly 'update-tariff-badge': string;
-  readonly 'update-tariff-badge-text-premium': string;
-  readonly 'update-tariff-badge-text-free': string;
-  readonly 'update-tariff-badge-text-basic': string;
-  readonly 'update-tariff-badge-text': string;
-  readonly 'logout-button': string;
 };
 export default classes;

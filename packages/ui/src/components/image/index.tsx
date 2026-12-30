@@ -140,13 +140,13 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
         ? (src.desktop ?? src.tablet ?? src.mobile)
         : undefined;
 
-    // A styled() wrapper with `forwardedAs` picks the element, as it did when
-    // Image rendered styled components.
+    // `as` changes the element, the <img> or the <picture>; it isn't in the
+    // public props.
     const { as: Component, ...elementProps } = props as typeof props & {
       as?: React.ElementType;
     };
-    // The classes and the size properties of an <img>, before the className
-    // and style of a styled() wrapper, as ImageImg merged them.
+    // The classes and the size properties of an <img>; a given className
+    // comes after them, its size wins over a given style.
     const getImgProps = ({
       className,
       style,
@@ -296,4 +296,3 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(
 );
 
 export * from './types';
-export * from './styled';

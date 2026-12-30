@@ -1,6 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former AdaptiveButtonStyled and AdaptiveButtonTooltip.
 // On mobile the button shows only its icons and the tooltip its label;
 // above, the tooltip is hidden. index.tsx imports the Button and Tooltip
 // CSS first: these classes override their padding and display at the same

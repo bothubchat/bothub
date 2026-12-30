@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   readScssRules,
   readValues,
-  renderAdaptiveQueries,
+  getAdaptiveQueries,
   type ScssRule,
 } from '@/ui/tests/scss-rules';
 import { markdownClassNames } from './class-names';
@@ -12,15 +12,14 @@ const block = '.bh-message-markdown';
 const componentsPrefix = '.bh-message-components-';
 
 const readModules = async () => {
-  const [markdown, texts, cells, titles] = await Promise.all(
+  const [markdown, texts, titles] = await Promise.all(
     [
       'components/message/markdown',
       'components/message/components',
-      'components/message/components/table/cell',
       'components/message/components/title',
     ].map(readScssRules),
   );
-  return { markdown, texts, cells, titles };
+  return { markdown, texts, titles };
 };
 
 const classNamesOf = (rules: ScssRule[]) =>
@@ -46,11 +45,11 @@ const getSpecificity = (selector: string): [number, number] => {
 describe('styles of the markdown elements', () => {
   test('the module styles the classes of the elements and no others', async () => {
     const { markdown } = await readModules();
-    const styled = [...classNamesOf(markdown)].filter((name) =>
+    const selected = [...classNamesOf(markdown)].filter((name) =>
       name.startsWith('.bh-md-'),
     );
 
-    expect(styled.sort()).toEqual(
+    expect(selected.sort()).toEqual(
       Object.values(markdownClassNames)
         .map((name) => `.${name}`)
         .sort(),
@@ -72,8 +71,6 @@ describe('styles of the markdown elements', () => {
       'pre',
       'code/multiline',
       'code/multiline/content',
-      'table',
-      'table/cell',
       'list',
       'list/item',
       'title',
@@ -95,8 +92,8 @@ describe('styles of the markdown elements', () => {
       ).flat(),
     );
 
-    // The roots and two parts: the row of a table and the last line of code.
-    expect(selected.length).toBe(folders.length + 2);
+    // The roots and a part: the last line of code.
+    expect(selected.length).toBe(folders.length + 1);
     selected.forEach((name) => expect(defined.has(name), name).toBe(true));
   });
 
@@ -122,8 +119,20 @@ describe('styles of the markdown elements', () => {
   );
 
   test('selected text has the colors of the message components', async () => {
-    const { markdown, texts, cells } = await readModules();
-    const cell = '.bh-message-components-table-cell';
+    const { markdown, texts } = await readModules();
+    const cellColors: Record<string, [background: string, color: string]> = {
+      default: ['tokens-accent-contrast', 'tokens-message-accent-default'],
+      green: [
+        'tokens-message-accent-green-inverse',
+        'tokens-message-accent-green',
+      ],
+      purple: [
+        'tokens-message-accent-purple-inverse',
+        'tokens-message-accent-purple',
+      ],
+      custom: ['default-colors-base-white', 'message-color'],
+      'custom-light': ['message-color', 'default-colors-base-white'],
+    };
 
     ['default', 'green', 'purple', 'custom'].forEach((kind) => {
       const container = `${block}__selection-${kind}`;
@@ -139,16 +148,19 @@ describe('styles of the markdown elements', () => {
             name,
           ).toEqual(text),
       );
-      expect(
-        declarationsOf(markdown, `${container} .bh-md-cell-text::selection`),
-      ).toEqual(declarationsOf(cells, `${cell}__text-${kind}::selection`));
     });
-    expect(
-      declarationsOf(
-        markdown,
-        `${block}__selection-custom-light .bh-md-cell-text::selection`,
-      ),
-    ).toEqual(declarationsOf(cells, `${cell}__text-custom-light::selection`));
+    Object.entries(cellColors).forEach(([kind, [background, color]]) =>
+      expect(
+        declarationsOf(
+          markdown,
+          `${block}__selection-${kind} .bh-md-cell-text::selection`,
+        ),
+        kind,
+      ).toEqual([
+        `background: var(--bothub-${background})`,
+        `color: var(--bothub-${color})`,
+      ]),
+    );
   });
 
   test('the titles have the sizes of MessageTitle', async () => {
@@ -163,7 +175,7 @@ describe('styles of the markdown elements', () => {
     });
   });
 
-  test('an element is styled by two classes, an app overrides it with three', async () => {
+  test('an element has rules of two classes, an app overrides them with three', async () => {
     const { markdown } = await readModules();
     const text = markdown.filter(({ selector }) =>
       /^\S+ \.bh-md-[\w-]+$/.test(selector),
@@ -202,8 +214,9 @@ describe('styles of the markdown elements', () => {
     const base = cursor.filter(({ media }) => !media);
     const tablet = cursor.filter(({ media }) => media);
 
-    // Every element as a plain tag and as a message component.
-    expect(base).toHaveLength(23);
+    // Every element as a plain tag and as a message component, a table only as
+    // a plain tag.
+    expect(base).toHaveLength(22);
     base.forEach(({ selector }) =>
       expect(selector).toMatch(/:last-child:after$/),
     );
@@ -211,7 +224,7 @@ describe('styles of the markdown elements', () => {
       base.map(({ selector }) => selector),
     );
     expect([...new Set(tablet.map(({ media }) => media))]).toEqual(
-      renderAdaptiveQueries(['tablet'], { merge: true }),
+      getAdaptiveQueries(['tablet'], { merge: true }),
     );
   });
 });

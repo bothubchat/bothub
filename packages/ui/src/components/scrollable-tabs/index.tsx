@@ -11,7 +11,7 @@ const backgroundClassNames: Record<Variant, [idle: string, selected: string]> =
     secondary: [classes['secondary-idle'], classes['secondary-selected']],
   };
 
-// The classes of a tab, as ScrollableTabsTab rendered them.
+// The classes of a tab.
 const getTabClassName = (
   variant: Variant,
   selected: boolean,
@@ -57,7 +57,6 @@ export const ScrollableTabs = ({
     onClick?.(newValue);
   };
 
-  // The element the former styled tab rendered with `as`.
   const Component: React.ElementType = component;
   const tabsNode = tabs.map(({ id, label, icon, href }) => (
     <Component

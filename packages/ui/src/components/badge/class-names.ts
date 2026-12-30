@@ -9,7 +9,7 @@ import type { BadgeVariant } from './types';
 
 export { classes as badgeClasses };
 
-/** The classes of a badge element, as BadgeStyled rendered them. */
+/** The classes of a badge element. */
 export const getBadgeClassName = ({
   variant,
   brick,

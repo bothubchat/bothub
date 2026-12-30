@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of DatepickerCalendar, split into
-// classes. The Typography and Button CSS comes first (class-names.ts):
-// `.day-of-week` goes on a Typography and overrides its color,
-// `.footer-button` goes on a Button.
+// The Typography and Button CSS comes first (class-names.ts): `.day-of-week`
+// goes on a Typography and overrides its color, `.footer-button` goes on a
+// Button.
 
 .root {
   padding: 16px;
@@ -59,9 +58,9 @@
   overflow: hidden;
 }
 
-// The button of a day and its modifiers, in the order of the former
-// branches: active, out of the month, the start and the end of a range,
-// between them.
+// The button of a day and its modifiers, each one wins over the ones above
+// it: active, out of the month, the start and the end of a range, between
+// them.
 .day {
   border: none;
   background: none;

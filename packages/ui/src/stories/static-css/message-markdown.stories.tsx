@@ -10,7 +10,6 @@ import {
   ImageMatrix,
   NestedTheme,
   OverridesMatrix,
-  PartsMatrix,
   ReasoningMatrix,
   SearchResultsMatrix,
 } from './message-markdown';
@@ -37,10 +36,6 @@ export const Cursor: StaticCssMessageMarkdownStory = {
 
 export const Components: StaticCssMessageMarkdownStory = {
   render: () => <ComponentsMatrix />,
-};
-
-export const Parts: StaticCssMessageMarkdownStory = {
-  render: () => <PartsMatrix />,
 };
 
 export const Code: StaticCssMessageMarkdownStory = {

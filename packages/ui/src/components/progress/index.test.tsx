@@ -1,8 +1,5 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender } from '@/ui/tests';
 import { Progress } from '.';
 import classes from './styles.module.scss';
 
@@ -96,42 +93,5 @@ describe('progress', () => {
     expect(container.firstElementChild!.getAttribute('class')).toBe(
       'bh-progress custom',
     );
-  });
-
-  test('a styled() wrapper adds its class, its child selectors still match', () => {
-    // Like UploadedFileProgressBar.
-    const Wrapped = styled(Progress).attrs({ fullWidth: true })`
-      & > div {
-        height: 6px;
-      }
-    `;
-    const { container } = customRender(<Wrapped value={70} />);
-    const root = container.firstElementChild!;
-
-    expect(root).toHaveClass('bh-progress');
-    expect(root).not.toHaveClass('bh-progress__limited-width');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(root.querySelector(':scope > div > div')).toHaveClass(
-      'bh-progress__filled',
-    );
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <Progress value={10} />
-            <Progress skeleton />
-          </>,
-        ),
-      );
-
-      expect(html).toContain('bh-progress__filled');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former TableCellStyled (`.root` and a `size` class) and
-// TableCellText (`.text`, a Typography `body-s-medium`: the Typography CSS
-// comes first, class-names.ts, its text-align wins over the Typography
-// one). The table module styles the cells of a head, a body and a row.
+// `.root` has a `size` class. `.text` is a Typography `body-s-medium`: the
+// Typography CSS comes first (class-names.ts), this text-align wins over its
+// one. The table module styles the cells of a head, a body and a row.
 .root {
   background: bh.$colors-base-black;
   border: 1px solid bh.$colors-gray-scale-gray2;

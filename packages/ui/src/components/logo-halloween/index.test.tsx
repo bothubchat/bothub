@@ -1,11 +1,9 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { logoProperties } from '@/ui/components/logo/properties';
 import { scaleValue } from '@/ui/styles/scale/static';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { LogoHalloween } from '.';
 import classes from './styles.module.scss';
 
@@ -18,7 +16,7 @@ describe('logo-halloween', () => {
     expect(classes).toEqual({ root: 'bh-logo-halloween' });
   });
 
-  test('the size is scaled like the px of a styled component', () => {
+  test('the size is scaled', () => {
     [undefined, 40].forEach((value) => {
       const { container } = customRender(<LogoHalloween size={value} />);
       const svg = container.querySelector('svg')!;
@@ -37,26 +35,5 @@ describe('logo-halloween', () => {
       );
       cleanup();
     });
-  });
-
-  test('renders no styled-components CSS', () => {
-    const collect = (element: React.ReactElement) => {
-      const sheet = new ServerStyleSheet();
-      try {
-        renderToString(sheet.collectStyles(element));
-        return sheet.getStyleTags();
-      } finally {
-        sheet.seal();
-      }
-    };
-
-    // The provider's global styles only.
-    expect(
-      collect(
-        <TestProvider disableGlobalStyle>
-          <LogoHalloween />
-        </TestProvider>,
-      ),
-    ).toBe(collect(<TestProvider disableGlobalStyle>{null}</TestProvider>));
   });
 });

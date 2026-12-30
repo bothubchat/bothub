@@ -1,18 +1,8 @@
 import React, { useCallback } from 'react';
 import { flatten } from 'flat';
-import {
-  ThemeGroup,
-  ThemeItem,
-  ThemeItemColor,
-  ThemeItemName,
-  ThemeItemPreview,
-  ThemeItemText,
-  ThemeItemValue,
-  ThemeList,
-  ThemeStyled,
-  ThemeTitle,
-} from './styled';
+import { Typography } from '@/ui/components/typography';
 import { useTheme } from '@/ui/theme';
+import styles from './styles.module.scss';
 
 export const Theme: React.FC = () => {
   const theme = useTheme();
@@ -23,15 +13,15 @@ export const Theme: React.FC = () => {
   }, []);
 
   return (
-    <ThemeStyled>
+    <div className={styles.root}>
       {Object.entries(theme).map(([category, data], index) => {
         const categoryName: string =
           category[0].toUpperCase() + category.substring(1);
 
         return (
-          <ThemeGroup key={index}>
-            <ThemeTitle>{categoryName}</ThemeTitle>
-            <ThemeList>
+          <div key={index}>
+            <Typography className={styles.title}>{categoryName}</Typography>
+            <div className={styles.list}>
               {Object.entries(flatten(data) as Record<string, unknown>).map(
                 ([name, value], index) => {
                   if (typeof value === 'string' || typeof value === 'number') {
@@ -39,18 +29,28 @@ export const Theme: React.FC = () => {
                     switch (category) {
                       case 'colors':
                         previewNode = (
-                          <ThemeItemColor $color={value.toString()} />
+                          <span
+                            className={styles.preview}
+                            style={{
+                              background: value.toString(),
+                              borderColor:
+                                value === theme.colors.base.black
+                                  ? '#4F536A'
+                                  : '#181F2F',
+                            }}
+                          />
                         );
                         break;
                       default:
                         previewNode = (
-                          <ThemeItemPreview>{value}</ThemeItemPreview>
+                          <span className={styles.preview}>{value}</span>
                         );
                         break;
                     }
 
                     return (
-                      <ThemeItem
+                      <span
+                        className={styles.item}
                         key={index}
                         onClick={handleItemClick.bind(
                           null,
@@ -58,21 +58,25 @@ export const Theme: React.FC = () => {
                         )}
                       >
                         {previewNode}
-                        <ThemeItemText>
-                          <ThemeItemName>{name}</ThemeItemName>
-                          <ThemeItemValue>{value}</ThemeItemValue>
-                        </ThemeItemText>
-                      </ThemeItem>
+                        <span className={styles.text}>
+                          <Typography className={styles.name}>
+                            {name}
+                          </Typography>
+                          <Typography className={styles.value}>
+                            {value}
+                          </Typography>
+                        </span>
+                      </span>
                     );
                   }
 
                   return null;
                 },
               )}
-            </ThemeList>
-          </ThemeGroup>
+            </div>
+          </div>
         );
       })}
-    </ThemeStyled>
+    </div>
   );
 };

@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Sidebar, split into classes
-// (class-names.ts picks them). The parts that look different in the
+// class-names.ts picks the classes. The parts that look different in the
 // collapsed sidebar and re-render with it have a `-open` or a `-collapsed`
 // class; the rows take their collapsed look from the attribute of the box
 // instead (collapsed.ts).

@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { MenuTabs } from './index';
 import classes from './styles.module.scss';
@@ -116,16 +114,5 @@ describe('MenuTabs', () => {
     expect(getComputedStyle(screen.getByText('One')).color).toBe(
       'var(--bothub-colors-gray-scale-gray6)',
     );
-  });
-
-  test('styled-components renders no CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(sheet.collectStyles(<MenuTabs tabs={tabs} />));
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

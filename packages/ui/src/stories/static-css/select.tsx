@@ -1,57 +1,25 @@
 import React, { useEffect, useRef } from 'react';
-import { styled } from 'styled-components';
 import { Globals } from '@react-spring/web';
 import {
   SelectField,
-  SelectFieldArrow,
-  SelectFieldClearButton,
-  SelectFieldColorValueText,
   SelectFieldConsumer,
   SelectFieldData,
-  SelectFieldErrorText,
-  SelectFieldInput,
-  SelectFieldInputLeftSide,
-  SelectFieldInputNative,
-  SelectFieldInputSide,
   SelectFieldLabel,
-  SelectFieldLoader,
-  SelectFieldPlaceholder,
   SelectFieldPlacement,
   SelectFieldProps,
-  SelectFieldSearchIcon,
-  SelectFieldSearchSimpleIcon,
-  SelectFieldSkeleton,
-  SelectFieldStyled,
-  SelectFieldValue,
-  SelectFieldValueColor,
-  SelectFieldValueList,
-  SelectFieldValueListItem,
-  SelectFieldValues,
-  SelectFieldValueText,
   SelectModal,
-  SelectModalAfter,
-  SelectModalContent,
   SelectModalGeneralProps,
-  SelectModalGroups,
-  SelectModalPositionWrapper,
-  SelectModalSearch,
-  SelectModalStyled,
-  SelectModalTabs,
-  SelectModalTabsContainer,
   ValueType,
 } from '@/ui/components/select-field';
 import { LangSwitcher, LangSwitcherProps } from '@/ui/components/lang-switcher';
 import {
   BadgeSelectDropdown,
   BadgeSelectDropdownProps,
-  BadgeSelectDropdownSpanStyled,
-  BadgeSelectDropdownTogglerArrow,
-  BadgeSelectDropdownTrigger,
 } from '@/ui/components/badge-select-dropdown';
 import { Button } from '@/ui/components/button';
 import { Tooltip } from '@/ui/components/tooltip';
 import { Typography } from '@/ui/components/typography';
-import { Theme, ThemeProvider, themeVar, useTheme } from '@/ui/theme';
+import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
 import {
   ClaudeIcon,
   CodeGenerationIcon,
@@ -66,7 +34,6 @@ import {
   MjWhiteIcon,
   Plus2Icon,
   PublicIcon,
-  SearchSimpleIcon,
   SortAlphabetAscendingIcon,
   SortAlphabetDescendingIcon,
   SortAscendingIcon,
@@ -74,13 +41,14 @@ import {
   StarIcon,
   TextGenerationIcon,
 } from '@/ui/icons';
+import { part } from '@/ui/utils/part';
+import { Page as PageRoot, Row, RowLabel as Label } from './page';
+import styles from './select.module.scss';
 
 // Every variant of SelectField (closed, and open: the option list in every
-// variant of its stories), LangSwitcher and BadgeSelectDropdown, their legacy
-// styled parts, the overrides the apps write with styled(), forced
-// interactive states (`data-vr-state`, see scripts/visual/shoot.mjs) and a
-// nested theme: the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md).
+// variant of its stories), LangSwitcher and BadgeSelectDropdown, the
+// overrides the apps write, forced interactive states (`data-vr-state`, see
+// scripts/visual/shoot.mjs) and a nested theme.
 //
 // Open lists are rendered two ways. `OpenModal` renders the SelectModal of a
 // select directly, open and without a portal, so it's placed by CSS only and
@@ -105,15 +73,6 @@ if (typeof window !== 'undefined') {
     true,
   );
 }
-
-const PageRoot = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
 
 /**
  * A page of the matrix. Stops the SMIL animations (the spinner of a loading
@@ -149,43 +108,15 @@ const Page: React.FC<React.PropsWithChildren> = ({ children }) => {
   return <PageRoot ref={ref}>{children}</PageRoot>;
 };
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 300px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 /** A wrapper for the forced states, for parts the props don't reach. */
-const State = styled.div`
-  display: inline-flex;
-  flex-direction: column;
-`;
+const State = part('div')({ className: styles.state });
 
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 280px;
-`;
+const Cell = part('div')({ className: styles.cell });
 
 /** The anchor of an open SelectModal without a portal: it hangs below. */
-const Anchor = styled.div`
-  position: relative;
-  width: 259px;
-  height: 0;
-`;
+const Anchor = part('div')({ className: styles.anchor });
 
 const strings = [
   'React',
@@ -602,51 +533,27 @@ const stateCases: [string, SelectFieldProps][] = [
 ];
 
 // client: features/model/select-function, preset-cards, message/empty.
-const AppSelect = styled(SelectField).attrs({ blur: true })`
-  width: auto;
-  ${SelectFieldInput} {
-    min-width: 147px;
-    padding: 11px 16px;
-
-    @media (max-width: ${({ theme }) => theme.mobile.maxWidth}) {
-      max-width: 190px;
-    }
-  }
-`;
+const AppSelect = part(SelectField)({
+  blur: true,
+  className: styles['app-select'],
+});
 
 // nextjs-client: model-select, without switching the model.
-const AppModelSelect = styled(SelectField)`
-  width: auto;
-  pointer-events: none;
+const AppModelSelect = part(SelectField)({
+  className: styles['app-model-select'],
+});
 
-  ${SelectFieldInput} {
-    min-width: 163px;
-    padding: 11px 16px;
-
-    div:nth-child(2) {
-      display: none;
-    }
-  }
-`;
-
-// LangSwitcherInput
-const GrayInputSelect = styled(SelectField)`
-  min-width: 160px;
-  & > *:first-child {
-    background: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray7')};
-  }
-`;
+// Like the select of LangSwitcher.
+const GrayInputSelect = part(SelectField)({
+  className: styles['gray-input-select'],
+});
 
 // admin: a label with an important mark.
-const ImportantLabel = styled(SelectFieldLabel)`
-  color: #d32f2f;
-`;
+const ImportantLabel = part(SelectFieldLabel)({
+  className: styles['important-label'],
+});
 
-const InputSelector = styled.div`
-  ${SelectFieldInput} {
-    border-color: #d32f2f;
-  }
-`;
+const InputSelector = part('div')({ className: styles['input-selector'] });
 
 export const SelectFieldMatrix: React.FC = () => (
   <Page>
@@ -757,162 +664,6 @@ export const SelectFieldMatrix: React.FC = () => (
         value="React"
         data={strings}
       />
-    </Row>
-  </Page>
-);
-
-// SelectField's legacy styled parts.
-
-const inputStates = [
-  {},
-  { $open: true },
-  { $error: true },
-  { $open: true, $error: true },
-  { $disabled: true },
-  { $skeleton: true },
-  { $blur: true },
-  { $loading: true },
-  { $multiple: true },
-  { $disabled: true, $loading: true },
-] as const;
-
-export const SelectFieldPartsMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      <Label>SelectFieldInput</Label>
-      {inputStates.map((props, index) => (
-        <Frame key={index}>
-          <SelectFieldInput
-            $open={false}
-            $error={false}
-            $disabled={false}
-            $skeleton={false}
-            $blur={false}
-            $loading={false}
-            $multiple={false}
-            {...props}
-          >
-            <SelectFieldInputLeftSide>
-              <SelectFieldSearchIcon $focus={index % 2 === 1} />
-              <SelectFieldPlaceholder $open={'$open' in props}>
-                {Object.keys(props).join(' ') || 'default'}
-              </SelectFieldPlaceholder>
-            </SelectFieldInputLeftSide>
-            <SelectFieldInputSide>
-              <SelectFieldClearButton />
-              {'$loading' in props && <SelectFieldLoader />}
-              <SelectFieldArrow $isOpen={'$open' in props} />
-            </SelectFieldInputSide>
-          </SelectFieldInput>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>SelectFieldInput :hover</Label>
-      {inputStates.slice(0, 6).map((props, index) => (
-        <Frame key={index}>
-          <SelectFieldInput
-            $open={false}
-            $error={false}
-            $disabled={false}
-            $skeleton={false}
-            $blur={false}
-            $loading={false}
-            $multiple={false}
-            {...props}
-            data-vr-state="hover"
-          >
-            <SelectFieldInputLeftSide>
-              <SelectFieldInputNative placeholder="SelectFieldInputNative" />
-            </SelectFieldInputLeftSide>
-            <SelectFieldInputSide>
-              <SelectFieldClearButton />
-              <SelectFieldArrow />
-            </SelectFieldInputSide>
-          </SelectFieldInput>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>SelectFieldStyled</Label>
-      {(
-        [
-          { $fullWidth: false, $disabled: false },
-          { $fullWidth: true, $disabled: false },
-          { $fullWidth: false, $disabled: true },
-        ] as const
-      ).map((props, index) => (
-        <Frame key={index}>
-          <SelectFieldStyled {...props}>
-            <SelectFieldLabel>SelectFieldLabel</SelectFieldLabel>
-            <SelectFieldInput
-              $open={false}
-              $error={false}
-              $disabled={props.$disabled}
-              $skeleton={false}
-              $blur={false}
-              $loading={false}
-              $multiple
-            >
-              <SelectFieldInputLeftSide>
-                <SelectFieldValues>
-                  <SelectFieldValueList>
-                    <SelectFieldValueListItem onDelete={noop}>
-                      SelectFieldValueListItem
-                    </SelectFieldValueListItem>
-                    <SelectFieldValueListItem>Chip</SelectFieldValueListItem>
-                  </SelectFieldValueList>
-                </SelectFieldValues>
-              </SelectFieldInputLeftSide>
-              <SelectFieldInputSide>
-                <SelectFieldArrow $isOpen />
-              </SelectFieldInputSide>
-            </SelectFieldInput>
-            <SelectFieldErrorText>SelectFieldErrorText</SelectFieldErrorText>
-          </SelectFieldStyled>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>value parts</Label>
-      <Frame>
-        <SelectFieldValue>
-          <SelectFieldValueColor $color="#0F9D58" />
-          <SelectFieldColorValueText>
-            SelectFieldColorValueText
-          </SelectFieldColorValueText>
-        </SelectFieldValue>
-      </Frame>
-      <Frame>
-        <SelectFieldValue>
-          <SelectFieldValueText>
-            SelectFieldValueText with a long text that is cut
-          </SelectFieldValueText>
-        </SelectFieldValue>
-      </Frame>
-      <Frame>
-        <SelectFieldSkeleton />
-      </Frame>
-      <Frame>
-        <SelectFieldSearchSimpleIcon $focus={false} />
-        <SelectFieldSearchSimpleIcon $focus />
-        <SelectFieldSearchIcon $focus={false} />
-        <SelectFieldSearchIcon $focus />
-        <SelectFieldLoader />
-        <SelectFieldArrow />
-        <SelectFieldArrow $isOpen />
-      </Frame>
-      <Frame>
-        <SelectFieldInputNative
-          placeholder="disabled"
-          disabled
-        />
-        <SelectFieldInputNative defaultValue="SelectFieldInputNative" />
-      </Frame>
-      <Frame>
-        <SelectFieldPlaceholder $open={false}>closed</SelectFieldPlaceholder>{' '}
-        <SelectFieldPlaceholder $open>open</SelectFieldPlaceholder>
-      </Frame>
     </Row>
   </Page>
 );
@@ -1329,82 +1080,6 @@ export const SelectOptionStatesMatrix: React.FC = () => (
   </Page>
 );
 
-// SelectModal's legacy styled parts.
-
-const PartFrame = styled.div`
-  position: relative;
-  width: 300px;
-  height: 180px;
-  border: 1px dashed #555;
-`;
-
-export const SelectModalPartsMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      <Label>SelectModalPositionWrapper</Label>
-      {(
-        [
-          { $blur: false, $placement: 'bottom-left' },
-          { $blur: true, $placement: 'bottom-left' },
-          { $blur: false, $placement: 'top-right' },
-          { $blur: false, $placement: 'bottom-left', $width: '220px' },
-          { $blur: false, $placement: 'bottom-left', $compactWidth: true },
-        ] as const
-      ).map((props, index) => (
-        <PartFrame key={index}>
-          <SelectModalPositionWrapper {...props}>
-            <SelectModalContent>
-              <SelectModalGroups
-                $size={(['small', 'md', 'large'] as const)[index % 3]}
-              >
-                <SelectModalTabsContainer>
-                  <SelectModalTabs
-                    tabs={tabs!.tabs}
-                    defaultTabId="text"
-                  />
-                </SelectModalTabsContainer>
-                <SelectModalSearch
-                  startIcon={<SearchSimpleIcon />}
-                  placeholder="SelectModalSearch"
-                />
-                <SelectModalAfter>
-                  <Typography>{Object.keys(props).join(' ')}</Typography>
-                </SelectModalAfter>
-              </SelectModalGroups>
-            </SelectModalContent>
-          </SelectModalPositionWrapper>
-        </PartFrame>
-      ))}
-    </Row>
-    <Row>
-      <Label>SelectModalStyled</Label>
-      {(
-        [
-          { $isOpen: true, $placement: 'bottom-left' },
-          { $isOpen: false, $placement: 'bottom-left' },
-          { $isOpen: true, $placement: 'bottom-left', $disablePortal: true },
-          { $isOpen: true, $placement: 'top-left', $disablePortal: true },
-          { $isOpen: true, $placement: 'bottom-center', $contentWidth: 250 },
-        ] as const
-      ).map((props, index) => (
-        <PartFrame key={index}>
-          <SelectModalStyled
-            {...props}
-            style={{ top: 70, left: 20 }}
-          >
-            <SelectModalPositionWrapper
-              $blur={false}
-              $placement={props.$placement}
-            >
-              <Typography>{Object.keys(props).join(' ')}</Typography>
-            </SelectModalPositionWrapper>
-          </SelectModalStyled>
-        </PartFrame>
-      ))}
-    </Row>
-  </Page>
-);
-
 // Real selects, opened by a click on the trigger once the fonts are loaded.
 
 const Opened: React.FC<
@@ -1557,12 +1232,7 @@ const langSwitcherProps: LangSwitcherProps = {
   onChange: noop,
 };
 
-const LangCell = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  width: 340px;
-`;
+const LangCell = part('div')({ className: styles['lang-cell'] });
 
 export const LangSwitcherMatrix: React.FC = () => (
   <Page>
@@ -1658,15 +1328,11 @@ const badgeCases: [string, Omit<BadgeSelectDropdownProps, 'options'>][] = [
   ['className', { value: badgeOptions[0], className: 'custom' }],
 ];
 
-const NarrowFrame = styled.div`
-  width: 120px;
-  border: 1px dashed #555;
-`;
+const NarrowFrame = part('div')({ className: styles['narrow-frame'] });
 
-const OverriddenBadge = styled(BadgeSelectDropdown)`
-  padding: 10px 16px;
-  border-radius: 8px;
-`;
+const OverriddenBadge = part(BadgeSelectDropdown)({
+  className: styles['overridden-badge'],
+});
 
 export const BadgeSelectDropdownMatrix: React.FC = () => (
   <Page>
@@ -1752,34 +1418,11 @@ export const BadgeSelectDropdownMatrix: React.FC = () => (
         </Opened>
       ))}
     </Row>
-    <Row>
-      <Label>legacy parts</Label>
-      {(
-        [
-          { $active: false, $variant: 'primary' },
-          { $active: true, $variant: 'primary' },
-          { $active: true, $variant: 'secondary', $colorButtonOpened: 'red' },
-          { $active: false, $variant: 'primary', $colorButtonOpened: 'red' },
-        ] as const
-      ).map((props, index) => (
-        <BadgeSelectDropdownTrigger
-          key={index}
-          type="button"
-          {...props}
-        >
-          <BadgeSelectDropdownSpanStyled>
-            BadgeSelectDropdownSpanStyled
-          </BadgeSelectDropdownSpanStyled>
-          <BadgeSelectDropdownTogglerArrow $open={props.$active} />
-        </BadgeSelectDropdownTrigger>
-      ))}
-    </Row>
   </Page>
 );
 
 // A nested ThemeProvider: the fields and an open list without a portal take
-// its colors. The list in the portal is the root theme's in the SCSS build
-// (portals take the CSS variables of the root, see docs/scss-modules.md).
+// its colors.
 
 const NestedContent: React.FC = () => (
   <Row>

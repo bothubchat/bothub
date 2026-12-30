@@ -1,0 +1,56 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame {
+  width: 320px;
+  border: 1px dashed #555;
+}
+
+.overridden-typography {
+  color: #ff8800;
+  font-size: 20px;
+  text-align: right;
+}
+
+.overridden-typography-attrs {
+  margin: 8px 0;
+  @include bh.typography('h5');
+}
+
+.share-alert {
+  height: auto;
+  padding: 4px 12px;
+  max-width: 220px;
+
+  :global(.bh-badge__text) {
+    white-space: normal;
+  }
+}
+
+.overridden-badge {
+  background: #7a3cff;
+  border-radius: 2px;
+  gap: 20px;
+}
+
+.overridden-skeleton {
+  border-radius: 12px;
+  background: #335;
+  width: 80px;
+}
+
+.overridden-divider {
+  background: #ff8800;
+  height: 4px;
+}
+
+.mixin-box {
+  color: #22cc88;
+}
+
+.mixin-body-l-semibold {
+  @include bh.typography('body-l-semibold');
+}
+
+.mixin-body-xs-medium {
+  @include bh.typography('body-xs-medium');
+}

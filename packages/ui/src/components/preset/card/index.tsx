@@ -170,4 +170,4 @@ export const PresetCard: React.FC<PresetCardProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

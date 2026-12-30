@@ -12,9 +12,9 @@ export interface TypographyVariantStyle {
 }
 
 /**
- * Font metrics of every typography variant: the one source for the SCSS
- * mixin `bh.typography()` (generated `styles/scss/_typography.scss`, used by
- * `styles.module.scss`) and the styled-components mixin `getTypographyStyles`.
+ * Font metrics of every typography variant, the source of the SCSS mixin
+ * `bh.typography()` (generated `styles/scss/_typography.scss`, used by
+ * `styles.module.scss`).
  */
 export const typographyVariantStyles: Record<
   TypographyVariant,

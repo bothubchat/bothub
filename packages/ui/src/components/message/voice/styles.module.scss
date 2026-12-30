@@ -1,8 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MessageVoice* styled parts, split into classes
-// (class-names.ts picks them).
-
 .root {
   display: inline-flex;
   border-radius: 10px 10px 0px 0px;

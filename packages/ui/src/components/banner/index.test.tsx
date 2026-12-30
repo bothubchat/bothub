@@ -1,248 +1,105 @@
-import path from 'path';
-import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { adaptive, AdaptiveOptions } from '@/ui/adaptive';
-import { standardDark, withThemeCssVariablesFlag } from '@/ui/theme';
-import { scaleValue } from '@/ui/styles/scale/static';
+import { AdaptiveOptions } from '@/ui/tests/adaptive';
+import {
+  compileComponentStyles,
+  getAdaptiveRules,
+  readRules,
+} from '@/ui/tests/compiled-styles';
 import {
   BannerMiniBlackFriday,
   BlackFridayBanner,
   BothubAppBanner,
   BothubAppBannerMini,
 } from '.';
-// The build pipeline of the package, the one Storybook and Vitest run too.
-// eslint-disable-next-line import/no-relative-packages
-import { compileScss } from '../../../build/scss';
-
-const srcPath = path.resolve(__dirname, '../..');
 
 afterEach(() => {
   cleanup();
 });
 
-interface Rule {
-  media: string;
-  declarations: [string, string][];
-}
-
-// `(min-width:1061px)` and `(min-width: 1061px)` are the same query: stylis
-// drops the space.
-const normalizeMedia = (media: string): string =>
-  media.replace(/\s*:\s*/g, ': ').replace(/\s+/g, ' ');
-
-/** The rules of `selector`, in order, with the media query of each. */
-const readRules = (cssText: string, selector: string): Rule[] => {
-  const rules: Rule[] = [];
-  postcss.parse(cssText).walkRules(selector, (rule) => {
-    const parent = rule.parent as postcss.AtRule | postcss.Root;
-    rules.push({
-      media: parent.type === 'atrule' ? normalizeMedia(parent.params) : '',
-      declarations: (rule.nodes ?? [])
-        .filter((node): node is postcss.Declaration => node.type === 'decl')
-        .map(({ prop, value }) => [prop, value]),
-    });
-  });
-  return rules;
-};
-
-// A theme whose colors are the CSS variables the SCSS modules read.
-const theme = withThemeCssVariablesFlag(standardDark);
-
-/** The CSS `adaptive(options)` renders, scaled like the package build. */
-const renderAdaptive = (options: AdaptiveOptions): Rule[] => {
-  const Probe = styled.div.withConfig({ componentId: 'probe' })`
-    ${adaptive(options)}
-  `;
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={theme}>
-          <Probe />
-        </ThemeProvider>,
-      ),
-    );
-    const className = /class="probe ([^"]+)"/.exec(html)?.[1];
-    const cssText = sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, '');
-
-    return readRules(cssText, `.${className}`)
-      .map(({ media, declarations }) => ({
-        media,
-        declarations: declarations.map(([prop, value]): [string, string] => [
-          prop,
-          scaleValue(prop, value),
-        ]),
-      }))
-      .filter(({ declarations }) => declarations.length > 0);
-  } finally {
-    sheet.seal();
-  }
-};
-
-// The adaptive() calls of the former styled parts of BlackFridayBanner, as
-// they were written, by the class that has them now.
-const blackFridayAdaptiveCalls: Record<string, AdaptiveOptions> = {
+// The rules of each width, by class.
+const blackFridayRanges: Record<string, AdaptiveOptions> = {
   dashboard: {
     variant: 'dashboard',
-    desktop: css`
-      height: 374px;
-    `,
-    tablet: css`
-      height: 306px;
-    `,
-    mobile: css`
-      align-items: flex-start;
-      padding: 40px 34px;
-    `,
+    desktop: 'height: 374px;',
+    tablet: 'height: 306px;',
+    mobile: 'align-items: flex-start; padding: 40px 34px;',
   },
   main: {
     variant: 'main',
-    tablet: css`
-      padding: 28px 40px;
-    `,
-    mobile: css`
-      gap: 10px;
-      height: 300px;
-      align-items: flex-start;
-      padding: 32px 34px;
-    `,
+    tablet: 'padding: 28px 40px;',
+    mobile:
+      'gap: 10px; height: 300px; align-items: flex-start; padding: 32px 34px;',
   },
   'background-text-dashboard': {
     variant: 'dashboard',
-    desktop: css`
-      top: 42px;
-    `,
-    tablet: css`
-      top: 49px;
-      font-size: 143px;
-      line-height: 104px;
-    `,
-    mobile: css`
-      display: none;
-    `,
+    desktop: 'top: 42px;',
+    tablet: 'top: 49px; font-size: 143px; line-height: 104px;',
+    mobile: 'display: none;',
   },
   'background-text-main': {
     variant: 'main',
-    tablet: css`
-      top: -2px;
-      font-size: 143px;
-      line-height: 104px;
-    `,
-    mobile: css`
-      display: none;
-    `,
+    tablet: 'top: -2px; font-size: 143px; line-height: 104px;',
+    mobile: 'display: none;',
   },
   'wave-dashboard': {
     variant: 'dashboard',
-    mobile: css`
-      height: 100%;
-      display: block;
-    `,
+    mobile: 'height: 100%; display: block;',
   },
   'wave-main': {
     variant: 'main',
-    mobile: css`
-      display: block;
-    `,
+    mobile: 'display: block;',
   },
   'background-dashboard-desktop': {
     variant: 'dashboard',
-    desktop: css`
-      display: block;
-      right: clamp(-13.75rem, -80rem + 100vw, 0rem);
-    `,
+    desktop: 'display: block; right: clamp(-13.75rem, -80rem + 100vw, 0rem);',
   },
   'background-dashboard-tablet': {
     variant: 'dashboard',
-    tablet: css`
-      right: clamp(-18.75rem, -53.125rem + 100vw, 0rem);
-      display: block;
-    `,
+    tablet:
+      'right: clamp(-18.75rem, -53.125rem + 100vw, 0rem); display: block;',
   },
   'background-dashboard-mobile': {
     variant: 'dashboard',
-    mobile: css`
-      display: block;
-      top: 75px;
-      right: auto;
-      left: 20px;
-      scale: 1.5;
-    `,
+    mobile: 'display: block; top: 75px; right: auto; left: 20px; scale: 1.5;',
   },
   'background-main-desktop': {
     variant: 'main',
-    desktop: css`
-      display: block;
-      left: 600px;
-    `,
+    desktop: 'display: block; left: 600px;',
   },
   'background-main-tablet': {
     variant: 'main',
-    tablet: css`
-      display: block;
-      left: 450px;
-    `,
+    tablet: 'display: block; left: 450px;',
   },
   'background-main-mobile': {
     variant: 'main',
-    mobile: css`
-      display: block;
-      right: clamp(-7.813rem, -24.554rem + 71.429vw, 0rem);
-    `,
+    mobile:
+      'display: block; right: clamp(-7.813rem, -24.554rem + 71.429vw, 0rem);',
   },
   'container-dashboard': {
     variant: 'dashboard',
     merge: true,
-    desktop: css`
-      flex-direction: column;
-    `,
-    tablet: css`
-      gap: 10px;
-    `,
+    desktop: 'flex-direction: column;',
+    tablet: 'gap: 10px;',
   },
   'container-main': {
     variant: 'main',
-    tablet: css`
-      flex-direction: column;
-    `,
-    mobile: css`
-      flex-direction: column-reverse;
-      gap: 10px;
-    `,
+    tablet: 'flex-direction: column;',
+    mobile: 'flex-direction: column-reverse; gap: 10px;',
   },
   'title-dashboard': {
     variant: 'dashboard',
-    desktop: css`
-      font-size: 64px;
-      line-height: 60px;
-    `,
+    desktop: 'font-size: 64px; line-height: 60px;',
   },
   'description-dashboard': {
     variant: 'dashboard',
-    tablet: css`
-      font-size: 16px;
-      line-height: 20px;
-    `,
+    tablet: 'font-size: 16px; line-height: 20px;',
   },
   'description-main': {
     variant: 'main',
-    desktop: css`
-      max-width: 245px;
-    `,
-    tablet: css`
-      max-width: 171px;
-      font-size: 16px;
-      line-height: 20px;
-    `,
+    desktop: 'max-width: 245px;',
+    tablet: 'max-width: 171px; font-size: 16px; line-height: 20px;',
   },
 };
 
@@ -253,28 +110,16 @@ const blackFridayProps = {
 };
 
 describe('BlackFridayBanner', () => {
-  test('the media queries and their rules are those adaptive() rendered', async () => {
-    const { css: compiled, classes } = await compileScss(
-      path.join(srcPath, 'components/banner/black-friday/styles.module.scss'),
-      srcPath,
+  test('the rules of every width are in its media query', async () => {
+    const { css, classes } = await compileComponentStyles(
+      'banner/black-friday',
     );
 
-    Object.entries(blackFridayAdaptiveCalls).forEach(([name, options]) => {
-      const former = renderAdaptive(options);
-      const rules = readRules(compiled, `.${classes[name]}`);
-
-      expect(former.length, name).toBeGreaterThan(0);
+    Object.entries(blackFridayRanges).forEach(([name, options]) => {
       // Every media query in the same order, with the same declarations.
-      expect(
-        rules.filter(({ media }) => media !== ''),
-        name,
-      ).toEqual(former.filter(({ media }) => media !== ''));
-      // `merge: true` renders the desktop style without a query, in the
-      // class's own rule.
-      expect(
-        rules.filter(({ media }) => media === ''),
-        name,
-      ).toEqual(former.filter(({ media }) => media === ''));
+      expect(readRules(css, `.${classes[name]}`), name).toEqual(
+        getAdaptiveRules(options),
+      );
     });
   });
 
@@ -441,10 +286,7 @@ describe('BothubAppBanner', () => {
   });
 
   test('the hover of the link scales the phones and darkens the gradient', async () => {
-    const { css: compiled } = await compileScss(
-      path.join(srcPath, 'components/banner/bothub-app/styles.module.scss'),
-      srcPath,
-    );
+    const { css: compiled } = await compileComponentStyles('banner/bothub-app');
 
     expect(
       readRules(
@@ -495,44 +337,5 @@ describe('BothubAppBannerMini', () => {
       'bh-typography__body-m-medium',
       'bh-banner-bothub-app-mini__text',
     );
-  });
-});
-
-describe('banners', () => {
-  test('render no styled-components CSS of their own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            <BlackFridayBanner
-              $variant="dashboard"
-              {...blackFridayProps}
-            />
-            <BlackFridayBanner {...blackFridayProps} />
-            <BannerMiniBlackFriday
-              title="title"
-              text="text"
-            />
-            <BothubAppBanner
-              href="#"
-              title="title"
-              description="description"
-            />
-            <BothubAppBannerMini
-              href="#"
-              title="title"
-              text="text"
-            />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-banner-black-friday__container');
-      expect(html).toContain('bh-banner-bothub-app-mini__badge');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

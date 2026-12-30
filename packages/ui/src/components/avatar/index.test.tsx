@@ -3,11 +3,8 @@ import postcss from 'postcss';
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { Skeleton } from '@/ui/components/skeleton';
-import { CopyIcon } from '@/ui/icons/copy';
 import { Gpt4Icon } from '@/ui/icons/gpt-4';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { Avatar } from './index';
@@ -192,9 +189,7 @@ describe('Avatar', () => {
     expect(placeholder).toHaveClass('bh-avatar__size-32');
     expect(getSize(placeholder)).toBe('');
     expect(icon).toHaveClass('bh-avatar__size-24');
-    expect(getSize(uncommon)).toBe(
-      'calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 33px)',
-    );
+    expect(getSize(uncommon)).toBe('calc(var(--bothub-scale, 1) * 33px)');
     expect(uncommon.className).toBe('bh-avatar bh-avatar__rounded');
     // The placeholder icon is half the size, an icon child the whole size.
     expect(placeholder.querySelector('svg')).toHaveClass('bh-icon__size-16');
@@ -230,8 +225,7 @@ describe('Avatar', () => {
   });
 
   test('passes className, style, DOM props and ref to the wrapper', () => {
-    // Typed as the ref of an <img> (AvatarProps), it has always reached the
-    // wrapper.
+    // Typed as the ref of an <img> (AvatarProps), it reaches the wrapper.
     const ref = createRef<HTMLImageElement>();
     const { container } = customRender(
       <Avatar
@@ -254,52 +248,16 @@ describe('Avatar', () => {
     expect(ref.current).toBe(wrapper);
   });
 
-  test('a styled() wrapper adds its class and keeps forwardedAs', () => {
-    const Wrapped = styled(Avatar)`
-      border-radius: 8px;
-    `;
+  test('`as` changes the element', () => {
     customRender(
-      <>
-        <Wrapped
-          data-testid="wrapped"
-          src="https://example.com/avatar.png"
-        />
-        <Wrapped
-          data-testid="div"
-          forwardedAs="div"
-        />
-      </>,
+      <Avatar
+        {...{ as: 'div' }}
+        data-testid="div"
+      />,
     );
-    const wrapped = screen.getByTestId('wrapped');
 
-    expect(wrapped.tagName).toBe('SPAN');
-    expect(wrapped).toHaveClass('bh-avatar', 'bh-avatar__rounded');
-    expect(wrapped.classList.length).toBeGreaterThan(2);
     expect(screen.getByTestId('div').tagName).toBe('DIV');
+    expect(screen.getByTestId('div')).toHaveClass('bh-avatar');
     expect(screen.getByTestId('div')).not.toHaveAttribute('as');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <>
-            <Avatar src="https://example.com/avatar.png" />
-            <Avatar />
-            <Avatar>
-              <CopyIcon />
-            </Avatar>
-            <Avatar>
-              <Skeleton />
-            </Avatar>
-          </>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

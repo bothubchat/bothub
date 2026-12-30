@@ -69,4 +69,3 @@ export const Block: React.FC<BlockProps> = ({
 };
 
 export * from './types';
-export * from './styled';

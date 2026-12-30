@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
-import { AddDeveloperKeyButton, DeveloperKeys } from '.';
+import { DeveloperKeys } from '.';
 import { DeveloperKey } from '@/ui/components/developer-key';
+import { AddKeyButton } from '@/ui/stories/slots';
 
 export type DeveloperKeysMeta = Meta<typeof DeveloperKeys>;
 
@@ -10,7 +11,7 @@ export type DeveloperKeysStory = StoryObj<typeof DeveloperKeys>;
 export const Basic: DeveloperKeysStory = {
   args: {
     title: 'Ключи API',
-    add: <AddDeveloperKeyButton>Добавить ключ</AddDeveloperKeyButton>,
+    add: <AddKeyButton>Добавить ключ</AddKeyButton>,
     children: (
       <>
         <DeveloperKey
@@ -54,7 +55,7 @@ export const Basic: DeveloperKeysStory = {
 export const Skeleton: DeveloperKeysStory = {
   args: {
     title: 'Ключи API',
-    add: <AddDeveloperKeyButton disabled>Добавить ключ</AddDeveloperKeyButton>,
+    add: <AddKeyButton disabled>Добавить ключ</AddKeyButton>,
     children: [...Array(8)].map((_, index) => (
       <DeveloperKey
         id={`${index}`}

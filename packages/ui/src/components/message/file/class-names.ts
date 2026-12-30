@@ -10,7 +10,7 @@ export const messageFileProperties = {
   tint: '--bothub-message-file-tint',
 } as const;
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 const withPreviewClassName = `${classes.root} ${classes['with-preview']}`;
 

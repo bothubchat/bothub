@@ -1,16 +1,10 @@
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import React, { createRef } from 'react';
+import { createRef } from 'react';
 import { customRender } from '@/ui/tests';
 import {
   TextAreaField,
   TextAreaFieldBlock,
-  TextAreaFieldErrorText,
-  TextAreaFieldLabel,
-  TextAreaFieldSkeleton,
-  TextAreaFieldStyled,
   TextAreaFieldTextArea,
 } from './index';
 
@@ -147,38 +141,14 @@ describe('TextAreaField', () => {
     expect(ref.current).toBe(textarea);
   });
 
-  test('a styled() wrapper adds its class; `forwardedAs` picks the textarea element', () => {
-    const Wrapped = styled(TextAreaField)`
-      & > div {
-        height: auto;
-      }
-    `;
-    const { container } = customRender(
-      <>
-        <Wrapped />
-        <Wrapped forwardedAs="input" />
-      </>,
-    );
-    const [field, withInput] = Array.from(container.children);
-
-    expect(field).toHaveClass('bh-text-area-field');
-    expect(field.classList.length).toBeGreaterThan(2);
-    const input = withInput.querySelector('input')!;
-    expect(input).toHaveClass('bh-text-area-field__textarea');
-    expect(input).not.toHaveAttribute('as');
-    expect(input).not.toHaveAttribute('forwardedAs');
-  });
-
   test('renderTextAreaBlock with the block and textarea parts', () => {
-    const ArticleBlock = styled(TextAreaFieldBlock)`
-      position: relative;
-    `;
     const textareaRef = createRef<HTMLTextAreaElement>();
     const { container } = customRender(
       <TextAreaField
         error
         renderTextAreaBlock={(blockProps) => (
-          <ArticleBlock
+          <TextAreaFieldBlock
+            className="custom"
             $disabled={blockProps.disabled}
             $error={blockProps.error}
             $focus={blockProps.focus}
@@ -188,7 +158,7 @@ describe('TextAreaField', () => {
               {...blockProps.textarea}
               ref={textareaRef}
             />
-          </ArticleBlock>
+          </TextAreaFieldBlock>
         )}
       />,
     );
@@ -199,6 +169,7 @@ describe('TextAreaField', () => {
     expect(textarea.parentElement).toHaveClass(
       'bh-text-area-field__block',
       'bh-text-area-field__block-error',
+      'custom',
     );
 
     fireEvent.focus(textarea);
@@ -207,80 +178,32 @@ describe('TextAreaField', () => {
     );
   });
 
-  test('the TextAreaFieldBlock selector selects the block of every TextAreaField', () => {
-    expect(
-      css`
-        ${TextAreaFieldBlock} {
-          height: 420px;
-        }
-        ${TextAreaFieldTextArea} {
-          color: red;
-        }
-      `.join(''),
-    ).toMatch(/\.bh-text-area-field__block[^]*\.bh-text-area-field__textarea/);
-  });
-
-  test('legacy parts render the TextAreaField classes', () => {
+  test('the props of TextAreaFieldBlock are classes', () => {
     const { container } = customRender(
-      <TextAreaFieldStyled
-        $fullWidth={false}
-        $disabled
-      >
-        <TextAreaFieldLabel>label</TextAreaFieldLabel>
+      <>
         <TextAreaFieldBlock
           $focus
           $error={false}
           $disabled={false}
           $skeleton={false}
           $glow
-        >
-          <TextAreaFieldSkeleton />
-        </TextAreaFieldBlock>
-        <TextAreaFieldErrorText>error</TextAreaFieldErrorText>
-      </TextAreaFieldStyled>,
+        />
+        <TextAreaFieldBlock
+          $focus={false}
+          $error={false}
+          $disabled
+          $skeleton={false}
+        />
+      </>,
     );
-    const root = container.firstElementChild!;
-    const [label, block, error] = Array.from(root.children);
+    const [focused, disabled] = Array.from(container.children);
 
-    expect(root).toHaveClass(
-      'bh-text-area-field',
-      'bh-text-area-field__limited-width',
-      'bh-text-area-field__disabled',
+    expect(focused.className).toBe(
+      'bh-text-area-field__block bh-text-area-field__block-focus bh-text-area-field__block-glow bh-text-area-field__block-hoverable',
     );
-    expect(label).toHaveClass('bh-text-area-field__label');
-    expect(block).toHaveClass(
-      'bh-text-area-field__block-focus',
-      'bh-text-area-field__block-glow',
+    expect(disabled.className).toBe(
+      'bh-text-area-field__block bh-text-area-field__block-disabled',
     );
-    expect(block.firstElementChild).toHaveClass(
-      'bh-skeleton',
-      'bh-text-area-field__skeleton',
-    );
-    expect(error).toHaveClass('bh-text-area-field__error-text');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <>
-            <TextAreaField
-              label="Label"
-              error="Error"
-              glow
-            />
-            <TextAreaField
-              skeleton
-              label="Label"
-            />
-          </>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(focused.getAttributeNames()).toEqual(['class']);
   });
 });

@@ -5,7 +5,6 @@ import {
   ActionsMatrix,
   ButtonsMatrix,
   ColorMatrix,
-  ImageArrowsMatrix,
   InvertedMenus,
   MenuStory,
   MessageMatrix,
@@ -100,10 +99,6 @@ export const MenuInverted: StaticCssMessageCoreStory = {
 
 export const Buttons: StaticCssMessageCoreStory = {
   render: () => <ButtonsMatrix />,
-};
-
-export const ImageArrows: StaticCssMessageCoreStory = {
-  render: () => <ImageArrowsMatrix />,
 };
 
 export const Parts: StaticCssMessageCoreStory = {

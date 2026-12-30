@@ -1,16 +1,14 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MessageVideo* styled parts, split into classes
-// (class-names.ts picks them): `-visible`, `-ended`, `-full-screen` … are
-// the branches of a part on the state of the player. Every rule keeps the
-// specificity it had: one class, two for a part inside another. Where two
-// classes set the same property, the one that won in the styled component
-// comes later in this file. The timeline, the volume and the speed menu have
-// modules of their own.
+// class-names.ts picks the classes: `-visible`, `-ended`, `-full-screen` … are
+// the states of the player. A rule has the specificity of one class, of two
+// for a part inside another. Where two classes set the same property, the one
+// that wins comes later in this file. The timeline, the volume and the speed
+// menu have modules of their own.
 //
-// The progress comes from the --video-progress and --video-buffered
-// variables (0..1) that the player sets on its element: timeupdate changes
-// neither classes nor rules.
+// The progress comes from the --video-progress and --video-buffered variables
+// (0..1) that the player sets on its element: timeupdate changes neither
+// classes nor rules.
 
 // Over the video the colors stay the same in the light mode:
 // `$default-colors-…`.
@@ -519,8 +517,7 @@ button.replay:focus-visible {
   border-radius: 0;
 }
 
-// After the fullscreen class: it wins there too, as in the styled component
-// (its media queries came after all its plain declarations).
+// After the fullscreen class: it wins there too.
 .root {
   @include bh.mobile {
     max-width: calc(70vh * var(--video-aspect, #{$default-aspect}));

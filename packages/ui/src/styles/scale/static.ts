@@ -2,51 +2,37 @@
 // .storybook/main.ts in Node's own ES module loader, without the `@/ui`
 // alias or extensionless paths).
 
-/** The smallest font size and line height the main plugin scales down to, px. */
+/** The smallest font size and line height the main scale gives, px. */
 export const MIN_FONT_SIZE = 12;
 export const MIN_LINE_HEIGHT = 16;
 
 /**
- * Custom properties BothubStyleSheetManager sets on :root, so that static
- * CSS (SCSS modules) scales like the styles its stylis plugin rewrites.
- * Without the manager they are unset and the values stay as written.
+ * Custom properties the `main` scale sets on :root (BothubScaleGlobalStyle).
+ * Unset, there is no minimum.
  */
 export const scaleProperties = {
-  /** `1` inside BothubStyleSheetManager (any variant). */
-  enabled: '--bothub-ui-scale-on',
   /** The `main` variant doesn't scale fonts below these sizes. */
   fontSizeMin: '--bothub-ui-font-size-min',
   lineHeightMin: '--bothub-ui-line-height-min',
 } as const;
 
-// `var(--bothub-scale, 1)` with the manager, 1 without it. Resolved on the
-// element itself, like `var(--bothub-scale, 1)` in the stylis plugins.
-const scaleFactor = `(1 + var(${scaleProperties.enabled}, 0) * (var(--bothub-scale, 1) - 1))`;
-
-// `var(--bothub-vh, 1vh)` with the manager, `1vh` without it. Written with
-// the switch above: a variable of its own would have to be set to
-// `var(--bothub-vh)`, which the manager's stylis plugin rewrites (it replaces
-// every `-vh`, the variable names included).
-const vhUnit = `(1vh + var(${scaleProperties.enabled}, 0) * (var(--bothub-vh, 1vh) - 1vh))`;
-
-// The same lengths for a page that is always inside the manager: no switch,
-// and the minimums of `main` are known.
-const appScaleFactor = 'var(--bothub-scale, 1)';
-const appVhUnit = 'var(--bothub-vh, 1vh)';
+const scaleFactor = 'var(--bothub-scale, 1)';
+const vhUnit = 'var(--bothub-vh, 1vh)';
 
 const unscaledProperties = new Set(['background', 'background-image']);
 
 /**
- * A declaration value as the stylis plugins of BothubStyleSheetManager would
- * render it: every `Npx` but ±1px is multiplied by the scale, font sizes and
- * line heights of the `main` variant don't go below its minimums, and `Nvh`
- * follows `--bothub-vh`. The same regular expressions, in the same order.
+ * A declaration value that follows the scale: every `Npx` but ±1px is
+ * multiplied by `--bothub-scale` (read on the element itself), font sizes and
+ * line heights don't go below the minimums of the `main` variant, and `Nvh`
+ * follows `--bothub-vh`. Without BothubScaleGlobalStyle the values stay as
+ * written.
  *
  * `property` is the CSS property as written in CSS (`font-size`, `--x`).
  *
- * With `variant` the value has no switch: for an app that is always inside
- * the manager of this variant. The package doesn't know its pages, so its own
- * CSS keeps the switch.
+ * With `variant` the minimums are known, not read from the page: for an app
+ * whose every page has the scale of this variant. The package doesn't know
+ * its pages.
  */
 export function scaleValue(
   property: string,
@@ -57,8 +43,6 @@ export function scaleValue(
     return value;
   }
 
-  const factor = variant ? appScaleFactor : scaleFactor;
-  const vh = variant ? appVhUnit : vhUnit;
   const withMinimum = (scaled: string, name: string, minimum: number) => {
     if (!variant) {
       return `max(${scaled}, var(${name}, 0px))`;
@@ -73,7 +57,7 @@ export function scaleValue(
         return `${px}px`;
       }
 
-      const scaled = `calc(${factor} * ${px}px)`;
+      const scaled = `calc(${scaleFactor} * ${px}px)`;
       if (property === 'font-size') {
         return withMinimum(scaled, scaleProperties.fontSizeMin, MIN_FONT_SIZE);
       }
@@ -88,23 +72,18 @@ export function scaleValue(
     })
     .replace(
       /([-0-9.]+)vh/g,
-      (_match, number: string) => `calc(${vh} * ${+number})`,
+      (_match, number: string) => `calc(${vhUnit} * ${+number})`,
     );
 }
 
-/**
- * What BothubStyleSheetManager sets on :root for the static styles. Lengths
- * are written as `N * 1px`: the manager's own stylis plugin, which also
- * processes this rule, leaves ±1px alone.
- */
+/** What BothubScaleGlobalStyle sets on :root for `scaleValue`. */
 export function getScaleDeclarations(
   variant: 'main' | 'dashboard',
 ): Record<string, string> {
-  return {
-    [scaleProperties.enabled]: '1',
-    ...(variant === 'main' && {
-      [scaleProperties.fontSizeMin]: `calc(${MIN_FONT_SIZE} * 1px)`,
-      [scaleProperties.lineHeightMin]: `calc(${MIN_LINE_HEIGHT} * 1px)`,
-    }),
-  };
+  return variant === 'main'
+    ? {
+        [scaleProperties.fontSizeMin]: `${MIN_FONT_SIZE}px`,
+        [scaleProperties.lineHeightMin]: `${MIN_LINE_HEIGHT}px`,
+      }
+    : {};
 }

@@ -1,47 +1,22 @@
 import React, { createRef } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { MessageProvider } from '../context';
 import type { MessageVariant } from '../types';
 import {
   MessageBlockquote,
-  MessageBlockquoteStyled,
   MessageBold,
-  MessageBoldStyled,
   MessageCite,
-  MessageCiteStyled,
   MessageHr,
-  MessageHrStyled,
   MessageInlineCode,
-  MessageInlineCodeStyled,
   MessageItalic,
-  MessageItalicStyled,
   MessageLink,
-  MessageLinkStyled,
   MessageList,
   MessageListItem,
-  MessageListItemStyled,
-  MessageListStyled,
   MessageParagraph,
-  MessageParagraphStyled,
-  MessagePre,
   MessageStrike,
-  MessageStrikeStyled,
-  MessageTable,
-  MessageTableBody,
-  MessageTableCell,
-  MessageTableCellStyled,
-  MessageTableCellText,
-  MessageTableContent,
-  MessageTableHead,
-  MessageTableHeadCell,
-  MessageTableRow,
-  MessageTableStyled,
   MessageTitle,
-  MessageTitleStyled,
 } from '.';
 
 const block = 'bh-message-components';
@@ -53,7 +28,13 @@ const renderIn = (
     variant = 'assistant',
     color = 'default',
     mode = 'dark',
-  }: { variant?: MessageVariant; color?: string; mode?: 'dark' | 'light' } = {},
+    disableGlobalStyle,
+  }: {
+    variant?: MessageVariant;
+    color?: string;
+    mode?: 'dark' | 'light';
+    disableGlobalStyle?: boolean;
+  } = {},
 ) => {
   const { container } = customRender(
     <MessageProvider
@@ -63,7 +44,7 @@ const renderIn = (
     >
       {node}
     </MessageProvider>,
-    { providerProps: { theme: { mode }, children: null } },
+    { providerProps: { theme: { mode }, disableGlobalStyle, children: null } },
   );
   return container.firstElementChild as HTMLElement;
 };
@@ -143,17 +124,12 @@ describe('message components', () => {
       expect(messageColor(element)).toBe(customColor);
     });
 
-    test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-      const Wrapped = styled(Component)`
-        color: red;
-      `;
-      const element = renderIn(<Wrapped forwardedAs="u">text</Wrapped>);
+    test('`as` picks the element', () => {
+      const element = renderIn(<Component as="u">text</Component>);
 
       expect(element.tagName).toBe('U');
       expect(element).toHaveClass(root);
-      expect(element.className).toMatch(/\S+ \S+$/);
       expect(element).not.toHaveAttribute('as');
-      expect(getComputedStyle(element).color).toBe('rgb(255, 0, 0)');
     });
   });
 
@@ -248,18 +224,16 @@ describe('message components', () => {
     expect(ownClasses(hr)).toBe(`${block}-hr ${block}-hr__colored custom`);
     cleanup();
 
-    const Section = styled(MessageBlockquote)``;
-    const Line = styled(MessageHr)``;
-    const wrapped = renderIn(
+    const plain = renderIn(
       <div>
-        <Section forwardedAs="section">quote</Section>
-        <Line />
+        <MessageCite as="span">cite</MessageCite>
+        <MessageHr />
       </div>,
     );
-    expect(wrapped.firstElementChild?.tagName).toBe('SECTION');
-    expect(wrapped.lastElementChild?.tagName).toBe('HR');
-    expect(wrapped.lastElementChild).toHaveClass(`${block}-hr`);
-    expect(wrapped.lastElementChild).not.toHaveClass(`${block}-hr__colored`);
+    expect(plain.firstElementChild?.tagName).toBe('SPAN');
+    expect(plain.firstElementChild).toHaveClass(`${block}-cite`);
+    expect(plain.lastElementChild).toHaveClass(`${block}-hr`);
+    expect(plain.lastElementChild).not.toHaveClass(`${block}-hr__colored`);
   });
 
   test('a title has the class of its level', () => {
@@ -331,65 +305,6 @@ describe('message components', () => {
     );
   });
 
-  test('a table and its cells have the classes the module styles', () => {
-    const cell = `${block}-table-cell`;
-    const table = (
-      <MessageTable>
-        <MessageTableHead>
-          <MessageTableRow>
-            <MessageTableCell
-              head
-              className="custom"
-              style={{ textAlign: 'right' }}
-            >
-              head
-            </MessageTableCell>
-          </MessageTableRow>
-        </MessageTableHead>
-        <MessageTableBody>
-          <MessageTableRow>
-            <MessageTableCell>cell</MessageTableCell>
-          </MessageTableRow>
-        </MessageTableBody>
-      </MessageTable>
-    );
-    const root = renderIn(table);
-    const element = root.firstElementChild as HTMLTableElement;
-
-    expect(root.className).toBe(`${block}-table`);
-    expect(element.className).toBe(`${block}-table__content`);
-    expect(element.tHead).toHaveClass(`${block}-table__head`);
-    expect(element.tBodies[0]).toHaveClass(`${block}-table__body`);
-    expect(element.rows[0]).toHaveClass(`${block}-table__row`);
-    const [head, body] = [element.rows[0].cells[0], element.rows[1].cells[0]];
-    expect(head.tagName).toBe('TH');
-    expect(head.className).toBe(`${cell} ${cell}__head custom`);
-    expect(head.style.textAlign).toBe('right');
-    expect(body.className).toBe(cell);
-    expect(ownClasses(head.firstElementChild)).toBe(
-      `${cell}__text ${cell}__text-default ${cell}__text-head`,
-    );
-    expect(ownClasses(body.firstElementChild)).toBe(
-      `${cell}__text ${cell}__text-default`,
-    );
-    cleanup();
-
-    // A color without a class of its own: the other way round when light.
-    (
-      [
-        ['dark', 'custom'],
-        ['light', 'custom-light'],
-      ] as const
-    ).forEach(([mode, name]) => {
-      const text = renderIn(table, { color: customColor, mode }).querySelector(
-        'td > span',
-      ) as HTMLElement;
-      expect(ownClasses(text)).toBe(`${cell}__text ${cell}__text-${name}`);
-      expect(messageColor(text)).toBe(customColor);
-      cleanup();
-    });
-  });
-
   test('the color, the weight and the margin win over Typography', () => {
     const root = renderIn(
       <div>
@@ -398,6 +313,8 @@ describe('message components', () => {
         <MessageParagraph>paragraph</MessageParagraph>
         <MessageParagraph disableMargin>paragraph</MessageParagraph>
       </div>,
+      // jsdom knows no specificity: `a` of the page style would win.
+      { disableGlobalStyle: true },
     );
     const [bold, link, paragraph, bare] = Array.from(root.children).map(
       (element) => getComputedStyle(element),
@@ -408,172 +325,5 @@ describe('message components', () => {
     expect(paragraph.lineHeight).toBe('1.6');
     expect(paragraph.marginTop).not.toBe('0px');
     expect(bare.marginTop).toBe('0px');
-  });
-
-  test('the parts are selectors of the classes the components render', () => {
-    const parts = {
-      [`${block}-bold`]: MessageBoldStyled,
-      [`${block}-italic`]: MessageItalicStyled,
-      [`${block}-strike`]: MessageStrikeStyled,
-      [`${block}-link`]: MessageLinkStyled,
-      [`${block}-cite`]: MessageCiteStyled,
-      [`${block}-hr`]: MessageHrStyled,
-      [`${block}-blockquote`]: MessageBlockquoteStyled,
-      [`${block}-pre`]: MessagePre,
-      [`${block}-paragraph`]: MessageParagraphStyled,
-      [`${block}-title`]: MessageTitleStyled,
-      [`${block}-code-inline`]: MessageInlineCodeStyled,
-      [`${block}-list`]: MessageListStyled,
-      [`${block}-list-item`]: MessageListItemStyled,
-      [`${block}-table`]: MessageTableStyled,
-      [`${block}-table__content`]: MessageTableContent,
-      [`${block}-table__head`]: MessageTableHead,
-      [`${block}-table__body`]: MessageTableBody,
-      [`${block}-table__row`]: MessageTableRow,
-      [`${block}-table-cell`]: MessageTableCellStyled,
-      [`${block}-table-cell__head`]: MessageTableHeadCell,
-      [`${block}-table-cell__text`]: MessageTableCellText,
-    };
-
-    Object.entries(parts).forEach(([className, Part]) =>
-      expect(
-        css`
-          ${Part} {
-            color: red;
-          }
-        `.join(''),
-      ).toContain(`.${className} {`),
-    );
-  });
-
-  test('the parts render the classes of the components', () => {
-    const root = renderIn(
-      <div>
-        <MessageBoldStyled $messageColor="green">bold</MessageBoldStyled>
-        <MessageLinkStyled
-          $messageColor={customColor}
-          component="a"
-          style={{ margin: 4 }}
-        >
-          link
-        </MessageLinkStyled>
-        <MessageParagraphStyled
-          $variant="user"
-          $color="default"
-          $wrap
-          $disableMargin
-        >
-          text
-        </MessageParagraphStyled>
-        <MessageListStyled $start={4}>
-          <MessageListItemStyled
-            $variant="number"
-            $messageColor="default"
-          >
-            item
-          </MessageListItemStyled>
-        </MessageListStyled>
-        <table>
-          <tbody>
-            <tr>
-              <MessageTableHeadCell>
-                <MessageTableCellText
-                  $head
-                  $messageColor="green"
-                >
-                  head
-                </MessageTableCellText>
-              </MessageTableHeadCell>
-            </tr>
-          </tbody>
-        </table>
-        <MessageTitleStyled
-          as="h2"
-          $variant="h2"
-          $messageVariant="assistant"
-          $messageColor="default"
-        >
-          title
-        </MessageTitleStyled>
-      </div>,
-    );
-    const [bold, link, paragraph, list, table, title] = Array.from(
-      root.children,
-    ) as HTMLElement[];
-
-    expect(bold).toHaveClass(
-      `${block}-bold`,
-      `${block}__selection-green`,
-      'bh-typography',
-    );
-    expect(link).toHaveClass(`${block}-link__colored`);
-    expect(link.style.margin).toBe('4px');
-    expect(messageColor(link)).toBe(customColor);
-    expect(paragraph).toHaveClass(
-      `${block}-paragraph__user`,
-      `${block}-paragraph__wrap`,
-    );
-    expect(list).toHaveClass(`${block}-list`);
-    expect(list.style.counterSet).toBe('item 3');
-    expect(list.firstElementChild?.tagName).toBe('LI');
-    expect(list.firstElementChild).toHaveClass(`${block}-list-item__number`);
-    const head = table.querySelector('th');
-    expect(head).toHaveClass(
-      `${block}-table-cell`,
-      `${block}-table-cell__head`,
-    );
-    expect(head?.firstElementChild).toHaveClass(
-      `${block}-table-cell__text-head`,
-      `${block}-table-cell__text-green`,
-    );
-    expect(title.tagName).toBe('H2');
-    expect(title).toHaveClass(`${block}-title__h2`);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider globalStyle={{ scale: 'main' }}>
-            <MessageProvider
-              variant="assistant"
-              color={customColor}
-              typing={false}
-            >
-              <MessageParagraph>
-                <MessageBold>b</MessageBold>
-                <MessageItalic>i</MessageItalic>
-                <MessageStrike>s</MessageStrike>
-                <MessageLink>a</MessageLink>
-                <MessageCite>c</MessageCite>
-                <MessageInlineCode>c</MessageInlineCode>
-              </MessageParagraph>
-              <MessageHr />
-              <MessageBlockquote>q</MessageBlockquote>
-              <MessageTitle variant="h1">t</MessageTitle>
-              <MessageList>
-                <MessageListItem>i</MessageListItem>
-              </MessageList>
-              <MessageTable>
-                <tbody>
-                  <tr>
-                    <MessageTableCell>cell</MessageTableCell>
-                  </tr>
-                </tbody>
-              </MessageTable>
-            </MessageProvider>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain(`${block}-table-cell`);
-      expect(html).not.toContain('sc-');
-      expect(sheet.getStyleTags()).not.toMatch(
-        /::selection|line-through|counter-reset|border-spacing/,
-      );
-    } finally {
-      sheet.seal();
-    }
   });
 });

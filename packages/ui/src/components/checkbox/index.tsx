@@ -30,12 +30,9 @@ export interface CheckboxProps
   onPointerLeave?: React.PointerEventHandler<HTMLLabelElement>;
 }
 
-// The input props reach the <input>, which was CheckboxInput: `as` from the
-// `forwardedAs` of a styled() wrapper picked its element, `theme` never
-// reached the DOM.
+// `as` changes the element of the input; it isn't in the public props.
 type CheckboxInputProps = React.ComponentProps<'input'> & {
   as?: React.ElementType;
-  theme?: unknown;
 };
 
 export const Checkbox: React.FC<CheckboxProps> = ({
@@ -66,7 +63,6 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   );
 
   const { as: Input = 'input', ...inputProps }: CheckboxInputProps = props;
-  delete inputProps.theme;
   const classNames = getCheckboxClassName({
     displayFlex,
     disabled: props.disabled ?? false,
@@ -76,8 +72,8 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   });
 
   return (
-    // The input is inside the label (a variable element: the `as` of a
-    // styled() wrapper picks it), which the rule doesn't see.
+    // The input is inside the label: a variable element, which the rule
+    // doesn't see.
     // eslint-disable-next-line jsx-a11y/label-has-associated-control
     <label
       className={className ? `${classNames} ${className}` : classNames}
@@ -131,4 +127,4 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

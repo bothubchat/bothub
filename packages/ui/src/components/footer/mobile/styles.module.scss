@@ -1,8 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former FooterMobileStyled, FooterMobileButton and
-// FooterMobileNewChatButton (a button with the class of the new chat
-// button on top). Shown on the mobile range of the dashboard only.
+// Shown on the mobile range of the dashboard only.
 
 .root {
   width: 100%;
@@ -41,7 +39,6 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  // After the states in the styled rule; a declaration of the same rule.
   transition: all 0.2s ease-out;
 
   &:hover {

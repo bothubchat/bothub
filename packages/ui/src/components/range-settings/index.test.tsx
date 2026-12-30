@@ -2,21 +2,8 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
-import {
-  RangeSettings,
-  RangeSettingsRoot,
-  RangeSettingsSlider,
-  RangeSettingsTrack,
-} from './index';
+import { RangeSettings } from './index';
 import classes from './styles.module.scss';
 
 const compileModule = async () => {
@@ -108,24 +95,6 @@ describe('RangeSettings', () => {
     expect(toggle.textContent).toBe('Toggle');
   });
 
-  test('a styled() wrapper adds its class where className goes', () => {
-    const Wrapped = styled(RangeSettings)`
-      margin: 1px;
-    `;
-    const { container } = customRender(
-      <>
-        <Wrapped />
-        <Wrapped toggle={<span>Toggle</span>} />
-      </>,
-    );
-    const [slider, root] = Array.from(container.children);
-
-    expect(slider).toHaveClass('bh-range-settings__slider');
-    expect(slider.classList.length).toBeGreaterThan(2);
-    expect(root).toHaveClass('bh-range-settings');
-    expect(root.classList.length).toBeGreaterThan(1);
-  });
-
   test('reports changes and keeps its own value when uncontrolled', () => {
     const changes: number[] = [];
     customRender(
@@ -142,47 +111,6 @@ describe('RangeSettings', () => {
 
     expect(changes).toEqual([6]);
     expect(handle.getAttribute('aria-valuenow')).toBe('6');
-  });
-
-  test('legacy parts render the RangeSettings classes', () => {
-    const { container } = customRender(
-      <RangeSettingsRoot>
-        <RangeSettingsTrack>
-          <RangeSettingsSlider
-            $disabled
-            disabled
-            value={10}
-          />
-        </RangeSettingsTrack>
-      </RangeSettingsRoot>,
-    );
-    const root = container.firstElementChild!;
-    const track = root.firstElementChild!;
-
-    expect(root).toHaveClass('bh-range-settings');
-    expect(track).toHaveClass('bh-range-settings__track');
-    expect(track.firstElementChild).toHaveClass(
-      'rc-slider',
-      'bh-range-settings__slider',
-      'bh-range-settings__disabled',
-    );
-  });
-
-  test('the styled parts select the parts of every RangeSettings', () => {
-    const rules = css`
-      ${RangeSettingsRoot} {
-        color: red;
-      }
-      ${RangeSettingsTrack} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules).toContain('.bh-range-settings {');
-    expect(rules).toContain('.bh-range-settings__track {');
-    // RangeSettingsSlider is typed as a plain component: as a selector,
-    // through the class a styled component turns into
-    expect(String(RangeSettingsSlider)).toBe('.bh-range-settings__slider');
   });
 
   test('the disabled rules restyle the track and the handle at the same specificity, later', async () => {
@@ -203,29 +131,5 @@ describe('RangeSettings', () => {
       '.bh-range-settings__disabled .rc-slider-track',
       '.bh-range-settings__disabled .rc-slider-handle',
     ]);
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <RangeSettings value={40} />
-            <RangeSettings
-              disabled
-              toggle={<span>Toggle</span>}
-            />
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-range-settings__slider');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

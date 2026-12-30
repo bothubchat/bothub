@@ -13,7 +13,7 @@ import classes from './styles.module.scss';
 
 export { classes as musicClasses };
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 const rootClassNames = {
   withCover: `${classes.root} ${classes['with-cover']}`,

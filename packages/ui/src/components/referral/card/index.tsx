@@ -165,5 +165,5 @@ export const ReferralCard: React.FC<ReferralCardProps> = ({
   </div>
 );
 
-export * from './styled';
+export * from './parts';
 export * from './link';

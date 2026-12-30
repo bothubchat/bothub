@@ -114,5 +114,5 @@ export const HeaderUserInfo: React.FC<HeaderUserInfoProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './item';

@@ -1,7 +1,7 @@
 // The CSS of Avatar first: SidebarUserInfoAvatar is an Avatar with the
-// classes of this module, as it was styled(Avatar). Its module, not the
-// component: a bundler keeps a bare import only of a file with side effects,
-// and the package marks the compiled SCSS (`*.scss.js`) so.
+// classes of this module. Its module, not the component: a bundler keeps a
+// bare import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/avatar/styles.module.scss';
 import React from 'react';
 import { Avatar, AvatarProps } from '@/ui/components/avatar';

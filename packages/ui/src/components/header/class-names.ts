@@ -1,8 +1,7 @@
 // The CSS of Container first: the container of the header is a Container
-// with the `container` class, as HeaderContainer was styled(Container). Its
-// module, not the component: a bundler keeps a bare import only of a file
-// with side effects, and the package marks the compiled SCSS (`*.scss.js`)
-// so.
+// with the `container` class. Its module, not the component: a bundler keeps
+// a bare import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/container/styles.module.scss';
 import classes from './styles.module.scss';
 import type { HeaderVariant } from './types';
@@ -16,7 +15,7 @@ export type HeaderScreenSize = 'desktop' | 'tablet' | 'mobile';
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export const getHeaderClassName = (variant: HeaderClassVariant): string =>
   join(

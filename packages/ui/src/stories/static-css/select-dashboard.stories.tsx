@@ -4,15 +4,13 @@ import {
   BadgeSelectDropdownMatrix,
   LangSwitcherMatrix,
   SelectFieldMatrix,
-  SelectFieldPartsMatrix,
-  SelectModalPartsMatrix,
   SelectOpenMatrix,
   SelectOptionsMatrix,
   SelectOptionStatesMatrix,
 } from './select';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same matrices with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssSelectDashboardMeta = Meta<typeof SelectFieldMatrix>;
 
@@ -22,20 +20,12 @@ export const SelectField: StaticCssSelectDashboardStory = {
   render: () => <SelectFieldMatrix />,
 };
 
-export const SelectFieldParts: StaticCssSelectDashboardStory = {
-  render: () => <SelectFieldPartsMatrix />,
-};
-
 export const Options: StaticCssSelectDashboardStory = {
   render: () => <SelectOptionsMatrix />,
 };
 
 export const OptionStates: StaticCssSelectDashboardStory = {
   render: () => <SelectOptionStatesMatrix />,
-};
-
-export const SelectModalParts: StaticCssSelectDashboardStory = {
-  render: () => <SelectModalPartsMatrix />,
 };
 
 export const Open: StaticCssSelectDashboardStory = {

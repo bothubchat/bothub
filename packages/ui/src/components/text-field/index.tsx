@@ -60,16 +60,6 @@ export interface TextFieldProps
   hidePasswordAriaLabel?: string;
 }
 
-// What a styled() wrapper passes on besides the field props: with
-// `forwardedAs` it picks the root element as `as`, like it did when
-// TextField rendered a styled component. `theme` and `forwardedAs` never
-// reached the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /** The label of the field (FieldLabel renders it for a text label). */
 const TextFieldLabelElement: React.FC<TypographyProps> = (props) => (
   <Typography
@@ -166,17 +156,11 @@ export const TextField: React.FC<TextFieldProps> = ({
     return type;
   }, [type, showPassword]);
 
-  const {
-    as: Component = 'div',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const classNames = getTextFieldClassName(fullWidth, disabled);
 
   return (
-    <Component
-      {...elementProps}
+    <div
+      {...props}
       className={className ? `${classNames} ${className}` : classNames}
     >
       <FieldLabel
@@ -186,8 +170,8 @@ export const TextField: React.FC<TextFieldProps> = ({
         labelProps={{ id: labelId }}
       />
       {!skeleton && (
-        // The same elements as the former styled parts: the block is a label
-        // around the input, the swatch a label around the color input.
+        // The block is a label around the input, the swatch a label around the
+        // color input.
         // eslint-disable-next-line jsx-a11y/label-has-associated-control
         <label
           className={getTextFieldBlockClassName({
@@ -302,9 +286,9 @@ export const TextField: React.FC<TextFieldProps> = ({
           {error}
         </Typography>
       )}
-    </Component>
+    </div>
   );
 };
 
 export * from './types';
-export * from './styled';
+export * from './parts';

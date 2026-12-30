@@ -10,7 +10,6 @@ import {
   MenuMatrix,
   NestedThemeMatrix,
   OverridesMatrix,
-  PartsMatrix,
   SidebarMatrix,
   SidebarScrollMatrix,
   UserInfoMatrix,
@@ -58,10 +57,6 @@ export const UserInfo: StaticCssSidebarStory = {
 
 export const Buttons: StaticCssSidebarStory = {
   render: () => <ButtonsMatrix />,
-};
-
-export const Parts: StaticCssSidebarStory = {
-  render: () => <PartsMatrix />,
 };
 
 export const Overrides: StaticCssSidebarStory = {

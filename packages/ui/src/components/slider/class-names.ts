@@ -16,13 +16,13 @@ const gapClassNames = classes as Readonly<Record<string, string | undefined>>;
 const getGapClassName = (gap: number): string | undefined =>
   gapClassNames[`gap-${gap}`];
 
-/** The classes of the scrolling element, as SliderWrapper rendered it. */
+/** The classes of the scrolling element. */
 export const getSliderWrapperClassName = (gap: number): string =>
   `${classes.wrapper} ${getGapClassName(gap) ?? classes['gap-custom']}`;
 
 /**
  * The inline style of the root: only a gap without a class sets its
- * variable, scaled like the px the styled component interpolated.
+ * variable, scaled like the CSS of the package.
  */
 export const getSliderStyle = (gap: number): React.CSSProperties | undefined =>
   getGapClassName(gap) === undefined
@@ -37,7 +37,7 @@ export interface SliderArrowState {
   hidden: boolean;
 }
 
-/** The classes of an arrow, as SliderArrow rendered it. */
+/** The classes of an arrow. */
 export const getSliderArrowClassName = ({
   left,
   arrowsSize,

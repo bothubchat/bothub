@@ -16,12 +16,9 @@ export interface TypographyProps
   target?: React.ComponentProps<'a'>['target'];
 }
 
-type StyledComponentProps = { as?: unknown; theme?: unknown };
-
 /**
- * Every Typography element has this class: a selector for Typography inside
- * a styled component (`& .${typographyClassName}`), the replacement of the
- * `${TypographyStyled}` component selector.
+ * Every Typography element has this class (`bh-typography`): a selector for
+ * Typography.
  */
 export const typographyClassName = classes.root;
 
@@ -53,17 +50,12 @@ const TypographyComponentWithRef: ForwardRefRenderFunction<
   },
   ref,
 ) => {
-  const elementProps: typeof props & StyledComponentProps = { ...props };
-  // A styled() wrapper passes `forwardedAs` on as `as`: Typography renders
-  // `component`, so it is dropped like before instead of reaching the DOM.
-  delete elementProps.as;
-  delete elementProps.theme;
   const Component = component as React.ElementType;
   const classNames = getClassName(variant, align, fullWidth);
 
   return (
     <Component
-      {...elementProps}
+      {...props}
       ref={ref}
       className={className ? `${classNames} ${className}` : classNames}
     />
@@ -77,6 +69,4 @@ const TypographyComponentWithRef: ForwardRefRenderFunction<
  */
 export const Typography = forwardRef(TypographyComponentWithRef);
 
-// `getTypographyStyles` (a styled-components mixin) is exported from the
-// package root, not from here: Typography doesn't load styled-components.
 export * from './types';

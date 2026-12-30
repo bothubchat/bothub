@@ -1,40 +1,22 @@
-import './styled.d.ts';
 import React, { useContext, useMemo } from 'react';
 import {
-  ThemeProvider as StyledThemeProvider,
-  createGlobalStyle,
-} from 'styled-components';
-import { THEMES, standardDark } from './themes';
-import { ColorSchemeNames, Theme, ThemeMode } from './types.js';
+  GlobalStyle,
+  GlobalStyleScope,
+  toRule,
+} from '@/ui/styles/global-style';
+import { THEMES } from './themes';
+import { ColorSchemeNames, ThemeMode } from './types.js';
 import { ThemeTokenSource, withThemeTokens } from './tokens';
-import {
-  createThemeCssVariables,
-  themeVar,
-  withThemeCssVariablesFlag,
-} from './vars';
-import { ThemeValueContext } from './hook';
+import { createThemeCssVariables } from './vars';
+import { ThemeContext } from './hook';
 import { NestedThemeStyleContext } from './nested';
 
-export const StorybookGlobalStyle = createGlobalStyle`
-  body {
-    background: ${({ theme }) => themeVar(theme, 'colors.base.black')};
-  }
-`;
-
-const ThemeCssVariablesStyle = createGlobalStyle<{ $declarations: string }>`
-  :root {
-    ${({ $declarations }) => $declarations}
-  }
-`;
-
 // The CSS variables of the outer ThemeProvider. The outermost one sets them
-// on :root, every color and token: the static styles (SCSS modules, the
-// package's and an app's) always read colors through them.
+// on :root, every color and token: styles always read colors through them.
 // A nested provider sets the ones its theme changes on a `display: contents`
-// wrapper of its children, while its styled components keep literal colors.
-// A Portal inside it renders outside the wrapper, so it repeats every
-// variable that differs from the root's on a wrapper of its own
-// (NestedThemeStyleContext).
+// wrapper of its children. A Portal inside it renders outside the wrapper, so
+// it repeats every variable that differs from the root's on a wrapper of its
+// own (NestedThemeStyleContext).
 const ThemeVariablesContext = React.createContext<Record<
   string,
   string
@@ -42,50 +24,22 @@ const ThemeVariablesContext = React.createContext<Record<
 
 const nestedThemeStyle = { display: 'contents' } as const;
 
-// With CSS variables styles get this theme whatever the current one is: they
-// read colors only through `var(--bothub-…)`, so switching the theme changes
-// the variables on :root without re-rendering every styled component. It is
-// always the same theme, so a style that reads a literal color is wrong in
-// every other theme right away instead of only after a switch.
-const cssVariablesStyleTheme: Theme = withThemeCssVariablesFlag(standardDark);
-
 export interface ThemeProviderProps extends React.PropsWithChildren {
   scheme?: ColorSchemeNames;
   mode?: ThemeMode;
-  sbMode?: boolean;
   /** Tokens of a custom theme are always computed from its own colors. */
   customTheme?: ThemeTokenSource | null;
-  /**
-   * Styled components read theme colors through the CSS variables set on
-   * :root, so switching the theme only changes the variables instead of
-   * generating new CSS for every component. Applies to the outermost
-   * ThemeProvider. The variables are set without it too: components styled
-   * with SCSS modules read colors only through them.
-   */
-  cssVariables?: boolean;
-  /**
-   * With `cssVariables`, styles get one theme object whatever the current
-   * theme is, so switching the theme re-renders only components that read it
-   * in JS (`useTheme`). Library styles read colors only through CSS
-   * variables.
-   */
-  stableTheme?: boolean;
 }
 
+/**
+ * The colors of the interface, as CSS variables: a switch of the theme
+ * changes only them. Components that need a color in JS read `useTheme`.
+ */
 export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
-  ({
-    scheme = 'standard',
-    mode = 'dark',
-    sbMode = false,
-    customTheme = null,
-    cssVariables = false,
-    stableTheme = false,
-    children,
-  }) => {
+  ({ scheme = 'standard', mode = 'dark', customTheme = null, children }) => {
     const outerVariables = useContext(ThemeVariablesContext);
     const outerNestedStyle = useContext(NestedThemeStyleContext);
     const isNested = outerVariables !== null;
-    const withCssVariables = cssVariables && !isNested;
 
     const theme = useMemo(
       () =>
@@ -97,27 +51,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
       [scheme, mode, customTheme],
     );
 
-    const providedTheme = useMemo(
-      () => (withCssVariables ? withThemeCssVariablesFlag(theme) : theme),
-      [theme, withCssVariables],
-    );
-
-    const styleTheme =
-      withCssVariables && stableTheme ? cssVariablesStyleTheme : providedTheme;
-    const themeValue = useMemo(
-      () => ({ theme: providedTheme, styleTheme }),
-      [providedTheme, styleTheme],
-    );
-
     const variables = useMemo(() => createThemeCssVariables(theme), [theme]);
 
-    const variableDeclarations = useMemo(
-      () =>
-        isNested
-          ? ''
-          : Object.entries(variables)
-              .map(([name, value]) => `${name}: ${value};`)
-              .join('\n'),
+    const rootStyle = useMemo(
+      () => (isNested ? null : toRule(':root', variables)),
       [variables, isNested],
     );
 
@@ -146,23 +83,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
       [outerNestedStyle, nestedVariablesStyle],
     );
 
-    // The same element while the variables don't change: a global style
-    // re-inserts its rules whenever it renders (styled-components re-runs its
-    // effect for new props), and that restyles the whole page.
-    const variablesStyle = useMemo(
-      () =>
-        isNested ? null : (
-          <ThemeCssVariablesStyle $declarations={variableDeclarations} />
-        ),
-      [isNested, variableDeclarations],
-    );
-
     return (
       <ThemeVariablesContext.Provider value={variables}>
         <NestedThemeStyleContext.Provider value={portalThemeStyle}>
-          <ThemeValueContext.Provider value={themeValue}>
-            <StyledThemeProvider theme={styleTheme}>
-              {variablesStyle}
+          <ThemeContext.Provider value={theme}>
+            <GlobalStyleScope>
+              {rootStyle && <GlobalStyle>{rootStyle}</GlobalStyle>}
               {nestedVariablesStyle ? (
                 <div
                   data-bothub-theme=""
@@ -173,9 +99,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
               ) : (
                 children
               )}
-              {sbMode && <StorybookGlobalStyle />}
-            </StyledThemeProvider>
-          </ThemeValueContext.Provider>
+            </GlobalStyleScope>
+          </ThemeContext.Provider>
         </NestedThemeStyleContext.Provider>
       </ThemeVariablesContext.Provider>
     );
@@ -183,7 +108,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
 );
 
 export * from './types';
-export * from './hook';
+export { useTheme } from './hook';
+export { ChatWidthProvider } from './chat-width';
+export type { ChatWidthProviderProps } from './chat-width';
 export * from './themes';
 export * from './tokens';
 export * from './vars';
