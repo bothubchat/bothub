@@ -141,12 +141,21 @@ describe('static scale', () => {
           };
 
           declarations.forEach(([property, value]) => {
+            const rendered = usedValue(
+              runPlugin(plugin, property, value),
+              pageVariables,
+            );
+            const message = `${property}: ${value} at ${scale}, ${JSON.stringify(viewport)}`;
+
             expect(
               usedValue(scaleValue(property, value), variables),
-              `${property}: ${value} at ${scale}, ${JSON.stringify(viewport)}`,
-            ).toEqual(
-              usedValue(runPlugin(plugin, property, value), pageVariables),
-            );
+              message,
+            ).toEqual(rendered);
+            // Without the switch: nothing but the scale has to be set
+            expect(
+              usedValue(scaleValue(property, value, variant), pageVariables),
+              message,
+            ).toEqual(rendered);
           });
         });
       });

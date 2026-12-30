@@ -58,6 +58,13 @@ describe('postcss-scale, the PostCSS plugin for apps', () => {
     expect(await run('/app/src/a.scss', { include })).toBe(source);
   });
 
+  test('`variant` leaves out the switch of the scale', async () => {
+    const css = await run('/app/src/a.scss', { variant: 'dashboard' });
+
+    expect(css).toContain('padding: calc(var(--bothub-scale, 1) * 14px) 1px;');
+    expect(css).not.toContain('--bothub-ui-scale-on');
+  });
+
   test('is a plugin and takes no options, as Next.js loads it', async () => {
     expect(postcssScale.postcss).toBe(true);
     const { css } = await postcss([postcssScale]).process(source, {

@@ -18,6 +18,12 @@ export interface BothubScaleOptions {
    * the static CSS of the components.
    */
   include?: (file: string) => boolean;
+  /**
+   * The variant of BothubStyleSheetManager around every page of the app. The
+   * values then have no switch that turns the scale off without the manager:
+   * `calc(var(--bothub-scale, 1) * 14px)`, half the CSS.
+   */
+  variant?: 'main' | 'dashboard';
 }
 
 /** The file a PostCSS root comes from, without a query. */
@@ -34,7 +40,11 @@ export const bothubScale: PluginCreator<BothubScaleOptions> = (
     }
 
     root.walkDecls((declaration) => {
-      declaration.value = scaleValue(declaration.prop, declaration.value);
+      declaration.value = scaleValue(
+        declaration.prop,
+        declaration.value,
+        options.variant,
+      );
     });
   },
 });

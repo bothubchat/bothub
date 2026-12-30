@@ -209,6 +209,7 @@ client целиком (production-сборка, мок API, чат на 100 со
 ```
 
 - **Масштаб** — PostCSS-плагин `@bothub-chat/ui/postcss-scale`. По умолчанию берёт только `.scss` вне `node_modules`: `styles.css` кита уже с масштабом, а обычный CSS (сбросы, шрифты) и раньше его не получал. Другие файлы — опция `include`.
+- **Короткая запись масштаба** — опция `variant: 'main' | 'dashboard'`: вариант `BothubStyleSheetManager`, внутри которого стоит каждая страница приложения. Выключатель `--bothub-ui-scale-on` тогда не нужен: `calc(var(--bothub-scale, 1) * 14px)` вместо `calc((1 + var(--bothub-ui-scale-on, 0) * (var(--bothub-scale, 1) - 1)) * 14px)`. В client это минус четверть CSS приложения (790 → 585 КБ без сжатия).
 - **Vite**: `yarn add -D sass`, в конфиге `import bothubScale from '@bothub-chat/ui/postcss-scale'` и `css: { postcss: { plugins: [bothubScale()] } }`.
 - **Next.js**: `yarn add -D sass autoprefixer`, `postcss.config.js` с `module.exports = { plugins: ['@bothub-chat/ui/postcss-scale', 'autoprefixer'] }`. Свой конфиг заменяет стандартный целиком, поэтому autoprefixer нужно назвать самим.
 - **Порядок**: `import '@bothub-chat/ui/styles.css'` — первым в точке входа (Next.js — в корневом клиентском модуле), раньше SCSS приложения. Тогда класс приложения перекрывает класс кита при той же специфичности: `<Badge className={classes.badge} />`.
