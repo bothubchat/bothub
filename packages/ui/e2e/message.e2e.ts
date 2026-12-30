@@ -740,6 +740,36 @@ describe('Message: the menu', () => {
     expect(await getLabels()).toEqual([...all, 'Действия']);
   });
 
+  // The line under a bubble is as wide as what is in it: the place of the
+  // hidden actions has to count, or they never come back.
+  test("a user's new actions get a place and come back to it", async ({
+    openStory,
+  }) => {
+    const page = await openStory(item('user'));
+    await handleArg(page, 'onEdit');
+    await handleArg(page, 'onFork');
+    await setArgs(page, {
+      disableFork: false,
+      editOutOfMenu: true,
+      editText: 'Редактировать',
+      forkTooltipLabel: 'Форк чата',
+    });
+    const { row, more } = getParts(page);
+    const getCount = async () => {
+      await settle(page);
+      return row.getByRole('button').count();
+    };
+    // Copy, edit, fork, more.
+    expect(await getCount()).toBe(4);
+
+    await page.setViewportSize({ width: 60, height: 800 });
+    await more.waitFor();
+    expect(await getCount()).toBeLessThan(4);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect(await getCount()).toBe(4);
+  });
+
   test('flips: above and to the other side at the edges of a chat', async ({
     openStory,
   }) => {

@@ -723,7 +723,7 @@ export const MessageActions = ({
         <div
           ref={reserveRef}
           className={getMessageClassNames(variant).actionsReserve}
-          style={{ flexBasis: reserveWidth }}
+          style={{ width: reserveWidth }}
           aria-hidden
         />
       )}
