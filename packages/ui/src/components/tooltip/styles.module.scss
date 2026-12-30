@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former TooltipStyled, TooltipBlock and the other styled
-// parts (but TooltipImage, styled.tsx). `.label`, `.label-bold` and `.code`
-// go on Typography elements; class-names.ts imports the Typography CSS
-// first.
+// `.label`, `.label-bold` and `.code` go on Typography elements;
+// class-names.ts imports the Typography CSS first.
 
 // The popup: positioned by Tooltip with inline `top` and `left`. Its
 // direction and alignment depend on `placement`, `align` and `inverted`
@@ -41,8 +39,7 @@
 }
 
 // The box with the label. `contentWidth` is set inline as
-// `--bothub-tooltip-content-width`, scaled like the px the styled component
-// interpolated.
+// `--bothub-tooltip-content-width`, scaled like the px here.
 .block {
   display: inline-flex;
   width: max-content;
@@ -76,7 +73,7 @@
 // TooltipLabelBold: a Typography `body-s-semibold`, the bold text of a
 // markdown label too.
 .label-bold {
-  /* TooltipLabelBold */
+  /* no rules of its own */
 }
 
 // The markdown label.
@@ -86,23 +83,9 @@
   align-items: flex-start;
 }
 
-// TooltipCode: the code of a markdown label, a Typography `body-s-medium`.
+// The code of a markdown label, a Typography `body-s-medium`.
 .code {
   display: inline-flex;
   border-radius: 4px;
   background: bh.$colors-gray-scale-gray3;
-}
-
-.column {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-// TooltipImage: an Image in a label, rounded. Overrides the `border-radius:
-// 0px` of the Image skeleton at the same specificity, whose CSS comes first
-// (class-names.ts).
-.image {
-  border-radius: 4px;
 }

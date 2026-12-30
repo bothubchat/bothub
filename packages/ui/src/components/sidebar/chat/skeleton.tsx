@@ -23,7 +23,7 @@ export const SidebarChatSkeleton: React.FC = () => {
     );
   }
   return (
-    // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+    // eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits
     <button className={sidebarChatClasses['skeleton-button']}>
       <Skeleton className={sidebarChatClasses['skeleton-icon']} />
     </button>

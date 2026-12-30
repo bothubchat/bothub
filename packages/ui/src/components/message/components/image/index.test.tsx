@@ -9,24 +9,14 @@ import {
   type Mock,
 } from 'vitest';
 import { act, cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
 import { scaleValue } from '@/ui/styles/scale/static';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   MessageImage,
   MessageImageButton,
-  MessageImageButtonContent,
   MessageImageButtons,
-  MessageImageButtonsContent,
-  MessageImageButtonsStyled,
-  MessageImageButtonStyled,
-  MessageImageButtonZoneWrapper,
   MessageImageGrid,
-  MessageImageNative,
   MessageImageProps,
-  MessageImageSkeleton,
-  MessageImageStyled,
 } from '.';
 
 const deferred = <T,>() => {
@@ -307,115 +297,15 @@ describe('MessageImage classes', () => {
     expect(zone.firstElementChild?.tagName).toBe('BUTTON');
   });
 
-  test('the parts are selectors of what the components render', () => {
-    const parts = {
-      [block]: MessageImageStyled,
-      [`${block}__skeleton`]: MessageImageSkeleton,
-      [`${block}__native`]: MessageImageNative,
-      [`${block}-grid`]: MessageImageGrid,
-      [`${block}-button`]: MessageImageButtonStyled,
-      [`${block}-button__zone`]: MessageImageButtonZoneWrapper,
-      [`${block}-button__content`]: MessageImageButtonContent,
-      [`${block}-button-list`]: MessageImageButtonsStyled,
-      [`${block}-button-list__content`]: MessageImageButtonsContent,
-    };
-    Object.entries(parts).forEach(([className, Part]) =>
-      expect(
-        css`
-          > :not(${Part}) {
-            max-width: 100%;
-          }
-        `.join(''),
-      ).toContain(`:not(.${className}) {`),
-    );
-
-    // As the arrow buttons of a message and the attachments of client do.
-    const Zone = styled(MessageImageButton).attrs({ zone: true })`
-      ${MessageImageButtonZoneWrapper} {
-        justify-content: flex-start;
-      }
-    `;
-    const Attachments = styled.div`
-      ${MessageImageGrid} {
-        width: 50%;
-      }
-    `;
+  test('MessageImageGrid adds its class to the given one', () => {
     const root = render(
-      <Attachments>
-        <MessageImageGrid id="grid">
-          <Zone>Button</Zone>
-        </MessageImageGrid>
-      </Attachments>,
+      <MessageImageGrid
+        id="grid"
+        className="custom"
+      />,
     );
-    const grid = root.querySelector('#grid')!;
-    expect(grid).toHaveClass(`${block}-grid`);
-    expect(getComputedStyle(grid).width).toBe('50%');
-    expect(
-      getComputedStyle(root.querySelector(`.${block}-button__zone`)!)
-        .justifyContent,
-    ).toBe('flex-start');
-  });
 
-  test('the parts render the classes of the components', () => {
-    const root = render(
-      <MessageImageStyled className="custom">
-        <MessageImageSkeleton
-          $width={120}
-          $height={90}
-        />
-        <MessageImageNative
-          $loading
-          $clickable
-          $progress={false}
-          src="a.png"
-        />
-        <MessageImageButtonsContent $column />
-      </MessageImageStyled>,
-    );
-    const skeleton = root.firstElementChild as HTMLElement;
-
-    expect(root).toHaveClass(block, 'custom');
-    expect(skeleton).toHaveClass(`${block}__skeleton`);
-    expect(skeleton.style.getPropertyValue('--bothub-skeleton-width')).toBe(
-      scaleValue('width', '120px'),
-    );
-    expect(root.querySelector('img')).toHaveClass(
-      `${block}__native`,
-      `${block}__native-loading`,
-      `${block}__native-clickable`,
-    );
-    expect(root.lastElementChild).toHaveClass(
-      `${block}-button-list__content`,
-      `${block}-button-list__column`,
-    );
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <MessageImageGrid>
-              <MessageImage
-                src="a.png"
-                buttons={
-                  <MessageImageButtons>
-                    <MessageImageButton zone>Button</MessageImageButton>
-                  </MessageImageButtons>
-                }
-              />
-            </MessageImageGrid>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain(`${block}__skeleton`);
-      expect(sheet.getStyleTags()).not.toMatch(
-        /min-content|image-orientation|minmax|column-reverse/,
-      );
-    } finally {
-      sheet.seal();
-    }
+    expect(root.id).toBe('grid');
+    expect(root.className).toBe(`${block}-grid custom`);
   });
 });

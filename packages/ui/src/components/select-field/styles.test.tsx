@@ -1,48 +1,10 @@
-import React from 'react';
 import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
-import { Gpt35Icon } from '@/ui/icons';
-import {
-  SelectField,
-  SelectFieldArrow,
-  SelectFieldClearButton,
-  SelectFieldErrorText,
-  SelectFieldInput,
-  SelectFieldInputLeftSide,
-  SelectFieldLabel,
-  SelectFieldPlaceholder,
-  SelectFieldSearchIcon,
-  SelectFieldSkeleton,
-  SelectFieldStyled,
-  SelectFieldValueColor,
-} from './index';
+import { SelectField, SelectFieldLabel } from './index';
 import classes from './styles.module.scss';
-
-// SSR without the root ThemeProvider, whose global style is styled-components
-// CSS of its own.
-const renderStyles = (ui: React.ReactElement) => {
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <StyledThemeProvider theme={standardDark}>{ui}</StyledThemeProvider>,
-      ),
-    );
-    return { html, css: sheet.getStyleTags() };
-  } finally {
-    sheet.seal();
-  }
-};
 
 /** Selector → declarations of every rule of a module, in order. */
 const readRules = async (file: string): Promise<[string, string][]> => {
@@ -139,8 +101,6 @@ describe('SelectField classes', () => {
       'bh-typography__input-sm',
       'bh-select-field__error-text',
     );
-    // No styled-components class anywhere.
-    expect(container.innerHTML).not.toMatch(/\bsc-/);
   });
 
   test('props of the field are modifier classes', () => {
@@ -306,7 +266,7 @@ describe('SelectField classes', () => {
     ).toContain('bh-select-field__search-icon');
   });
 
-  test('the color of a value is a custom property, with no class per color', () => {
+  test('the color of a value is a custom property', () => {
     const { container, getByText } = customRender(
       <SelectField
         dataTest="trigger"
@@ -327,174 +287,52 @@ describe('SelectField classes', () => {
     );
   });
 
-  test('a styled() wrapper adds its class to the root', () => {
-    const Wrapper = styled(SelectField)`
-      width: auto;
-      ${SelectFieldInput} {
-        padding: 11px 16px;
-      }
-    `;
-    const { html, css } = renderStyles(
-      <Wrapper
-        dataTest="trigger"
+  test('className goes to the root', () => {
+    const { container } = customRender(
+      <SelectField
+        className="custom"
         data={data}
       />,
     );
 
-    expect(html).toMatch(
-      /class="bh-select-field bh-select-field__limited-width sc-/,
+    expect(container.firstElementChild!.getAttribute('class')).toBe(
+      'bh-select-field bh-select-field__limited-width custom',
     );
-    // `${SelectFieldInput}` selects the trigger of every SelectField
-    expect(css).toMatch(/\.bh-select-field__input\s*\{padding:11px 16px;\}/);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const { css } = renderStyles(
-      <>
-        <SelectField
-          label="Label"
-          placeholder="Placeholder"
-          error="Error"
-          data={data}
-          search
-          tabs={undefined}
-        />
-        <SelectField
-          clearable
-          loading
-          value={{ icon: <Gpt35Icon />, value: 'gpt', label: 'ChatGPT' }}
-        />
-        <SelectField
-          multiple
-          value={['React']}
-        />
-        <SelectField
-          enableInput
-          inputType="search"
-          inputValue="Query"
-        />
-        <SelectField skeleton />
-      </>,
-    );
-
-    expect(css).toBe('');
   });
 });
 
-describe('SelectField legacy parts', () => {
+describe('SelectFieldLabel', () => {
   afterEach(() => {
     cleanup();
   });
 
-  test('their component ids are the classes SelectField renders', () => {
-    expect(String(SelectFieldInput)).toBe('.bh-select-field__input');
-    expect(String(SelectFieldLabel)).toBe('.bh-select-field__label');
-    expect(String(SelectFieldStyled)).toBe('.bh-select-field');
-    expect(String(SelectFieldClearButton)).toBe(
-      '.bh-select-field__clear-button',
-    );
-  });
-
-  test('map their props to the classes', () => {
-    const { container } = customRender(
-      <>
-        <SelectFieldStyled
-          $fullWidth={false}
-          $disabled
-        />
-        <SelectFieldInput
-          $open
-          $error={false}
-          $disabled={false}
-          $skeleton={false}
-          $blur
-          $loading={false}
-          $multiple={false}
-        />
-        <SelectFieldInputLeftSide />
-        <SelectFieldSearchIcon $focus />
-        <SelectFieldPlaceholder $open>Placeholder</SelectFieldPlaceholder>
-        <SelectFieldArrow $isOpen />
-        <SelectFieldValueColor
-          $color="red"
-          style={{ margin: 2 }}
-        />
-        <SelectFieldErrorText>Error</SelectFieldErrorText>
-        <SelectFieldSkeleton />
-      </>,
-    );
-    const [
-      root,
-      input,
-      leftSide,
-      searchIcon,
-      placeholder,
-      arrow,
-      color,
-      errorText,
-      skeleton,
-    ] = Array.from(container.children);
-
-    expect(root).toHaveClass(
-      'bh-select-field',
-      'bh-select-field__limited-width',
-      'bh-select-field__disabled',
-    );
-    expect(input).toHaveClass(
-      'bh-select-field__input',
-      'bh-select-field__input-blur',
-      'bh-select-field__input-open',
-    );
-    expect(input).not.toHaveClass('bh-select-field__input-error');
-    expect(leftSide).toHaveClass(
-      'bh-select-field__input-side',
-      'bh-select-field__input-left-side',
-    );
-    expect(searchIcon).toHaveClass(
-      'bh-icon__size-16',
-      'bh-select-field__search-icon',
-      'bh-select-field__search-icon-focus',
-    );
-    expect(placeholder).toHaveClass(
-      'bh-typography__input-sm',
-      'bh-select-field__placeholder-open',
-    );
-    expect(arrow).toHaveClass(
-      'bh-icon__size-16',
-      'bh-select-field__arrow-open',
-    );
-    expect(color).toHaveClass('bh-select-field__value-color');
-    expect(color).toHaveStyle({
-      '--bothub-select-field-value-color': 'red',
-      margin: '2px',
-    });
-    expect(errorText).toHaveClass('bh-select-field__error-text');
-    expect(skeleton).toHaveClass('bh-skeleton', 'bh-select-field__skeleton');
-  });
-
-  test('SelectFieldLabel keeps working as a label node and with styled()', () => {
-    const Important = styled(SelectFieldLabel)`
-      color: red;
-    `;
+  test('is the label for a `label` node', () => {
     const { getByText } = customRender(
-      <>
-        <SelectField label={<SelectFieldLabel>Node label</SelectFieldLabel>} />
-        <Important forwardedAs="label">Important</Important>
-      </>,
+      <SelectField
+        label={
+          <SelectFieldLabel
+            component="p"
+            className="custom"
+          >
+            Node label
+          </SelectFieldLabel>
+        }
+      />,
     );
 
+    expect(getByText('Node label').tagName).toBe('P');
     expect(getByText('Node label')).toHaveClass(
       'bh-typography__input-sm',
       'bh-select-field__label',
+      'custom',
     );
-    expect(getByText('Important')).toHaveClass('bh-select-field__label');
   });
 });
 
 describe('SelectField styles', () => {
   const file = path.join(__dirname, 'styles.module.scss');
 
-  test('the states of the trigger win in the order of the former branches', async () => {
+  test('the states of the trigger win in their order', async () => {
     const rules = await readRules(file);
     const order = [
       '.bh-select-field__input',
@@ -509,7 +347,7 @@ describe('SelectField styles', () => {
 
     expect(order).not.toContain(-1);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    // The hover border existed only without an error, disabled and skeleton,
+    // The hover border is there only without an error, disabled and skeleton,
     // with the specificity of a class and :hover.
     expect(
       rules[indexOf(rules, '.bh-select-field__input-hoverable:hover')][1],

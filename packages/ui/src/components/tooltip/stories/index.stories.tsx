@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import {
   Tooltip,
-  TooltipColumn,
-  TooltipImage,
   TooltipLabel,
   TooltipLabelBold,
 } from '@/ui/components/tooltip';
@@ -11,6 +9,7 @@ import { Button } from '@/ui/components/button';
 import image from './assets/image.jpg';
 import { Badge } from '@/ui/components/badge';
 import { LightningIcon } from '@/ui/icons/lightning';
+import { TooltipColumn, TooltipPicture } from '@/ui/stories/slots';
 
 export type TooltipMeta = Meta<typeof Tooltip>;
 
@@ -39,7 +38,7 @@ export const Image: TooltipStory = {
     ...Basic.args,
     label: (
       <TooltipColumn>
-        <TooltipImage
+        <TooltipPicture
           src={image}
           width={50}
           height={50}

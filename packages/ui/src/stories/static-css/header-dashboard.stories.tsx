@@ -17,8 +17,8 @@ import {
   UserMatrix,
 } from './header';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same stories with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssHeaderDashboardMeta = Meta<typeof HeaderVariantsMatrix>;
 

@@ -98,7 +98,7 @@ export const DeveloperKey: React.FC<DeveloperKeyProps> = ({
             />
           </div>
           {onDelete && (
-            // No type, like the former styled button: a submit button.
+            // No type: a submit button in a form.
             // eslint-disable-next-line react/button-has-type
             <button
               className={getDeveloperKeyDeleteButtonClassName(skeleton)}

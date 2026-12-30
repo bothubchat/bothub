@@ -1,0 +1,65 @@
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.frame {
+  width: 360px;
+  max-width: 100%;
+  border: 1px dashed #555;
+}
+
+.overridden-range-settings {
+  margin-top: 8px;
+
+  :global(.rc-slider-rail) {
+    background: #ff8800;
+  }
+}
+
+.menu-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+}
+
+.menu-stage {
+  width: 240px;
+  height: 190px;
+  max-width: 100%;
+  border: 1px dashed #555;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+.menu-stage-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.overridden-menu {
+  outline: 1px dashed #ff8800;
+}
+
+.dropdown-stage {
+  position: relative;
+  width: 340px;
+  height: 520px;
+  max-width: 100%;
+  border: 1px dashed #555;
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+.overridden-menu-dropdown {
+  outline: 1px dashed #ff8800;
+}
+
+.menu-anchor {
+  width: 120px;
+  height: 40px;
+  border: 1px dashed #555;
+}

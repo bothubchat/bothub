@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { MessageButton, MessageButtons } from '.';
 import classes from './styles.module.scss';
@@ -47,27 +46,6 @@ describe('MessageButton', () => {
     expect(getComputedStyle(button).flexShrink).toBe('0');
     expect(onClick).toHaveBeenCalledTimes(1);
   });
-
-  // nextjs-client: the button of the feedback form.
-  test('styled() extends it, a component selector selects it', () => {
-    const Styled = styled(MessageButton)<{ $active?: boolean }>`
-      ${({ $active }) => $active && 'opacity: 0.5;'}
-    `;
-    const Selector = styled.div`
-      ${MessageButton} {
-        outline-width: 3px;
-      }
-    `;
-    customRender(
-      <Selector>
-        <Styled $active>Like</Styled>
-      </Selector>,
-    );
-    const style = getComputedStyle(screen.getByRole('button'));
-
-    expect(style.opacity).toBe('0.5');
-    expect(style.outlineWidth).toBe('3px');
-  });
 });
 
 describe('MessageButtons', () => {
@@ -112,16 +90,10 @@ describe('MessageButtons', () => {
     expect(getComputedStyle(scroller).overflowY).toBe('hidden');
   });
 
-  test('a styled() wrapper adds its class and picks the element', () => {
-    const Styled = styled(MessageButtons)`
-      opacity: 0.5;
-    `;
-    const { container } = customRender(<Styled forwardedAs="section" />);
-    const root = container.firstElementChild!;
-
-    expect(root.tagName).toBe('SECTION');
-    expect(root).toHaveClass(listClasses.root);
-    expect(getComputedStyle(root).opacity).toBe('0.5');
+  test('className goes to the root', () => {
+    expect(renderButtons({ className: 'custom' }).className).toBe(
+      `${listClasses.root} custom`,
+    );
   });
 
   test('`scrollShadows` change the default shadows', () => {

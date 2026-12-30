@@ -1,11 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderLangDropdownTogglerIcon,
-// HeaderLangDropdownTogglerText, HeaderLangDropdownTogglerArrow,
-// HeaderLangDropdownToggler, HeaderLangDropdownContent and
-// HeaderLangDropdownList (HeaderLangDropdownStyled had none). The icon and
-// the arrow are Icon elements, the text a Typography element: their CSS
-// comes first (class-names.ts).
+// The icon and the arrow are Icon elements, the text a Typography element:
+// their CSS comes first (class-names.ts).
 
 .toggler-icon {
   pointer-events: none;

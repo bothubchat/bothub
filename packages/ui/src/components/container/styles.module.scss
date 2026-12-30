@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// A container that isn't `disabled`; a disabled one has no class and no
-// rules, as before.
+// A container that isn't `disabled`; a disabled one has no class.
 .root {
   width: 100%;
   max-width: 1370px;

@@ -1,7 +1,6 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { customRender, TestProvider } from '@/ui/tests';
-import { getStyledCss } from '@/ui/tests/styled-css';
 import { ThemeCards } from './index';
 import classes from './styles.module.scss';
 import cardClasses from './theme-card/styles.module.scss';
@@ -128,9 +127,5 @@ describe('ThemeCards', () => {
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(container.querySelector('button')!);
     expect(onChange).toHaveBeenCalledExactlyOnceWith('dark');
-  });
-
-  test('renders no styled-components CSS', () => {
-    expect(getStyledCss(<ThemeCards />)).toBe('');
   });
 });

@@ -1,13 +1,12 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Message, split into classes
-// (class-names.ts picks them). `.root` is the element that gets `className`
-// (the former MessageStyled); `.wrapper` is around it: the bubble's column
+// The classes of Message, class-names.ts picks them. `.root` is the element
+// that gets `className`; `.wrapper` is around it: the bubble's column
 // (`.column`) and the space at its side.
 //
 // Modifiers: `-user` for a message of the user, `-assistant` for an answer.
-// Where two classes set the same property, the one that won in the styled
-// component comes later in this file.
+// Where two classes set the same property, the one that wins comes later in
+// this file.
 
 // An answer takes the whole column of the chat, a user bubble fits its
 // content.
@@ -56,17 +55,11 @@ $panel-outdent: 8px;
   border-radius: 10px;
 }
 
-// The message and its `buttons`. Without a variant (only the exported
-// MessageStyledWithBottomPanel) it just fits its content.
+// The message and its `buttons`.
 .column {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.column-fit {
-  width: fit-content;
-  max-width: 100%;
 }
 
 .column-user {
@@ -269,9 +262,8 @@ $panel-outdent: 8px;
   border-radius: 16px 16px 4px 16px;
   background: bh.$tokens-message-user-background;
 
-  // A message of attachments only: no empty bubble under them. The selector
-  // of the former styled component, in a rule of its own: a browser without
-  // `:has()` drops only this.
+  // A message of attachments only: no empty bubble under them. In a rule of
+  // its own: a browser without `:has()` drops only this.
   &:not(:has([data-message-content] > *)) {
     display: none;
   }
@@ -378,8 +370,7 @@ $panel-outdent: 8px;
 
 // What shows under a user bubble only on hover or from the keyboard
 // (`[data-message-reveal]` in `.wrapper`): the actions, the time, the cost.
-// A touch screen has no hover: always there. The same rules as
-// `messageRevealOnHover` (mixin.ts).
+// A touch screen has no hover: always there.
 .reveal {
   @media (hover: hover) and (pointer: fine) {
     opacity: 0;
@@ -413,33 +404,6 @@ $panel-outdent: 8px;
   color: bh.$tokens-text-secondary;
 }
 
-.text-area {
-  min-width: 10ch;
-  min-height: 1ch;
-  min-height: 1cap;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  resize: none;
-  overflow: clip;
-  white-space: pre-wrap;
-  border: none;
-  outline: none;
-  background-color: transparent;
-
-  @include bh.desktop {
-    font-size: 16px;
-  }
-
-  @include bh.tablet-only {
-    font-size: 14px;
-  }
-
-  @include bh.mobile {
-    font-size: 14px;
-  }
-}
-
 // The `buttons` under a message. Those of an answer are under its text, not
 // under the icon of the model.
 .buttons {
@@ -452,24 +416,4 @@ $panel-outdent: 8px;
 
 .buttons-user {
   margin-left: 0;
-}
-
-// The arrows over an image (MessageImageButton with `zone`): where the
-// button stands in its zone, the only child of the element with this class.
-// `:first-child` for the specificity of a class: these win over the
-// centering of the zone.
-.image-left-arrow > :first-child {
-  justify-content: flex-start;
-}
-
-.image-right-arrow > :first-child {
-  justify-content: flex-end;
-}
-
-.image-top-arrow > :first-child {
-  align-items: flex-start;
-}
-
-.image-bottom-arrow > :first-child {
-  align-items: flex-end;
 }

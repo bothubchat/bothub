@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SidebarGroup, of its skeleton and
-// of SidebarGroupsList, split into classes.
+// SidebarGroup and its skeleton.
 
 .root {
   display: flex;
@@ -71,8 +70,7 @@
   text-overflow: ellipsis;
 }
 
-// An Icon: its CSS comes first (class-names.ts). It turns at once: the
-// transition of the styled part was invalid, browsers dropped it.
+// An Icon: its CSS comes first (class-names.ts).
 .arrow {
   transform: rotate(0deg);
 }
@@ -115,24 +113,4 @@
   aspect-ratio: 1/1;
   width: 23px;
   height: 23px;
-}
-
-// SidebarGroupsList: with `$isSidebarOpen` its padding comes from the prop,
-// without it follows the attribute of the sidebar box (../collapsed.ts).
-.groups-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.groups-list-open {
-  padding-right: 8px;
-}
-
-.groups-list-auto {
-  padding-right: 8px;
-
-  [data-sidebar-collapsed] & {
-    padding-right: 0;
-  }
 }

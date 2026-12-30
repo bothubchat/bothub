@@ -1,208 +1,106 @@
 // @vitest-environment node
-import path from 'path';
 import postcss from 'postcss';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { describe, expect, test } from 'vitest';
-import { adaptive, AdaptiveOptions } from '@/ui/adaptive';
-import { standardDark, withThemeCssVariablesFlag } from '@/ui/theme';
 import { scaleValue } from '@/ui/styles/scale/static';
-// The build pipeline of the package, the one Storybook and Vitest run too.
-// eslint-disable-next-line import/no-relative-packages
-import { compileScss } from '../../../build/scss';
+import { AdaptiveOptions } from '@/ui/tests/adaptive';
+import {
+  compileComponentStyles,
+  CssRule,
+  getAdaptiveRules,
+  readRules,
+} from '@/ui/tests/compiled-styles';
 import { headerMenuOpenAttribute } from './menu/body-lock';
-
-const srcPath = path.resolve(__dirname, '../..');
-
-// `(min-width:1061px)` and `(min-width: 1061px)` are the same query: stylis
-// drops the space.
-const normalizeMedia = (media: string): string =>
-  media.replace(/\s*:\s*/g, ': ').replace(/\s+/g, ' ');
 
 /** Property → value by media query, the later declaration winning. */
 type Cascade = Record<string, Record<string, string>>;
 
-/** The cascade of the rules of `selectors`, in their order in `cssText`. */
-const readCascade = (cssText: string, selectors: string[]): Cascade => {
+const toCascade = (rules: CssRule[]): Cascade => {
   const cascade: Cascade = {};
-  postcss.parse(cssText).walkRules((rule) => {
-    if (!selectors.includes(rule.selector)) {
-      return;
-    }
-    const parent = rule.parent as postcss.AtRule | postcss.Root;
-    const media = parent.type === 'atrule' ? normalizeMedia(parent.params) : '';
-    rule.walkDecls(({ prop, value }) => {
-      cascade[media] = { ...cascade[media], [prop]: value };
-    });
+  rules.forEach(({ media, declarations }) => {
+    cascade[media] = { ...cascade[media], ...Object.fromEntries(declarations) };
   });
   return cascade;
 };
 
-// A theme whose colors are the CSS variables the SCSS modules read.
-const theme = withThemeCssVariablesFlag(standardDark);
-
-/** The cascade `adaptive(options)` renders, scaled like the package build. */
-const renderAdaptive = (calls: AdaptiveOptions[]): Cascade => {
-  const Probe = styled.div.withConfig({ componentId: 'probe' })`
-    ${calls.map((options) => adaptive(options))}
-  `;
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={theme}>
-          <Probe />
-        </ThemeProvider>,
-      ),
-    );
-    const className = /class="probe ([^"]+)"/.exec(html)?.[1];
-    const cascade = readCascade(
-      sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, ''),
-      [`.${className}`],
-    );
-    return Object.fromEntries(
-      Object.entries(cascade).map(([media, declarations]) => [
-        media,
-        Object.fromEntries(
-          Object.entries(declarations).map(([prop, value]) => [
-            prop,
-            scaleValue(prop, value),
-          ]),
-        ),
-      ]),
-    );
-  } finally {
-    sheet.seal();
-  }
-};
-
-interface FormerPart {
+interface Part {
   /** The SCSS module, from `components`. */
   module: string;
-  /** The classes the part has for these props, in their order. */
+  /** The classes the part has for these props. */
   classes: string[];
-  /** The adaptive() calls of the former styled part for these props. */
-  calls: AdaptiveOptions[];
-  /** Queries the part wrote itself, besides those of adaptive(). */
+  /** The rules of each width for these props. */
+  ranges: AdaptiveOptions[];
+  /** Queries of other rules. */
   otherQueries?: string[];
 }
 
-const zIndexModal = css`
-  z-index: 7;
-`;
-
-// The adaptive() calls of the former styled parts, as they were written,
-// with the theme values for each branch of their props.
-const formerParts: Record<string, FormerPart> = {
+// The parts of a header and a footer for each branch of their props.
+const parts: Record<string, Part> = {
   'Header main': {
     module: 'header',
     classes: ['root', 'main'],
-    calls: [
+    ranges: [
       {
         merge: true,
-        desktop: css`
-          height: 89px;
-        `,
-        mobile: css`
-          height: 70px;
-        `,
+        desktop: 'height: 89px;',
+        mobile: 'height: 70px;',
       },
     ],
   },
   'Header dashboard': {
     module: 'header',
     classes: ['root', 'dashboard'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
         merge: true,
-        desktop: css`
-          height: 82px;
-        `,
-        tablet: css`
-          height: 76px;
-          z-index: 7;
-        `,
-        mobile: css`
-          height: 70px;
-        `,
+        desktop: 'height: 82px;',
+        tablet: 'height: 76px; z-index: 7;',
+        mobile: 'height: 70px;',
       },
     ],
   },
   'Header admin': {
     module: 'header',
     classes: ['root', 'dashboard', 'admin'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
         merge: true,
-        desktop: css`
-          height: 82px;
-        `,
-        tablet: css`
-          height: 76px;
-          z-index: 7;
-        `,
-        mobile: css`
-          height: 70px;
-        `,
+        desktop: 'height: 82px;',
+        tablet: 'height: 76px; z-index: 7;',
+        mobile: 'height: 70px;',
       },
       {
         variant: 'dashboard',
-        mobile: css`
-          padding: 0;
-        `,
+        mobile: 'padding: 0;',
       },
     ],
   },
   'HeaderContent dashboard': {
     module: 'header',
     classes: ['content', 'content-dashboard'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        desktop: css`
-          border-radius: 17px;
-          padding: 0px 26.5px;
-        `,
-        tablet: css`
-          border-radius: 17px;
-          padding: 0px 18px;
-        `,
-        mobile: css`
-          padding: 0px 16px;
-        `,
+        desktop: 'border-radius: 17px; padding: 0px 26.5px;',
+        tablet: 'border-radius: 17px; padding: 0px 18px;',
+        mobile: 'padding: 0px 16px;',
       },
     ],
   },
   'HeaderContent admin': {
     module: 'header',
     classes: ['content', 'content-dashboard', 'content-admin'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        desktop: css`
-          border-radius: 17px;
-          padding: 0px 26.5px;
-        `,
-        tablet: css`
-          border-radius: 17px;
-          padding: 0px 18px;
-        `,
-        mobile: css`
-          padding: 0px 16px;
-        `,
+        desktop: 'border-radius: 17px; padding: 0px 26.5px;',
+        tablet: 'border-radius: 17px; padding: 0px 18px;',
+        mobile: 'padding: 0px 16px;',
       },
       {
         variant: 'dashboard',
-        mobile: css`
-          border-radius: 18px;
-        `,
+        mobile: 'border-radius: 18px;',
       },
     ],
   },
@@ -224,30 +122,15 @@ const formerParts: Record<string, FormerPart> = {
                 : [`container-content-${screenSize}`]),
               ...(shownOnMobile ? ['container-content-mobile'] : []),
             ],
-            calls: [
+            ranges: [
               {
                 variant: 'dashboard',
-                desktop: css`
-                  display: ${screenSize === 'desktop' ? 'flex' : 'none'};
-                  justify-content: space-between;
-                `,
-                tablet: css`
-                  display: ${screenSize === 'tablet' ? 'flex' : 'none'};
-                  border-radius: 0;
-                  padding: 8px;
-                  justify-content: space-between;
-                  ${zIndexModal}
-                `,
-                mobile: css`
-                  display: ${shownOnMobile ? 'flex' : 'none'};
-                  border-radius: 0;
-                  padding: 8px;
-                  justify-content: space-between;
-                  ${zIndexModal}
-                `,
+                desktop: `display: ${screenSize === 'desktop' ? 'flex' : 'none'}; justify-content: space-between;`,
+                tablet: `display: ${screenSize === 'tablet' ? 'flex' : 'none'}; border-radius: 0; padding: 8px; justify-content: space-between; z-index: 7;`,
+                mobile: `display: ${shownOnMobile ? 'flex' : 'none'}; border-radius: 0; padding: 8px; justify-content: space-between; z-index: 7;`,
               },
             ],
-          } satisfies FormerPart,
+          } satisfies Part,
         ];
       }),
     ),
@@ -255,39 +138,30 @@ const formerParts: Record<string, FormerPart> = {
   HeaderLeft: {
     module: 'header',
     classes: ['left'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        tablet: css`
-          flex: 1;
-        `,
+        tablet: 'flex: 1;',
       },
     ],
   },
   HeaderCenter: {
     module: 'header',
     classes: ['center'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        tablet: css`
-          flex: 1;
-          justify-content: center;
-        `,
+        tablet: 'flex: 1; justify-content: center;',
       },
     ],
   },
   HeaderRight: {
     module: 'header',
     classes: ['right'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        tablet: css`
-          gap: 8px;
-          flex: 1;
-          justify-content: end;
-        `,
+        tablet: 'gap: 8px; flex: 1; justify-content: end;',
       },
     ],
   },
@@ -298,15 +172,11 @@ const formerParts: Record<string, FormerPart> = {
         {
           module: 'header/nav',
           classes: ['root', 'in-menu', `in-menu-${variant}`],
-          calls: [
+          ranges: [
             {
               variant,
-              tablet: css`
-                gap: 38px;
-              `,
-              mobile: css`
-                gap: 30px;
-              `,
+              tablet: 'gap: 38px;',
+              mobile: 'gap: 30px;',
             },
           ],
         },
@@ -316,13 +186,11 @@ const formerParts: Record<string, FormerPart> = {
         {
           module: 'header/nav',
           classes: ['root', 'bar', ...(variant === 'main' ? ['bar-main'] : [])],
-          calls: [
+          ranges: [
             {
               variant,
               merge: true,
-              tablet: css`
-                display: none;
-              `,
+              tablet: 'display: none;',
             },
           ],
         },
@@ -332,15 +200,11 @@ const formerParts: Record<string, FormerPart> = {
         {
           module: 'header/user',
           classes: ['root', 'in-menu', `in-menu-${variant}`],
-          calls: [
+          ranges: [
             {
               variant,
-              desktop: css`
-                display: none;
-              `,
-              tablet: css`
-                display: none;
-              `,
+              desktop: 'display: none;',
+              tablet: 'display: none;',
             },
           ],
         },
@@ -350,12 +214,10 @@ const formerParts: Record<string, FormerPart> = {
         {
           module: 'header/user',
           classes: ['root', `bar-${variant}`],
-          calls: [
+          ranges: [
             {
               variant,
-              mobile: css`
-                display: none;
-              `,
+              mobile: 'display: none;',
             },
           ],
         },
@@ -365,12 +227,10 @@ const formerParts: Record<string, FormerPart> = {
         {
           module: 'header/menu/toggle-button',
           classes: ['root'],
-          calls: [
+          ranges: [
             {
               variant,
-              desktop: css`
-                display: none;
-              `,
+              desktop: 'display: none;',
             },
           ],
         },
@@ -380,63 +240,38 @@ const formerParts: Record<string, FormerPart> = {
   'HeaderMenuContent main': {
     module: 'header/menu',
     classes: ['content', 'content-main'],
-    calls: [
+    ranges: [
       {
-        desktop: css`
-          display: none;
-          height: calc(100vh - 89px);
-        `,
-        tablet: css`
-          height: calc(100vh - 89px);
-        `,
-        mobile: css`
-          height: calc(100vh - 70px);
-        `,
+        desktop: 'display: none; height: calc(100vh - 89px);',
+        tablet: 'height: calc(100vh - 89px);',
+        mobile: 'height: calc(100vh - 70px);',
       },
     ],
   },
   'HeaderMenuContent dashboard': {
     module: 'header/menu',
     classes: ['content', 'content-dashboard', 'content-not-preset'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        desktop: css`
-          display: none;
-          height: calc(100vh - 82px);
-        `,
-        tablet: css`
-          display: none;
-          padding: 42px 18px;
-          height: calc(100vh - 76px);
-        `,
-        mobile: css`
-          display: none;
-          padding: 32px 16px;
-          height: calc(100vh - 70px);
-        `,
+        desktop: 'display: none; height: calc(100vh - 82px);',
+        tablet:
+          'display: none; padding: 42px 18px; height: calc(100vh - 76px);',
+        mobile:
+          'display: none; padding: 32px 16px; height: calc(100vh - 70px);',
       },
     ],
   },
-  // `calc(100vh - -10)`, the height a preset menu had on mobile, is invalid:
-  // the browser drops it, the module has no height there.
+  // No height on mobile.
   'HeaderMenuContent dashboard preset': {
     module: 'header/menu',
     classes: ['content', 'content-dashboard'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        desktop: css`
-          display: none;
-          height: calc(100vh - 82px);
-        `,
-        tablet: css`
-          padding: 42px 18px;
-          height: calc(100vh - 76px);
-        `,
-        mobile: css`
-          padding: 32px 16px;
-        `,
+        desktop: 'display: none; height: calc(100vh - 82px);',
+        tablet: 'padding: 42px 18px; height: calc(100vh - 76px);',
+        mobile: 'padding: 32px 16px;',
       },
     ],
   },
@@ -445,67 +280,46 @@ const formerParts: Record<string, FormerPart> = {
     classes: ['root'],
     // `@supports (-webkit-touch-callout: none)`, the safe area on iOS.
     otherQueries: ['(max-width: 900px)'],
-    calls: [
+    ranges: [
       {
         variant: 'dashboard',
-        mobile: css`
-          display: flex;
-        `,
+        mobile: 'display: flex;',
       },
     ],
   },
 };
 
-const compileModule = (module: string) =>
-  compileScss(
-    path.join(srcPath, 'components', module, 'styles.module.scss'),
-    srcPath,
-  );
-
 describe('header and footer styles', () => {
-  test('the media queries and their rules are those adaptive() rendered', async () => {
-    for (const [name, part] of Object.entries(formerParts)) {
+  test('the rules of every width are in its media query', async () => {
+    for (const [name, part] of Object.entries(parts)) {
       // eslint-disable-next-line no-await-in-loop
-      const { css: compiled, classes } = await compileModule(part.module);
-      const former = renderAdaptive(part.calls);
-      const cascade = readCascade(
-        compiled,
-        part.classes.map((className) => {
-          expect(classes[className], `${name}: .${className}`).toBeDefined();
-          return `.${classes[className]}`;
-        }),
+      const { css, classes } = await compileComponentStyles(part.module);
+      const { '': expectedBase = {}, ...expected } = toCascade(
+        part.ranges.flatMap(getAdaptiveRules),
       );
+      part.classes.forEach((className) =>
+        expect(classes[className], `${name}: .${className}`).toBeDefined(),
+      );
+      const selector = new RegExp(
+        `^\\.(${part.classes.map((className) => classes[className]).join('|')})$`,
+      );
+      const { '': base = {}, ...cascade } = toCascade(readRules(css, selector));
+      part.otherQueries?.forEach((media) => {
+        expect(cascade[media], `${name} ${media}`).toBeDefined();
+        delete cascade[media];
+      });
 
-      expect(Object.keys(former).length, name).toBeGreaterThan(0);
       // Every media query with the same declarations, and no other query.
-      Object.entries(former)
-        .filter(([media]) => media !== '')
-        .forEach(([media, declarations]) => {
-          expect(cascade[media], `${name} ${media}`).toEqual(declarations);
-        });
-      expect(
-        Object.keys(cascade).filter((media) => media !== ''),
-        name,
-      ).toEqual(
-        expect.arrayContaining(
-          Object.keys(former).filter((media) => media !== ''),
-        ),
-      );
-      expect(
-        Object.keys(cascade).filter(
-          (media) => media !== '' && !part.otherQueries?.includes(media),
-        ).length,
-        name,
-      ).toBe(Object.keys(former).filter((media) => media !== '').length);
-      // `merge: true` renders the desktop style without a query.
-      expect(cascade[''] ?? {}, name).toMatchObject(former[''] ?? {});
+      expect(cascade, name).toEqual(expected);
+      // With `merge` the desktop style has no query.
+      expect(base, name).toMatchObject(expectedBase);
     }
   });
 
-  test('an open menu locks the page scroll like the global style did', async () => {
-    const { css: compiled } = await compileModule('header/menu');
+  test('an open menu locks the page scroll', async () => {
+    const { css } = await compileComponentStyles('header/menu');
     const rules: Record<string, string[]> = {};
-    postcss.parse(compiled).walkRules((rule) => {
+    postcss.parse(css).walkRules((rule) => {
       rule.walkDecls(({ prop, value }) => {
         rules[rule.selector] = [
           ...(rules[rule.selector] ?? []),

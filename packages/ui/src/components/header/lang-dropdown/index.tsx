@@ -17,18 +17,9 @@ export interface HeaderLangDropdownProps
   extends React.ComponentPropsWithRef<'div'> {
   lang: string;
   children?: React.ReactNode;
-  /** The element to render, like the styled component the root was. */
+  /** The element to render. */
   as?: React.ElementType;
 }
-
-// Not reaching the DOM, as when the root was a styled component.
-type HeaderLangDropdownElementProps = Omit<
-  HeaderLangDropdownProps,
-  'lang' | 'children' | 'as'
-> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
 
 export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
   lang,
@@ -67,18 +58,14 @@ export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
     config: { duration: 150 },
   });
 
-  const elementProps: HeaderLangDropdownElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <HeaderLangDropdownProvider setIsOpen={setIsOpen}>
       <Component
-        {...elementProps}
+        {...props}
         ref={dropdownRef}
       >
         <IconProvider fill={theme.colors.base.white}>
-          {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+          {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
           <button
             className={getHeaderLangDropdownTogglerClassName(isOpen)}
             onClick={handleToggle}
@@ -115,5 +102,5 @@ export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './item';

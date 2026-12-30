@@ -1,107 +1,48 @@
 import React, { useLayoutEffect } from 'react';
-import { styled } from 'styled-components';
 import { Globals } from '@react-spring/web';
 import { Backdrop } from '@/ui/components/backdrop';
 import { Drawer } from '@/ui/components/drawer';
 import { Modal, ModalWindow, ModalWindowlProps } from '@/ui/components/modal';
 import { Portal, PortalElement } from '@/ui/components/portal';
 import { Typography } from '@/ui/components/typography';
+import { part } from '@/ui/utils/part';
+import { Page, Row, Label } from './page';
+import styles from './overlay.module.scss';
 
 // Portal, Backdrop, Modal, ModalWindow and Drawer open, in every variant,
-// with the overrides apps write with styled() and the close buttons in
-// their interactive states: the visual regression check of their migration
-// to SCSS modules (see docs/scss-modules.md).
+// with the overrides apps write and the close buttons in their interactive
+// states.
 
 // The open animations of react-spring (Backdrop, ModalWindow) end at once,
 // so that the screenshots of two builds show the same frame. Only the
 // stories of this matrix load this module.
 Globals.assign({ skipAnimation: true });
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 520px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
+const Cell = part('div')({ className: styles.cell });
 
 // The containing block of the fixed overlays inside: a transform makes an
 // element the containing block of its fixed descendants.
-const Stage = styled.div`
-  position: relative;
-  width: 320px;
-  height: 200px;
-  overflow: hidden;
-  transform: translateZ(0);
-  border: 1px dashed #555;
-`;
+const Stage = part('div')({ className: styles.stage });
 
-const Cards = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-  padding: 8px;
-`;
+const Cards = part('div')({ className: styles.cards });
 
-const Card = styled.div`
-  padding: 12px;
-  border-radius: 12px;
-  background: #3a6df0;
-  color: #fff;
-  font-size: 13px;
-  line-height: 18px;
-`;
+const Card = part('div')({ className: styles.card });
 
-const Images = styled.div`
-  width: 100%;
-  height: 72px;
-  background: linear-gradient(90deg, #3a6df0, #ff8800);
-`;
+const Images = part('div')({ className: styles.images });
 
-const OverriddenBackdrop = styled(Backdrop)`
-  background: rgba(255, 136, 0, 0.35);
-  align-items: flex-end;
-`;
+const OverriddenBackdrop = part(Backdrop)({
+  className: styles['overridden-backdrop'],
+});
 
-const OverriddenWindow = styled(ModalWindow)`
-  max-width: 360px;
-  border-color: #ff8800;
-  border-radius: 4px;
-`;
+const OverriddenWindow = part(ModalWindow)({
+  className: styles['overridden-window'],
+});
 
-const RightPortalElement = styled(PortalElement)`
-  left: auto;
-  right: 0;
-`;
+const RightPortalElement = part(PortalElement)({
+  className: styles['right-portal-element'],
+});
 
-const PortalTag = styled.span`
-  display: inline-block;
-  padding: 4px 8px;
-  background: #ff8800;
-  color: #000;
-  font-size: 12px;
-`;
+const PortalTag = part('span')({ className: styles['portal-tag'] });
 
 const Background: React.FC<{ count?: number }> = ({ count = 12 }) => (
   <Cards>

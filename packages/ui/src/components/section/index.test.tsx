@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { Section } from '.';
 import classes from './styles.module.scss';
 
@@ -118,43 +116,5 @@ describe('section', () => {
     expect(section.className).toBe('bh-section custom');
     expect(section).toHaveAttribute('id', 'id');
     expect(section).toHaveAttribute('data-test', 'value');
-  });
-
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(Section)`
-      padding: 24px 0px;
-    `;
-    const section = renderSection(
-      <Wrapped
-        forwardedAs="div"
-        bgLines
-      />,
-    );
-
-    expect(section.tagName).toBe('DIV');
-    expect(section).not.toHaveAttribute('as');
-    expect(section).toHaveClass('bh-section', 'bh-section__bg-lines');
-    expect(section.classList.length).toBeGreaterThan(2);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <Section
-            bg={<i />}
-            bgLines
-            fullHeight
-          >
-            text
-          </Section>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

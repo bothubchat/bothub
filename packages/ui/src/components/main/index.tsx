@@ -2,7 +2,7 @@ import React from 'react';
 import classes from './styles.module.scss';
 
 export interface MainProps extends React.ComponentPropsWithRef<'main'> {
-  /** The element to render, like `as` of the styled component Main was. */
+  /** The element to render. */
   as?: React.ElementType;
 }
 

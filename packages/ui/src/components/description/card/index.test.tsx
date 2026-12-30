@@ -3,17 +3,13 @@ import postcss from 'postcss';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { createRef, Profiler } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   DescriptionCard,
-  DescriptionCardBackground,
-  DescriptionCardBorderWrapper,
+  DescriptionCardButton,
   DescriptionCardButtonsWrapper,
-  DescriptionCardContent,
+  DescriptionCardLiContent,
   DescriptionCardLiStled,
-  DescriptionCardStyled,
   DescriptionCardText,
   DescriptionCardTitle,
   DescriptionCardUlStyled,
@@ -259,121 +255,66 @@ describe('DescriptionCard', () => {
     expect(root).not.toHaveClass('bh-description-card__main-products');
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(DescriptionCard).attrs({ variant: 'secondary' })`
-      grid-area: card;
-    `;
+  test('`as` changes the element', () => {
     const { container } = customRender(
-      <Wrapped
-        forwardedAs="section"
+      <DescriptionCard
+        {...{ as: 'section' }}
+        variant="secondary"
         title="Title"
       />,
     );
     const { root } = getParts(container);
 
     expect(root.tagName).toBe('SECTION');
+    expect(root).not.toHaveAttribute('as');
     expect(root).toHaveClass(
       'bh-description-card',
       'bh-description-card__secondary',
     );
-    expect(root.classList.length).toBeGreaterThan(2);
   });
 
-  test('the legacy parts render the classes, their ids are the classes', () => {
+  test('the parts for the content of a card', () => {
     const { container } = customRender(
-      <DescriptionCardStyled
-        $variant="main"
-        $descriptionCardType="products"
+      <DescriptionCard
+        title={<DescriptionCardTitle>Title</DescriptionCardTitle>}
       >
-        <DescriptionCardBorderWrapper $variant="tertiary">
-          <DescriptionCardContent $variant="quaternary">
-            <DescriptionCardBackground $variant="tertiary" />
-            <DescriptionCardUlStyled>
-              <DescriptionCardLiStled>item</DescriptionCardLiStled>
-            </DescriptionCardUlStyled>
-          </DescriptionCardContent>
-        </DescriptionCardBorderWrapper>
-      </DescriptionCardStyled>,
+        <DescriptionCardUlStyled>
+          <DescriptionCardLiStled>
+            <DescriptionCardLiContent>item</DescriptionCardLiContent>
+          </DescriptionCardLiStled>
+        </DescriptionCardUlStyled>
+        <DescriptionCardButtonsWrapper>
+          <DescriptionCardButton
+            component="a"
+            href="/link"
+          >
+            Link
+          </DescriptionCardButton>
+        </DescriptionCardButtonsWrapper>
+      </DescriptionCard>,
     );
-    const root = container.firstElementChild as HTMLElement;
-    const border = root.firstElementChild as HTMLElement;
-    const content = border.firstElementChild as HTMLElement;
+    const [title, list, buttons] = Array.from(
+      getParts(container).content.children,
+    );
+    const item = list.firstElementChild!;
 
-    expect(root).toHaveClass(
-      'bh-description-card',
-      'bh-description-card__main',
-      'bh-description-card__main-products',
-    );
-    expect(border).toHaveClass(
-      'bh-description-card__border-wrapper',
-      'bh-description-card__border-wrapper-tertiary',
-    );
-    expect(border).not.toHaveClass('bh-description-card__border-wrapper-glow');
-    expect(content).toHaveClass('bh-description-card__content-quaternary');
-    expect(content.firstElementChild).toHaveClass(
-      'bh-description-card__background-tertiary',
-    );
-    expect(content.querySelector('ul')).toHaveClass(
-      'bh-description-card__list',
-    );
-    expect(content.querySelector('li')).toHaveClass(
-      'bh-description-card__list-item',
-    );
-    expect(
-      css`
-        ${DescriptionCardTitle} {
-          color: red;
-        }
-        ${DescriptionCardButtonsWrapper} {
-          color: red;
-        }
-      `.join(''),
-    ).toMatch(
-      /\.bh-description-card__title[\s\S]*\.bh-description-card__buttons/,
-    );
-  });
-
-  test('styled(DescriptionCardTitle) keeps the title class of a main card', () => {
-    const IconTitle = styled(DescriptionCardTitle)`
-      display: flex;
-    `;
-    customRender(<DescriptionCard title={<IconTitle>Title</IconTitle>} />);
-
-    expect(screen.getByText('Title').tagName).toBe('H3');
-    expect(screen.getByText('Title')).toHaveClass(
+    expect(title.tagName).toBe('H3');
+    expect(title).toHaveClass(
       'bh-description-card__title',
       'bh-typography__body-xl-semibold',
     );
+    expect(list.outerHTML).toMatch(/^<ul class="bh-description-card__list">/);
+    expect(item.outerHTML).toMatch(
+      /^<li class="bh-description-card__list-item">/,
+    );
+    expect(item.firstElementChild).toHaveClass('bh-typography__body-m-medium');
+    expect(buttons.className).toBe('bh-description-card__buttons');
+    expect(buttons.firstElementChild!.tagName).toBe('A');
+    expect(buttons.firstElementChild).toHaveClass('bh-button');
+    expect(buttons.firstElementChild).toHaveAttribute('href', '/link');
   });
 
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            {(['main', 'secondary', 'tertiary', 'quaternary'] as const).map(
-              (variant) => (
-                <DescriptionCard
-                  key={variant}
-                  variant={variant}
-                  title="Title"
-                  text="Text"
-                />
-              ),
-            )}
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-description-card__content-quaternary');
-      expect(sheet.getStyleTags()).not.toMatch(/radial-gradient|630px/);
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('the heights of a main card win in the order of the former branches', async () => {
+  test('the heights of a main card win over those without a type', async () => {
     const rules = await readRules();
     const heights = rules
       .filter(([, declarations]) => declarations.startsWith('height:'))

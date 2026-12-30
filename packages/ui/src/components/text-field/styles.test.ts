@@ -39,21 +39,20 @@ describe('TextField styles', () => {
       '.bh-text-field__block:where(:hover, :focus-within)',
     );
     // Rules of their own: a browser without `:where` drops a whole list.
-    const forced = [
-      '.bh-text-field__block-highlighted',
-      '.bh-text-field__block-primary-focus',
-      '.bh-text-field__block-secondary-focus',
+    const focus = [
+      '.bh-text-field__block-primary:where(:focus-within)',
+      '.bh-text-field__block-secondary:where(:focus-within)',
     ].map((selector) => indexOf(rules, selector));
 
     expect(hover).toBeGreaterThan(-1);
     expect(rules[hover][1]).toBe(
       'border-color:var(--bothub-colors-accent-primary)',
     );
-    // The former branches: error, then disabled and skeleton win over it
+    // Error, then disabled and skeleton win over it
     expect(indexOf(rules, '.bh-text-field__block-primary')).toBeLessThan(hover);
-    expect(Math.min(...forced)).toBeGreaterThan(hover);
+    expect(Math.min(...focus)).toBeGreaterThan(hover);
     expect(indexOf(rules, '.bh-text-field__block-error')).toBeGreaterThan(
-      Math.max(...forced),
+      Math.max(...focus),
     );
     expect(indexOf(rules, '.bh-text-field__block-disabled')).toBeGreaterThan(
       indexOf(rules, '.bh-text-field__block-error'),
@@ -79,20 +78,12 @@ describe('TextField styles', () => {
         '.bh-text-field__block-icons:where(:focus-within) > svg path',
         'fill:var(--bothub-tokens-field-focus-icon)',
       ],
-      [
-        '.bh-text-field__block-icons-focus > svg path',
-        'fill:var(--bothub-tokens-field-focus-icon)',
-      ],
     ]);
     // Plain selectors: without `:where` the button would never show.
     expect(clearRules).toEqual([
       [
         '.bh-text-field__block .bh-text-field__clear-button',
         'visibility:hidden',
-      ],
-      [
-        '.bh-text-field__block-clear-shown .bh-text-field__clear-button',
-        'visibility:visible',
       ],
       [
         '.bh-text-field__block-clearable:hover .bh-text-field__clear-button, .bh-text-field__block-clearable:focus-within .bh-text-field__clear-button',

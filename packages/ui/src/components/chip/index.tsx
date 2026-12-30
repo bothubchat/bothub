@@ -18,8 +18,6 @@ export interface ChipProps extends React.ComponentProps<'div'> {
   deleteAriaLabel?: string;
 }
 
-type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
-
 export const Chip: React.FC<ChipProps> = ({
   variant = 'default',
   start,
@@ -32,11 +30,10 @@ export const Chip: React.FC<ChipProps> = ({
   className,
   ...props
 }) => {
-  // A styled() wrapper with `forwardedAs` picks the element, as it did when
-  // Chip rendered a styled component; `theme` doesn't reach the DOM.
-  const { as: Component = 'div', ...elementProps } = props as typeof props &
-    StyledComponentProps;
-  delete elementProps.theme;
+  // `as` changes the element; it isn't in the public props.
+  const { as: Component = 'div', ...elementProps } = props as typeof props & {
+    as?: React.ElementType;
+  };
   const classNames = getChipClassName(variant);
 
   return (
@@ -103,4 +100,3 @@ export const Chip: React.FC<ChipProps> = ({
 };
 
 export * from './types';
-export * from './styled';

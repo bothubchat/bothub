@@ -1,28 +1,10 @@
 import React from 'react';
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { Gpt35Icon } from '@/ui/icons';
-import {
-  BadgeSelectDropdown,
-  BadgeSelectDropdownSpanStyled,
-  BadgeSelectDropdownTogglerArrow,
-  BadgeSelectDropdownTrigger,
-} from './index';
+import { BadgeSelectDropdown } from './index';
 import classes from './styles.module.scss';
-
-// jsdom doesn't get the styles injected, so read the generated CSS instead
-const renderCss = (ui: React.ReactElement) => {
-  const sheet = new ServerStyleSheet();
-  try {
-    renderToString(sheet.collectStyles(<TestProvider>{ui}</TestProvider>));
-    return sheet.getStyleTags();
-  } finally {
-    sheet.seal();
-  }
-};
 
 const options = [
   { icon: <Gpt35Icon />, value: 'model-1', label: 'Model 1' },
@@ -122,78 +104,6 @@ describe('BadgeSelectDropdown', () => {
     expect(trigger).toHaveClass(
       'bh-badge-select-dropdown__active',
       'bh-badge-select-dropdown__active-custom',
-    );
-  });
-
-  test('a styled() wrapper adds its class to the trigger', () => {
-    const Wrapper = styled(BadgeSelectDropdown)`
-      padding: 10px;
-    `;
-    const { container } = customRender(<Wrapper options={options} />);
-
-    expect(container.querySelector('button')!.className).toMatch(
-      /^bh-badge-select-dropdown sc-/,
-    );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const css = renderCss(
-      <BadgeSelectDropdown
-        options={options}
-        value={options[0]}
-        colorButtonOpened="red"
-      />,
-    );
-
-    expect(css).not.toMatch(/bh-badge-select-dropdown|bh-select-field/);
-    expect(css).not.toMatch(/data-styled\.g\d+\[id="sc-[a-zA-Z]+"\]/);
-  });
-});
-
-describe('BadgeSelectDropdown legacy parts', () => {
-  afterEach(() => {
-    cleanup();
-  });
-
-  test('map their props to the classes', () => {
-    const { container } = customRender(
-      <>
-        <BadgeSelectDropdownTrigger
-          $active
-          $variant="primary"
-          $colorButtonOpened="rgb(255, 0, 0)"
-          style={{ margin: 1 }}
-        >
-          <BadgeSelectDropdownSpanStyled>Model</BadgeSelectDropdownSpanStyled>
-          <BadgeSelectDropdownTogglerArrow $open />
-        </BadgeSelectDropdownTrigger>
-        <BadgeSelectDropdownTrigger
-          $active={false}
-          $variant="secondary"
-        />
-      </>,
-    );
-    const [active, idle] = Array.from(container.children);
-
-    expect(active).toHaveClass(
-      'bh-badge-select-dropdown',
-      'bh-badge-select-dropdown__active',
-      'bh-badge-select-dropdown__active-custom',
-    );
-    expect(active).toHaveStyle({
-      '--bothub-badge-select-dropdown-color-opened': 'rgb(255, 0, 0)',
-      margin: '1px',
-    });
-    expect(active.firstElementChild).toHaveClass(
-      'bh-badge-select-dropdown__text',
-    );
-    expect(active.lastElementChild).toHaveClass(
-      'bh-badge-select-dropdown__arrow',
-      'bh-badge-select-dropdown__arrow-open',
-    );
-    expect(idle).not.toHaveClass('bh-badge-select-dropdown__active');
-    expect(String(BadgeSelectDropdownTrigger)).toBe(
-      '.bh-badge-select-dropdown',
     );
   });
 });

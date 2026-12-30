@@ -2,7 +2,6 @@ import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { ThemeProvider, standardDark, standardLight } from '@/ui/theme';
 import { Portal, PortalElement, portalClassName, portalId } from '.';
 import classes from './styles.module.scss';
@@ -43,7 +42,6 @@ describe('portal', () => {
     const element = container.firstElementChild as HTMLElement;
 
     expect(ref.current).toBe(element);
-    // `attrs({ id })` of the styled component overrode a given id too.
     expect(element.id).toBe('bothub_portal');
     expect(element.className).toBe('bh-portal custom');
     expect(element.style.zIndex).toBe('3');
@@ -51,25 +49,13 @@ describe('portal', () => {
     expect(element.textContent).toBe('child');
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(PortalElement)`
-      left: auto;
-    `;
-    const { container } = render(
-      <>
-        <Wrapped />
-        <Wrapped forwardedAs="section" />
-      </>,
-    );
-    const [div, section] = Array.from(container.children);
+  test('`as` picks the element of PortalElement', () => {
+    const { container } = render(<PortalElement as="section" />);
+    const element = container.firstElementChild!;
 
-    expect(div.tagName).toBe('DIV');
-    expect(div).toHaveClass('bh-portal');
-    expect(div.classList.length).toBeGreaterThan(1);
-    expect(section.tagName).toBe('SECTION');
-    expect(section).toHaveClass('bh-portal');
-    expect(section.id).toBe('bothub_portal');
-    expect(section).not.toHaveAttribute('forwardedAs');
+    expect(element.tagName).toBe('SECTION');
+    expect(element.className).toBe('bh-portal');
+    expect(element.id).toBe('bothub_portal');
   });
 
   test('Portal renders into the first PortalElement', () => {
@@ -180,22 +166,14 @@ describe('portal', () => {
     );
   });
 
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <PortalElement />
-            <Portal>in portal</Portal>
-          </>,
-        ),
-      );
-
-      expect(html).toBe('<div id="bothub_portal" class="bh-portal"></div>');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+  test('on the server renders the element without the content of a Portal', () => {
+    expect(
+      renderToString(
+        <>
+          <PortalElement />
+          <Portal>in portal</Portal>
+        </>,
+      ),
+    ).toBe('<div id="bothub_portal" class="bh-portal"></div>');
   });
 });

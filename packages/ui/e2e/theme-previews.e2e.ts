@@ -274,17 +274,12 @@ describe('ThemeSchemes', () => {
       await leave(page);
       await tooltip.waitFor({ state: 'detached' });
     }
-    // In the colors of the previewed theme or, as before the migration of
-    // this component, all in the ones of the page.
-    expect(looks[2]).toBe(looks[1]);
-    if (looks[0] === looks[1]) {
-      expect(looks[0]).toBe('rgb(49, 62, 98)');
-    } else {
-      expect(looks.slice(0, 2)).toEqual([
-        'rgb(132, 204, 22)',
-        'rgb(236, 72, 153)',
-      ]);
-    }
+    // In the colors of the previewed theme.
+    expect(looks).toEqual([
+      'rgb(132, 204, 22)',
+      'rgb(236, 72, 153)',
+      'rgb(236, 72, 153)',
+    ]);
 
     await buttons.nth(1).click();
     await buttons.nth(5).click();

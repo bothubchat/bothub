@@ -22,8 +22,8 @@ const moduleImportPattern = /^import '@\/ui\/([^']+\.module\.scss)';$/gm;
  *
  * One file, not a CSS file per module: bundlers don't keep the order of CSS
  * imported by different modules once they split the code into chunks, and a
- * CSS file of a lazily loaded chunk would come after the styles of
- * styled-components. Not named `*.module.css`: webpack (Next.js) and Vite
+ * CSS file of a lazily loaded chunk would come after the styles of the app.
+ * Not named `*.module.css`: webpack (Next.js) and Vite
  * would treat it as a CSS module and rename its classes again.
  *
  * The partials (`styles/scss`) go to `dist/scss` as they are, for the SCSS of

@@ -8,7 +8,6 @@ import {
   type MessageComponentsProps,
   type MessageVariant,
 } from '@/ui/components/message';
-import { BothubStyleSheetManager } from '@/ui/styles';
 import { BothubUIProvider } from '@/ui/provider';
 import { PortalElement } from '@/ui/components/portal';
 import { ColorSchemeNamesArray, type ColorSchemeNames } from '@/ui/theme';
@@ -36,44 +35,42 @@ const MarkdownCorpusView = ({
   caseId,
   width,
 }: MarkdownCorpusArgs) => (
-  <BothubStyleSheetManager variant="main">
-    <BothubUIProvider
-      theme={{ scheme, mode, cssVariables: true }}
-      globalStyle={{ scale: 'main' }}
+  <BothubUIProvider
+    theme={{ scheme, mode }}
+    globalStyle={{ scale: 'main' }}
+  >
+    <div
+      style={{
+        maxWidth: width,
+        padding: 16,
+        background: mode === 'dark' ? '#0E0C15' : '#FFFFFF',
+      }}
     >
-      <div
-        style={{
-          maxWidth: width,
-          padding: 16,
-          background: mode === 'dark' ? '#0E0C15' : '#FFFFFF',
-        }}
-      >
-        {MARKDOWN_CORPUS.filter(
-          ({ id }) => caseId === 'all' || id === caseId,
-        ).map(({ id, title, markdown }) => (
-          <section
-            key={id}
-            data-case={id}
-            style={{ marginBottom: 32 }}
+      {MARKDOWN_CORPUS.filter(
+        ({ id }) => caseId === 'all' || id === caseId,
+      ).map(({ id, title, markdown }) => (
+        <section
+          key={id}
+          data-case={id}
+          style={{ marginBottom: 32 }}
+        >
+          <div style={{ font: '12px monospace', color: '#888' }}>
+            [{id}] {title}
+          </div>
+          <Message
+            variant={variant}
+            name="Bothub"
+            color={color}
+            avatar={<MessageAvatar variant="bot" />}
+            components={COMPONENTS}
           >
-            <div style={{ font: '12px monospace', color: '#888' }}>
-              [{id}] {title}
-            </div>
-            <Message
-              variant={variant}
-              name="Bothub"
-              color={color}
-              avatar={<MessageAvatar variant="bot" />}
-              components={COMPONENTS}
-            >
-              {markdown}
-            </Message>
-          </section>
-        ))}
-      </div>
-      <PortalElement />
-    </BothubUIProvider>
-  </BothubStyleSheetManager>
+            {markdown}
+          </Message>
+        </section>
+      ))}
+    </div>
+    <PortalElement />
+  </BothubUIProvider>
 );
 
 /**

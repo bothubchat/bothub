@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { MessageProvider } from '../context';
 import { MessageCopyAction } from '.';
@@ -51,25 +50,20 @@ describe('MessageCopyAction', () => {
   });
 
   test('is always a text button, with the props and class of the user', () => {
-    const Styled = styled(MessageCopyAction)`
-      opacity: 0.5;
-    `;
     const { button } = renderAction(
-      <Styled
-        variant="primary"
-        iconSize={40}
+      <MessageCopyAction
+        {...{ variant: 'primary', iconSize: 40 }}
+        className="custom"
         title="Copy"
       />,
     );
 
-    expect(button).toHaveClass('bh-button__text');
+    expect(button).toHaveClass('bh-button__text', 'custom');
     expect(button.title).toBe('Copy');
     expect(button.querySelector('svg')).toHaveClass('bh-icon__size-18');
-    expect(getComputedStyle(button).opacity).toBe('0.5');
 
     fireEvent.click(button);
 
-    expect(button).toHaveClass(classes.copied);
-    expect(getComputedStyle(button).opacity).toBe('0.5');
+    expect(button).toHaveClass(classes.copied, 'custom');
   });
 });

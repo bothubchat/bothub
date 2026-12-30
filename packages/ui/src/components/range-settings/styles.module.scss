@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of RangeSettings, split into
-// classes. `.slider` is the rc-slider element: its rail, track and handle
-// are rc-slider's own classes, `.disabled` restyles the track and the handle
-// at the same specificity, as the former `$disabled` branches did.
+// `.slider` is the rc-slider element: its rail, track and handle are
+// rc-slider's own classes, `.disabled` restyles the track and the handle at
+// the same specificity.
 
 .root {
   display: flex;

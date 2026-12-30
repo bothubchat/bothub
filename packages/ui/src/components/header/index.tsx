@@ -16,7 +16,7 @@ export type HeaderTabletToggleEventHandler = () => unknown;
 
 export interface HeaderProps
   extends Omit<React.ComponentPropsWithRef<'header'>, 'lang'> {
-  /** The element to render, like the styled component Header rendered. */
+  /** The element to render. */
   as?: React.ElementType;
   id?: string;
   variant?: HeaderVariant | 'admin';
@@ -52,6 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
   infoBlock,
   menuToggleAriaLabel,
   className,
+  as: Component = 'header',
   ...props
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useControllableState({
@@ -68,19 +69,6 @@ export const Header: React.FC<HeaderProps> = ({
     </HeaderMenu>
   );
 
-  // A styled() wrapper with `forwardedAs` picks the element as `as`, like it
-  // did when Header rendered a styled component; `theme` never reached the
-  // DOM.
-  const {
-    as: Component = 'header',
-    ...elementProps
-  }: Omit<typeof props, 'as'> & {
-    as?: React.ElementType;
-    forwardedAs?: unknown;
-    theme?: unknown;
-  } = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const classNames = getHeaderClassName(variant);
 
   return (
@@ -90,7 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
       setIsMenuOpen={setIsMenuOpen}
     >
       <Component
-        {...elementProps}
+        {...props}
         className={className ? `${classNames} ${className}` : classNames}
         id={id}
       >
@@ -151,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './nav';
 export * from './lang-dropdown';
 export * from './user';

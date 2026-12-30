@@ -9,8 +9,6 @@ import {
   type MockInstance,
 } from 'vitest';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { TestProvider } from '@/ui/tests/TestProvider';
 import { ColorSchemeNamesArray, Theme, ThemeProvider } from '@/ui/theme';
@@ -396,41 +394,6 @@ describe('MessageVoice styles', () => {
     // `tabIndex` goes to the player inside.
     expect(root.hasAttribute('tabindex')).toBe(false);
     expect(root.children[1].getAttribute('tabindex')).toBe('0');
-  });
-
-  test('a styled() wrapper styles the player, `forwardedAs` picks its element', () => {
-    const Wrapped = styled(MessageVoice)`
-      width: 300px;
-    `;
-    const { container } = customRender(
-      <Wrapped
-        forwardedAs="section"
-        src="https://cdn.bothub.chat/voice.webm"
-        waveData={WAVE_DATA}
-        duration={6}
-      />,
-    );
-    const root = container.firstElementChild as HTMLElement;
-
-    expect(root.tagName).toBe('SECTION');
-    expect(root).toHaveClass('bh-message-voice');
-    expect(getComputedStyle(root).width).toBe('300px');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<TestProvider>{voice()}</TestProvider>),
-      );
-
-      expect(html).toContain('bh-message-voice__waves');
-      expect(sheet.getStyleTags()).not.toMatch(
-        /min-content|145px|--voice-progress|::selection/,
-      );
-    } finally {
-      sheet.seal();
-    }
   });
 
   // The player used to pick these colors from the theme on every render.

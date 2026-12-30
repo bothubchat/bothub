@@ -52,7 +52,7 @@ export const FooterMobile: React.FC<FooterMobileProps> = React.memo(
           isPreset ? `${classes.root} ${classes.preset}` : classes.root
         }
       >
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
         <button
           className={classes.button}
           onClick={onMenuClick}
@@ -65,7 +65,7 @@ export const FooterMobile: React.FC<FooterMobileProps> = React.memo(
             }
           />
         </button>
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
         <button
           className={classes.button}
           onClick={onChatsClick}
@@ -78,14 +78,14 @@ export const FooterMobile: React.FC<FooterMobileProps> = React.memo(
             }
           />
         </button>
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
         <button
           className={`${classes.button} ${classes['new-chat-button']}`}
           onClick={onAddChatClick}
         >
           <AddChatIcon />
         </button>
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
         <button
           className={classes.button}
           onClick={onSettingsClick}

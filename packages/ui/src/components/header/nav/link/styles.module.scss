@@ -1,10 +1,9 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderNavLinkStyled and HeaderNavLinkIcon. A link
-// of the `main` header inside its menu has only the font and the colors
-// (`root` and `main`); every other link is `bar` too. `-dashboard` links are
-// dimmed unless `active`. HeaderNavDropdownHead adds its rules to these
-// (nav/dropdown imports this module first).
+// A link of the `main` header inside its menu has only the font and the
+// colors (`root` and `main`); every other link is `bar` too. `-dashboard`
+// links are dimmed unless `active`. The head of a dropdown adds its rules to
+// these (nav/dropdown imports this module first).
 
 .root {
   font-size: 16px;

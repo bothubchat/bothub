@@ -18,7 +18,7 @@ export const voiceProperties = {
   color: '--bothub-message-voice-color',
 } as const;
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 const loadingMainClassName = `${classes.main} ${classes['main-loading']}`;
 

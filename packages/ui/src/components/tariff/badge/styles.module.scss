@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former UserTariffBadgeStyled, split into classes: the
-// root, the class of the `tariff` and, instead of it, `skeleton`. A badge
+// The root, the class of the `tariff` and, instead of it, `skeleton`. A badge
 // without a tariff has no background.
 .root {
   display: inline-flex;

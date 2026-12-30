@@ -4,23 +4,21 @@ import {
   getMessageColorKind,
   getMessageColorStyle,
   joinClassName,
-  takeElement,
 } from '../class-names';
-import type { MessageCiteStyled, MessageCiteStyledProps } from './styled';
 import { messageCiteClassNames } from './class-names';
 
-export type MessageCiteProps = Omit<
-  React.ComponentProps<typeof MessageCiteStyled>,
-  keyof MessageCiteStyledProps
->;
+export interface MessageCiteProps extends React.ComponentProps<'cite'> {
+  /** The element to render. */
+  as?: React.ElementType;
+}
 
 export const MessageCite: React.FC<MessageCiteProps> = ({
+  as: Component = 'cite',
   className,
   style,
   ...props
 }) => {
   const { color } = useMessage();
-  const Component = takeElement(props, 'cite');
 
   return (
     <Component
@@ -33,5 +31,3 @@ export const MessageCite: React.FC<MessageCiteProps> = ({
     />
   );
 };
-
-export * from './styled';

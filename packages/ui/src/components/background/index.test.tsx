@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { Background, BackgroundVariant } from '.';
 import classes from './styles.module.scss';
 
@@ -82,42 +80,20 @@ describe('background', () => {
     expect(element.className.endsWith(' custom')).toBe(true);
     expect(element.style.top).toBe('40px');
     expect(element).toHaveAttribute('id', 'id');
-    // The variant's image replaces children, as it always did.
+    // The variant's image replaces children.
     expect(element.childElementCount).toBe(0);
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(Background)`
-      opacity: 0.8;
-    `;
+  test('`as` changes the element', () => {
     const element = renderBackground(
-      <Wrapped
+      <Background
+        {...{ as: 'span' }}
         variant="blue-purple"
-        forwardedAs="span"
       />,
     );
 
     expect(element.tagName).toBe('SPAN');
     expect(element).not.toHaveAttribute('as');
     expect(element).toHaveClass('bh-background');
-    expect(element.classList.length).toBeGreaterThan(1);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <>
-            <Background />
-            <Background variant="blue-purple" />
-          </>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

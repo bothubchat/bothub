@@ -1,12 +1,10 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of a default option (and a string
-// option) of a SelectModal, split into classes. The Typography CSS comes
-// first (class-names.ts): the texts override its color and font weight.
+// A default option (and a string option) of a SelectModal. The Typography CSS
+// comes first (class-names.ts): the texts override its color and font weight.
 
-// The option: the root class, a size and the state. The states come in the
-// order of the former branches: disabled, a hover background
-// (`backgroundHoverColor`), else selected or not.
+// The option: the root class, a size and the state: disabled, a hover
+// background (`backgroundHoverColor`), else selected or not.
 .root {
   display: flex;
   justify-content: space-between;

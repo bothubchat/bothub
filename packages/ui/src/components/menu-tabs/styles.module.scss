@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of MenuTabs, split into classes. An
-// item has `.item` and `.item-active` or `.item-inactive`; only an inactive
+// An item has `.item` and `.item-active` or `.item-inactive`; only an inactive
 // one reacts to the pointer.
 
 // The color of the scrollbar's shadows (`MenuTabs` passes this variable):
@@ -15,7 +14,7 @@
   background: inherit;
 }
 
-// The scrolling element of the Scrollbar (the former MenuTabsWrapper).
+// The scrolling element of the Scrollbar.
 .scrollbar {
   background: inherit;
 }

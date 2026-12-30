@@ -2,14 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import {
   PresetCard,
-  PresetCardActions,
-  PresetCardCategories,
-  PresetCardCategory,
   PresetCardDeleteAction,
   PresetCardEditAction,
   PresetCardFavoriteAction,
   Presets,
 } from '@/ui/components/preset';
+import { CardActions, CardCategories, CardCategory } from '@/ui/stories/slots';
 
 export type PresetsMeta = Meta<typeof Presets>;
 
@@ -25,11 +23,11 @@ export const Basic: PresetsStory = {
           color: '#F29C1C',
         })}
         actions={
-          <PresetCardActions>
+          <CardActions>
             <PresetCardFavoriteAction />
             <PresetCardEditAction />
             <PresetCardDeleteAction />
-          </PresetCardActions>
+          </CardActions>
         }
         description={
           index % 3 === 0 &&
@@ -37,10 +35,10 @@ export const Basic: PresetsStory = {
         }
         categories={
           index % 2 === 0 && (
-            <PresetCardCategories>
-              <PresetCardCategory>Бизнес</PresetCardCategory>
-              <PresetCardCategory>Учеба</PresetCardCategory>
-            </PresetCardCategories>
+            <CardCategories>
+              <CardCategory>Бизнес</CardCategory>
+              <CardCategory>Учеба</CardCategory>
+            </CardCategories>
           )
         }
       />

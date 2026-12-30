@@ -9,8 +9,7 @@ export interface BackgroundProps extends React.ComponentProps<'div'> {
   disableRepeat?: boolean;
 }
 
-// Rendered by a styled() wrapper with `forwardedAs`, like the styled
-// component it replaces.
+// `as` changes the element; it isn't in the public props.
 type BackgroundElementProps = BackgroundProps & { as?: React.ElementType };
 
 /**
@@ -75,7 +74,7 @@ export const Background: React.FC<BackgroundProps> = ({
       className={classNames}
       style={style}
     >
-      {/* Replaces any `children`, as it always did. */}
+      {/* Replaces any `children`. */}
       {imageNode}
     </Component>
   );

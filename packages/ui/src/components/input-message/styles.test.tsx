@@ -1,11 +1,11 @@
 // @vitest-environment node
-import { css } from 'styled-components';
+
 import { describe, expect, test } from 'vitest';
 import {
   compileComponentStyles,
   readMediaRules,
   readRules,
-  renderAdaptiveMediaRules,
+  getAdaptiveMediaRules,
 } from '@/ui/tests/compiled-styles';
 
 describe('input-message styles', () => {
@@ -14,11 +14,9 @@ describe('input-message styles', () => {
       await compileComponentStyles('input-message');
 
     expect(readMediaRules(compiled, `.${classes.root}`)).toEqual(
-      renderAdaptiveMediaRules({
+      getAdaptiveMediaRules({
         merge: true,
-        mobile: css`
-          padding: 10px 10px 8px;
-        `,
+        mobile: 'padding: 10px 10px 8px;',
       }),
     );
     expect(
@@ -66,7 +64,7 @@ describe('input-message styles', () => {
     ]);
   });
 
-  test('a disabled field has no hover rule, so a styled() border color holds', async () => {
+  test('a disabled field has no hover rule, so the border color of an app holds', async () => {
     const { css: compiled, classes } =
       await compileComponentStyles('input-message');
 

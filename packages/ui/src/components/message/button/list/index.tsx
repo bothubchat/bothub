@@ -29,12 +29,9 @@ export const MessageButtons: React.FC<MessageButtonsProps> = ({
   scrollShadows,
   className,
   children,
-  // A styled() wrapper with `forwardedAs` picks the element, as it did when
-  // MessageButtons rendered a styled component.
-  as: Component = 'div',
   ...props
-}: MessageButtonsProps & { as?: React.ElementType }) => (
-  <Component
+}) => (
+  <div
     {...props}
     className={className ? `${classes.root} ${className}` : classes.root}
   >
@@ -49,5 +46,5 @@ export const MessageButtons: React.FC<MessageButtonsProps> = ({
     >
       <div className={classes.content}>{children}</div>
     </Scrollbar>
-  </Component>
+  </div>
 );

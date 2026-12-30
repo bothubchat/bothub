@@ -7,14 +7,9 @@ export interface LinkProps extends React.ComponentPropsWithRef<'a'> {
   fullWidth?: boolean;
 }
 
-// What a styled() wrapper passes on besides the link props: with
-// `forwardedAs` it picks the element (a router link, say) as `as`, like it
-// did when Link rendered a styled component. `theme` and `forwardedAs`
-// never reached the DOM.
+// `as` changes the element (a router link, say); it isn't in the public props.
 type LinkElementProps = Omit<LinkProps, 'align' | 'fullWidth'> & {
   as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
 };
 
 /**
@@ -28,8 +23,6 @@ export const Link: React.FC<LinkProps> = ({
   ...props
 }) => {
   const { as: Component = 'a', ...elementProps }: LinkElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const classNames = [
     classes.root,
     classes[align],

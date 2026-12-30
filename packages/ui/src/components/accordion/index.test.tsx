@@ -3,15 +3,7 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import {
   Accordion,
   AccordionArrow,
@@ -20,7 +12,6 @@ import {
   AccordionHead,
   AccordionLabel,
   AccordionStyled,
-  AccordionText,
 } from './index';
 import classes from './styles.module.scss';
 
@@ -254,60 +245,30 @@ describe('Accordion', () => {
     expect(root).toHaveAttribute('data-testid', 'accordion');
   });
 
-  test('a styled() wrapper adds its class and picks the element with `forwardedAs`', () => {
-    const Wrapped = styled(Accordion)<{ $active: boolean }>`
-      & ${AccordionHead} {
-        padding: 8px;
-      }
-    `;
+  test('`as` changes the element', () => {
     const { container } = customRender(
-      <Wrapped
-        $active
+      <Accordion
+        {...{ as: 'section' }}
         label="Question"
-        forwardedAs="section"
       >
         Answer
-      </Wrapped>,
+      </Accordion>,
     );
     const root = container.firstElementChild!;
 
     expect(root.tagName).toBe('SECTION');
     expect(root).toHaveClass('bh-accordion');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(container.querySelector('[as]')).toBeNull();
-    expect(container.querySelector('[theme]')).toBeNull();
-  });
-
-  test('the selectors of the parts are their classes', () => {
-    const rules = css`
-      ${AccordionStyled} {
-        color: red;
-      }
-      ${AccordionHead}[aria-expanded='true'] + ${AccordionBody} {
-        color: red;
-      }
-      ${AccordionLabel}, ${AccordionArrow}, ${AccordionBodyContent} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules).toContain('.bh-accordion {');
-    expect(rules).toContain(
-      ".bh-accordion__head[aria-expanded='true'] + .bh-accordion__body",
-    );
-    expect(rules).toContain(
-      '.bh-accordion__label, .bh-accordion__arrow, .bh-accordion__content',
-    );
+    expect(root).not.toHaveAttribute('as');
   });
 
   test('the parts build an accordion with the classes of Accordion', () => {
     // Like the client app: an accordion whose open state is kept elsewhere.
-    const Box = styled(AccordionStyled)`
-      gap: 4px;
-    `;
     const render = (open: boolean) =>
       customRender(
-        <Box data-testid="box">
+        <AccordionStyled
+          data-testid="box"
+          className="custom"
+        >
           <AccordionHead
             $isDefaultVariant
             $isOpen={open}
@@ -323,11 +284,9 @@ describe('Accordion', () => {
             $isDefaultVariant
             $isOpen={open}
           >
-            <AccordionBodyContent $isOpen={open}>
-              <AccordionText $isOpen={open}>Answer</AccordionText>
-            </AccordionBodyContent>
+            <AccordionBodyContent $isOpen={open}>Answer</AccordionBodyContent>
           </AccordionBody>
-        </Box>,
+        </AccordionStyled>,
       );
 
     [false, true].forEach((open) => {
@@ -338,50 +297,20 @@ describe('Accordion', () => {
       }
       const parts = getParts(container.firstElementChild!);
       const ownParts = getParts(own.container.firstElementChild!);
-      const classList = (element: Element) =>
-        Array.from(element.classList).filter((name) => name.startsWith('bh-'));
 
       expect(parts.root).toHaveAttribute('data-testid', 'box');
-      (['root', 'head', 'label', 'arrow', 'body', 'content'] as const).forEach(
+      expect(parts.root.className).toBe('bh-accordion custom');
+      (['head', 'label', 'arrow', 'body', 'content'] as const).forEach(
         (part) => {
-          expect(new Set(classList(parts[part])), part).toEqual(
-            new Set(classList(ownParts[part])),
+          expect(new Set(parts[part].classList), part).toEqual(
+            new Set(ownParts[part].classList),
           );
         },
       );
-      expect(new Set(classList(parts.content.firstElementChild!))).toEqual(
-        new Set(classList(ownParts.content.firstElementChild!)),
-      );
-      // `size` of AccordionArrow is always 24, as its attrs set it.
+      // `size` of AccordionArrow is always 24.
       expect(parts.arrow).toHaveAttribute('width', '24');
       expect(parts.head).not.toHaveAttribute('$isOpen');
       cleanup();
     });
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // The theme of ArrowDownIcon, without the global styles of the
-          // library provider.
-          <ThemeProvider theme={standardDark}>
-            <Accordion label="Question">Answer</Accordion>
-            <Accordion
-              label="Question"
-              variant="with-icon"
-            >
-              <span>child</span>
-            </Accordion>
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-accordion__head');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

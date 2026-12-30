@@ -62,4 +62,4 @@ export const ReferralRadio: React.FC<ReferralRadioProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';

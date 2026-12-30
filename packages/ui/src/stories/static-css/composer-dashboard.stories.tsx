@@ -20,8 +20,8 @@ import {
   ThemeSwitcherMatrix,
 } from './composer';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager, the
-// one client uses: other scales and no minimum font size.
+// The same stories with the `dashboard` scale, the one client uses: other
+// scales and no minimum font size.
 
 export type StaticCssComposerDashboardMeta = Meta<typeof InputMatrix>;
 

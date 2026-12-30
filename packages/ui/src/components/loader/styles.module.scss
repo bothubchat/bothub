@@ -1,8 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former LoaderStyled. The colors of the spinner were
-// `fill`/`stroke` attributes read with `useTheme()`; as CSS properties they
-// follow the theme variables. No other rule sets them on these elements.
 .root {
   display: inline-flex;
   width: 30px;

@@ -75,5 +75,4 @@ export const BookmarkCard: React.FC<BookmarkCardProps> = ({
   );
 };
 
-export * from './styled';
 export * from './chat';

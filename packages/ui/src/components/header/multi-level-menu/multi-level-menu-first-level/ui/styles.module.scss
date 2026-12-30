@@ -1,9 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MultiLevelFirstLevelMenuLi,
-// MultiLevelMenuFirstLevelHeader, MultiLevelMenuFirstLevelHeaderContent and
-// MultiLevelMenuArrowRight (MultiLevelMenuFirstLevelTitle had none). The
-// arrow is an ArrowDownIcon: the Icon CSS comes first (index.tsx).
+// The arrow is an ArrowDownIcon: the Icon CSS comes first (index.tsx).
 
 .li {
   display: flex;

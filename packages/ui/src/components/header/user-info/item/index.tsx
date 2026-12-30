@@ -1,15 +1,14 @@
 import React, { useCallback } from 'react';
-import type { ExecutionProps as StyledProps } from 'styled-components';
 import { useTheme } from '@/ui/theme';
 import { IconProvider } from '@/ui/components/icon';
 import { useHeaderUserInfo } from '../context';
 import { useHeader } from '../../context';
 import classes from './styles.module.scss';
 
-export interface HeaderUserInfoItemProps
-  extends React.ComponentProps<'a'>,
-    StyledProps {
+export interface HeaderUserInfoItemProps extends React.ComponentProps<'a'> {
   icon: React.ReactNode;
+  /** The element to render: a router link, say. */
+  as?: React.ElementType;
   to?: string;
 }
 
@@ -35,15 +34,9 @@ export const HeaderUserInfoItem: React.FC<HeaderUserInfoItemProps> = ({
     [onClick, setIsOpen, setIsMenuOpen],
   );
 
-  // `as` picks the element (a router link), as it did when the item was a
-  // styled component; `forwardedAs` and `theme` never reached the DOM.
-  const elementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <Component
-      {...elementProps}
+      {...props}
       to={to}
       className={className ? `${classes.root} ${className}` : classes.root}
       onClick={handleClick}

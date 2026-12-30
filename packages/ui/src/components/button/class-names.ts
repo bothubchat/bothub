@@ -1,8 +1,6 @@
 import classes from './styles.module.scss';
 import type { ButtonCorner, ButtonSize, ButtonVariant } from './types';
 
-export { classes as buttonClasses };
-
 /** Custom properties a button sets inline for its `color` and `iconFill`. */
 export const buttonProperties = {
   color: '--bothub-button-color',
@@ -103,7 +101,7 @@ const sizeClasses: Record<ButtonSize, [text: string, icon: string]> = {
   md: [classes.md, classes['md-icon']],
 };
 
-/** The classes of a button element, as ButtonStyled rendered its rules. */
+/** The classes of a button element. */
 export const getButtonClassName = ({
   variant,
   size,
@@ -123,7 +121,7 @@ export const getButtonClassName = ({
   const inactive = disabled || skeleton;
   let className: string = classes.root;
 
-  // An unknown variant had no rules of its own in the styled component.
+  // An unknown variant (from untyped code) has no rules of its own.
   if (variantClassNames) {
     className += ` ${variantClassNames.base}`;
     if (!inactive) {

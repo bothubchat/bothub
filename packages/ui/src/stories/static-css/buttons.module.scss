@@ -1,0 +1,90 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame {
+  width: 300px;
+  border: 1px dashed #555;
+}
+
+.link-target {
+  display: inline-flex;
+}
+
+.client-button {
+  color: bh.$colors-base-white;
+
+  :global(.bh-button__label) {
+    color: inherit;
+  }
+}
+
+.client-button-primary {
+  color: bh.$tokens-button-primary-text;
+}
+
+.client-button-text:hover {
+  color: bh.$colors-accent-primary;
+}
+
+.client-button-disabled {
+  color: bh.$colors-gray-scale-gray1;
+}
+
+.enterprise-button {
+  opacity: 1;
+  pointer-events: all;
+  background: bh.$colors-gradient-enterprise;
+}
+
+.hover-fill-button {
+  &:hover {
+    svg path {
+      fill: bh.$colors-accent-primary;
+    }
+  }
+}
+
+.no-transform-button {
+  transform: none !important;
+}
+
+.padded-button {
+  padding: 10px;
+  margin-left: 10px;
+}
+
+.overridden-button {
+  padding: 4px 30px;
+  border-radius: 20px;
+  cursor: default;
+  background: #335;
+
+  &:hover {
+    background: #553;
+  }
+}
+
+.chained-button {
+  box-shadow: none;
+}
+
+.tooltip-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 200px 16px 16px 180px;
+}
+
+.tooltip-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 280px;
+  height: 150px;
+  border: 1px dashed #333;
+}
+
+.overridden-tooltip {
+  z-index: 11;
+  opacity: 0.8;
+}

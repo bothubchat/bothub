@@ -1,10 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Scrollbar, split into classes:
-// `.root` is the scrolling element every Scrollbar renders (the former
-// ScrollbarContent: `className` and `ref.element`), `.wrapper` the element
-// around it with `scrollShadows` (ScrollbarStyled), `.shadows` the layer of
-// the shadows (ScrollbarShadows).
+// `.root` is the scrolling element every Scrollbar renders (`className` and
+// `ref.element` are for it), `.wrapper` the element around it with
+// `scrollShadows`, `.shadows` the layer of the shadows.
 
 .root {
   position: relative;
@@ -18,9 +16,9 @@
   overflow: visible;
 }
 
-// The scrollbar of an element that isn't `disabled`. Its size is a variable:
-// a `.size-N` class or, for other sizes, Scrollbar sets it inline, scaled
-// like the px the styled component interpolated. None on a touch screen.
+// The scrollbar of an element that isn't `disabled`. Its size is a variable: a
+// `.size-N` class or, for other sizes, Scrollbar sets it inline, scaled like
+// the px here. None on a touch screen.
 .enabled {
   &::-webkit-scrollbar {
     width: var(--bothub-scrollbar-size);

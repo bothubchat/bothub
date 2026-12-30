@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former TabStyled and TabText, split into classes. A tab
-// has the root class and `.active` or `.inactive`; only an inactive tab
+// A tab has the root class and `.active` or `.inactive`; only an inactive tab
 // reacts to the pointer.
 
 .root {
@@ -15,8 +14,6 @@
     border-color 0.3s ease-out,
     background-color 0.3s ease-out,
     transform 0.2s ease-out;
-  // `adaptive({ merge: true, desktop, tablet })` over the former
-  // `padding: 0px`.
   padding: 10px 20px;
 
   @include bh.tablet {

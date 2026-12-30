@@ -79,8 +79,7 @@ interface ImageFullScreenThumbnailProps {
 const ImageFullScreenThumbnail = memo(
   ({ item, index, active, onClick }: ImageFullScreenThumbnailProps) => (
     <span className={classes['preview-image-wrapper']}>
-      {/* 64px, as the attrs of the former styled(Image) always set it, over
-          the size of the item */}
+      {/* Always 64px, not the size of the item */}
       <Image
         className={getImageFullScreenPreviewImageClassName(active)}
         src={item.previewUrl ?? item.url}
@@ -289,4 +288,4 @@ export const ImageFullScreen: React.FC<ImageFullScreenProps> = ({
 
 export * from './types';
 export * from './context';
-export * from './styled';
+export * from './parts';

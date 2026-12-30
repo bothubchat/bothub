@@ -1,8 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former SectionStyled, split into classes: the root, then
-// the `bgLines`, `bg` and `fullHeight` modifiers in the order of the old
-// template.
+// The root, then the `bgLines`, `bg` and `fullHeight` modifiers.
 .root {
   background: bh.$colors-base-black;
 }

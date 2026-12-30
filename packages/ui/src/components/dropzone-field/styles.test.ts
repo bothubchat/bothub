@@ -26,7 +26,7 @@ describe('dropzone field styles', () => {
     ]);
   });
 
-  test('the drag image is the one of the former styles', async () => {
+  test('the drag image is inlined', async () => {
     const { css } = await compileScss(
       path.join(__dirname, 'styles.module.scss'),
       srcPath,

@@ -1,0 +1,151 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame {
+  width: 400px;
+  max-width: 100%;
+  border: 1px dashed #555;
+}
+
+.row-reverse-checkbox {
+  flex-direction: row-reverse;
+}
+
+.pointer-checkbox {
+  pointer-events: auto;
+  z-index: 1;
+
+  label {
+    pointer-events: none;
+  }
+}
+
+.start-checkbox {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.flex-checkbox {
+  display: flex;
+  align-self: self-start;
+}
+
+.gray-checkbox {
+  border-radius: 2px;
+}
+
+.overridden-radio {
+  gap: 16px;
+}
+
+.reverse-switch {
+  flex-direction: row-reverse;
+  user-select: none;
+
+  > label:last-child {
+    width: min-content;
+  }
+}
+
+.small-text-switch {
+  > label:last-child {
+    @include bh.typography('input-sm');
+  }
+}
+
+.wide-switch {
+  --switch-width: 80px;
+}
+
+.how-works-accordion {
+  div:first-child {
+    border: none;
+
+    &::before {
+      opacity: 1;
+      background-color: rgba(18, 24, 37, 0.75);
+    }
+  }
+
+  div:nth-of-type(2) {
+    padding-top: 0;
+    border: none;
+    background-color: rgba(18, 24, 37, 0.75);
+
+    p {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+.faq-accordion {
+  width: 100%;
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  & > div:first-child {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  & > div:first-child::before {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  & > div:last-child {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+}
+
+.plan-accordion {
+  :global(.bh-accordion__head) {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid #3a4565;
+    background: #1c2233;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  :global(.bh-accordion__head)[aria-expanded='true'] {
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  :global(.bh-accordion__label) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.bh-accordion__arrow) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  :global(.bh-accordion__body) {
+    border-radius: 0 0 12px 12px;
+    border-color: #3a4565;
+    background: #1c2233;
+  }
+
+  :global(.bh-accordion__head)[aria-expanded='true']
+    + :global(.bh-accordion__body) {
+    padding: 4px 12px 12px;
+  }
+
+  :global(.bh-accordion__head)[aria-expanded='false']
+    + :global(.bh-accordion__body) {
+    padding: 0 12px;
+    border: 0;
+  }
+}
+
+.overridden-switcher-select {
+  margin: 4px 12px;
+  padding: 4px;
+}

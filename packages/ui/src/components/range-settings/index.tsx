@@ -102,4 +102,3 @@ export const RangeSettings: React.FC<RangeSettingsProps> = ({
 };
 
 export * from './types';
-export * from './styled';

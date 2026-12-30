@@ -3,8 +3,6 @@
 declare const classes: {
   readonly root: string;
   readonly wrapper: string;
-  readonly 'white-icon': string;
-  readonly 'flex-icon': string;
   readonly 'arrow-right-45': string;
   readonly 'arrow-right-45-hidden': string;
   readonly 'second-level-arrow-right-45': string;

@@ -1,13 +1,6 @@
 import React from 'react';
-import { css, styled } from 'styled-components';
 import { AIIcon } from '@/ui/icons';
-import {
-  Badge,
-  BadgeSkeleton,
-  BadgeStyled,
-  BadgeText,
-  BadgeVariant,
-} from '@/ui/components/badge';
+import { Badge, BadgeText, BadgeVariant } from '@/ui/components/badge';
 import { Divider } from '@/ui/components/divider';
 import { Skeleton, SkeletonVariant } from '@/ui/components/skeleton';
 import {
@@ -15,13 +8,15 @@ import {
   TypographyAlign,
   TypographyVariant,
 } from '@/ui/components/typography';
-import { getTypographyStyles } from '@/ui/components/typography/mixin';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import styles from './styles.module.scss';
 
-// Every variant of the components styled with SCSS modules, the overrides
-// consumers write with styled() and a nested theme: the visual regression
-// check of a migration compares screenshots of these stories before and
-// after it (see docs/scss-modules.md).
+// Every variant of Typography, Badge, Skeleton and Divider, the overrides
+// apps write and a nested theme. The stories of this folder are the
+// reference of the visual regression (docs/scss-modules.md): every component
+// in every variant and state.
 
 const typographyVariants: TypographyVariant[] = [
   'h1',
@@ -74,31 +69,7 @@ const skeletonVariants: (SkeletonVariant | undefined)[] = [
 
 const alignments: TypographyAlign[] = ['left', 'center', 'right'];
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 320px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 export const TypographyMatrix: React.FC = () => (
   <Page>
@@ -185,25 +156,6 @@ export const BadgeMatrix: React.FC = () => (
         />
       </Row>
     ))}
-    <Row>
-      <Label>legacy parts</Label>
-      <BadgeStyled
-        $variant="success"
-        $brick={false}
-        $rounded
-        $skeleton={false}
-      >
-        <BadgeText>BadgeStyled</BadgeText>
-      </BadgeStyled>
-      <BadgeStyled
-        $variant="blue"
-        $brick
-        $rounded
-        $skeleton
-      >
-        <BadgeSkeleton />
-      </BadgeStyled>
-    </Row>
   </Page>
 );
 
@@ -263,59 +215,41 @@ export const DividerMatrix: React.FC = () => (
   </Page>
 );
 
-// Overrides written like in the apps: rules of a styled() wrapper must win
-// over the component's own styles at the same specificity.
+// Overrides written like in the apps: the class of an app must win over the
+// component's own styles at the same specificity.
 
-const OverriddenTypography = styled(Typography)`
-  color: #ff8800;
-  font-size: 20px;
-  text-align: right;
-`;
+const OverriddenTypography = part(Typography)({
+  className: styles['overridden-typography'],
+});
 
-const OverriddenTypographyAttrs = styled(Typography).attrs({
+const OverriddenTypographyAttrs = part(Typography)({
   variant: 'body-s-semibold',
   component: 'p',
-})`
-  margin: 8px 0;
-  ${getTypographyStyles('h5')}
-`;
+  className: styles['overridden-typography-attrs'],
+});
 
-const ShareAlert = styled(Badge).attrs({
+const ShareAlert = part(Badge)({
   variant: 'error',
   brick: true,
-})`
-  height: auto;
-  padding: 4px 12px;
-  max-width: 220px;
+  className: styles['share-alert'],
+});
 
-  ${BadgeText} {
-    white-space: normal;
-  }
-`;
+const OverriddenBadge = part(Badge)({ className: styles['overridden-badge'] });
 
-const OverriddenBadge = styled(Badge)`
-  background: #7a3cff;
-  border-radius: 2px;
-  gap: 20px;
-`;
+const OverriddenSkeleton = part(Skeleton)({
+  className: styles['overridden-skeleton'],
+});
 
-const OverriddenSkeleton = styled(Skeleton)`
-  border-radius: 12px;
-  background: #335;
-  width: 80px;
-`;
+const OverriddenDivider = part(Divider)({
+  className: styles['overridden-divider'],
+});
 
-const OverriddenDivider = styled(Divider)`
-  background: #ff8800;
-  height: 4px;
-`;
-
-const MixinBox = styled.div<{ $variant: TypographyVariant }>`
-  color: #22cc88;
-  ${({ $variant }) => css`
-    ${getTypographyStyles($variant)}
-  `}
-`;
+/** The font of a Typography variant without a Typography: `bh.typography`. */
+const MixinBox = part('div')<{
+  $variant: 'body-l-semibold' | 'body-xs-medium';
+}>(({ $variant }) => ({
+  className: `${styles['mixin-box']} ${styles[`mixin-${$variant}`]}`,
+}));
 
 export const Overrides: React.FC = () => (
   <Page>

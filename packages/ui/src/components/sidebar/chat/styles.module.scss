@@ -1,11 +1,10 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of a chat row and of its skeleton,
-// split into classes. `.root` is the row (SidebarChatBox): one element for
-// both sidebar states, a row with the name when the sidebar is open and a
-// square icon button when it is collapsed. The collapsed look comes from the
-// attribute of the sidebar box (../collapsed.ts), so collapsing doesn't
-// touch the rows.
+// A chat row and its skeleton. `.root` is the row: one element for both
+// sidebar states, a row with the name when the sidebar is open and a square
+// icon button when it is collapsed. The collapsed look comes from the
+// attribute of the sidebar box (../collapsed.ts), so collapsing doesn't touch
+// the rows.
 
 .root {
   position: relative;

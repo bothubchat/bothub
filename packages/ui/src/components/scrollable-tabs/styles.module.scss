@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ScrollableTabs, split into
-// classes. A tab has `.tab`, `.tab-full-width` with `fullWidth`, the variant
-// and a class of its background (`:before`) by the variant and the
-// selection, in this order.
+// A tab has `.tab`, `.tab-full-width` with `fullWidth`, the variant and a
+// class of its background (`:before`) by the variant and the selection, in
+// this order.
 
 .tab {
   all: unset;

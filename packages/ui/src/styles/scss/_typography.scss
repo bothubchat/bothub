@@ -458,9 +458,8 @@ $typography-variants: (
   }
 }
 
-/// Font styles of a Typography variant, the SCSS twin of
-/// `getTypographyStyles()`. Tablet before mobile: on a phone both match,
-/// the mobile one has to win.
+/// The font of a Typography variant for another element. Tablet before
+/// mobile: on a phone both match, the mobile one has to win.
 @mixin typography($variant) {
   $styles: map.get($typography-variants, $variant);
   @if not $styles {

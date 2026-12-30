@@ -8,7 +8,7 @@ import classes from './styles.module.scss';
 
 export { classes as referralRadioClasses };
 
-/** The classes of the root, as ReferralRadioStyled rendered it. */
+/** The classes of the root. */
 export const getReferralRadioClassName = (
   checked: boolean,
   skeleton: boolean,
@@ -22,7 +22,7 @@ export const getReferralRadioClassName = (
     : `${classes.root} ${classes.hoverable}`;
 };
 
-/** The classes of the label, as ReferralRadioContent rendered it. */
+/** The classes of the label. */
 export const getReferralRadioContentClassName = (
   checked: boolean,
   skeleton: boolean,

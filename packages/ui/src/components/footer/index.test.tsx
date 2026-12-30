@@ -1,26 +1,15 @@
 import React from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import {
   Footer,
   FooterColumn,
   FooterColumnLabel,
-  FooterContainer,
   FooterLogoLink,
-  FooterMainColumn,
   FooterMobile,
   FooterNav,
   FooterNavLink,
-  FooterStyled,
   FooterText,
 } from './index';
 import classes from './styles.module.scss';
@@ -88,18 +77,18 @@ describe('Footer', () => {
     expect(screen.getByTestId('child').parentElement).toBe(footerContainer);
   });
 
-  test('a styled() wrapper adds its class and picks the element with `forwardedAs`', () => {
-    const Wrapped = styled(Footer)`
-      outline: 1px solid red;
-    `;
-    const { container } = customRender(<Wrapped forwardedAs="div" />);
+  test('`as` changes the element', () => {
+    const { container } = customRender(
+      <Footer
+        {...{ as: 'div' }}
+        id="footer"
+      />,
+    );
     const root = container.firstElementChild!;
 
     expect(root.tagName).toBe('DIV');
     expect(root).toHaveClass('bh-footer');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(container.querySelector('[as]')).toBeNull();
-    expect(container.querySelector('[theme]')).toBeNull();
+    expect(root).not.toHaveAttribute('as');
   });
 
   test('the parts apps compose a footer of add their classes', () => {
@@ -137,103 +126,43 @@ describe('Footer', () => {
     ]);
   });
 
-  test('the links render `as` a router link, and styled() over them works', () => {
-    const Router: React.FC<React.ComponentProps<'a'>> = ({
-      children,
-      ...props
-    }) => (
+  test('the links render `as` a router link with its props', () => {
+    const Router: React.FC<
+      React.ComponentProps<'a'> & { to: { pathname: string } }
+    > = ({ to, children, ...props }) => (
       <a
         {...props}
+        href={to.pathname}
         data-router
       >
         {children}
       </a>
     );
-    const Overridden = styled(FooterNavLink)`
-      white-space: pre-wrap;
-    `;
     customRender(
       <>
         <FooterNavLink
           as={Router}
-          href="/link"
+          to={{ pathname: '/link' }}
+          className="custom"
         >
           Link
         </FooterNavLink>
         <FooterLogoLink
           as={Router}
-          href="/"
+          to={{ pathname: '/' }}
         >
           Logo
         </FooterLogoLink>
-        <Overridden href="/overridden">Overridden</Overridden>
       </>,
     );
 
     expect(screen.getByText('Link')).toHaveAttribute('data-router');
-    expect(screen.getByText('Link')).toHaveClass('bh-footer__nav-link');
+    expect(screen.getByText('Link')).toHaveAttribute('href', '/link');
+    expect(screen.getByText('Link').className).toBe(
+      'bh-footer__nav-link custom',
+    );
     expect(screen.getByText('Logo')).toHaveAttribute('data-router');
-    expect(screen.getByText('Logo')).toHaveClass('bh-footer__logo-link');
-    expect(screen.getByText('Overridden')).toHaveClass('bh-footer__nav-link');
-    expect(screen.getByText('Overridden').classList.length).toBeGreaterThan(1);
-  });
-
-  test('the selectors of the parts are their classes', () => {
-    const rules = css`
-      ${FooterColumn} > ${FooterLogoLink} {
-        color: red;
-      }
-      ${FooterColumnLabel}, ${FooterNav}, ${FooterText}, ${FooterNavLink} {
-        color: red;
-      }
-    `.join('');
-
-    expect(rules).toContain('.bh-footer__column > .bh-footer__logo-link');
-    expect(rules).toContain(
-      '.bh-footer__column-label, .bh-footer__nav, .bh-footer__text, .bh-footer__nav-link',
-    );
-  });
-
-  test('the deprecated parts add the classes of the footer', () => {
-    const { container } = customRender(
-      <FooterStyled>
-        <FooterContainer>
-          <FooterMainColumn />
-        </FooterContainer>
-      </FooterStyled>,
-    );
-    const footer = container.querySelector('footer')!;
-
-    expect(classList(footer)).toEqual(['bh-footer']);
-    expect(classList(footer.firstElementChild)).toEqual([
-      'bh-container',
-      'bh-footer__container',
-    ]);
-    expect(classList(footer.firstElementChild!.firstElementChild)).toEqual([
-      'bh-footer__column',
-      'bh-footer__main-column',
-    ]);
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            <Footer
-              logo={<span>logo</span>}
-              nav={<span>nav</span>}
-            />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-footer__main-column');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(screen.getByText('Logo').className).toBe('bh-footer__logo-link');
   });
 });
 
@@ -276,28 +205,5 @@ describe('FooterMobile', () => {
     expect(preset.container.firstElementChild!.getAttribute('class')).toBe(
       'bh-footer-mobile bh-footer-mobile__preset',
     );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <ThemeProvider theme={standardDark}>
-            <FooterMobile
-              {...footerMobileProps}
-              isPreset
-            />
-          </ThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-footer-mobile__new-chat-button');
-      // The avatar of the sidebar too.
-      expect(html).toContain('bh-sidebar-user-info-avatar');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

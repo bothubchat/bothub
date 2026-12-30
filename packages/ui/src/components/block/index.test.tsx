@@ -1,20 +1,7 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { TestProvider } from '@/ui/tests/TestProvider';
-import {
-  Block,
-  BlockBody,
-  BlockBodyContent,
-  BlockBodyScrollbarWrapper,
-  BlockHead,
-  BlockStyled,
-  BlockTitle,
-  BlockToolbar,
-  BlockToolbarButtons,
-} from '.';
+import { Block } from '.';
 import classes from './styles.module.scss';
 
 beforeEach(() => {
@@ -99,13 +86,7 @@ describe('block', () => {
     const { root, head, body, content } = renderBlock(
       <Block
         title="Title"
-        toolbar={
-          <BlockToolbar>
-            <BlockToolbarButtons>
-              <button type="button">button</button>
-            </BlockToolbarButtons>
-          </BlockToolbar>
-        }
+        toolbar={<button type="button">button</button>}
         background={<i data-testid="background" />}
         fullHeight
         className="custom"
@@ -113,57 +94,14 @@ describe('block', () => {
         child
       </Block>,
     );
-    const toolbar = head!.children[1];
 
     expect(root.className).toBe('bh-block bh-block__rounded custom');
     expect(head!.className).toBe('bh-block__head bh-block__head-toolbar');
-    expect(toolbar).toHaveClass('bh-block__toolbar');
-    expect(toolbar.firstElementChild).toHaveClass('bh-block__toolbar-buttons');
+    expect(head!.children[1]).toHaveTextContent('button');
     expect(body.firstElementChild!.tagName).toBe('I');
     expect(content.className).toBe(
       'bh-block__content bh-block__content-head bh-block__content-full-height',
     );
-  });
-
-  test('legacy styled parts render the block classes', () => {
-    const { container } = customRender(
-      <BlockStyled
-        $variant="rectangular"
-        className="custom"
-      >
-        <BlockHead $toolbar>
-          <BlockTitle>title</BlockTitle>
-        </BlockHead>
-        <BlockBody $head>
-          <BlockBodyContent
-            $head
-            $fullHeight
-          />
-        </BlockBody>
-      </BlockStyled>,
-    );
-    const root = container.firstElementChild!;
-    const [head, body] = Array.from(root.children);
-
-    expect(root).toHaveClass('bh-block', 'bh-block__rectangular', 'custom');
-    expect(head).toHaveClass('bh-block__head', 'bh-block__head-toolbar');
-    expect(head.firstElementChild!.tagName).toBe('H2');
-    expect(body).toHaveClass('bh-block__body', 'bh-block__body-head');
-    expect(body.firstElementChild).toHaveClass(
-      'bh-block__content',
-      'bh-block__content-head',
-      'bh-block__content-full-height',
-    );
-  });
-
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(Block)`
-      background: red;
-    `;
-    const { root } = renderBlock(<Wrapped variant="rectangular" />);
-
-    expect(root).toHaveClass('bh-block', 'bh-block__rectangular');
-    expect(root.classList.length).toBeGreaterThan(2);
   });
 
   test('the body scrolls in a secondary Scrollbar with top and bottom shadows', () => {
@@ -191,74 +129,5 @@ describe('block', () => {
     expect(style.height).toBe('100%');
     expect(style.overflow).toBe('auto');
     expect(style.position).toBe('relative');
-  });
-
-  test('the deprecated BlockBodyScrollbarWrapper renders the same classes', () => {
-    const { container } = customRender(
-      <BlockBodyScrollbarWrapper className="custom">
-        <span>child</span>
-      </BlockBodyScrollbarWrapper>,
-    );
-    const wrapper = container.firstElementChild!;
-    const scrolling = wrapper.firstElementChild!;
-
-    expect(wrapper.className).toBe('bh-scrollbar__wrapper');
-    expect(scrolling).toHaveClass(
-      'bh-scrollbar',
-      'bh-scrollbar__secondary',
-      'bh-block__body-scrollbar',
-      'custom',
-    );
-  });
-
-  test('styled-components renders no CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <Block
-              title="Title"
-              toolbar={<BlockToolbar />}
-              fullHeight
-            >
-              text
-            </Block>
-          </TestProvider>,
-        ),
-      );
-      const styles = sheet.getStyleTags();
-
-      // Neither the scrollbar nor its wrapper in the body.
-      expect(styles).not.toContain('height:100%;overflow:auto;');
-      expect(styles).not.toContain('inherit');
-      // No rules of the other parts.
-      expect(styles).not.toContain('1061px');
-      expect(styles).not.toContain('18px');
-      expect(styles).not.toContain('max-height');
-      expect(styles).not.toContain('flex-wrap');
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('styled-components renders nothing for a Block of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <Block
-            title="Title"
-            toolbar={<BlockToolbar />}
-          >
-            text
-          </Block>,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

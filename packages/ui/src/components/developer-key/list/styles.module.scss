@@ -1,9 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former DeveloperKeysStyled (`.root`), DeveloperKeysHeader
-// (`.header`), DeveloperKeysIcon (`.icon`), DeveloperKeyList (`.items`, its
-// margin and gap were ranges of the dashboard `adaptive()`) and
-// DeveloperKeysButtons (`.buttons`).
 .root {
   display: flex;
   flex-direction: column;

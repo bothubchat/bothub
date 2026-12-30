@@ -8,14 +8,9 @@ export interface FooterProps extends React.PropsWithChildren {
   nav?: React.ReactNode;
 }
 
-// What a styled() wrapper passes on besides the footer props: with
-// `forwardedAs` it picks the element as `as`, like it did when Footer
-// rendered a styled component. `theme` and `forwardedAs` never reached the
-// DOM.
+// `as` changes the element; it isn't in the public props.
 type FooterElementProps = React.HTMLAttributes<HTMLElement> & {
   as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
 };
 
 export const Footer: React.FC<
@@ -23,8 +18,6 @@ export const Footer: React.FC<
 > = ({ id, logo, nav, children, className, ...rest }) => {
   const { as: Component = 'footer', ...elementProps }: FooterElementProps =
     rest;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
 
   return (
     <Component
@@ -46,4 +39,4 @@ export const Footer: React.FC<
 };
 
 export * from './mobile';
-export * from './styled';
+export * from './parts';

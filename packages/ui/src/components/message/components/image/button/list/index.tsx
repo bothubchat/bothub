@@ -1,5 +1,5 @@
 import React from 'react';
-import { joinClassName, takeElement } from '../../../class-names';
+import { joinClassName } from '../../../class-names';
 import { useMessageImage } from '../../context';
 import {
   getMessageImageButtonsContentClassName,
@@ -14,10 +14,9 @@ export const MessageImageButtons: React.FC<MessageImageButtonsProps> = ({
   ...props
 }) => {
   const { width } = useMessageImage();
-  const Component = takeElement(props, 'div');
 
   return (
-    <Component
+    <div
       {...props}
       className={joinClassName(messageImageButtonsClasses.root, className)}
     >
@@ -28,8 +27,6 @@ export const MessageImageButtons: React.FC<MessageImageButtonsProps> = ({
       >
         {children}
       </div>
-    </Component>
+    </div>
   );
 };
-
-export * from './styled';

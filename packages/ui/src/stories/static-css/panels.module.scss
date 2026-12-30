@@ -1,0 +1,119 @@
+@use '@/ui/styles/scss' as bh;
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.wide-cell {
+  max-width: 100%;
+}
+
+.frame {
+  display: flex;
+  width: 100%;
+  border: 1px dashed #555;
+  box-sizing: border-box;
+}
+
+.overridden-developer-key {
+  border-color: #ff8800;
+  padding: 10px;
+}
+
+.icon-title {
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.height-card {
+  @media (#{bh.$mobile-max-width} < width <= #{bh.$tablet-max-width}) {
+    height: calc(460px / var(--bothub-scale, 1));
+  }
+
+  @include bh.mobile {
+    height: 500px;
+  }
+}
+
+.area-card {
+  border: 1px dashed #ff8800;
+}
+
+.card-image {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 140px;
+  height: 90px;
+  background: linear-gradient(135deg, #3a6df0, #ff8800);
+  border-radius: 12px 0 0 0;
+}
+
+.overridden-grid {
+  gap: 8px;
+  border: 1px dashed #ff8800;
+}
+
+.overridden-notification {
+  max-width: 420px;
+  border-color: #ff8800;
+}
+
+.client-table {
+  width: auto;
+  max-width: 100%;
+  margin-top: 20px;
+}
+
+.selected-row {
+  td {
+    background: #2a3550;
+  }
+}
+
+.own-cell {
+  text-align: left;
+  color: #ff8800;
+}
+
+.narrow-frame {
+  width: 420px;
+  max-width: 100%;
+  border: 1px dashed #555;
+}
+
+.overridden-uploaded-file {
+  background-color: bh.$colors-gray-scale-gray7;
+}
+
+.mobile-hidden-chip-text {
+  @include bh.mobile {
+    display: none;
+  }
+}
+
+.background-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+
+.background-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: #3a6df0;
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.overridden-prompt-card {
+  max-width: 300px;
+  background: #2a3550;
+}

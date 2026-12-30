@@ -19,7 +19,7 @@ export interface InputMessageState {
   dragActive: boolean;
 }
 
-/** The classes of the field, as InputMessageStyled rendered them. */
+/** The classes of the field. */
 export const getInputMessageClassName = ({
   active,
   disabled,

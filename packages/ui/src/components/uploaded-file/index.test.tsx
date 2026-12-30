@@ -3,9 +3,7 @@ import postcss from 'postcss';
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   UploadedFile,
   UploadedFileStatus,
@@ -200,26 +198,23 @@ describe('UploadedFile', () => {
     expect(remove).toHaveClass('bh-uploaded-file__delete-button');
   });
 
-  test('a styled() wrapper styles the file', () => {
-    const Wrapped = styled(UploadedFile)`
-      background-color: red;
-    `;
+  test('className goes to the file', () => {
     const { container } = customRender(
-      <Wrapped
+      <UploadedFile
+        className="custom"
         filename="file.xls"
         sizeInBytes={1}
         progress={30}
       />,
     );
 
-    expect(container.firstElementChild).toHaveClass('bh-uploaded-file');
-    expect(container.firstElementChild?.classList.length).toBeGreaterThan(3);
+    expect(container.firstElementChild).toHaveClass(
+      'bh-uploaded-file',
+      'custom',
+    );
   });
 
-  test('the status chip parts render the classes, their ids are the classes', () => {
-    const MobileHidden = styled(UploadedFileStatusChipText)`
-      display: none;
-    `;
+  test('the status chip parts render the classes', () => {
     const { container } = customRender(
       <UploadedFileStatusChip>
         <UploadedFileStatusChipText $status="done">
@@ -228,7 +223,12 @@ describe('UploadedFile', () => {
         <UploadedFileStatusChipText $status="in-progress">
           in progress
         </UploadedFileStatusChipText>
-        <MobileHidden $status="error">error</MobileHidden>
+        <UploadedFileStatusChipText
+          $status="error"
+          className="custom"
+        >
+          error
+        </UploadedFileStatusChipText>
       </UploadedFileStatusChip>,
     );
 
@@ -246,50 +246,11 @@ describe('UploadedFile', () => {
     );
     expect(screen.getByText('error')).toHaveClass(
       'bh-uploaded-file__status-chip-text-error',
-    );
-    expect(
-      css`
-        ${UploadedFileStatusChip} ${UploadedFileStatusChipText} {
-          color: red;
-        }
-      `.join(''),
-    ).toContain(
-      '.bh-uploaded-file__status-chip .bh-uploaded-file__status-chip-text',
+      'custom',
     );
   });
 
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <UploadedFile
-              filename="file.xls"
-              sizeInBytes={1}
-              progress={30}
-              status="error"
-              errorLabel="Error"
-              onDelete={() => {}}
-            />
-            <UploadedFile
-              variant="secondary"
-              filename="file.xls"
-              progress={30}
-              loading
-            />
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-uploaded-file__progress-bar-error');
-      expect(sheet.getStyleTags()).not.toMatch(/430px|uppercase|fit-content/);
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('the status rules win in the order of the former branches', async () => {
+  test('the status rules win in their order', async () => {
     // eslint-disable-next-line import/no-relative-packages
     const { compileScss } = await import('../../../build/scss');
     const { css: cssText } = await compileScss(

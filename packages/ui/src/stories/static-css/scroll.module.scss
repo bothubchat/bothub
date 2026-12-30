@@ -1,0 +1,80 @@
+@use '@/ui/styles/scss' as bh;
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cell-label {
+  color: #888;
+  font-size: 10px;
+}
+
+.box {
+  width: 160px;
+  height: 110px;
+  border: 1px dashed #555;
+}
+
+.wide-box {
+  width: 320px;
+  border: 1px dashed #555;
+}
+
+.frame {
+  width: 100%;
+  max-width: 720px;
+  border: 1px dashed #555;
+}
+
+.overridden-scrollbar {
+  width: 100%;
+  overflow-y: hidden;
+  height: 100%;
+}
+
+.content-selector {
+  width: 160px;
+  height: 110px;
+  border: 1px dashed #555;
+
+  > :global(.bh-scrollbar) {
+    padding: 8px 16px;
+  }
+}
+
+.wrapper-selector {
+  width: 160px;
+  height: 110px;
+  border: 1px dashed #555;
+
+  :global(.bh-scrollbar__wrapper) {
+    outline: 2px solid #ff8800;
+  }
+}
+
+.mixin-box {
+  width: 160px;
+  height: 110px;
+  overflow: auto;
+  border: 1px dashed #555;
+
+  @include bh.scrollbar;
+}
+
+.overridden-pseudo {
+  &::-webkit-scrollbar {
+    width: 12px;
+  }
+}
+
+.overridden-tab {
+  padding: 4px 8px;
+  border-radius: 0px;
+}
+
+.block-box {
+  width: 320px;
+  height: 260px;
+}

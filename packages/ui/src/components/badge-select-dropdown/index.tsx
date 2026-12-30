@@ -129,5 +129,3 @@ export const BadgeSelectDropdown = memo(
     );
   },
 );
-
-export * from './styled';

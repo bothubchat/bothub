@@ -1,0 +1,74 @@
+.narrow {
+  display: flex;
+  width: 60px;
+  gap: 4px;
+  overflow: hidden;
+  border: 1px dashed #555;
+}
+
+.frame {
+  position: relative;
+  width: 200px;
+  height: 120px;
+  border: 1px dashed #555;
+}
+
+.overridden-icon {
+  width: 30px;
+  height: 30px;
+  color: #ff8800;
+}
+
+.icon-parent {
+  display: flex;
+  gap: 8px;
+
+  & svg {
+    width: 36px;
+    height: 20px;
+  }
+}
+
+.overridden-avatar {
+  border-radius: 8px;
+}
+
+.ring-avatar {
+  position: relative;
+  width: 56px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid #ff8800;
+  }
+}
+
+.overridden-image {
+  border-radius: 12px;
+  width: 100px;
+}
+
+.preview-image {
+  display: inline-flex;
+  width: auto;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.image-section {
+  display: flex;
+  gap: 8px;
+
+  :global(.bh-image) {
+    border-radius: 16px;
+    width: 140px;
+  }
+}
+
+.flex-image {
+  display: flex;
+  border: 2px solid #ff8800;
+}

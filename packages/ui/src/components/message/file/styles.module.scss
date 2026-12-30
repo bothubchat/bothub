@@ -1,8 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MessageFile* styled parts, split into classes
-// (class-names.ts picks them).
-
 // Карточка файла из макета: плитка с типом, имя и размер
 .root {
   box-sizing: border-box;

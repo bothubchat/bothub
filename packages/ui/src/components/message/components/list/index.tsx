@@ -28,5 +28,4 @@ export const MessageList: React.FC<MessageListProps> = ({
   );
 };
 
-export * from './styled';
 export * from './item';

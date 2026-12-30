@@ -1,10 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderNavDropdownItemStyled,
-// HeaderNavDropdownItemContent, HeaderNavDropdownInfo,
-// HeaderNavDropdownTitle and HeaderNavDropdownText. The title and the text
-// are Typography elements (they were styled(Typography)): its CSS comes
-// first (index.tsx).
+// The title and the text are Typography elements: its CSS comes first
+// (index.tsx).
 
 .root {
   display: flex;

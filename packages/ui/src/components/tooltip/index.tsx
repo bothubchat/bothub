@@ -553,6 +553,6 @@ export const Tooltip: React.FC<TooltipProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './context';
 export * from './types';

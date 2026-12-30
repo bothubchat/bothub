@@ -7,10 +7,10 @@ import classes from './styles.module.scss';
 
 export { classes as radioClasses };
 
-/** The classes of the label element, as RadioStyled rendered them. */
+/** The classes of the label element. */
 export const getRadioClassName = (disabled: boolean): string =>
   disabled ? `${classes.root} ${classes.disabled}` : classes.root;
 
-/** The classes of the circle, as RadioCircle rendered them. */
+/** The classes of the circle. */
 export const getRadioCircleClassName = (skeleton: boolean): string =>
   skeleton ? classes.circle : `${classes.circle} ${classes['circle-border']}`;

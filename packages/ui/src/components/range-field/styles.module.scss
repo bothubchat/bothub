@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of RangeField, split into classes.
-// The Typography and Skeleton CSS comes first (class-names.ts): the label,
-// the error text and the skeleton override some of their rules.
+// The Typography and Skeleton CSS comes first (class-names.ts): the label, the
+// error text and the skeleton override some of their rules.
 
 .root {
   display: flex;
@@ -48,9 +47,8 @@
   margin-bottom: 4px;
 }
 
-// The rc-slider element. The track has the class RangeField gives it
-// through rc-slider, `custom-track`. The cursor applies to the slider
-// itself: the former rule closed the track's block before it.
+// The rc-slider element. The track has the class RangeField gives it through
+// rc-slider, `custom-track`.
 .range {
   display: flex;
   align-items: center;

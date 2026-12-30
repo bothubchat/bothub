@@ -25,9 +25,9 @@ export interface IconProps
 }
 
 /**
- * Every Icon svg has this class: a selector for icons inside a styled
- * component (`& .${iconClassName}`). An SCSS module that overrides its rules
- * at the same specificity imports `icon/styles.module.scss` first.
+ * Every Icon svg has this class: a selector for icons. An SCSS module that
+ * overrides its rules at the same specificity imports
+ * `icon/styles.module.scss` first.
  */
 export const iconClassName = classes.root;
 
@@ -37,8 +37,7 @@ const sizeClassNames = classes as Readonly<Record<string, string | undefined>>;
 const getSizeClassName = (size: number): string | undefined =>
   sizeClassNames[`size-${size}`];
 
-// A styled() wrapper with `forwardedAs` picks the element, as it did when
-// Icon rendered a styled component.
+// `as` changes the element; it isn't in the public props.
 type IconSvgProps = React.ComponentProps<'svg'> & {
   as?: React.ElementType;
 };
@@ -62,7 +61,7 @@ const IconWithTooltip: React.FC<IconSvgProps> = ({
 
 /**
  * Colors an icon's parts get: a `fill` other than `none` replaces the ones
- * of an IconProvider above, as it always did.
+ * of an IconProvider above.
  */
 export const useIconColors = (
   fill: string | undefined,
@@ -123,4 +122,3 @@ export const Icon: React.FC<IconProps> = ({
 
 export * from './context';
 export * from './component';
-export * from './styled';

@@ -41,5 +41,3 @@ export const DeveloperKeys: React.FC<DeveloperKeysProps> = ({
     <div className={classes.buttons}>{add}</div>
   </div>
 );
-
-export * from './styled';

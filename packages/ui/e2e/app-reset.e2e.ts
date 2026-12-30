@@ -3,8 +3,7 @@ import { describe, expect } from 'vitest';
 import { getStyles, isFirefox, settle, test } from './harness';
 
 // The rules of normalize.css as strong as a class. An app may load it after
-// the package's CSS (admin does); the styles of styled-components always came
-// after both.
+// the package's CSS (admin does): then they win at the same specificity.
 const reset = `
   [type='button'] { -webkit-appearance: button; }
   [type='button']:-moz-focusring { outline: 1px dotted ButtonText; }
@@ -14,12 +13,7 @@ const addReset = (page: Page): Promise<void> =>
   page.evaluate((css) => {
     const style = document.createElement('style');
     style.textContent = css;
-    const styled = document.querySelector('style[data-styled]');
-    if (styled) {
-      styled.before(style);
-    } else {
-      document.head.append(style);
-    }
+    document.head.append(style);
   }, reset);
 
 describe('normalize.css after the package CSS', () => {

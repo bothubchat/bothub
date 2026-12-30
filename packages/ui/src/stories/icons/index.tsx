@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconList, IconsStyled, IconsTitle } from './styled';
+import { Typography } from '@/ui/components/typography';
 import {
   AIIcon,
   Arrow2DownIcon,
@@ -417,6 +417,7 @@ import {
 } from '@/ui/icons';
 import { IconItem } from './item';
 import { IconProvider, IconProviderProps } from '@/ui/components/icon';
+import styles from './styles.module.scss';
 
 export type IconsProps = IconProviderProps;
 
@@ -425,9 +426,9 @@ export const Icons: React.FC<IconsProps> = ({ ...props }) => (
     {...props}
     size={24}
   >
-    <IconsStyled>
-      <IconsTitle>Icons</IconsTitle>
-      <IconList>
+    <div className={styles.root}>
+      <Typography className={styles.title}>Icons</Typography>
+      <div className={styles.list}>
         <IconItem name="ArrowDownIcon">{ArrowDownIcon}</IconItem>
         <IconItem name="ArrowUpIcon">{ArrowUpIcon}</IconItem>
         <IconItem name="CheckSmallIcon">{CheckSmallIcon}</IconItem>
@@ -795,9 +796,9 @@ export const Icons: React.FC<IconsProps> = ({ ...props }) => (
         <IconItem name="BellIcon">{BellIcon}</IconItem>
         <IconItem name="KwaivgiIcon">{KwaivgiIcon}</IconItem>
         <IconItem name="DollarIcon">{DollarIcon}</IconItem>
-      </IconList>
-      <IconsTitle>Line icons</IconsTitle>
-      <IconList>
+      </div>
+      <Typography className={styles.title}>Line icons</Typography>
+      <div className={styles.list}>
         <IconItem name="ChatLineIcon">{ChatLineIcon}</IconItem>
         <IconItem name="CrownLineIcon">{CrownLineIcon}</IconItem>
         <IconItem name="CodeLineIcon">{CodeLineIcon}</IconItem>
@@ -893,7 +894,7 @@ export const Icons: React.FC<IconsProps> = ({ ...props }) => (
         <IconItem name="ReplayLineIcon">{ReplayLineIcon}</IconItem>
         <IconItem name="Rewind10LineIcon">{Rewind10LineIcon}</IconItem>
         <IconItem name="Forward10LineIcon">{Forward10LineIcon}</IconItem>
-      </IconList>
-    </IconsStyled>
+      </div>
+    </div>
   </IconProvider>
 );

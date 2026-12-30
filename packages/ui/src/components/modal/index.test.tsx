@@ -7,8 +7,6 @@ import {
   waitFor,
 } from '@testing-library/react';
 import React, { useState } from 'react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { Menu } from '@/ui/components/menu';
 import { Modal, ModalWindow } from './index';
@@ -239,15 +237,17 @@ describe('Modal', () => {
     expect(dialog.parentElement).toHaveClass('bh-modal', 'bh-modal__closing');
   });
 
-  test('a styled(Modal) wrapper styles the window', async () => {
-    const Wrapped = styled(Modal)`
-      max-width: 300px;
-    `;
-    customRender(<Wrapped open />);
-    const dialog = await screen.findByRole('dialog');
+  test('className goes to the window', async () => {
+    customRender(
+      <Modal
+        open
+        className="custom"
+      />,
+    );
 
-    expect(dialog).toHaveClass('bh-modal-modal-window');
-    expect(dialog.classList.length).toBeGreaterThan(1);
+    expect((await screen.findByRole('dialog')).className).toBe(
+      'bh-modal-modal-window custom',
+    );
   });
 });
 
@@ -354,60 +354,19 @@ describe('ModalWindow', () => {
     expect(style.height).toBe('100%');
   });
 
-  test('passes className and ref to the window, a styled() wrapper adds its class', () => {
+  test('passes className and ref to the window', () => {
     const ref = React.createRef<HTMLDivElement>();
-    const Wrapped = styled(ModalWindow)`
-      max-width: 300px;
-    `;
     customRender(
-      <>
-        <ModalWindow
-          ref={ref}
-          open
-          className="custom"
-          aria-label="First"
-        />
-        <Wrapped
-          open
-          aria-label="Second"
-        />
-      </>,
+      <ModalWindow
+        ref={ref}
+        open
+        className="custom"
+        aria-label="First"
+      />,
     );
     const first = screen.getByLabelText('First');
-    const second = screen.getByLabelText('Second');
 
     expect(ref.current).toBe(first);
     expect(first.className).toBe('bh-modal-modal-window custom');
-    expect(second).toHaveClass('bh-modal-modal-window');
-    expect(second.classList.length).toBeGreaterThan(1);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <>
-            <ModalWindow
-              open
-              title="Title"
-            >
-              Content
-            </ModalWindow>
-            <ModalWindow
-              open
-              scrollbar
-            >
-              Content
-            </ModalWindow>
-          </>,
-        ),
-      );
-
-      expect(html).toContain('bh-modal-modal-window__title');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

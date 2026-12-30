@@ -3,7 +3,7 @@ import type { HeaderVariant } from '../types';
 
 export { classes as headerUserClasses };
 
-/** The classes of HeaderUser, as HeaderUserStyled rendered them. */
+/** The classes of HeaderUser. */
 export const getHeaderUserClassName = (
   variant: HeaderVariant,
   inMenu: boolean,

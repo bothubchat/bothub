@@ -1,0 +1,66 @@
+@use '@/ui/styles/scss' as bh;
+
+.label {
+  display: block;
+  color: #888;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.outline {
+  border: 1px dashed #555;
+}
+
+.swatch {
+  height: 24px;
+  background: rgba(127, 127, 255, 0.4);
+}
+
+.block-frame {
+  width: 320px;
+  height: 260px;
+}
+
+.background-frame {
+  position: relative;
+  overflow: hidden;
+  width: 320px;
+  height: 200px;
+  border: 1px dashed #555;
+}
+
+.overridden-container {
+  max-width: 600px;
+  padding: 0px 8px;
+}
+
+.overridden-section {
+  padding: 24px 0px;
+  background: #1d2a3a;
+}
+
+.overridden-block {
+  background: #2a1d3a;
+
+  > div:first-child {
+    @include bh.dashboard-mobile {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+}
+
+.overridden-background {
+  opacity: 0.8;
+  background-size: 40px;
+}
+
+.overridden-main {
+  overflow: hidden;
+  opacity: 0.6;
+}
+
+.overridden-form {
+  gap: 4px;
+  padding: 12px;
+}

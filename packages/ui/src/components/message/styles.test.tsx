@@ -1,21 +1,12 @@
 // @vitest-environment node
 import path from 'path';
 import postcss from 'postcss';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  RuleSet,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { describe, expect, test } from 'vitest';
-import { adaptive } from '@/ui/adaptive';
-import { standardDark, THEMES, withThemeCssVariablesFlag } from '@/ui/theme';
+import { standardDark as theme, THEMES } from '@/ui/theme';
+import { AdaptiveOptions, compileAdaptiveCss } from '@/ui/tests/adaptive';
 import { chatWidthProperty } from '@/ui/theme/chat-width';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { colorToRgba } from '@/ui/utils';
-import { messageRevealOnHover } from './mixin';
 // The build pipeline of the package, the one Storybook and Vitest run too.
 // eslint-disable-next-line import/no-relative-packages
 import { compileScss } from '../../../build/scss';
@@ -25,8 +16,7 @@ const srcPath = path.resolve(__dirname, '../..');
 const compile = (folder: string) =>
   compileScss(path.join(__dirname, folder, 'styles.module.scss'), srcPath);
 
-// `(min-width:1061px)` and `(min-width: 1061px)` are the same query: stylis
-// drops the space. A media query inside another one is their `and`.
+/** A media query inside another one is their `and`. */
 const getMedia = (rule: postcss.Rule): string => {
   const queries: string[] = [];
   let { parent } = rule as postcss.ChildNode;
@@ -65,66 +55,34 @@ const readCascade = (cssText: string, selector: string): Cascade => {
   return cascade;
 };
 
-const theme = withThemeCssVariablesFlag(standardDark);
-
-/** The cascade of a styled template, scaled like the package build. */
-const renderStyled = (rules: RuleSet<object>): Cascade => {
-  const Probe = styled.div.withConfig({ componentId: 'probe' })`
-    ${rules}
-  `;
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={theme}>
-          <Probe />
-        </ThemeProvider>,
+/** The styles of these ranges, scaled like the package build. */
+const readExpected = (options: AdaptiveOptions): Cascade =>
+  Object.fromEntries(
+    Object.entries(
+      readCascade(compileAdaptiveCss(options).toString(), '.probe'),
+    ).map(([media, declarations]) => [
+      media,
+      Object.fromEntries(
+        Object.entries(declarations).map(([prop, value]) => [
+          prop,
+          normalizeValue(scaleValue(prop, value)),
+        ]),
       ),
-    );
-    const className = /class="probe ([^"]+)"/.exec(html)?.[1];
-    const cascade = readCascade(
-      sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, ''),
-      `.${className}`,
-    );
-    return Object.fromEntries(
-      Object.entries(cascade).map(([media, declarations]) => [
-        media,
-        Object.fromEntries(
-          Object.entries(declarations).map(([prop, value]) => [
-            prop,
-            normalizeValue(scaleValue(prop, value)),
-          ]),
-        ),
-      ]),
-    );
-  } finally {
-    sheet.seal();
-  }
-};
+    ]),
+  );
 
 const withoutBase = (cascade: Cascade): Cascade =>
   Object.fromEntries(Object.entries(cascade).filter(([media]) => media));
 
 describe('the media queries of the Message styles', () => {
-  test('the scrolling element of Messages is the former adaptive()', async () => {
+  test('the padding of the scrolling element of Messages', async () => {
     const { css: cssText, classes } = await compile('list');
-    const expected = renderStyled(css`
-      ${adaptive({
-        variant: 'dashboard',
-        desktop: css`
-          padding: 43px 34px;
-          padding-bottom: 106px;
-        `,
-        tablet: css`
-          padding: 43px 24px;
-          padding-bottom: 106px;
-        `,
-        mobile: css`
-          padding: 24px 16px;
-          padding-bottom: 78px;
-        `,
-      })}
-    `);
+    const expected = readExpected({
+      variant: 'dashboard',
+      desktop: 'padding: 43px 34px; padding-bottom: 106px;',
+      tablet: 'padding: 43px 24px; padding-bottom: 106px;',
+      mobile: 'padding: 24px 16px; padding-bottom: 78px;',
+    });
 
     expect(Object.keys(expected)).toEqual([
       '(min-width: 1061px)',
@@ -136,53 +94,19 @@ describe('the media queries of the Message styles', () => {
     );
   });
 
-  test('the text area is the former adaptive()', async () => {
-    const { css: cssText, classes } = await compile('.');
-
-    expect(
-      withoutBase(readCascade(cssText, `.${classes['text-area']}`)),
-    ).toEqual(
-      renderStyled(css`
-        ${adaptive({
-          desktop: css`
-            font-size: 16px;
-          `,
-          tablet: css`
-            font-size: 14px;
-          `,
-          mobile: css`
-            font-size: 14px;
-          `,
-        })}
-      `),
-    );
-  });
-
-  test('MessageButtons on a touch screen are the former adaptive()', async () => {
+  test('MessageButtons on a touch screen', async () => {
     const { css: cssText, classes } = await compile('button/list');
 
     expect(withoutBase(readCascade(cssText, `.${classes.root}`))).toEqual(
-      renderStyled(css`
-        ${adaptive({
-          touch: css`
-            max-width: 512px;
-          `,
-        })}
-      `),
+      readExpected({ touch: 'max-width: 512px;' }),
     );
     expect(withoutBase(readCascade(cssText, `.${classes.content}`))).toEqual(
-      renderStyled(css`
-        ${adaptive({
-          touch: css`
-            flex-wrap: nowrap;
-          `,
-        })}
-      `),
+      readExpected({ touch: 'flex-wrap: nowrap;' }),
     );
   });
 
   test('the parts of a message on a phone', async () => {
-    const mobile = `(max-width: ${standardDark.mobile.maxWidth})`;
+    const mobile = `(max-width: ${theme.mobile.maxWidth})`;
     const { css: cssText, classes } = await compile('.');
     const phone = (selector: string) => readCascade(cssText, selector)[mobile];
     const px = (prop: string, value: string) =>
@@ -232,15 +156,17 @@ describe('the media queries of the Message styles', () => {
     expect(actionsPhone('button-compact')).toBeUndefined();
   });
 
-  test('`reveal` is the exported messageRevealOnHover mixin', async () => {
+  test('`reveal` hides only where there is a hover', async () => {
     const { css: cssText, classes } = await compile('.');
-    const expected = renderStyled(messageRevealOnHover);
 
-    expect(Object.keys(expected)).toEqual([
-      '(hover: hover) and (pointer: fine)',
-      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)',
-    ]);
-    expect(readCascade(cssText, `.${classes.reveal}`)).toEqual(expected);
+    expect(readCascade(cssText, `.${classes.reveal}`)).toEqual({
+      '(hover: hover) and (pointer: fine)': {
+        opacity: '0',
+        transition: 'opacity 120ms ease-out',
+      },
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce)':
+        { transition: 'none' },
+    });
   });
 
   test('the scroll button without motion: shown at once, hidden after the fade', async () => {
@@ -308,16 +234,16 @@ describe('the constants of the Message styles', () => {
     expect(
       readCascade(list.css, `.${list.classes.container}`)['']['max-width'],
     ).toBe(
-      // Set inline from the theme, theme/chat-width.ts.
-      `var(${chatWidthProperty}, ${scaleValue('max-width', standardDark.dashboard.chat.containerWidth)})`,
+      // ChatWidthProvider sets the variable.
+      `var(${chatWidthProperty}, ${scaleValue('max-width', theme.dashboard.chat.containerWidth)})`,
     );
     expect(
       readCascade(button.css, `.${button.classes.root}`)['']['z-index'],
-    ).toBe(String(standardDark.zIndex.header));
+    ).toBe(String(theme.zIndex.header));
     ['root', 'backdrop'].forEach((name) =>
       expect(
         readCascade(sheet.css, `.${sheet.classes[name]}`)['']['z-index'],
-      ).toBe(String(standardDark.zIndex.modal)),
+      ).toBe(String(theme.zIndex.modal)),
     );
   });
 });
@@ -386,27 +312,6 @@ describe('the selectors of the Message styles', () => {
         );
       }),
     );
-  });
-
-  // As strong as the former `& ${MessageImageButtonZoneWrapper}`: over the
-  // centering of the zone, wherever its CSS is.
-  test('the arrows over an image move the button in its zone', async () => {
-    const { css: cssText, classes } = await compile('.');
-    const arrow = (name: string) =>
-      readCascade(cssText, `.${classes[name]} > :first-child`);
-
-    expect(arrow('image-left-arrow')).toEqual({
-      '': { 'justify-content': 'flex-start' },
-    });
-    expect(arrow('image-right-arrow')).toEqual({
-      '': { 'justify-content': 'flex-end' },
-    });
-    expect(arrow('image-top-arrow')).toEqual({
-      '': { 'align-items': 'flex-start' },
-    });
-    expect(arrow('image-bottom-arrow')).toEqual({
-      '': { 'align-items': 'flex-end' },
-    });
   });
 
   // A browser without `:has()` drops the whole rule it is in.

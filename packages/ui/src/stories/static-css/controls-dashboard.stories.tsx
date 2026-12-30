@@ -15,8 +15,8 @@ import {
   SliderMatrix,
 } from './controls';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same stories with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssControlsDashboardMeta = Meta<typeof SliderMatrix>;
 

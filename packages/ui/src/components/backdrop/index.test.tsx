@@ -1,8 +1,6 @@
 import React from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { Backdrop } from './index';
 import classes from './styles.module.scss';
@@ -113,53 +111,17 @@ describe('Backdrop', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the element', () => {
-    const Wrapped = styled(Backdrop)`
-      display: none;
-    `;
-    const { container } = render(
-      <>
-        <Wrapped open />
-        <Wrapped
-          open
-          forwardedAs="section"
-        />
-      </>,
-    );
-    const [div, section] = Array.from(container.children);
-
-    expect(div.tagName).toBe('DIV');
-    expect(div).toHaveClass('bh-backdrop');
-    expect(div.classList.length).toBeGreaterThan(1);
-    expect(section.tagName).toBe('SECTION');
-    expect(section).toHaveClass('bh-backdrop');
-    expect(section).not.toHaveAttribute('forwardedAs');
-  });
-
-  test('`theme` and `forwardedAs` given to Backdrop itself do not reach the DOM', () => {
-    const props = { theme: { mode: 'dark' }, forwardedAs: 'section' };
+  test('`as` changes the element', () => {
     const { container } = render(
       <Backdrop
+        {...{ as: 'section' }}
         open
-        {...(props as object)}
       />,
     );
     const element = container.firstElementChild!;
 
-    expect(element.tagName).toBe('DIV');
-    expect(element).not.toHaveAttribute('theme');
-    expect(element).not.toHaveAttribute('forwardedas');
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(sheet.collectStyles(<Backdrop open />));
-
-      expect(html).toContain('class="bh-backdrop"');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(element.tagName).toBe('SECTION');
+    expect(element).toHaveClass('bh-backdrop');
+    expect(element).not.toHaveAttribute('as');
   });
 });

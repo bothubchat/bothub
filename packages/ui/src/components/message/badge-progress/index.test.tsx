@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { themeVariableName } from '@/ui/theme';
 import { MessageProvider } from '../context';
@@ -41,12 +40,16 @@ describe('MessageBadgeProgress', () => {
     });
   });
 
-  test('passes the DOM props and the class of a styled() wrapper on', () => {
-    const Styled = styled(MessageBadgeProgress)`
-      opacity: 0.5;
-    `;
-    customRender(<Styled title="progress">40%</Styled>);
+  test('passes the DOM props and the class on', () => {
+    customRender(
+      <MessageBadgeProgress
+        title="progress"
+        className="custom"
+      >
+        40%
+      </MessageBadgeProgress>,
+    );
 
-    expect(screen.getByTitle('progress')).toHaveStyle({ opacity: '0.5' });
+    expect(screen.getByTitle('progress')).toHaveClass('custom');
   });
 });

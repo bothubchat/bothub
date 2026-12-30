@@ -3,7 +3,6 @@ import postcss from 'postcss';
 import { describe, test, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { DescriptionCardGrid } from './index';
 import classes from './styles.module.scss';
@@ -46,33 +45,13 @@ describe('DescriptionCardGrid', () => {
     ).toBe('9');
   });
 
-  test('a styled() wrapper adds its class', () => {
-    const Wrapped = styled(DescriptionCardGrid)`
-      gap: 8px;
-    `;
-    const { container } = customRender(<Wrapped columns={3} />);
-
-    expect(container.firstElementChild).toHaveClass(
+  test('needs no provider', () => {
+    expect(renderToString(<DescriptionCardGrid columns={3} />)).toContain(
       'bh-description-card-grid__columns-3',
     );
-    expect(container.firstElementChild?.classList.length).toBeGreaterThan(2);
   });
 
-  test('renders no styled-components CSS and needs no provider', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<DescriptionCardGrid columns={3} />),
-      );
-
-      expect(html).toContain('bh-description-card-grid__columns-3');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
-  });
-
-  test('the columns of each breakpoint are the ranges of adaptive()', async () => {
+  test('the columns of each breakpoint', async () => {
     // eslint-disable-next-line import/no-relative-packages
     const { compileScss } = await import('../../../../../build/scss');
     const { css } = await compileScss(

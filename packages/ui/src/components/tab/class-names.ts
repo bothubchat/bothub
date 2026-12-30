@@ -11,10 +11,10 @@ const activeClassName = `${classes.root} ${classes.active}`;
 const inactiveClassName = `${classes.root} ${classes.inactive}`;
 const activeTextClassName = `${classes.text} ${classes['text-active']}`;
 
-/** The classes of a tab button, as TabStyled rendered them. */
+/** The classes of a tab button. */
 export const getTabClassName = (active: boolean): string =>
   active ? activeClassName : inactiveClassName;
 
-/** The classes of the text of a tab, as TabText rendered them. */
+/** The classes of the text of a tab. */
 export const getTabTextClassName = (active: boolean): string =>
   active ? activeTextClassName : classes.text;

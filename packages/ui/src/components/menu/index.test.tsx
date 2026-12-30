@@ -1,13 +1,6 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { Menu } from './index';
 import classes from './styles.module.scss';
 
@@ -152,54 +145,5 @@ describe('Menu', () => {
       'bh-menu__content bh-menu__content-visible bh-menu__content-center',
     );
     expect((right as HTMLElement).style.top).not.toBe('');
-  });
-
-  test('a styled() wrapper adds its class to the root, `forwardedAs` picks its element', () => {
-    const Wrapped = styled(Menu)`
-      margin: 1px;
-    `;
-    customRender(
-      <Wrapped
-        forwardedAs="section"
-        buttonLabel="Actions"
-        data-testid="menu"
-      >
-        Menu content
-      </Wrapped>,
-    );
-    const root = screen.getByTestId('menu');
-
-    expect(root.tagName).toBe('SECTION');
-    expect(root).toHaveClass('bh-menu');
-    expect(root.classList.length).toBeGreaterThan(1);
-    expect(root.hasAttribute('forwardedAs')).toBe(false);
-    expect(root.hasAttribute('theme')).toBe(false);
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <Menu buttonLabel="Closed">Content</Menu>
-            <Menu
-              defaultOpen
-              disablePortal
-              buttonLabel="Open"
-            >
-              Content
-            </Menu>
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-menu__content');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

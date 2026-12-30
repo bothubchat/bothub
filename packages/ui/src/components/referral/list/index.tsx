@@ -23,4 +23,4 @@ export const Referrals: React.FC<ReferralsProps> = ({
   </div>
 );
 
-export * from './styled';
+export * from './parts';

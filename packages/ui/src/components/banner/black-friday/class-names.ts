@@ -1,8 +1,7 @@
 // The CSS of Typography first: the title and the text are Typography
-// elements, as the styled(Typography) parts were, and override its font.
-// Its module, not the component: a bundler keeps a bare import only of a
-// file with side effects, and the package marks the compiled SCSS
-// (`*.scss.js`) so.
+// elements and override its font. Its module, not the component: a bundler
+// keeps a bare import only of a file with side effects, and the package
+// marks the compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
 import classes from './styles.module.scss';
 import type { BlackFridayBannerProps } from './types';
@@ -46,8 +45,8 @@ export const blackFridayBannerVariantClasses: Record<
 };
 
 /**
- * The classes of each part for another `$variant` (from untyped code): the
- * styled parts rendered no `adaptive()` block for it.
+ * The classes of each part for another `$variant` (from untyped code): it
+ * has no rules of its own.
  */
 export const blackFridayBannerBaseClasses: BlackFridayBannerPartClasses = {
   root: classes.root,

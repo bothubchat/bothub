@@ -15,7 +15,7 @@ const listClassNames: Partial<Record<SelectFieldSize, string>> = {
   large: `${classes.root} ${classes.large}`,
 };
 
-/** The classes of the list, as SelectFieldOptionsStyled rendered them. */
+/** The classes of the list. */
 export const getSelectFieldOptionsClassName = (size: SelectFieldSize): string =>
   listClassNames[size] ?? classes.root;
 

@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { Globals } from '@react-spring/web';
-import { styled } from 'styled-components';
 import {
   IInputMessageFile,
   IInputMessageVoiceFile,
@@ -14,16 +13,11 @@ import { ThemeSchemes, ThemeSchemesProps } from '@/ui/components/theme-schemes';
 import { ThemeButton } from '@/ui/components/theme-schemes/theme-button';
 import {
   ThemeSwitcher,
-  ThemeSwitcherItem,
-  ThemeSwitcherItemBackground,
-  ThemeSwitcherItemContent,
-  ThemeSwitcherList,
   ThemeSwitcherMode,
-  ThemeSwitcherStyled,
 } from '@/ui/components/theme-switcher';
 import { Button } from '@/ui/components/button';
 import { Typography } from '@/ui/components/typography';
-import { LightIcon, QueueIcon } from '@/ui/icons';
+import { QueueIcon } from '@/ui/icons';
 import {
   ColorSchemeNamesArray,
   Theme,
@@ -33,56 +27,27 @@ import {
   useTheme,
 } from '@/ui/theme';
 import photo from '@/ui/components/image-fullscreen/stories/assets/image-4.png';
+import { part } from '@/ui/utils/part';
+import { Page, Label } from './page';
+import styles from './composer.module.scss';
 
 // Every state of InputMessage, every variant of ThemeCards, ThemeSchemes,
-// ThemeButton, ThemeSwitcher and ThemePreview, the overrides the apps write
-// with styled(), forced interactive states (`data-vr-state`, see
-// scripts/visual/shoot.mjs) and nested themes: the visual regression check of
-// their migration to SCSS modules (see docs/scss-modules.md). The state
-// targets are plain DOM selectors, so the same stories run on the
-// styled-components build.
+// ThemeButton, ThemeSwitcher and ThemePreview, the overrides the apps write,
+// forced interactive states (`data-vr-state`, see scripts/visual/shoot.mjs)
+// and nested themes.
 
 // The transitions of react-spring (the tooltips) end at once, so that the
 // screenshots of two builds show the same frame. Only the stories of this
 // matrix load this module.
 Globals.assign({ skipAnimation: true });
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Row = part('div')({ className: styles.row });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-`;
+const Cell = part('div')({ className: styles.cell });
 
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 560px;
-`;
+const SmallCell = part(Cell)({ className: styles['small-cell'] });
 
-const SmallCell = styled(Cell)`
-  width: auto;
-`;
-
-const WideCell = styled(Cell)`
-  max-width: 100%;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
+const WideCell = part(Cell)({ className: styles['wide-cell'] });
 
 const states = ['hover', 'focus-visible', 'active', 'hover active'] as const;
 
@@ -188,10 +153,7 @@ const Actions = () => (
   </>
 );
 
-const HeaderSlots = styled.div`
-  display: flex;
-  gap: 8px;
-`;
+const HeaderSlots = part('div')({ className: styles['header-slots'] });
 
 const header = (
   <HeaderSlots>
@@ -638,49 +600,23 @@ export const InputVoiceMatrix: React.FC = () => (
 );
 
 // The chat field of client.
-const ClientInput = styled(InputMessage).attrs({
+const ClientInput = part(InputMessage)({
   autoComplete: 'off',
-})`
-  width: 100%;
-
-  @media (max-height: 500px) {
-    textarea {
-      max-height: 30svh;
-    }
-  }
-
-  @media (max-width: ${({ theme }) => theme.tablet.maxWidth}) {
-    textarea {
-      font-size: 1rem;
-      line-height: ${22 / 15};
-    }
-  }
-`;
+  className: styles['client-input'],
+});
 
 // The chat and table analysis fields of nextjs-client.
-const NextInput = styled(InputMessage)`
-  max-width: none;
-`;
+const NextInput = part(InputMessage)({ className: styles['next-input'] });
 
 // The field of the tokenizer in nextjs-client.
-const TokenizerInput = styled(InputMessage)`
-  padding: 14px;
-  height: 100%;
-  > div {
-    gap: unset;
-  }
-`;
+const TokenizerInput = part(InputMessage)({
+  className: styles['tokenizer-input'],
+});
 
 // Rules for what the module sets with a class of its own.
-const OverriddenInput = styled(InputMessage)`
-  border: 2px dashed #ff8800;
-  background: #223;
-  box-shadow: none;
-  cursor: wait;
-  opacity: 0.9;
-`;
-
-const QueueFiles = styled(InputMessageFiles)``;
+const OverriddenInput = part(InputMessage)({
+  className: styles['overridden-input'],
+});
 
 export const InputOverrides: React.FC = () => (
   <Page>
@@ -720,13 +656,14 @@ export const InputOverrides: React.FC = () => (
       </ForceState>
     ))}
     <Label>forwardedAs</Label>
-    <NextInput
-      {...({ forwardedAs: 'input' } as object)}
+    <InputMessage
+      {...({ as: 'input' } as object)}
+      className={styles['next-input']}
       autoFocus={false}
       message="Привет"
     />
     <Label>InputMessageFiles on their own (message queue of client)</Label>
-    <QueueFiles files={[files.image, files.pdf]} />
+    <InputMessageFiles files={[files.image, files.pdf]} />
     <InputMessageFiles
       files={Object.values(files)}
       handleDeleteFile={noop}
@@ -752,13 +689,7 @@ const NestedTheme: React.FC<React.PropsWithChildren> = ({ children }) => (
   </ThemeProvider>
 );
 
-const Surface = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  background: ${({ theme }) => theme.colors.base.black};
-`;
+const Surface = part('div')({ className: styles.surface });
 
 /** A theme of the user, as client passes it. */
 const createCustomTheme = (base: Theme): Theme => ({
@@ -865,15 +796,9 @@ export const InputFilesMenuNested: React.FC = () => (
 
 const switcherModes: ThemeSwitcherMode[] = ['light', 'dark', 'system'];
 
-const OverriddenSwitcher = styled.div`
-  ${ThemeSwitcherItemBackground} {
-    border-color: #ff8800;
-  }
-
-  ${ThemeSwitcherItem}:last-child {
-    background: #453;
-  }
-`;
+const OverriddenSwitcher = part('div')({
+  className: styles['overridden-switcher'],
+});
 
 const ThemeSwitchers: React.FC = () => (
   <Row>
@@ -906,30 +831,10 @@ export const ThemeSwitcherMatrix: React.FC = () => (
         </SmallCell>
       ))}
     </Row>
-    <Label>the exported parts, as selectors too</Label>
+    <Label>selectors of its parts</Label>
     <Row>
-      {switcherModes.map((mode) => (
-        <ThemeSwitcherStyled key={mode}>
-          <ThemeSwitcherList>
-            <ThemeSwitcherItemBackground $mode={mode} />
-            {switcherModes.map((itemMode) => (
-              <ThemeSwitcherItem key={itemMode}>
-                <ThemeSwitcherItemContent>
-                  <LightIcon />
-                </ThemeSwitcherItemContent>
-              </ThemeSwitcherItem>
-            ))}
-          </ThemeSwitcherList>
-        </ThemeSwitcherStyled>
-      ))}
       <OverriddenSwitcher>
-        <ThemeSwitcherStyled>
-          <ThemeSwitcherList>
-            <ThemeSwitcherItemBackground $mode="dark" />
-            <ThemeSwitcherItem>1</ThemeSwitcherItem>
-            <ThemeSwitcherItem>2</ThemeSwitcherItem>
-          </ThemeSwitcherList>
-        </ThemeSwitcherStyled>
+        <ThemeSwitcher mode="dark" />
       </OverriddenSwitcher>
     </Row>
     <NestedTheme>

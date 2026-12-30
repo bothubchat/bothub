@@ -23,15 +23,6 @@ export interface DescriptionCardProps
   $descriptionCardType?: TDescriptionCard;
 }
 
-// What a styled() wrapper may pass on besides the card props: with
-// `forwardedAs` it picks the element as `as`, like it did when the card was a
-// styled component. `theme` and `forwardedAs` never reached the DOM.
-type StyledComponentProps = {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 const HOVER_X = '--description-card-hover-x';
 const HOVER_Y = '--description-card-hover-y';
 
@@ -74,12 +65,11 @@ export const DescriptionCard: React.FC<DescriptionCardProps> = ({
     [onMouseLeave],
   );
 
+  // `as` changes the element; it isn't in the public props.
   const {
     as: Component = 'div',
     ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
+  }: typeof props & { as?: React.ElementType } = props;
   delete elementProps.$descriptionCardType;
   const classNames = getDescriptionCardClassName(variant, descriptionCardType);
   const isTertiary = variant === 'tertiary';
@@ -161,6 +151,6 @@ export const DescriptionCard: React.FC<DescriptionCardProps> = ({
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './types';
 export * from './grid';

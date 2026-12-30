@@ -7,10 +7,6 @@ import '@/ui/components/typography/styles.module.scss';
 import { Typography, TypographyProps } from '@/ui/components/typography';
 import classes from './styles.module.scss';
 
-// Form, FormText and FormButtons were styled components; they render plain
-// elements with the classes of `styles.module.scss` now. `as` picks the
-// element, as it did.
-
 const joinClassNames = (own: string, className?: string): string =>
   className ? `${own} ${className}` : own;
 
@@ -35,8 +31,8 @@ export interface FormTextProps extends TypographyProps {
 }
 
 /**
- * A paragraph of a form: always a `p` in `body-m-medium` (like the `attrs`
- * of the styled component, `variant` and `component` don't change it).
+ * A paragraph of a form: always a `p` in `body-m-medium`, `variant` and
+ * `component` don't change it.
  */
 export const FormText = ({ className, ...props }: FormTextProps) => (
   <Typography

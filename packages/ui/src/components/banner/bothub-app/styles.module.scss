@@ -1,8 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of BothubAppBanner, in their order.
-// `.root` is the link (the former BothubAppBannerStyled).
-
 .container {
   display: flex;
   align-items: center;

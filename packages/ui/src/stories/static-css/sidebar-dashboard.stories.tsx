@@ -10,14 +10,13 @@ import {
   MenuMatrix,
   NestedThemeMatrix,
   OverridesMatrix,
-  PartsMatrix,
   SidebarMatrix,
   SidebarScrollMatrix,
   UserInfoMatrix,
 } from './sidebar';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size. The client uses this scale.
+// The same matrices with the `dashboard` scale, the one client
+// uses: other scales and no minimum font size.
 
 export type StaticCssSidebarDashboardMeta = Meta<typeof SidebarMatrix>;
 
@@ -61,10 +60,6 @@ export const UserInfo: StaticCssSidebarDashboardStory = {
 
 export const Buttons: StaticCssSidebarDashboardStory = {
   render: () => <ButtonsMatrix />,
-};
-
-export const Parts: StaticCssSidebarDashboardStory = {
-  render: () => <PartsMatrix />,
 };
 
 export const Overrides: StaticCssSidebarDashboardStory = {

@@ -2,7 +2,7 @@ import React from 'react';
 import { Skeleton } from '@/ui/components/skeleton';
 
 export interface FieldLabelProps {
-  /** The field's own styled label. */
+  /** The label part of the field. */
   as: React.ElementType;
   label: React.ReactNode;
   skeleton: boolean;

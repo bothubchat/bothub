@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { styled } from 'styled-components';
 import { Globals } from '@react-spring/web';
 import { Button } from '@/ui/components/button';
 import { ColorPicker } from '@/ui/components/color-picker';
@@ -11,13 +10,13 @@ import {
 } from '@/ui/components/datepicker';
 import { Menu, MenuProps } from '@/ui/components/menu';
 import { MenuDropdown } from '@/ui/components/menu-dropdown';
-import { MenuDropdownNavLink } from '@/ui/components/menu-dropdown/nav/link';
+import {
+  MenuDropdownNav,
+  MenuDropdownNavLink,
+} from '@/ui/components/menu-dropdown/nav';
 import {
   RangeSettings,
   RangeSettingsProps,
-  RangeSettingsRoot,
-  RangeSettingsSlider,
-  RangeSettingsTrack,
 } from '@/ui/components/range-settings';
 import { ScrollableTabs } from '@/ui/components/scrollable-tabs';
 import { Slider } from '@/ui/components/slider';
@@ -32,68 +31,25 @@ import {
   TextGenerationIcon,
 } from '@/ui/icons';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, Row, Label } from './page';
+import styles from './controls.module.scss';
 
 // Every variant of Datepicker, ColorPicker, Slider, RangeSettings, Menu and
 // MenuDropdown, open, with forced interactive states (`data-vr-state`, see
-// scripts/visual/shoot.mjs), the overrides apps write with styled() and a
-// nested theme: the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md). Everything that opens is opened after
-// mount the same way in every build: the calendars and the color menus are
-// rendered directly or open by default, the dropdowns get a click.
+// scripts/visual/shoot.mjs), the overrides apps write and a nested theme.
+// Everything that opens is opened after mount the same way in every build:
+// the calendars and the color menus are rendered directly or open by
+// default, the dropdowns get a click.
 
 // The open animation of MenuDropdown (react-spring) ends at once, so that
 // the screenshots of two builds show the same frame. Only the stories of
 // this matrix load this module.
 Globals.assign({ skipAnimation: true });
 
-// MenuDropdownNav moved from `menu-dropdown/styled` to `menu-dropdown/nav`:
-// the matrix picks it from whichever the build has.
-const navModules = import.meta.glob<{
-  MenuDropdownNav?: React.FC<React.ComponentProps<'nav'>>;
-}>(
-  [
-    '../../components/menu-dropdown/styled.tsx',
-    '../../components/menu-dropdown/nav/index.tsx',
-  ],
-  { eager: true },
-);
-const MenuDropdownNav = Object.values(navModules)
-  .map((module) => module.MenuDropdownNav)
-  .find(Boolean)!;
+const Cell = part('div')({ className: styles.cell });
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 100%;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
-
-const Frame = styled.div`
-  width: 360px;
-  max-width: 100%;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 /** A wrapper for the forced states of the elements inside. */
 const State: React.FC<
@@ -357,13 +313,9 @@ export const SliderMatrix: React.FC = () => (
 
 // RangeSettings
 
-const OverriddenRangeSettings = styled(RangeSettings)`
-  margin-top: 8px;
-
-  .rc-slider-rail {
-    background: #ff8800;
-  }
-`;
+const OverriddenRangeSettings = part(RangeSettings)({
+  className: styles['overridden-range-settings'],
+});
 
 const percent = (value: number) => `${Math.round(value)}%`;
 
@@ -426,26 +378,6 @@ const RangeSettingsRows: React.FC = () => (
           toggle={<Switch />}
         />
       </Labeled>
-      <Labeled
-        label="legacy parts"
-        frame
-      >
-        <RangeSettingsRoot>
-          <RangeSettingsTrack>
-            <RangeSettingsSlider
-              $disabled={false}
-              value={30}
-            />
-          </RangeSettingsTrack>
-          <RangeSettingsTrack>
-            <RangeSettingsSlider
-              $disabled
-              disabled
-              value={60}
-            />
-          </RangeSettingsTrack>
-        </RangeSettingsRoot>
-      </Labeled>
     </Row>
     <Row>
       {states.map((state) => (
@@ -477,11 +409,7 @@ export const RangeSettingsMatrix: React.FC = () => (
 
 // Menu
 
-const MenuBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  min-width: 180px;
-`;
+const MenuBody = part('div')({ className: styles['menu-body'] });
 
 const MenuItems: React.FC<{ count?: number; hover?: boolean }> = ({
   count = 3,
@@ -506,24 +434,13 @@ const MenuItems: React.FC<{ count?: number; hover?: boolean }> = ({
 // its content in the viewport: a story opens only as many menus as fit in
 // its first 800px at 1280px (at narrower widths the lower ones move up, the
 // same way in every build).
-const MenuStage = styled.div`
-  width: 240px;
-  height: 190px;
-  max-width: 100%;
-  border: 1px dashed #555;
-  box-sizing: border-box;
-  padding: 8px;
-`;
+const MenuStage = part('div')({ className: styles['menu-stage'] });
 
-const MenuStageRight = styled(MenuStage)`
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-`;
+const MenuStageRight = part(MenuStage)({
+  className: styles['menu-stage-right'],
+});
 
-const OverriddenMenu = styled(Menu)`
-  outline: 1px dashed #ff8800;
-`;
+const OverriddenMenu = part(Menu)({ className: styles['overridden-menu'] });
 
 interface MenuVariant {
   label: string;
@@ -718,15 +635,7 @@ const Opened: React.FC<React.PropsWithChildren> = ({ children }) => {
 };
 
 // The open block is positioned in the nearest positioned ancestor.
-const DropdownStage = styled.div`
-  position: relative;
-  width: 340px;
-  height: 520px;
-  max-width: 100%;
-  border: 1px dashed #555;
-  box-sizing: border-box;
-  padding: 8px;
-`;
+const DropdownStage = part('div')({ className: styles['dropdown-stage'] });
 
 const navItems = ['Users', 'Presets', 'Categories', 'Referral', 'Plans'];
 
@@ -749,9 +658,9 @@ const NavLinks: React.FC<{ hover?: boolean; active?: number }> = ({
   </MenuDropdownNav>
 );
 
-const OverriddenMenuDropdown = styled(MenuDropdown)`
-  outline: 1px dashed #ff8800;
-`;
+const OverriddenMenuDropdown = part(MenuDropdown)({
+  className: styles['overridden-menu-dropdown'],
+});
 
 const MenuDropdownRows: React.FC = () => (
   <>
@@ -898,11 +807,7 @@ export const ColorPickerOpenMatrix: React.FC = () => (
   </Page>
 );
 
-const MenuAnchor = styled.div`
-  width: 120px;
-  height: 40px;
-  border: 1px dashed #555;
-`;
+const MenuAnchor = part('div')({ className: styles['menu-anchor'] });
 
 const ColorMenu: React.FC<{ color?: string }> = ({ color }) => {
   const ref = useRef<HTMLDivElement>(null);

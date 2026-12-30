@@ -12,14 +12,14 @@ export { classes as selectModalClasses };
 
 /** Custom properties of SelectModal parts, set inline. */
 export const selectModalProperties = {
-  /** `modalWidth`, scaled like the px of the former styled template. */
+  /** `modalWidth`, its px scaled. */
   width: '--bothub-select-modal-width',
 } as const;
 
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export const getSelectModalClassName = (
   isOpen: boolean,
@@ -61,8 +61,8 @@ export const getSelectModalPositionWrapperClassName = ({
   );
 
 /**
- * The inline custom property of `modalWidth`, or undefined: a width the
- * former template interpolated, so its px are scaled like stylis did.
+ * The inline custom property of `modalWidth`, or undefined. An inline style
+ * isn't scaled by the build, so its px are scaled here.
  */
 export const getSelectModalWidthStyle = (
   width: string | undefined,

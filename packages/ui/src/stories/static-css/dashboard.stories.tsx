@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { BadgeMatrix, SkeletonMatrix, TypographyMatrix } from '.';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same matrices with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssDashboardMeta = Meta<typeof TypographyMatrix>;
 

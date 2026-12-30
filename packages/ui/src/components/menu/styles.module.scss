@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Menu, split into classes. The
-// Scrollbar CSS comes first (class-names.ts): `.scrollbar` goes on its
+// The Scrollbar CSS comes first (class-names.ts): `.scrollbar` goes on its
 // scrolling element and overrides its `width`.
 
 .root {
@@ -15,7 +14,6 @@
 }
 
 // The content: hidden until Menu has positioned it, `fixed` in the portal.
-// The modifiers come in the order of the former props.
 .content {
   position: fixed;
   z-index: bh.$z-index-select;

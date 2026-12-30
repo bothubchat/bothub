@@ -73,29 +73,3 @@ export const getMessageColorStyle = (
 
 export const joinClassName = (own: string, className?: string): string =>
   className ? `${own} ${className}` : own;
-
-// What a styled() wrapper may pass on besides the props of a component: with
-// `forwardedAs` it picks the element as `as`. `forwardedAs` and `theme` never
-// reached the DOM.
-interface StyledComponentProps {
-  as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
-}
-
-/**
- * Removes the props of styled-components from `props`, the rest of a
- * render's props (a new object), and returns the element to render.
- */
-export const takeElement = (
-  props: object,
-  element: React.ElementType,
-): React.ElementType => {
-  const styledProps = props as StyledComponentProps;
-  const { as = element } = styledProps;
-  delete styledProps.as;
-  delete styledProps.forwardedAs;
-  delete styledProps.theme;
-
-  return as;
-};

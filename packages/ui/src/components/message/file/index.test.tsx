@@ -1,20 +1,8 @@
 import { createRef } from 'react';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
-import {
-  getFileKind,
-  MessageFile,
-  MessageFileInfo,
-  MessageFileName,
-  MessageFilePreview,
-  MessageFiles,
-  MessageFileSize,
-  MessageFileStyled,
-  MessageFileTile,
-} from '.';
+import { customRender } from '@/ui/tests';
+import { getFileKind, MessageFile, MessageFiles } from '.';
 import classes from './styles.module.scss';
 import { messageFileTints } from './tints';
 
@@ -215,114 +203,16 @@ describe('MessageFile', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  test('a styled() wrapper styles the file, `forwardedAs` picks its element', () => {
-    const Wrapped = styled(MessageFile)`
-      max-width: 180px;
-    `;
+  test('MessageFiles adds its class to the given one', () => {
     customRender(
-      <Wrapped
-        forwardedAs="button"
-        name="a.pdf"
-        size="1 КБ"
+      <MessageFiles
+        className="custom"
+        data-testid="files"
       />,
     );
-    const button = screen.getByRole('button');
 
-    expect(button).toHaveClass('bh-message-file');
-    expect(button.classList.length).toBeGreaterThan(1);
-    expect(getComputedStyle(button).maxWidth).toBe('180px');
-  });
-
-  test('the exported parts add the classes, their ids are the classes', () => {
-    const { container } = customRender(
-      <MessageFiles data-testid="files">
-        <MessageFileStyled
-          $withPreview
-          href="#"
-        >
-          <MessageFileTile
-            $tint="#00BCD4"
-            style={{ opacity: 0.5 }}
-          >
-            RAW
-          </MessageFileTile>
-          <MessageFileTile $tint={messageFileTints.pdf}>PDF</MessageFileTile>
-          <MessageFilePreview alt="preview" />
-          <MessageFileInfo>
-            <MessageFileName $variant="user">name</MessageFileName>
-            <MessageFileSize $color="green">size</MessageFileSize>
-          </MessageFileInfo>
-        </MessageFileStyled>
-      </MessageFiles>,
+    expect(screen.getByTestId('files').className).toBe(
+      'bh-message-file__files custom',
     );
-
-    expect(screen.getByTestId('files')).toHaveClass('bh-message-file__files');
-    expect(screen.getByRole('link')).toHaveClass(
-      'bh-message-file',
-      'bh-message-file__with-preview',
-    );
-    // Another tint is set inline, next to the style of the app.
-    expect(screen.getByText('RAW')).toHaveClass('bh-message-file__tile');
-    expect(
-      screen
-        .getByText('RAW')
-        .style.getPropertyValue('--bothub-message-file-tint'),
-    ).toBe('#00BCD4');
-    expect(screen.getByText('RAW').style.opacity).toBe('0.5');
-    expect(screen.getByText('PDF')).toHaveClass('bh-message-file__tile-pdf');
-    expect(screen.getByText('PDF').hasAttribute('style')).toBe(false);
-    expect(screen.getByRole('img')).toHaveClass('bh-message-file__preview');
-    expect(screen.getByText('name')).toHaveClass('bh-message-file__name');
-    expect(screen.getByText('size')).toHaveClass('bh-message-file__size');
-    expect(container.querySelector('[class*="$"]')).toBeNull();
-    // `${Part}` selects what MessageFile renders too.
-    expect(
-      css`
-        ${MessageFiles} ${MessageFileStyled} ${MessageFileTile} {
-          color: red;
-        }
-        ${MessageFileInfo} ${MessageFileName} ${MessageFileSize} {
-          color: red;
-        }
-        ${MessageFilePreview} {
-          color: red;
-        }
-      `
-        .join('')
-        .match(/\.bh-[\w-]+/g),
-    ).toEqual([
-      '.bh-message-file__files',
-      '.bh-message-file',
-      '.bh-message-file__tile',
-      '.bh-message-file__info',
-      '.bh-message-file__name',
-      '.bh-message-file__size',
-      '.bh-message-file__preview',
-    ]);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <MessageFiles>
-              <MessageFile
-                name="a.pdf"
-                size="1 КБ"
-              />
-            </MessageFiles>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-message-file__tile-pdf');
-      expect(sheet.getStyleTags()).not.toMatch(
-        /color-mix|fit-content|align-items:\s*inherit/,
-      );
-    } finally {
-      sheet.seal();
-    }
   });
 });

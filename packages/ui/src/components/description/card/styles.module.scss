@@ -1,10 +1,9 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former DescriptionCard* styled parts, split into
-// classes. A card (`.root`) has a `variant` class; a `main` card with a
+// A card (`.root`) has a `variant` class; a `main` card with a
 // `descriptionCardType` has its type class too, after `.main` so that its
 // heights win. The parts inside (`.content`, `.border-wrapper`, …) have the
-// classes of their own variant, as their `$variant` branches did.
+// classes of their own variant.
 .root {
   display: flex;
   width: 100%;
@@ -14,8 +13,7 @@
 }
 
 // The heights of a `main` card without a type. The type classes come after
-// it, each with every height its type had, so that they win at every width
-// (a `false` height of the former branches rendered nothing).
+// it, each with every height of its type, so that they win at every width.
 .main {
   height: 476px;
 
@@ -102,7 +100,7 @@
 
 // The light that follows the pointer (DescriptionCard sets the position on
 // the card as `--description-card-hover-x` / `-y`), on the cards but the
-// tertiary ones. DescriptionCard set these backgrounds inline before.
+// tertiary ones.
 .border-wrapper-glow {
   background: radial-gradient(
     100% 100% at var(--description-card-hover-x, 0px)

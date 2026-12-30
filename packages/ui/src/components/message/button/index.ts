@@ -1,2 +1,2 @@
-export * from './styled';
+export * from './parts';
 export * from './list';

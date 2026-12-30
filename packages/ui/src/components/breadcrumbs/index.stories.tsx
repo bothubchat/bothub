@@ -1,7 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
-import { Breadcrumbs } from '.';
-import { BreadcrumbsItem } from './styled';
+import { Breadcrumbs, BreadcrumbsItem } from '.';
 
 export type BreadcrumbsMeta = Meta<typeof Breadcrumbs>;
 

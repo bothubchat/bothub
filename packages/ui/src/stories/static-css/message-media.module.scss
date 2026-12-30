@@ -1,0 +1,70 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  color: #888;
+  font-size: 11px;
+}
+
+.case {
+  max-width: 100%;
+}
+
+// A visible frame: the black translucent layers show on it.
+.case-frame video {
+  background: linear-gradient(135deg, #f7d774, #7fc8f8, #fff) !important;
+}
+
+.case-height > div {
+  height: var(--case-height);
+}
+
+.bubble {
+  display: inline-block;
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.video-box {
+  width: 100%;
+  max-width: max(16.25rem, calc(min(60vh, 480px) * var(--ratio)));
+
+  > * {
+    min-width: min(16.25rem, 100%);
+  }
+}
+
+.wide-music {
+  max-width: 100%;
+  border-radius: 0;
+  background: #223;
+}
+
+.compact-file {
+  max-width: 180px;
+  border-radius: 4px;
+}
+
+.attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+
+  :global(.bh-message-file__files) {
+    padding: 4px;
+    outline: 1px dashed #555;
+  }
+
+  :global(.bh-message-file):last-child :global(.bh-message-file__name) {
+    color: #e91e63;
+  }
+}

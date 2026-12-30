@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of DropzoneField. The Typography
-// CSS comes first (index.tsx): the right labels and the error text
-// override its color.
+// The Typography CSS comes first (index.tsx): the right labels and the error
+// text override its color.
 
 .root {
   display: flex;

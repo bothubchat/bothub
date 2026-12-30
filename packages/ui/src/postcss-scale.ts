@@ -10,7 +10,7 @@ const isAppScss = (file: string) =>
 /**
  * The PostCSS plugin of an app that writes SCSS next to the package, the
  * entry `@bothub-chat/ui/postcss-scale`: `Npx` and `Nvh` follow the scale of
- * BothubStyleSheetManager, like in the styled components of the app.
+ * `BothubGlobalStyle`.
  *
  * By default only the SCSS outside `node_modules`: the package's
  * `styles.css` is scaled already, and plain CSS (resets, fonts) never was.

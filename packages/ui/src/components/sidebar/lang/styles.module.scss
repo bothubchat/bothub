@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SidebarLangDropdown. The icon and
-// the arrow of the toggler are Icon elements, its text a Typography element:
-// their CSS comes first (class-names.ts).
+// The icon and the arrow of the toggler are Icon elements, its text a
+// Typography element: their CSS comes first (class-names.ts).
 
 .root {
   z-index: bh.$z-index-header + 1;
@@ -72,19 +71,4 @@
   display: flex;
   position: absolute;
   transform-origin: top center;
-}
-
-// The list of SidebarLangDropdownItem in the content.
-.list {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid bh.$tokens-border-secondary;
-  border-radius: 8px;
-  overflow: hidden;
-  list-style: none;
-  background: bh.$tokens-surface-secondary;
-  width: 80px;
-  padding: 10px 16px;
-  box-sizing: border-box;
-  margin-block-start: 16px;
 }

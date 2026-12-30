@@ -140,7 +140,7 @@ const SelectFieldRadioOption = memo(
                 data-test={item.label}
                 data-index={index}
               >
-                {/* A label around the Radio below, the former styled label. */}
+                {/* A label around the Radio below. */}
                 {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
                 <label className={classes['radio-title-and-radio']}>
                   {item.icon && (
@@ -187,7 +187,7 @@ const SelectFieldRadioOption = memo(
         data-index={index}
         onClick={onClick}
       >
-        {/* A label around the Radio below, the former styled label. */}
+        {/* A label around the Radio below. */}
         {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
         <label className={classes['radio-title-and-radio']}>
           {typeof item.label === 'string' && item.label.length && (

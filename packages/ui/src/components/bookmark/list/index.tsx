@@ -40,5 +40,3 @@ export const Bookmarks: React.FC<BookmarksProps> = ({
     </div>
   </div>
 );
-
-export * from './styled';

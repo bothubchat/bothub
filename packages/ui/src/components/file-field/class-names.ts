@@ -11,7 +11,7 @@ export { classes as fileFieldClasses };
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export interface FileFieldState {
   error: boolean;

@@ -60,7 +60,7 @@ const getStateClassName = ({
   }
 };
 
-/** The classes of an option, as SelectFieldOptionStyled rendered them. */
+/** The classes of an option. */
 export const getSelectFieldOptionClassName = (
   state: SelectFieldOptionState,
 ): string =>

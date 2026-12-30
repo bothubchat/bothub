@@ -103,7 +103,6 @@ describe('tooltip markdown', () => {
       expect(screen.getByText('Bold').tagName).toBe('STRONG');
     });
     expect(screen.getByText('code').tagName).toBe('CODE');
-    // The classes the styled parts of the markdown had as component ids
     expect(screen.getByText('Bold')).toHaveClass(
       'bh-typography__body-s-semibold',
       'bh-tooltip__label-bold',

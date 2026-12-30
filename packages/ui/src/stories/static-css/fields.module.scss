@@ -1,0 +1,91 @@
+@use '@/ui/styles/scss' as bh;
+
+.frame {
+  width: 300px;
+  border: 1px dashed #555;
+}
+
+.state {
+  display: inline-flex;
+}
+
+.search-field {
+  padding-right: 8px;
+}
+
+.hex-code-field {
+  width: 81px;
+  height: 28px;
+  padding-block: 4px;
+  border-radius: 8px;
+  border: 1px solid bh.$colors-gray-scale-gray2;
+  background-color: bh.$colors-gray-scale-gray4;
+  label {
+    background: none;
+
+    input {
+      text-align: center;
+      font-weight: 600;
+    }
+  }
+}
+
+.important-label {
+  color: #d32f2f;
+}
+
+.block-selector {
+  :global(.bh-text-field__block) {
+    border-color: #d32f2f;
+  }
+  :global(.bh-text-field__clear-button) {
+    opacity: 0.5;
+  }
+}
+
+.as-section {
+  outline: 1px dashed #888;
+}
+
+.article-text-area {
+  width: 100%;
+  max-width: 100%;
+
+  & > div {
+    height: auto;
+    padding-bottom: 46px;
+  }
+
+  & textarea {
+    height: auto;
+    min-height: 120px;
+    max-height: 100%;
+  }
+}
+
+.article-text-area-block {
+  position: relative;
+}
+
+.content-text-area {
+  :global(.bh-text-area-field__block) {
+    height: 100px;
+  }
+}
+
+.system-prompt {
+  width: 300px;
+  :global(.bh-text-area-field__block) {
+    transition: background-color 0.3s ease-out;
+  }
+}
+
+.file-block-selector {
+  :global(.bh-file-field__block) {
+    border-style: dashed;
+  }
+}
+
+.overridden-range {
+  height: 24px;
+}

@@ -55,8 +55,7 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
     [onMouseLeave, handleTooltipMouseLeave],
   );
 
-  // A styled() wrapper with `forwardedAs` picks the element, as it did when
-  // BadgeProgress rendered a styled component.
+  // `as` changes the element; it isn't in the public props.
   const { as: Component = 'div', ...elementProps } = props as typeof props & {
     as?: React.ElementType;
   };
@@ -100,4 +99,4 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
 };
 
 export * from './types';
-export * from './styled';
+export * from './parts';

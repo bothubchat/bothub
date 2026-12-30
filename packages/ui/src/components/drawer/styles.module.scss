@@ -1,7 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Drawer. `_opened` is a global
-// class, as before: Drawer sets it on the overlay and the panel while open.
+// `_opened` is a global class: Drawer sets it on the overlay and the panel
+// while open.
 
 .overlay {
   position: fixed;

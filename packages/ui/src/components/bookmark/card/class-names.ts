@@ -13,11 +13,11 @@ export { classes as bookmarkCardClasses };
 /** The custom property a line sets inline for `color`. */
 export const bookmarkCardColorProperty = '--bothub-bookmark-card-color';
 
-/** The classes of the card, as BookmarkCardStyled rendered it. */
+/** The classes of the card. */
 export const getBookmarkCardClassName = (skeleton: boolean): string =>
   skeleton ? `${classes.root} ${classes.skeleton}` : classes.root;
 
-/** The classes of the line, as BookmrakCardLine rendered it. */
+/** The classes of the line. */
 export const getBookmarkCardLineClassName = (skeleton: boolean): string =>
   skeleton ? `${classes.line} ${classes['line-skeleton']}` : classes.line;
 

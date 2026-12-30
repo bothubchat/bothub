@@ -1,8 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former PromptsStyled (`.root`), PromptsLabel (`.label`,
-// a Typography `h3`) and PromptList (`.list`). The margin and gap of each
-// breakpoint were ranges of `adaptive()`.
+// `.label` is a Typography `h3`.
 .root {
   display: flex;
   flex-direction: column;

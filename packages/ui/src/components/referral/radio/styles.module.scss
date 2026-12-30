@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ReferralRadio, split into classes,
-// and of the parts the apps put into it (the table) and around it (the
-// group).
+// ReferralRadio and the parts an app puts into it (the table) and around it
+// (the group).
 
 .root {
   display: flex;

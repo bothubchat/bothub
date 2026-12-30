@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of the option list of a SelectModal,
-// split into classes. The Typography CSS comes first (class-names.ts): the
-// texts of the list override some of its rules. Default and string options
-// are styled by `select-field-option/styles.module.scss`.
+// The option list of a SelectModal. The Typography CSS comes first
+// (class-names.ts): the texts of the list override some of its rules. Default
+// and string options are styled by `select-field-option/styles.module.scss`.
 
 .root {
   display: flex;

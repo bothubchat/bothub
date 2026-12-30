@@ -1,7 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former PromptCardStyled (`.root`) and PromptCardContent
-// (`.content`). The padding of each breakpoint was a range of `adaptive()`.
 .root {
   display: flex;
   width: 100%;

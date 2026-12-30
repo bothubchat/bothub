@@ -1,0 +1,72 @@
+.frame {
+  width: 400px;
+  border: 1px dashed #555;
+}
+
+.overridden-loader {
+  width: 48px;
+  height: 48px;
+  cursor: default;
+}
+
+.overridden-three-dots-loader {
+  width: 40px;
+  height: 12px;
+}
+
+.uploaded-file-progress {
+  & > div {
+    height: 6px;
+    border-radius: 4px;
+    background-color: #444466;
+
+    & > div {
+      border-radius: 4px;
+      background: #22cc88;
+    }
+  }
+}
+
+.overridden-progress {
+  max-width: 120px;
+}
+
+.date-badge-center {
+  display: flex;
+  justify-content: center;
+  width: 400px;
+  border: 1px dashed #555;
+}
+
+.feedback-chip {
+  cursor: pointer;
+  user-select: none;
+}
+
+.feedback-chip-active {
+  border-color: #ff8800;
+  color: #ff8800;
+}
+
+.csat-chip {
+  cursor: pointer;
+}
+
+.csat-chip-active {
+  box-shadow: inset 0 0 0 1px #ff8800;
+
+  & * {
+    color: #ff8800;
+  }
+}
+
+.chip-inactive {
+  opacity: 0.75;
+}
+
+.overridden-chip {
+  height: 32px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background: #335;
+}

@@ -8,8 +8,7 @@ import classes from './styles.module.scss';
 
 export type DividerProps = React.ComponentPropsWithoutRef<'div'>;
 
-// Rendered by a styled() wrapper with `forwardedAs`, like the styled
-// component it replaces.
+// `as` changes the element; it isn't in the public props.
 type DividerElementProps = DividerProps & { as?: React.ElementType };
 
 const DividerLine = ({

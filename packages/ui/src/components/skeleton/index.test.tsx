@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { describe, test, expect, afterEach } from 'vitest';
 import { act, cleanup } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { Skeleton, SkeletonProps } from '.';
 
@@ -115,21 +113,10 @@ describe('skeleton', () => {
     );
   });
 
-  test('keeps the className of a styled() wrapper', () => {
+  test('keeps the className', () => {
     expect(renderSkeleton({ className: 'custom' })).toHaveClass(
       'custom',
       'bh-skeleton',
     );
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(sheet.collectStyles(<Skeleton width={10} />));
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

@@ -1,5 +1,4 @@
 import React from 'react';
-import { styled } from 'styled-components';
 import {
   AIIcon,
   CheckSmallIcon,
@@ -11,58 +10,21 @@ import {
   MjWhiteIcon,
   StarsGradientIcon,
 } from '@/ui/icons';
-import { IconProvider, IconStyled } from '@/ui/components/icon';
+import { IconProvider } from '@/ui/components/icon';
 import { Avatar, AvatarVariant } from '@/ui/components/avatar';
-import {
-  Image,
-  ImageImg,
-  ImagePicture,
-  ImageSkeleton,
-  ImageSource,
-} from '@/ui/components/image';
+import { Image } from '@/ui/components/image';
 import { Skeleton } from '@/ui/components/skeleton';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import styles from './media.module.scss';
 
-// Every variant of Icon, Avatar and Image and the overrides consumers write
-// with styled(): the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md).
-
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
+// Every variant of Icon, Avatar and Image and the overrides apps write.
 
 // Icons don't shrink in a flex row narrower than they are.
-const Narrow = styled.div`
-  display: flex;
-  width: 60px;
-  gap: 4px;
-  overflow: hidden;
-  border: 1px dashed #555;
-`;
+const Narrow = part('div')({ className: styles.narrow });
 
 // A positioned container for the absolutely positioned lazy image.
-const Frame = styled.div`
-  position: relative;
-  width: 200px;
-  height: 120px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 // Deterministic images: an SVG data URI per color and intrinsic size.
 const createImage = (color: string, width = 160, height = 90): string =>
@@ -78,21 +40,9 @@ const missing = '/static-css-missing-image.png';
 
 const iconSizes = [undefined, 12, 16, 24, 32, 48];
 
-const OverriddenIcon = styled(CopyIcon)`
-  width: 30px;
-  height: 30px;
-  color: #ff8800;
-`;
+const OverriddenIcon = part(CopyIcon)({ className: styles['overridden-icon'] });
 
-const IconParent = styled.div`
-  display: flex;
-  gap: 8px;
-
-  & svg {
-    width: 36px;
-    height: 20px;
-  }
-`;
+const IconParent = part('div')({ className: styles['icon-parent'] });
 
 export const IconMatrix: React.FC = () => (
   <Page>
@@ -159,31 +109,6 @@ export const IconMatrix: React.FC = () => (
         <CopyIcon />
         <AIIcon size={48} />
       </IconParent>
-      <IconStyled
-        width={24}
-        height={24}
-        viewBox="0 0 18 18"
-      >
-        <circle
-          cx="9"
-          cy="9"
-          r="8"
-          fill="#ff8800"
-        />
-      </IconStyled>
-      <IconStyled
-        width="2em"
-        height={12}
-        viewBox="0 0 18 18"
-        preserveAspectRatio="none"
-      >
-        <circle
-          cx="9"
-          cy="9"
-          r="8"
-          fill="#00ff88"
-        />
-      </IconStyled>
     </Row>
   </Page>
 );
@@ -192,22 +117,11 @@ const avatarVariants: AvatarVariant[] = ['user', 'default', 'bot'];
 
 const avatarSizes = [24, 40, 64];
 
-const OverriddenAvatar = styled(Avatar)`
-  border-radius: 8px;
-`;
+const OverriddenAvatar = part(Avatar)({
+  className: styles['overridden-avatar'],
+});
 
-const RingAvatar = styled(Avatar)`
-  position: relative;
-  width: 56px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 2px solid #ff8800;
-  }
-`;
+const RingAvatar = part(Avatar)({ className: styles['ring-avatar'] });
 
 export const AvatarMatrix: React.FC = () => (
   <Page>
@@ -286,38 +200,21 @@ export const AvatarMatrix: React.FC = () => (
   </Page>
 );
 
-const OverriddenImage = styled(Image)`
-  border-radius: 12px;
-  width: 100px;
-`;
+const OverriddenImage = part(Image)({ className: styles['overridden-image'] });
 
-// Like ImageFullScreenPreviewImage: `width: auto` loses to the skeleton size.
-const PreviewImage = styled(Image).attrs({
+// Like the previews of ImageFullScreen: `width: auto` loses to the skeleton
+// size.
+const PreviewImage = part(Image)({
   width: 64,
   height: 64,
   loading: 'skeleton',
-})`
-  display: inline-flex;
-  width: auto;
-  border-radius: 10px;
-  object-fit: cover;
-`;
+  className: styles['preview-image'],
+});
 
-// Like the Next.js app: `${ImageImg}` in a styled component.
-const ImageSection = styled.div`
-  display: flex;
-  gap: 8px;
+// Like the Next.js app: the images inside an element.
+const ImageSection = part('div')({ className: styles['image-section'] });
 
-  ${ImageImg} {
-    border-radius: 16px;
-    width: 140px;
-  }
-`;
-
-const FlexImage = styled(Image)`
-  display: flex;
-  border: 2px solid #ff8800;
-`;
+const FlexImage = part(Image)({ className: styles['flex-image'] });
 
 export const ImageMatrix: React.FC = () => (
   <Page>
@@ -458,48 +355,6 @@ export const ImageMatrix: React.FC = () => (
       <FlexImage
         src={{ desktop: missing, mobile: missing }}
         loading="skeleton"
-      />
-    </Row>
-    <Row>
-      <Label>legacy parts</Label>
-      <ImageImg
-        src={red}
-        $hidden={false}
-        width={50}
-        height={30}
-      />
-      <ImageImg
-        src={red}
-        $hidden
-        width={50}
-      />
-      <ImagePicture $hidden={false}>
-        <ImageSource
-          srcSet={green}
-          media="(max-width: 900px)"
-        />
-        <ImageImg
-          src={blue}
-          $hidden={false}
-          width="70px"
-        />
-      </ImagePicture>
-      <ImagePicture $hidden>
-        <ImageImg
-          src={blue}
-          $hidden={false}
-        />
-      </ImagePicture>
-      <ImageSkeleton
-        $width={70}
-        $height={20}
-        width={30}
-        height={30}
-      />
-      <ImageSkeleton
-        $width="3rem"
-        width="3rem"
-        height={10}
       />
     </Row>
   </Page>

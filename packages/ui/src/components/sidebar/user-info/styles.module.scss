@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SidebarUser, of its skeleton and
-// of the tariff button apps put into it, split into classes. The parts that
-// are Typography, Button or Skeleton elements override their CSS, which
-// comes first (class-names.ts).
+// SidebarUser and its skeleton. The CSS of Typography and Skeleton, whose
+// elements have these classes, comes first (class-names.ts).
 
 .root {
   display: flex;
@@ -56,93 +54,7 @@
   white-space: nowrap;
 }
 
-// A Skeleton, no rules of its own: the selector of
-// `${SidebarAvatarSkeleton}`.
+// A Skeleton.
 .avatar-skeleton {
-  /* SidebarAvatarSkeleton */
-}
-
-// A Typography `body-m-medium`.
-.tariff {
-  display: inline-flex;
-  color: bh.$default-colors-base-white;
-  background: bh.$tokens-surface-tariff;
-  padding: 4px 8px;
-  border-radius: 10px;
-  margin-top: 14px;
-  justify-content: center;
-  width: 100%;
-  cursor: default;
-}
-
-.update-tariff-button {
-  all: unset;
-  display: flex;
-  justify-content: start;
-  flex-shrink: 1;
-  align-items: center;
-  border-radius: 8px;
-  padding: 6px 18px 6px 6px;
-  box-shadow: inset 0 1px 1px 0 #ffffff60;
-  background: linear-gradient(90deg, #00247d 15%, #1c64f2 100%);
-  transition: all 0.2s ease-out;
-  user-select: none;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-
-  &:hover {
-    filter: brightness(0.8);
-    cursor: pointer;
-  }
-
-  &:active {
-    filter: brightness(0.7);
-    transform: translateY(1px);
-  }
-}
-
-// A Typography `body-m-medium`.
-.update-tariff-button-text {
-  color: bh.$default-colors-base-white;
-  white-space: nowrap;
-  margin-inline: auto;
-}
-
-.update-tariff-badge {
-  padding: 2px 8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 8px;
-  background-color: bh.$default-colors-base-white;
-}
-
-// The name of a tariff, a Typography `body-m-semibold`: its background shows
-// through the text. The background first: it resets `background-clip`.
-.update-tariff-badge-text-premium {
-  background: bh.$default-colors-premium-gradient;
-}
-
-.update-tariff-badge-text-free {
-  background: bh.$default-colors-gray-scale-gray1;
-}
-
-.update-tariff-badge-text-basic {
-  background: bh.$default-colors-accent-primary;
-}
-
-.update-tariff-badge-text {
-  color: transparent;
-  background-clip: text;
-}
-
-// A Button of the `text` variant, whose hover colors it overrides.
-.logout-button {
-  svg path {
-    fill: bh.$colors-critic !important;
-  }
-
-  &:hover svg path {
-    fill: bh.$colors-critic !important;
-  }
+  /* no rules of its own */
 }

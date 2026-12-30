@@ -22,12 +22,11 @@ import { Divider } from '@/ui/components/divider';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Typography, TypographyVariant } from '@/ui/components/typography';
 import { BothubUIProvider } from '@/ui/provider';
-import { BothubStyleSheetManager } from '@/ui/styles';
 
-// Mount and re-render times of the components styled with SCSS modules, for
-// a comparison of two production Storybook builds in Chromium. The results
-// are in `window.bothubBench` and in `#bench` once it starts with `done`; see
-// docs/scss-modules.md.
+// Mount and re-render times of the components, for a comparison of two
+// production Storybook builds in Chromium (scripts/visual/bench.mjs). The
+// results are in `window.bothubBench` and in `#bench` once it starts with
+// `done`.
 
 const COUNT = 1000;
 // Of the composite components: each renders many elements.
@@ -256,9 +255,7 @@ async function runCase(render: Case): Promise<CaseResult> {
     document.body.appendChild(container);
     const root = createRoot(container);
     const tree = (tick: number) => (
-      <BothubStyleSheetManager variant="main">
-        <BothubUIProvider disableGlobalStyle>{render(tick)}</BothubUIProvider>
-      </BothubStyleSheetManager>
+      <BothubUIProvider disableGlobalStyle>{render(tick)}</BothubUIProvider>
     );
 
     // Render and the style and layout work it causes (reading the layout).

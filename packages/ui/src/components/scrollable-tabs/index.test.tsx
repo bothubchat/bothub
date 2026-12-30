@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { ScrollableTabs } from './index';
 import classes from './styles.module.scss';
@@ -134,24 +132,5 @@ describe('ScrollableTabs', () => {
     expect(one.className).toBe(
       'bh-scrollable-tabs__tab bh-scrollable-tabs__primary bh-scrollable-tabs__primary-selected',
     );
-  });
-
-  test('styled-components renders no CSS for the tabs of a fullWidth list', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <ScrollableTabs
-            tabs={tabs}
-            defaultTabId="one"
-            fullWidth
-          />,
-        ),
-      );
-
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

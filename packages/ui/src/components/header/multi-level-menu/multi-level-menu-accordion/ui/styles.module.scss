@@ -1,13 +1,10 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former MultiLevelMenu* parts of an accordion, in the
-// order they were declared. The title, the description and the subtitle
-// are Typography elements, the arrows icons (they were styled(Typography)
-// and styled(…Icon)): the CSS of Typography and Icon comes first
-// (index.tsx). The wrappers of the levels are react-spring elements: their
-// opacity, height and transform are animated inline. `min-width: 1060px`
-// is the query the styled parts wrote (both it and the tablet query match
-// at 1060px).
+// The title, the description and the subtitle are Typography elements, the
+// arrows icons: the CSS of Typography and Icon comes first (index.tsx). The
+// wrappers of the levels are react-spring elements: their opacity, height
+// and transform are animated inline. At exactly the tablet width both
+// `min-width: 1060px` and the tablet query match.
 
 .first-level-wrapper {
   display: flex;
@@ -114,8 +111,7 @@
 
 // An item of the second level. Without a border under the last one, and
 // under the last row of two columns with an even count (`-even-2`; with one
-// column that row is the last item). `second-level-arrow` is its
-// MultiLevelMenuSecondLevelArrowRight45.
+// column that row is the last item). `second-level-arrow` is its arrow.
 .second-level-li {
   position: relative;
   list-style: none;

@@ -390,7 +390,7 @@ export const SelectField = ({
 };
 
 export * from './types';
-export * from './styled';
+export * from './parts';
 export * from './context';
 export * from './select-modal';
 export * from './useSelectField';

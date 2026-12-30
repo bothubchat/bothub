@@ -1,6 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of FileField, split into classes.
 // The Typography CSS comes first (class-names.ts): the label, the
 // placeholder and the error text override some of its rules.
 
@@ -13,8 +12,7 @@
   user-select: none;
 }
 
-// Only a field without an error that is enabled had a hover rule; :where
-// keeps the specificity of `.root:hover .block`.
+// A field without an error that is enabled.
 .hoverable:hover .block {
   border-color: bh.$colors-accent-primary;
 }
@@ -38,8 +36,8 @@
   gap: 8px;
 }
 
-// The block around the input and its state modifiers, in the order of the
-// former branches: disabled wins over the error.
+// The block around the input and its state modifiers: disabled wins over the
+// error.
 .block {
   display: flex;
   align-items: center;
@@ -63,7 +61,7 @@
   cursor: not-allowed;
 }
 
-// Only a block without an error had a focus rule; :where keeps the
+// Only a block without an error has a focus rule; :where keeps the
 // specificity of `.block:has(input:focus-visible)`.
 .block:where(:not(.block-error)):has(input:focus-visible) {
   border-color: bh.$colors-accent-primary;

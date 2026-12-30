@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { TariffList } from '.';
-import {
-  TariffCard,
-  TariffCardArrow,
-  TariffCardEnterpriseButton,
-} from '../card';
+import { TariffCard, TariffCardArrow } from '../card';
+import { EnterpriseButton } from '@/ui/stories/slots';
 
 export type TariffListMeta = Meta<typeof TariffList>;
 
@@ -69,12 +66,12 @@ export const Basic: TariffListStory = {
           description="Для команд и бизнеса, с личным кабинетом и индивидуальными консультациями"
           label="Enterprise"
           button={
-            <TariffCardEnterpriseButton
+            <EnterpriseButton
               href="https://bothub.chat"
               endIcon={<TariffCardArrow />}
             >
               Обсудить
-            </TariffCardEnterpriseButton>
+            </EnterpriseButton>
           }
           variant="ENTERPRISE"
         />

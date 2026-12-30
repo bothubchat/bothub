@@ -1,11 +1,9 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of InputMessage, split into classes
-// (class-names.ts picks them). The Typography and Button CSS comes first
-// (class-names.ts): the warnings, the recording time, the texts of the
-// edited message and three of the buttons are those components with a class
-// of this module, which overrides some of their rules at the same
-// specificity.
+// The Typography and Button CSS comes first (class-names.ts): the warnings,
+// the recording time, the texts of the edited message and three of the
+// buttons are those components with a class of this module, which overrides
+// some of their rules at the same specificity.
 
 .root {
   display: flex;
@@ -18,7 +16,7 @@
   box-shadow: 0 10px 30px bh.$tokens-surface-raised-shadow;
   width: 100%;
   padding: 12px 12px 10px;
-  // `theme.dashboard.chat.containerWidth`, set inline (theme/chat-width.ts).
+  // The variable comes from ChatWidthProvider.
   max-width: var(--bothub-chat-width, #{bh.$dashboard-chat-container-width});
   box-sizing: border-box;
   overflow: visible;

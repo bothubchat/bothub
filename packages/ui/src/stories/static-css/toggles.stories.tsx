@@ -3,7 +3,6 @@ import { StoryDecorator } from '@/ui/story-decorator';
 import {
   AccordionMatrix,
   CheckboxMatrix,
-  ChipImageMatrix,
   NestedTheme,
   PaginatorMatrix,
   RadioMatrix,
@@ -37,10 +36,6 @@ export const Accordion: StaticCssTogglesStory = {
 
 export const SwitcherSelect: StaticCssTogglesStory = {
   render: () => <SwitcherSelectMatrix />,
-};
-
-export const ChipImage: StaticCssTogglesStory = {
-  render: () => <ChipImageMatrix />,
 };
 
 export const NestedThemeProvider: StaticCssTogglesStory = {

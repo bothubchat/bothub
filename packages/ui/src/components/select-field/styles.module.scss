@@ -1,6 +1,5 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SelectField, split into classes.
 // The Typography, Skeleton, Button and Icon CSS comes first (class-names.ts):
 // the label, texts, skeleton, clear button and icons override some of their
 // rules.
@@ -34,12 +33,12 @@
   width: 100%;
 }
 
-// The trigger: the root class and the state modifiers. They come in the
-// order of the former branches, each one winning over the ones above it:
-// the border is gray, then accent while open, critic with an error, gray5
-// while disabled or a skeleton; the background is elevated, then glass with
-// `blur`, gray3 while disabled or a skeleton; the cursor is a pointer, then
-// not-allowed while disabled, progress while loading or a skeleton.
+// The trigger: the root class and the state modifiers, each one winning over
+// the ones above it: the border is gray, then accent while open, critic with
+// an error, gray5 while disabled or a skeleton; the background is elevated,
+// then glass with `blur`, gray3 while disabled or a skeleton; the cursor is a
+// pointer, then not-allowed while disabled, progress while loading or a
+// skeleton.
 .input {
   display: flex;
   align-items: center;
@@ -116,7 +115,7 @@
   gap: 10px;
 }
 
-// Also has `.input-side`, as the styled part extended it.
+// Also has `.input-side`.
 .input-left-side {
   width: 100%;
   min-width: 0;

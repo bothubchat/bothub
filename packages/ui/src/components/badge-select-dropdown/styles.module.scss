@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of BadgeSelectDropdown, split into
-// classes. The Typography and Icon CSS comes first (class-names.ts): the
-// label and the arrow are those components with a class of this module.
+// The Typography and Icon CSS comes first (class-names.ts): the label and the
+// arrow are those components with a class of this module.
 
 // The trigger button.
 .root {

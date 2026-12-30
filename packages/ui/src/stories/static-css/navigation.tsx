@@ -1,5 +1,4 @@
 import React from 'react';
-import { styled } from 'styled-components';
 import { ActionMessage } from '@/ui/components/action-message';
 import { Breadcrumbs, BreadcrumbsItem } from '@/ui/components/breadcrumbs';
 import { Link, LinkAlign } from '@/ui/components/link';
@@ -9,55 +8,26 @@ import { LogoNewYear } from '@/ui/components/logo-new-year';
 import { Stepper } from '@/ui/components/stepper';
 import { Typography } from '@/ui/components/typography';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import styles from './navigation.module.scss';
 
 // Every variant of Link, Breadcrumbs, Stepper, ActionMessage and the logos,
-// the overrides apps write with styled() and nested themes: the visual
-// regression check of their migration to SCSS modules compares screenshots
-// of these stories before and after it (see docs/scss-modules.md).
+// the overrides apps write and nested themes.
 
 const alignments: LinkAlign[] = ['left', 'center', 'right'];
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
+const Frame = part('div')({ className: styles.frame });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
+const WideFrame = part('div')({ className: styles['wide-frame'] });
 
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
+const OverriddenLink = part(Link)({ className: styles['overridden-link'] });
 
-const Frame = styled.div`
-  width: 320px;
-  border: 1px dashed #555;
-`;
-
-const WideFrame = styled.div`
-  width: 100%;
-  max-width: 720px;
-  border: 1px dashed #555;
-`;
-
-const OverriddenLink = styled(Link)`
-  color: #ff8800;
-  font-size: 20px;
-  text-decoration: underline;
-`;
-
-const RightLink = styled(Link).attrs({ align: 'right', fullWidth: true })`
-  padding: 4px 0;
-`;
+const RightLink = part(Link)({
+  align: 'right',
+  fullWidth: true,
+  className: styles['right-link'],
+});
 
 export const LinkMatrix: React.FC = () => (
   <Page>
@@ -125,12 +95,13 @@ export const LinkMatrix: React.FC = () => (
     <Row>
       <Label>styled(Link)</Label>
       <OverriddenLink href="#link">override</OverriddenLink>
-      <OverriddenLink
-        forwardedAs="button"
+      <Link
+        {...{ as: 'button' }}
         type="button"
+        className={styles['overridden-link']}
       >
         forwardedAs=&quot;button&quot;
-      </OverriddenLink>
+      </Link>
       <OverriddenLink
         as="span"
         align="center"
@@ -156,19 +127,17 @@ const CustomItemLink: React.FC<React.PropsWithChildren<{ href?: string }>> = ({
   </a>
 );
 
-const OverriddenBreadcrumbs = styled(Breadcrumbs)`
-  gap: 12px;
-  color: #ff8800;
-`;
+const OverriddenBreadcrumbs = part(Breadcrumbs)({
+  className: styles['overridden-breadcrumbs'],
+});
 
-const OverriddenBreadcrumbsItem = styled(BreadcrumbsItem)`
-  color: #22cc88;
-  font-size: 20px;
-`;
+const OverriddenBreadcrumbsItem = part(BreadcrumbsItem)({
+  className: styles['overridden-breadcrumbs-item'],
+});
 
-const AttrsBreadcrumbsItem = styled(BreadcrumbsItem).attrs({
+const AttrsBreadcrumbsItem = part(BreadcrumbsItem)({
   component: CustomItemLink as React.FC,
-})``;
+});
 
 export const BreadcrumbsMatrix: React.FC = () => (
   <Page>
@@ -259,10 +228,9 @@ export const BreadcrumbsMatrix: React.FC = () => (
   </Page>
 );
 
-const OverriddenStepper = styled(Stepper)`
-  width: 100%;
-  max-width: 590px;
-`;
+const OverriddenStepper = part(Stepper)({
+  className: styles['overridden-stepper'],
+});
 
 export const StepperMatrix: React.FC = () => (
   <Page>
@@ -314,11 +282,9 @@ export const StepperMatrix: React.FC = () => (
   </Page>
 );
 
-const OverriddenActionMessage = styled(ActionMessage)`
-  justify-content: flex-start;
-  padding: 8px;
-  border: 1px dashed #ff8800;
-`;
+const OverriddenActionMessage = part(ActionMessage)({
+  className: styles['overridden-action-message'],
+});
 
 export const ActionMessageMatrix: React.FC = () => (
   <Page>

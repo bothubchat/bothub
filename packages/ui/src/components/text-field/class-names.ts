@@ -13,8 +13,8 @@ export { classes as textFieldClasses };
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them. A variant
-// other than `primary` has always been styled like `secondary`.
+// The classes of each part. A variant other than `primary` is styled like
+// `secondary`.
 
 export const getTextFieldClassName = (
   fullWidth: boolean,
@@ -31,8 +31,6 @@ export interface TextFieldBlockState {
   error: boolean;
   disabled: boolean;
   skeleton: boolean;
-  focus?: boolean;
-  hover?: boolean;
 }
 
 export const getTextFieldBlockClassName = ({
@@ -40,32 +38,18 @@ export const getTextFieldBlockClassName = ({
   error,
   disabled,
   skeleton,
-  focus = false,
-  hover = false,
-}: TextFieldBlockState): string => {
-  const colored = !disabled && !skeleton;
-  return join(
+}: TextFieldBlockState): string =>
+  join(
     classes.block,
     variant === 'primary'
       ? classes['block-primary']
       : classes['block-secondary'],
-    (hover || focus) && classes['block-highlighted'],
-    focus &&
-      (variant === 'primary'
-        ? classes['block-primary-focus']
-        : classes['block-secondary-focus']),
     error && classes['block-error'],
     disabled && classes['block-disabled'],
     skeleton && classes['block-skeleton'],
-    colored && classes['block-icons'],
-    colored && focus && classes['block-icons-focus'],
+    !disabled && !skeleton && classes['block-icons'],
     !disabled && classes['block-clearable'],
-    !disabled && focus && classes['block-clear-shown'],
   );
-};
-
-// The input of a color field is hidden: a preview stands for it.
-export const colorInputClassName = classes['input-color'];
 
 const inputClassNames = {
   primary: join(classes.input, classes['input-primary']),

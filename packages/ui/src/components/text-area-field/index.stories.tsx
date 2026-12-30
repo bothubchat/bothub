@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TextAreaField, TextAreaFieldLabel } from '.';
+import { TextAreaField } from '.';
 import { StoryDecorator } from '@/ui/story-decorator';
 import { Tooltip } from '@/ui/components/tooltip';
 import { Button } from '@/ui/components/button';
+import { Typography } from '@/ui/components/typography';
 
 export type TextAreaFieldMeta = Meta<typeof TextAreaField>;
 
@@ -19,12 +20,15 @@ export const Basic: TextAreaFieldStory = {
 export const Help: TextAreaFieldStory = {
   args: {
     label: (
-      <TextAreaFieldLabel>
+      <Typography
+        variant="input-sm"
+        className="bh-text-area-field__label"
+      >
         Label
         <Tooltip label="Help">
           <Button variant="help" />
         </Tooltip>
-      </TextAreaFieldLabel>
+      </Typography>
     ),
   },
 };

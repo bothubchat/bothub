@@ -1,26 +1,9 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import React, { createRef } from 'react';
 import { customRender, TestProvider } from '@/ui/tests';
-import { standardDark } from '@/ui/theme';
 import { UploadIcon } from '@/ui/icons';
-import {
-  FileField,
-  FileFieldBlock,
-  FileFieldErrorText,
-  FileFieldFiles,
-  FileFieldInput,
-  FileFieldLabel,
-  FileFieldPlaceholder,
-  FileFieldStyled,
-} from './index';
+import { FileField, FileFieldLabel } from './index';
 
 const a = new File(['a'], 'a.txt', { type: 'text/plain' });
 const b = new File(['b'], 'b.pdf', { type: 'application/pdf' });
@@ -140,7 +123,7 @@ describe('FileField', () => {
     expect(enabled.firstElementChild).toHaveClass('bh-file-field__hoverable');
   });
 
-  test('the input is always multiple, as before', () => {
+  test('the input is always multiple', () => {
     const { container } = customRender(
       <FileField
         multiple={false}
@@ -185,9 +168,7 @@ describe('FileField', () => {
     const icon = container.querySelector('label > svg') as SVGElement;
 
     expect(icon).toHaveAttribute('width', '16');
-    // FileFieldIcon's fill: the white of the theme
-    expect(icon.style.color).toBe('rgb(255, 255, 255)');
-    expect(standardDark.colors.base.white.toLowerCase()).toBe('#ffffff');
+    expect(icon.style.color).toBe('var(--bothub-colors-base-white)');
 
     rerender(
       <TestProvider>
@@ -220,104 +201,31 @@ describe('FileField', () => {
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
   });
 
-  test('a styled() wrapper adds its class, `forwardedAs` picks the root element', () => {
-    const Wrapped = styled(FileField)`
-      max-width: 100%;
-    `;
+  test('`as` changes the root element', () => {
     const { container } = customRender(
-      <>
-        <Wrapped />
-        <Wrapped forwardedAs="section" />
-      </>,
-    );
-    const [div, section] = Array.from(container.children);
-
-    expect(div).toHaveClass('bh-file-field');
-    expect(div.classList.length).toBeGreaterThan(2);
-    expect(section.tagName).toBe('SECTION');
-    expect(section).toHaveClass('bh-file-field');
-    expect(section).not.toHaveAttribute('as');
-    expect(section).not.toHaveAttribute('forwardedAs');
-  });
-
-  test('the FileFieldBlock selector selects the block of every FileField', () => {
-    expect(
-      css`
-        ${FileFieldBlock} {
-          border-style: dashed;
-        }
-        ${FileFieldLabel} {
-          color: red;
-        }
-      `.join(''),
-    ).toMatch(/\.bh-file-field__block[^]*\.bh-file-field__label/);
-  });
-
-  test('legacy parts render the FileField classes', () => {
-    const { container } = customRender(
-      <FileFieldStyled
-        $error
-        $fullWidth
-        $disabled={false}
-        $open={false}
-      >
-        <FileFieldLabel>label</FileFieldLabel>
-        <FileFieldBlock
-          $error={false}
-          $disabled
-          $open
-        >
-          <FileFieldInput />
-          <FileFieldPlaceholder>placeholder</FileFieldPlaceholder>
-          <FileFieldFiles />
-        </FileFieldBlock>
-        <FileFieldErrorText>error</FileFieldErrorText>
-      </FileFieldStyled>,
+      <FileField
+        {...{ as: 'section' }}
+        fullWidth
+      />,
     );
     const root = container.firstElementChild!;
-    const [label, block, error] = Array.from(root.children);
 
-    expect(root).toHaveClass('bh-file-field', 'bh-file-field__closed');
-    expect(root).not.toHaveClass(
-      'bh-file-field__hoverable',
-      'bh-file-field__limited-width',
-    );
-    expect(label).toHaveClass('bh-file-field__label');
-    expect(block).toHaveClass(
-      'bh-file-field__block',
-      'bh-file-field__block-disabled',
-    );
-    const [input, placeholder, files] = Array.from(block.children);
-    expect(input).toHaveAttribute('type', 'file');
-    expect(input).toHaveAttribute('multiple');
-    expect(input).toHaveClass('bh-file-field__input');
-    expect(placeholder).toHaveClass('bh-file-field__placeholder');
-    expect(files).toHaveClass('bh-file-field__files');
-    expect(error).toHaveClass('bh-file-field__error-text');
+    expect(root.tagName).toBe('SECTION');
+    expect(root).toHaveClass('bh-file-field');
+    expect(root).not.toHaveAttribute('as');
   });
 
-  test('renders no styled-components CSS without files', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      renderToString(
-        sheet.collectStyles(
-          <StyledThemeProvider theme={standardDark}>
-            <FileField
-              label="Files"
-              placeholder="Upload"
-              error="Error"
-            />
-            <FileField
-              disabled
-              open={false}
-            />
-          </StyledThemeProvider>,
-        ),
-      );
+  test('FileFieldLabel is the label of a FileField', () => {
+    const { getByText } = customRender(
+      <>
+        <FileField label="own" />
+        <FileField label={<FileFieldLabel>child</FileFieldLabel>} />
+      </>,
+    );
 
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(getByText('own')).toHaveClass('bh-file-field__label');
+    expect(new Set(getByText('child').classList)).toEqual(
+      new Set(getByText('own').classList),
+    );
   });
 });

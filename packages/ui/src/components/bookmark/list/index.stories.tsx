@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryDecorator } from '@/ui/story-decorator';
-import { AddBookmarkButton, Bookmarks } from '.';
+import { Bookmarks } from '.';
 import { Bookmark } from '@/ui/components/bookmark';
+import { AddButton } from '@/ui/stories/slots';
 
 export type BookmarksMeta = Meta<typeof Bookmarks>;
 
@@ -9,7 +10,7 @@ export type BookmarksStory = StoryObj<typeof Bookmarks>;
 
 export const Basic: BookmarksStory = {
   args: {
-    add: <AddBookmarkButton />,
+    add: <AddButton />,
     children: (
       <>
         <Bookmark active>Работа</Bookmark>
@@ -24,7 +25,7 @@ export const Basic: BookmarksStory = {
 
 export const Skeleton: BookmarksStory = {
   args: {
-    add: <AddBookmarkButton disabled />,
+    add: <AddButton disabled />,
     children: (
       <>
         <Bookmark skeleton />

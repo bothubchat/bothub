@@ -14,5 +14,4 @@ export const HeaderUser: React.FC<HeaderUserProps> = ({ children }) => {
   );
 };
 
-export * from './styled';
 export * from './button';

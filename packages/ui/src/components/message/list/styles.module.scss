@@ -1,7 +1,6 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Messages, split into classes:
-// `.scroller` is the scrolling element of its Scrollbar.
+// `.scroller` is the scrolling element of the Scrollbar.
 
 .root {
   display: flex;
@@ -35,7 +34,7 @@
   // Keeps the scroll at the bottom when messages are added.
   flex-direction: column-reverse;
   width: 100%;
-  // `theme.dashboard.chat.containerWidth`, set inline (theme/chat-width.ts).
+  // The variable comes from ChatWidthProvider.
   max-width: var(--bothub-chat-width, #{bh.$dashboard-chat-container-width});
   margin: 0 auto;
 }

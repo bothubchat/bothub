@@ -8,10 +8,8 @@ export const logoProperties = {
 } as const;
 
 /**
- * The size of a logo, px. The former styled component interpolated it into
- * its CSS, where BothubStyleSheetManager scaled it; inline it is scaled the
- * same way here. Custom properties read by the logo class, so the size keeps
- * the specificity of a class.
+ * The size of a logo, px, scaled like the px of the SCSS. Custom properties
+ * read by the logo class, so the size keeps the specificity of a class.
  */
 export const getLogoSizeStyle = (
   width: number,

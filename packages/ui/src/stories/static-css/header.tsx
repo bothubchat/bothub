@@ -1,89 +1,49 @@
 import React, { useEffect, useRef } from 'react';
-import { styled } from 'styled-components';
 import { Globals } from '@react-spring/web';
 import { Button } from '@/ui/components/button';
+import { IconProps } from '@/ui/components/icon';
 import { Logo } from '@/ui/components/logo';
 import { Typography } from '@/ui/components/typography';
 import {
-  ArticleIconMultiLevelMenu,
   Header,
-  HeaderCenter,
-  HeaderContainer,
-  HeaderContainerContent,
-  HeaderContent,
   HeaderLangDropdown,
-  HeaderLangDropdownContent,
   HeaderLangDropdownItem,
   HeaderLangDropdownList,
-  HeaderLangDropdownToggler,
-  HeaderLangDropdownTogglerArrow,
-  HeaderLangDropdownTogglerIcon,
-  HeaderLangDropdownTogglerText,
-  HeaderLeft,
   HeaderLogoLink,
   HeaderMenuNav,
   HeaderMenuProvider,
   HeaderMenuToggleButton,
   HeaderNav,
   HeaderNavDropdown,
-  HeaderNavDropdownArrow,
-  HeaderNavDropdownBody,
-  HeaderNavDropdownHead,
   HeaderNavDropdownItem,
   HeaderNavDropdownList,
-  HeaderNavDropdownStyled,
   HeaderNavLink,
-  HeaderNavStyled,
-  HeaderOffset,
   HeaderProvider,
-  HeaderRight,
-  HeaderStyled,
   HeaderUser,
   HeaderUserButton,
   HeaderUserInfo,
-  HeaderUserInfoArrow,
   HeaderUserInfoAvatar,
-  HeaderUserInfoBody,
-  HeaderUserInfoHead,
-  HeaderUserInfoInfo,
-  HeaderUserInfoInfoText,
   HeaderUserInfoItem,
   HeaderUserInfoList,
-  HeaderUserInfoName,
-  HeaderUserInfoStyled,
-  HeaderUserInfoTokens,
-  HeaderUserStyled,
   HeaderVariant,
   MenuItems,
-  MultiLevelMenuActionChatIcon,
-  MultiLevelMenuArrowRight45,
-  MultiLevelMenuFlexIcon,
-  MultiLevelMenuGearIcon,
-  MultiLevelMenuSecondLevelArrowRight45,
-  MultiLevelMenuStarIconElite,
-  MultiLevelMenuStarIconPlans,
-  MultiLevelMenuStyled,
-  MultiLevelMenuWrapper,
   MultilevelMenu,
-  StartsIconMultiLevelMenu,
-  TgCircleIconMultiLevelMenu,
 } from '@/ui/components/header';
 import type { TMenuItem } from '@/ui/components/header/multi-level-menu/types';
 import {
   Footer,
   FooterColumn,
   FooterColumnLabel,
-  FooterContainer,
   FooterLogoLink,
-  FooterMainColumn,
   FooterMobile,
   FooterNav,
   FooterNavLink,
-  FooterStyled,
   FooterText,
 } from '@/ui/components/footer';
 import {
+  ActionChatIcon,
   ArticleIcon,
+  BlackForestLabsIcon,
   BookmarksBigIcon,
   BotCircleIcon,
   BusinessColoredIcon,
@@ -93,10 +53,13 @@ import {
   DashboardIcon,
   EmailCircleIcon,
   ImageGenerationIcon,
+  Imagine2Icon,
   LogoutIcon,
   PresetsBigIcon,
   ReferalIcon,
   SettingsIcon,
+  StarGradientIcon,
+  StarIcon,
   StarsIcon,
   TariffIcon,
   TextGenerationIcon,
@@ -105,15 +68,16 @@ import {
   UserProfileIcon,
 } from '@/ui/icons';
 import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, Row, scaledPx } from './page';
+import styles from './header.module.scss';
 
 // Header (all its parts: nav, nav links and dropdowns, the lang dropdown,
 // the user, the user info, the menu and its toggle button, the menu nav,
 // the multi-level menu) and Footer (and FooterMobile) in every variant,
 // open, inside and outside the menu of a header, in their interactive
-// states, with the overrides apps write with styled(): the visual
-// regression check of their migration to SCSS modules (see
-// docs/scss-modules.md). The 900 and 375 px frames show the tablet and the
-// mobile layouts.
+// states, with the overrides apps write. The 900 and 375 px frames show the
+// tablet and the mobile layouts.
 
 // The open animations of react-spring end at once, so that the screenshots
 // of two builds show the same frame. Only the stories of this matrix load
@@ -122,46 +86,26 @@ Globals.assign({ skipAnimation: true });
 
 const noop = () => {};
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 140px;
-`;
+const Label = part('code')({ className: styles.label });
 
 // The containing block of the fixed parts inside (a main header, the
 // dashboard menu, a preset FooterMobile): a transform makes an element the
 // containing block of its fixed descendants.
-const Stage = styled.div<{ $height?: number }>`
-  position: relative;
-  width: 100%;
-  min-height: ${({ $height = 0 }) => $height}px;
-  transform: translateZ(0);
-  border: 1px dashed #555;
-`;
+const Stage = part('div')<{ $height?: number }>(({ $height = 0 }) => ({
+  className: styles.stage,
+  style: { minHeight: scaledPx($height) },
+}));
 
 // Room for the absolutely positioned dropdown bodies.
-const Frame = styled.div<{ $width?: number; $height?: number }>`
-  position: relative;
-  width: ${({ $width }) => ($width ? `${$width}px` : 'auto')};
-  min-height: ${({ $height = 0 }) => $height}px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')<{ $width?: number; $height?: number }>(
+  ({ $width, $height = 0 }) => ({
+    className: styles.frame,
+    style: {
+      width: $width && scaledPx($width),
+      minHeight: scaledPx($height),
+    },
+  }),
+);
 
 /**
  * Opens what is inside once it has mounted: clicks the elements that match
@@ -938,6 +882,30 @@ export const MenuNavMatrix: React.FC = () => (
   </Page>
 );
 
+// The icons of a menu in the color of its text, as an app makes them.
+const whiteIcon = { className: styles['white-icon'] };
+const WhiteImagineIcon = part(Imagine2Icon)(whiteIcon);
+const WhiteArticleIcon = part(ArticleIcon)(whiteIcon);
+const WhiteTgIcon = part(TgCircleIcon)(whiteIcon);
+const WhiteCoderIcon = part(CoderIcon)(whiteIcon);
+const WhiteChatIcon = part(ActionChatIcon)(whiteIcon);
+const WhiteStarIcon = part(StarIcon)(whiteIcon);
+const FluxIcon = part(BlackForestLabsIcon)({ className: styles['flux-icon'] });
+const EliteIcon: React.FC<IconProps> = (props) => (
+  <StarGradientIcon
+    {...props}
+    {...{
+      x1: '-0.0708662',
+      x2: '17.9291',
+      y1: '9',
+      y2: '9',
+      startColor: '#1C64F2',
+      endColor: '#D41CF2',
+      id: 'paint0_linear_10915_2302',
+    }}
+  />
+);
+
 const multiLevelConfig: TMenuItem[] = [
   {
     accordion_title: 'Модели',
@@ -951,25 +919,25 @@ const multiLevelConfig: TMenuItem[] = [
             sub_title: 'OpenAI',
             description: 'Описание модели',
             path: '#chatgpt',
-            icon: StartsIconMultiLevelMenu,
+            icon: WhiteImagineIcon,
           },
           {
             title: 'Claude',
             sub_title: 'Anthropic',
             path: '#claude',
-            icon: ArticleIconMultiLevelMenu,
+            icon: WhiteArticleIcon,
           },
           {
             title: 'Gemini',
             sub_title: 'Google',
             path: '#gemini',
-            icon: TgCircleIconMultiLevelMenu,
+            icon: WhiteTgIcon,
           },
           {
             title: 'Llama',
             sub_title: 'Meta',
             path: '#llama',
-            icon: MultiLevelMenuGearIcon,
+            icon: WhiteCoderIcon,
           },
         ],
       },
@@ -981,18 +949,18 @@ const multiLevelConfig: TMenuItem[] = [
             title: 'Flux',
             sub_title: 'Black Forest Labs',
             path: '#flux',
-            icon: MultiLevelMenuFlexIcon,
+            icon: FluxIcon,
           },
           {
             title: 'Midjourney',
             description: 'Описание модели',
             path: '#midjourney',
-            icon: MultiLevelMenuActionChatIcon,
+            icon: WhiteChatIcon,
           },
           {
             title: 'DALL·E',
             path: '#dalle',
-            icon: MultiLevelMenuStarIconElite,
+            icon: EliteIcon,
           },
         ],
       },
@@ -1006,7 +974,7 @@ const multiLevelConfig: TMenuItem[] = [
       {
         title: 'Тарифы',
         path: '#plans',
-        icon: MultiLevelMenuStarIconPlans,
+        icon: WhiteStarIcon,
       },
       { title: 'Без иконки', path: '#none' },
     ],
@@ -1065,10 +1033,7 @@ export const MultilevelMenuMatrix: React.FC = () => (
   </Page>
 );
 
-const FooterLink = styled(FooterNavLink)`
-  white-space: pre-wrap;
-  color: #ff8800;
-`;
+const FooterLink = part(FooterNavLink)({ className: styles['footer-link'] });
 
 export const FooterMatrix: React.FC = () => (
   <Page>
@@ -1206,28 +1171,19 @@ export const FooterMobileMatrix: React.FC = () => (
   </Page>
 );
 
-const OverriddenLogoLink = styled(HeaderLogoLink)`
-  opacity: 0.5;
-  padding: 4px;
-  outline: 1px dashed #ff8800;
-`;
+const OverriddenLogoLink = part(HeaderLogoLink)({
+  className: styles['overridden-logo-link'],
+});
 
-const OverriddenNavLink = styled(HeaderNavLink)`
-  color: #ff8800;
-  gap: 2px;
-`;
+const OverriddenNavLink = part(HeaderNavLink)({
+  className: styles['overridden-nav-link'],
+});
 
-const OverriddenFooterColumn = styled(FooterColumn)`
-  gap: 4px;
-  & > ${FooterColumnLabel} {
-    color: #ff8800;
-  }
-`;
+const OverriddenFooterColumn = part(FooterColumn)({
+  className: styles['overridden-footer-column'],
+});
 
-/**
- * The styled parts apps may render themselves, with their props, and the
- * overrides apps write with styled().
- */
+/** The parts apps render themselves and the overrides they write. */
 export const PartsMatrix: React.FC = () => (
   <Page>
     <Row>
@@ -1256,148 +1212,14 @@ export const PartsMatrix: React.FC = () => (
         </OverriddenNavLink>
       </InHeader>
     </Row>
-    {(['main', 'dashboard', 'admin'] as const).map((variant) => (
-      <Row key={variant}>
-        <Label>parts {variant}</Label>
-        <Stage $height={variant === 'main' ? 180 : 90}>
-          <HeaderStyled $variant={variant}>
-            <HeaderContent $variant={variant}>
-              <HeaderContainer>
-                {(['desktop', 'tablet', 'mobile'] as const).map((screen) => (
-                  <HeaderContainerContent
-                    key={screen}
-                    $screenSize={screen}
-                    $variant={variant}
-                  >
-                    <HeaderLeft>{screen}</HeaderLeft>
-                    <HeaderCenter>{logo}</HeaderCenter>
-                    <HeaderRight>right</HeaderRight>
-                  </HeaderContainerContent>
-                ))}
-              </HeaderContainer>
-            </HeaderContent>
-          </HeaderStyled>
-          {variant === 'main' && <HeaderOffset />}
-        </Stage>
-      </Row>
-    ))}
-    {variants.map((variant) => (
-      <Row key={variant}>
-        <Label>nav parts {variant}</Label>
-        {[false, true].map((inMenu) => (
-          <Frame
-            key={String(inMenu)}
-            $width={360}
-            $height={260}
-          >
-            <HeaderNavStyled
-              $variant={variant}
-              $inMenu={inMenu}
-            >
-              <HeaderNavDropdownStyled $inMenu={inMenu}>
-                <HeaderNavDropdownHead
-                  as="span"
-                  $variant={variant}
-                  $active={inMenu}
-                  $inMenu={inMenu}
-                >
-                  head
-                  <HeaderNavDropdownArrow />
-                </HeaderNavDropdownHead>
-                <HeaderNavDropdownBody $inMenu={inMenu}>
-                  body
-                </HeaderNavDropdownBody>
-              </HeaderNavDropdownStyled>
-            </HeaderNavStyled>
-          </Frame>
-        ))}
-        <HeaderUserStyled
-          $variant={variant}
-          $inMenu={false}
-        >
-          user
-        </HeaderUserStyled>
-        <HeaderUserStyled
-          $variant={variant}
-          $inMenu
-        >
-          user in menu
-        </HeaderUserStyled>
-      </Row>
-    ))}
-    <Row>
-      <Label>lang parts</Label>
-      {[false, true].map((open) => (
-        <Frame
-          key={String(open)}
-          $width={120}
-          $height={160}
-        >
-          <HeaderLangDropdownToggler $open={open}>
-            <HeaderLangDropdownTogglerIcon />
-            <HeaderLangDropdownTogglerText>ru</HeaderLangDropdownTogglerText>
-            <HeaderLangDropdownTogglerArrow />
-          </HeaderLangDropdownToggler>
-          <HeaderLangDropdownContent $open={open}>
-            <HeaderLangDropdownList>
-              <li>ru</li>
-            </HeaderLangDropdownList>
-          </HeaderLangDropdownContent>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>user info parts</Label>
-      {[false, true].map((inMenu) => (
-        <Frame
-          key={String(inMenu)}
-          $width={260}
-          $height={140}
-        >
-          <HeaderUserInfoStyled $inMenu={inMenu}>
-            <HeaderUserInfoHead $inMenu={inMenu}>
-              <HeaderUserInfoInfo>
-                <HeaderUserInfoAvatar />
-                <HeaderUserInfoInfoText>
-                  <HeaderUserInfoName>Имя</HeaderUserInfoName>
-                  <HeaderUserInfoTokens>100 CAPS</HeaderUserInfoTokens>
-                </HeaderUserInfoInfoText>
-              </HeaderUserInfoInfo>
-              <HeaderUserInfoArrow />
-            </HeaderUserInfoHead>
-            <HeaderUserInfoBody $inMenu={inMenu}>
-              <HeaderUserInfoList>list</HeaderUserInfoList>
-            </HeaderUserInfoBody>
-          </HeaderUserInfoStyled>
-        </Frame>
-      ))}
-    </Row>
-    <Row>
-      <Label>multi-level parts</Label>
-      <MultiLevelMenuStyled>
-        <MultiLevelMenuWrapper>
-          <li>
-            <MultiLevelMenuArrowRight45 />
-            <MultiLevelMenuArrowRight45 $hidden />
-            <MultiLevelMenuSecondLevelArrowRight45 size={30} />
-            <StartsIconMultiLevelMenu />
-            <MultiLevelMenuFlexIcon />
-            <MultiLevelMenuStarIconElite />
-          </li>
-        </MultiLevelMenuWrapper>
-      </MultiLevelMenuStyled>
-    </Row>
     <Row>
       <Label>footer parts</Label>
-      <FooterStyled>
-        <FooterContainer>
-          <FooterMainColumn>main column</FooterMainColumn>
-          <OverriddenFooterColumn>
-            <FooterColumnLabel>styled(FooterColumn)</FooterColumnLabel>
-            <FooterText>text</FooterText>
-          </OverriddenFooterColumn>
-        </FooterContainer>
-      </FooterStyled>
+      <Footer logo="main column">
+        <OverriddenFooterColumn>
+          <FooterColumnLabel>styled(FooterColumn)</FooterColumnLabel>
+          <FooterText>text</FooterText>
+        </OverriddenFooterColumn>
+      </Footer>
     </Row>
   </Page>
 );

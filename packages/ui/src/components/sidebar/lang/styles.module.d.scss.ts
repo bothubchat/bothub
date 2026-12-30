@@ -8,6 +8,5 @@ declare const classes: {
   readonly toggler: string;
   readonly 'toggler-open': string;
   readonly content: string;
-  readonly list: string;
 };
 export default classes;

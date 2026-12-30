@@ -5,7 +5,6 @@ import {
   ActionsMatrix,
   ButtonsMatrix,
   ColorMatrix,
-  ImageArrowsMatrix,
   InvertedMenus,
   MenuStory,
   MessageMatrix,
@@ -19,8 +18,8 @@ import {
   WhenFontsLoaded,
 } from './message-core';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager (the
-// client app): other scales and no minimum font size.
+// The same stories with the `dashboard` scale, the one client
+// uses: other scales and no minimum font size.
 
 export type StaticCssMessageCoreDashboardMeta = Meta<typeof MessageMatrix>;
 
@@ -103,10 +102,6 @@ export const MenuInverted: StaticCssMessageCoreDashboardStory = {
 
 export const Buttons: StaticCssMessageCoreDashboardStory = {
   render: () => <ButtonsMatrix />,
-};
-
-export const ImageArrows: StaticCssMessageCoreDashboardStory = {
-  render: () => <ImageArrowsMatrix />,
 };
 
 export const Parts: StaticCssMessageCoreDashboardStory = {

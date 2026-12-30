@@ -3,8 +3,6 @@
 // only of a file with side effects, and the package marks the compiled SCSS
 // (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
-// And of Image: the image class overrides the radius of its skeleton.
-import '@/ui/components/image/styles.module.scss';
 import type React from 'react';
 import { scaleValue } from '@/ui/styles/scale/static';
 import classes from './styles.module.scss';
@@ -60,7 +58,7 @@ const getDirectionClassName = (
   return undefined;
 };
 
-/** The classes of the popup, as TooltipStyled rendered them. */
+/** The classes of the popup. */
 export const getTooltipClassName = (
   placement: TooltipPlacement,
   align: TooltipAlign,
@@ -79,7 +77,7 @@ const blockVariantClasses: Record<TooltipVariant, string> = {
   secondary: classes['block-secondary'],
 };
 
-/** The classes of the box with the label, as TooltipBlock rendered them. */
+/** The classes of the box with the label. */
 export const getTooltipBlockClassName = (
   variant: TooltipVariant,
   contentWidth: number | undefined,
@@ -93,8 +91,8 @@ export const getTooltipBlockClassName = (
     .join(' ');
 
 /**
- * The inline style of the box with a `contentWidth`, scaled like the px the
- * styled component interpolated into `max-width`.
+ * The inline style of the box with a `contentWidth`, scaled like the CSS of
+ * the package.
  */
 export const getTooltipBlockStyle = (
   contentWidth: number | undefined,

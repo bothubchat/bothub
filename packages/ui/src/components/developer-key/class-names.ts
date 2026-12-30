@@ -7,11 +7,11 @@ import classes from './styles.module.scss';
 
 export { classes as developerKeyClasses };
 
-/** The classes of the key box, as DeveloperKeyStyled rendered them. */
+/** The classes of the key box. */
 export const getDeveloperKeyClassName = (skeleton: boolean): string =>
   `${classes.key} ${skeleton ? classes['key-skeleton'] : classes['key-interactive']}`;
 
-/** The classes of the delete button, as DeveloperKeyDeleteButton rendered them. */
+/** The classes of the delete button. */
 export const getDeveloperKeyDeleteButtonClassName = (
   skeleton: boolean,
 ): string =>

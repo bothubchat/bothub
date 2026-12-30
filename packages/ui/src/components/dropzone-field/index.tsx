@@ -133,19 +133,11 @@ export const DropzoneField = forwardRef<HTMLInputElement, DropzoneFieldProps>(
       setIsDragActive(false);
     }, []);
 
-    // A styled() wrapper with `forwardedAs` picks the root element, as it
-    // did when DropzoneField rendered a styled component; `theme` and
-    // `forwardedAs` don't reach the DOM.
+    // `as` changes the element; it isn't in the public props.
     const {
       as: Component = 'div',
       ...elementProps
-    }: typeof props & {
-      as?: React.ElementType;
-      forwardedAs?: unknown;
-      theme?: unknown;
-    } = props;
-    delete elementProps.forwardedAs;
-    delete elementProps.theme;
+    }: typeof props & { as?: React.ElementType } = props;
     const classNames = fullWidth
       ? `${classes.root} ${classes['full-width']}`
       : classes.root;

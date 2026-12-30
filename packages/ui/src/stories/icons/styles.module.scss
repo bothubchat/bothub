@@ -1,0 +1,21 @@
+@use '@/ui/styles/scss' as bh;
+
+.root {
+  padding: 20px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 22px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 24px;
+  background: bh.$colors-gray-scale-gray4;
+  border-radius: 8px;
+  padding: 24px;
+  gap: 20px;
+}

@@ -1,52 +1,17 @@
-import React from 'react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  expectTypeOf,
-  test,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import { colorToRgba } from '@/ui/utils';
 import { THEMES, ThemeProvider } from '@/ui/theme';
 import type { Theme } from '@/ui/theme';
 import {
   Message,
-  MessageActionButton,
-  MessageActionsReserve,
-  MessageAttachments,
   MessageAvatar,
-  MessageAvatarWrapper,
-  MessageBlock,
-  MessageBlockBottomPanel,
-  MessageBlockContent,
-  MessageBlockMeta,
-  MessageBlockTextArea,
-  MessageBlockTransaction,
-  MessageBlockWrapper,
   MessageButton,
   MessageButtons,
-  MessageButtonsStyled,
-  MessageContent,
-  MessageImageBottomArrowButton,
-  MessageImageButtonZoneWrapper,
-  MessageImageLeftArrowButton,
-  MessageImageRightArrowButton,
-  MessageImageTopArrowButton,
-  MessageName,
   MessageProps,
-  Messages,
-  MessageSender,
-  MessageStyled,
-  MessageStyledWithBottomPanel,
-  MessageStyledWrapper,
   MessageTag,
-  MessageTop,
+  MessageTags,
   MessageTransaction,
 } from '.';
 import classes from './styles.module.scss';
@@ -360,47 +325,6 @@ describe('the color of a message', () => {
 });
 
 describe('Message styles', () => {
-  test('render no CSS of styled-components', () => {
-    const getCss = (element?: React.ReactElement) => {
-      const sheet = new ServerStyleSheet();
-      try {
-        renderToString(
-          sheet.collectStyles(<TestProvider>{element}</TestProvider>),
-        );
-        return sheet.getStyleTags();
-      } finally {
-        sheet.seal();
-      }
-    };
-
-    // Only the global styles of the provider. A node as the text: Markdown
-    // has styles of its own.
-    expect(
-      getCss(
-        <Messages scrollButton>
-          <Message
-            {...allProps}
-            variant="user"
-            forkSelected
-            edited
-            editedText="edited"
-          >
-            <span>Hello</span>
-          </Message>
-          <Message
-            {...allProps}
-            variant="assistant"
-            actionsAddon={
-              <MessageActionButton tooltipLabel="Like">+</MessageActionButton>
-            }
-          >
-            <span>Hello</span>
-          </Message>
-        </Messages>,
-      ),
-    ).toBe(getCss());
-  });
-
   // The CSS of Typography and Avatar comes first (class-names.ts).
   test('win over the ones of Typography and Avatar', () => {
     const { find } = renderMessage({
@@ -433,244 +357,35 @@ describe('Message styles', () => {
       getComputedStyle(document.querySelector(`.${classes.block}`)!).display,
     ).toBe('none');
   });
-
-  // Their rules (styles.test.tsx) select the zone by its place, so it has to
-  // stay the only child of the element with the class.
-  test('the arrows over an image select its zone', () => {
-    (
-      [
-        [MessageImageLeftArrowButton, 'image-left-arrow'],
-        [MessageImageRightArrowButton, 'image-right-arrow'],
-        [MessageImageTopArrowButton, 'image-top-arrow'],
-        [MessageImageBottomArrowButton, 'image-bottom-arrow'],
-      ] as const
-    ).forEach(([ArrowButton, name]) => {
-      const Selector = styled.div`
-        ${MessageImageButtonZoneWrapper} {
-          outline-width: 3px;
-        }
-      `;
-      const { container } = customRender(
-        <Selector>
-          <ArrowButton className="custom" />
-        </Selector>,
-      );
-      const selected = container.querySelectorAll(
-        `.${classes[name]}.custom > :first-child`,
-      );
-      const zone = screen.getByRole('button').parentElement!;
-
-      expect([...selected], name).toEqual([zone]);
-      expect(zone.parentElement!.childElementCount).toBe(1);
-      expect(getComputedStyle(zone).outlineWidth).toBe('3px');
-      cleanup();
-    });
-  });
 });
 
-describe('styled() over Message', () => {
-  test('keeps attrs and adds its class to the message', () => {
-    const Styled = styled(Message).attrs({
-      variant: 'assistant',
-      name: 'ChatGPT',
-    })<{ $index: number }>`
-      opacity: ${({ $index }) => $index / 2};
-    `;
-    const { container } = customRender(<Styled $index={1}>Hello</Styled>);
-    const root = container.querySelector<HTMLElement>(`.${classes.root}`)!;
-
-    expect(root).toHaveClass(classes.assistant);
-    expect(getComputedStyle(root).opacity).toBe('0.5');
-    expect(screen.getByText('ChatGPT')).toHaveClass(classes.name);
-    expect(container.innerHTML).not.toContain('$index');
-  });
-
-  test('a part as a selector selects what Message renders', () => {
-    const Selector = styled.div`
-      ${MessageAvatar} {
-        outline-width: 1px;
-      }
-      ${MessageName} {
-        outline-width: 2px;
-      }
-      ${MessageButton} {
-        outline-width: 3px;
-      }
-      ${MessageBlock} {
-        outline-width: 4px;
-      }
-      ${MessageTransaction} {
-        outline-width: 5px;
-      }
-    `;
-    const { container } = customRender(
-      <Selector>
-        <Message
-          {...allProps}
-          avatar={<span data-square-avatar />}
-        >
-          Hello
-        </Message>
-      </Selector>,
-    );
-    const widthOf = (element: Element) =>
-      getComputedStyle(element).outlineWidth;
-
-    expect(widthOf(container.querySelector(`.${classes.avatar}`)!)).toBe('1px');
-    expect(widthOf(screen.getByText('Claude'))).toBe('2px');
-    expect(widthOf(screen.getByText('Continue').closest('button')!)).toBe(
-      '3px',
-    );
-    expect(widthOf(container.querySelector(`.${classes.block}`)!)).toBe('4px');
-    expect(widthOf(screen.getByText('12 caps'))).toBe('5px');
-  });
-});
-
-describe('the exported styled parts', () => {
-  type Part = React.ComponentType<Record<string, unknown>>;
-
-  const parts: [string, unknown, Record<string, unknown>, string[]][] = [
-    [
-      'wrapper',
-      MessageStyledWrapper,
-      { $variant: 'user', $forkSelected: true },
-      ['wrapper', 'wrapper-user', 'fork-selected'],
-    ],
-    ['column', MessageStyledWithBottomPanel, {}, ['column', 'column-fit']],
-    [
-      'column',
-      MessageStyledWithBottomPanel,
-      { $variant: 'user' },
-      ['column', 'column-user'],
-    ],
-    ['root', MessageStyled, { $variant: 'user' }, ['root', 'user']],
-    ['root', MessageStyled, { $variant: 'assistant' }, ['root', 'assistant']],
-    [
-      'content',
-      MessageContent,
-      { $variant: 'assistant' },
-      ['content', 'content-assistant'],
-    ],
-    // Without a variant: like an answer.
-    ['top', MessageTop, {}, ['top', 'top-assistant']],
-    ['sender', MessageSender, {}, ['sender']],
-    ['name', MessageName, { $color: 'green' }, ['name', 'name-green']],
-    [
-      'name',
-      MessageName,
-      { $color: 'default', $variant: 'user' },
-      ['name', 'name-user'],
-    ],
-    ['avatar', MessageAvatar, {}, ['avatar']],
-    [
-      'avatar-wrapper',
-      MessageAvatarWrapper,
-      { $variant: 'assistant' },
-      ['avatar-wrapper', 'avatar-wrapper-nameless'],
-    ],
-    [
-      'attachments',
-      MessageAttachments,
-      { $variant: 'user' },
-      ['attachments', 'attachments-user'],
-    ],
-    ['block-wrapper', MessageBlockWrapper, {}, ['block-wrapper']],
-    ['block', MessageBlock, { $variant: 'assistant' }, ['block']],
-    [
-      'block',
-      MessageBlock,
-      { $variant: 'user', $hexColor: '#123456' },
-      ['block', 'block-user', 'block-colored'],
-    ],
-    [
-      'bottom-panel',
-      MessageBlockBottomPanel,
-      { $variant: 'user' },
-      ['bottom-panel', 'bottom-panel-user', 'bottom-panel-overlap'],
-    ],
-    [
-      'bottom-panel',
-      MessageBlockBottomPanel,
-      { $variant: 'user', $inFlow: true },
-      ['bottom-panel', 'bottom-panel-user'],
-    ],
-    [
-      'meta',
-      MessageBlockMeta,
-      { $variant: 'assistant' },
-      ['meta', 'meta-assistant'],
-    ],
-    [
-      'actions-reserve',
-      MessageActionsReserve,
-      { $variant: 'user' },
-      ['actions-reserve', 'actions-reserve-user'],
-    ],
-    [
-      'block-transaction',
-      MessageBlockTransaction,
-      { $variant: 'user' },
-      ['block-transaction', 'reveal'],
-    ],
-    ['block-content', MessageBlockContent, {}, ['block-content']],
-    ['text-area', MessageBlockTextArea, {}, ['text-area']],
-    ['buttons', MessageButtonsStyled, {}, ['buttons']],
-    ['transaction', MessageTransaction, {}, ['transaction']],
-  ];
-
-  test('add the classes and pass the rest on', () => {
-    parts.forEach(([name, part, props, expected]) => {
-      const StyledPart = part as Part;
-      const ref = React.createRef<HTMLElement>();
-      const { container } = customRender(
-        <StyledPart
-          {...props}
-          ref={name === 'avatar' ? undefined : ref}
-          className="custom"
-          title="part"
-        />,
-      );
-      const element = screen.getByTitle('part');
-      const own = [...element.classList].filter((className) =>
-        /^bh-message(__|$)/.test(className),
-      );
-
-      expect([...new Set(own)].sort(), name).toEqual(
-        local(...(expected as (keyof typeof classes)[])).sort(),
-      );
-      expect(element).toHaveClass('custom');
-      if (name !== 'avatar') {
-        expect(ref.current).toBe(element);
-      }
-      expect(container.innerHTML).not.toContain('$');
-      cleanup();
-    });
-  });
-
-  test('a styled part of a bubble takes any color', () => {
+describe('the exported parts', () => {
+  test('add their classes to the given one and pass the rest on', () => {
     customRender(
-      <MessageBlock
-        $variant="user"
-        $hexColor="#123456"
-        $skeleton={false}
-        title="part"
-        style={{ opacity: 0.5 }}
-      />,
+      <>
+        <MessageTags title="tags">
+          <MessageTag title="tag">sonnet</MessageTag>
+        </MessageTags>
+        <MessageAvatar
+          className="custom"
+          title="avatar"
+        />
+        <MessageTransaction
+          className="custom"
+          title="transaction"
+        >
+          12 caps
+        </MessageTransaction>
+      </>,
     );
-    const { style } = screen.getByTitle('part');
 
-    expect(style.getPropertyValue('--bothub-message-background')).toBe(
-      '#123456',
+    expect(screen.getByTitle('tags').tagName).toBe('DIV');
+    expect(screen.getByTitle('tag')).toHaveClass('bh-badge');
+    expect(screen.getByTitle('avatar')).toHaveClass(classes.avatar, 'custom');
+    expect(screen.getByTitle('transaction')).toHaveClass(
+      'bh-typography__body-m-regular',
+      classes.transaction,
+      'custom',
     );
-    expect(style.opacity).toBe('0.5');
-  });
-
-  test('the props of the parts are typed as before', () => {
-    expectTypeOf<
-      React.ComponentProps<typeof MessageBlock>['$hexColor']
-    >().toEqualTypeOf<string>();
-    expectTypeOf<
-      React.ComponentProps<typeof MessageAvatar>['src']
-    >().toEqualTypeOf<string | undefined>();
   });
 });

@@ -12,7 +12,7 @@ export { classes as textAreaFieldClasses };
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export const getTextAreaFieldClassName = (
   fullWidth: boolean,

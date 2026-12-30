@@ -1,9 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of SelectModal, split into classes.
-// Its position, width and height are still set inline from JS
-// (useSelectField). The TextField CSS comes first (class-names.ts): the
-// search field is a TextField with a class of this module.
+// Its position, width and height are set inline from JS (useSelectField). The
+// TextField CSS comes first (class-names.ts): the search field is a TextField
+// with a class of this module.
 
 // The modal: an animated element of react-spring.
 .root {
@@ -11,16 +10,15 @@
   position: absolute;
   z-index: bh.$z-index-select;
   min-width: 200px;
-  // The former `width: ${contentWidth}px` came before this in the same rule
-  // and never applied: the width is set inline.
+  // The width of the content is set inline.
   width: 100%;
   box-sizing: border-box;
   transition: opacity 0.2s;
 }
 
 // `disablePortal`: placed by CSS next to the trigger, over the inline
-// position. Below for `bottom-left` and `bottom-center`, above for the
-// other placements (`bottom-right` included, as before).
+// position. Below for `bottom-left` and `bottom-center`, above for the other
+// placements (`bottom-right` included).
 .portal-disabled-bottom {
   top: unset !important;
   left: 0 !important;
@@ -53,7 +51,7 @@
 }
 
 // Without `compactWidth`: the full width, or `modalWidth` (set inline as
-// `--bothub-select-modal-width`, scaled like the px of the former template).
+// `--bothub-select-modal-width`).
 .position-wrapper-full-width {
   width: 100%;
 }

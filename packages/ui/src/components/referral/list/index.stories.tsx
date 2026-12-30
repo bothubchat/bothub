@@ -9,8 +9,7 @@ import {
   ReferralCardTableRow,
   ReferralCardWithdrawButton,
 } from '@/ui/components/referral';
-import { Referrals } from '.';
-import { CreateReferralButton } from './styled';
+import { CreateReferralButton, Referrals } from '.';
 
 export type ReferralsMeta = Meta<typeof Referrals>;
 

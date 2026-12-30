@@ -1,17 +1,9 @@
 // @vitest-environment node
 import path from 'path';
 import postcss from 'postcss';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { adaptive, AdaptiveOptions } from '@/ui/adaptive';
-import { standardDark } from '@/ui/theme';
-import { scaleValue } from '@/ui/styles/scale/static';
+import { AdaptiveOptions } from '@/ui/tests/adaptive';
+import { getAdaptiveMediaRules, readRules } from '@/ui/tests/compiled-styles';
 // The build pipeline of the package, the one Storybook and Vitest run too.
 // eslint-disable-next-line import/no-relative-packages
 import { compileScss } from '../../../build/scss';
@@ -19,7 +11,7 @@ import { messageFileTints } from './file/tints';
 import { VIDEO_DEFAULT_ASPECT } from './video/utils';
 
 // The compiled SCSS modules of MessageVideo, MessageMusic, MessageVoice and
-// MessageFile against the styled components they replace.
+// MessageFile.
 
 const srcPath = path.resolve(__dirname, '../..');
 
@@ -48,210 +40,114 @@ beforeAll(async () => {
   );
 });
 
-interface Rule {
-  media: string;
-  declarations: [string, string][];
-}
-
-// `(min-width:1061px)` and `(min-width: 1061px)` are the same query: stylis
-// drops the space.
 const normalizeMedia = (media: string): string =>
   media.replace(/\s*:\s*/g, ': ').replace(/\s+/g, ' ');
 
-/** The rules of `selector`, in order, with the media query of each. */
-const readRules = (cssText: string, selector: string): Rule[] => {
-  const rules: Rule[] = [];
-  postcss.parse(cssText).walkRules(selector, (rule) => {
-    const parent = rule.parent as postcss.AtRule | postcss.Root;
-    rules.push({
-      media: parent.type === 'atrule' ? normalizeMedia(parent.params) : '',
-      declarations: rule.nodes
-        .filter((node): node is postcss.Declaration => node.type === 'decl')
-        .map(({ prop, value }) => [prop, value]),
-    });
-  });
-  return rules;
-};
-
-/** The CSS `adaptive(options)` renders, scaled like the package build. */
-const renderAdaptive = (options: AdaptiveOptions): Rule[] => {
-  const Probe = styled.div.withConfig({ componentId: 'probe' })`
-    ${adaptive(options)}
-  `;
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={standardDark}>
-          <Probe />
-        </ThemeProvider>,
-      ),
-    );
-    const className = /class="probe ([^"]+)"/.exec(html)?.[1];
-    const cssText = sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, '');
-
-    return readRules(cssText, `.${className}`)
-      .map(({ media, declarations }) => ({
-        media,
-        declarations: declarations.map(([prop, value]): [string, string] => [
-          prop,
-          scaleValue(prop, value),
-        ]),
-      }))
-      .filter(({ declarations }) => declarations.length > 0);
-  } finally {
-    sheet.seal();
-  }
-};
-
-// The adaptive() calls of the former styled parts, as they were written: by
-// the class that has their rules now.
-const formerAdaptiveCalls: [Folder, string, AdaptiveOptions][] = [
+// The styles of the breakpoints, by the class.
+const mediaRules: [Folder, string, AdaptiveOptions][] = [
   [
     'video',
     'button',
     {
-      touch: css`
-        width: 44px;
-        height: 44px;
-      `,
+      touch: 'width: 44px; height: 44px;',
     },
   ],
   [
     'video',
     'button-desktop',
     {
-      touch: css`
-        display: none;
-      `,
+      touch: 'display: none;',
     },
   ],
   [
     'video',
     'speed-button',
     {
-      touch: css`
-        width: auto;
-        min-width: 44px;
-      `,
+      touch: 'width: auto; min-width: 44px;',
     },
   ],
   [
     'video',
     'controls',
     {
-      touch: css`
-        flex-direction: column-reverse;
-        gap: 0;
-        padding: 32px 4px 0;
-      `,
+      touch: 'flex-direction: column-reverse; gap: 0; padding: 32px 4px 0;',
     },
   ],
   [
     'video',
     'center',
     {
-      touch: css`
-        display: flex;
-      `,
+      touch: 'display: flex;',
     },
   ],
   [
     'video',
     'center-play',
     {
-      touch: css`
-        width: 56px;
-        height: 56px;
-      `,
+      touch: 'width: 56px; height: 56px;',
     },
   ],
   [
     'video',
     'big-play',
     {
-      mobile: css`
-        width: 56px;
-        height: 56px;
-        margin: -28px 0 0 -28px;
-      `,
+      mobile: 'width: 56px; height: 56px; margin: -28px 0 0 -28px;',
     },
   ],
   [
     'video',
     'shade-controls',
     {
-      touch: css`
-        opacity: 1;
-      `,
+      touch: 'opacity: 1;',
     },
   ],
   [
     'video',
     'root',
     {
-      mobile: css`
-        max-width: calc(70vh * var(--video-aspect, ${VIDEO_DEFAULT_ASPECT}));
-      `,
+      mobile: `max-width: calc(70vh * var(--video-aspect, #{'${VIDEO_DEFAULT_ASPECT}'}));`,
     },
   ],
   [
     'video/timeline',
     'thumb',
     {
-      touch: css`
-        opacity: 1;
-        transform: scale(1);
-      `,
+      touch: 'opacity: 1; transform: scale(1);',
     },
   ],
   [
     'video/volume',
     'slider',
     {
-      touch: css`
-        display: none;
-      `,
+      touch: 'display: none;',
     },
   ],
   [
     'video/speed',
     'root',
     {
-      touch: css`
-        right: 8px;
-        bottom: 72px;
-        max-height: calc(100% - 80px);
-      `,
+      touch: 'right: 8px; bottom: 72px; max-height: calc(100% - 80px);',
     },
   ],
   [
     'music',
     'root',
     {
-      mobile: css`
-        max-width: 100%;
-        padding: 10px;
-        gap: 10px;
-      `,
+      mobile: 'max-width: 100%; padding: 10px; gap: 10px;',
     },
   ],
   [
     'music',
     'with-cover',
     {
-      tablet: css`
-        max-width: 420px;
-      `,
+      tablet: 'max-width: 420px;',
     },
   ],
   [
     'music',
     'without-cover',
     {
-      tablet: css`
-        max-width: 100%;
-      `,
+      tablet: 'max-width: 100%;',
     },
   ],
   ...(['cover', 'icon-badge'] as const).map(
@@ -259,11 +155,7 @@ const formerAdaptiveCalls: [Folder, string, AdaptiveOptions][] = [
       'music',
       name,
       {
-        mobile: css`
-          width: 72px;
-          height: 72px;
-          border-radius: 8px;
-        `,
+        mobile: 'width: 72px; height: 72px; border-radius: 8px;',
       },
     ],
   ),
@@ -271,31 +163,21 @@ const formerAdaptiveCalls: [Folder, string, AdaptiveOptions][] = [
     'music',
     'skeleton-with-cover',
     {
-      tablet: css`
-        max-width: 420px;
-      `,
-      mobile: css`
-        max-width: 100%;
-        height: 96px;
-      `,
+      tablet: 'max-width: 420px;',
+      mobile: 'max-width: 100%; height: 96px;',
     },
   ],
   [
     'music',
     'skeleton-without-cover',
     {
-      tablet: css`
-        max-width: 100%;
-      `,
-      mobile: css`
-        max-width: 100%;
-        height: 72px;
-      `,
+      tablet: 'max-width: 100%;',
+      mobile: 'max-width: 100%; height: 72px;',
     },
   ],
 ];
 
-/** The queries that aren't of adaptive(). */
+/** The queries that aren't a breakpoint. */
 const isOwnQuery = (media: string): boolean =>
   /prefers-reduced-motion|\(hover: hover\)/.test(media);
 
@@ -317,27 +199,25 @@ const touchQuery = 'only screen and (hover: none) and (pointer: coarse)';
 const mobileQuery = '(max-width: 550px)';
 
 describe('styles of the message media', () => {
-  test('the media queries and their rules are those adaptive() rendered', () => {
-    formerAdaptiveCalls.forEach(([folder, name, options]) => {
+  test('the media queries and their rules', () => {
+    mediaRules.forEach(([folder, name, options]) => {
       const { css: cssText, classes } = modules[folder];
-      const former = renderAdaptive(options);
+      const expected = getAdaptiveMediaRules(options);
       const label = `${folder} .${name}`;
 
-      expect(former.length, label).toBeGreaterThan(0);
+      expect(expected.length, label).toBeGreaterThan(0);
       expect(
         readRules(cssText, `.${classes[name]}`).filter(
           ({ media }) => media !== '' && !isOwnQuery(media),
         ),
         label,
-      ).toEqual(former);
+      ).toEqual(expected);
     });
   });
 
-  test('no other adaptive() query', () => {
+  test('no other media query of a breakpoint', () => {
     const covered = new Set(
-      formerAdaptiveCalls.map(
-        ([folder, name]) => `.${modules[folder].classes[name]}`,
-      ),
+      mediaRules.map(([folder, name]) => `.${modules[folder].classes[name]}`),
     );
     folders.forEach((folder) => {
       postcss.parse(modules[folder].css).walkAtRules('media', (rule) => {
@@ -351,8 +231,6 @@ describe('styles of the message media', () => {
     });
   });
 
-  // stylis moved the plain declarations of a template before its media
-  // queries: those won over the fullscreen and the cover ones.
   test('touch and mobile rules win over the state classes', () => {
     const after = (folder: Folder, later: string, earlier: string) => {
       const selectors = listSelectors(folder);

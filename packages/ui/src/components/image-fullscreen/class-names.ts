@@ -17,7 +17,7 @@ export const imageFullScreenImageWidthProperty =
 
 /**
  * The inline style of the carousel buttons: the width of the active image,
- * scaled like the px the styled component interpolated into `gap`.
+ * scaled like the px of the SCSS.
  */
 export const getImageFullScreenCarouselButtonsStyle = (
   imageWidth: number,
@@ -26,7 +26,7 @@ export const getImageFullScreenCarouselButtonsStyle = (
     [imageFullScreenImageWidthProperty]: scaleValue('gap', `${imageWidth}px`),
   }) as React.CSSProperties;
 
-/** The classes of a preview image, as ImageFullScreenPreviewImage rendered them. */
+/** The classes of a preview image. */
 export const getImageFullScreenPreviewImageClassName = (
   active: boolean,
 ): string =>

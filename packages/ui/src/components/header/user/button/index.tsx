@@ -1,7 +1,7 @@
 // The CSS of Button first: HeaderUserButton is a Button with the class of
-// this module, as it was styled(Button). Its module, not the component: a
-// bundler keeps a bare import only of a file with side effects, and the
-// package marks the compiled SCSS (`*.scss.js`) so.
+// this module. Its module, not the component: a bundler keeps a bare import
+// only of a file with side effects, and the package marks the compiled SCSS
+// (`*.scss.js`) so.
 import '@/ui/components/button/styles.module.scss';
 import React from 'react';
 import { Button, ButtonProps } from '@/ui/components/button';

@@ -18,11 +18,6 @@ export interface MessageFileProps extends React.ComponentProps<'a'> {
 // Длинное имя показываем с конца: по расширению и хвосту файл узнают
 const NAME_LIMIT = 32;
 
-// What a styled() wrapper may pass on besides the link props: with
-// `forwardedAs` it picks the root element as `as`, like it did when
-// MessageFile rendered a styled root. `theme` never reached the DOM.
-type StyledComponentProps = { as?: React.ElementType; theme?: unknown };
-
 /**
  * Карточка файла: плитка с типом или миниатюра, имя и размер. Styled with an
  * SCSS module; `className`, `style` and the other props go to the link.
@@ -37,15 +32,10 @@ export const MessageFile: React.FC<MessageFileProps> = ({
 }) => {
   const kind = getFileKind(typeof name === 'string' ? name : '');
   const rootClassName = getMessageFileClassName(!!preview);
-  const {
-    as: Component = 'a',
-    ...elementProps
-  }: typeof props & StyledComponentProps = props;
-  delete elementProps.theme;
 
   return (
-    <Component
-      {...elementProps}
+    <a
+      {...props}
       className={className ? `${rootClassName} ${className}` : rootClassName}
     >
       {preview ? (
@@ -75,9 +65,9 @@ export const MessageFile: React.FC<MessageFileProps> = ({
         )}
         {typeof size !== 'string' && size}
       </div>
-    </Component>
+    </a>
   );
 };
 
-export * from './styled';
+export * from './parts';
 export * from './kind';

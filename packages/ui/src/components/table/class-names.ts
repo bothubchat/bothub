@@ -7,6 +7,6 @@ import classes from './styles.module.scss';
 
 export { classes as tableClasses };
 
-/** The classes of the `table`, as TableContent rendered them. */
+/** The classes of the `table` element. */
 export const getTableContentClassName = (fullWidth = false): string =>
   fullWidth ? `${classes.content} ${classes['full-width']}` : classes.content;

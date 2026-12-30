@@ -1,11 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former TableStyled (`.root`), TableContent (`.content`,
-// `.full-width`), TableHead (`.head`), TableBody (`.body`) and TableRow
-// (`.row`). The cells and their text are TableCell elements: the
-// `bh-table-cell` classes of the cell module, which comes first
-// (class-names.ts); these selectors keep the specificity of the former
-// `${TableRow}` / `${TableCellStyled}` component selectors.
+// The cells and their text are TableCell elements: the `bh-table-cell` classes
+// of the cell module, which comes first (class-names.ts).
 .root {
   display: flex;
   width: 100%;

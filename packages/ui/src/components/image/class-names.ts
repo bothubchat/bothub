@@ -18,9 +18,8 @@ export const imageProperties = {
 type ImageSize = string | number | undefined;
 
 /**
- * A size as the styled components rendered it: a number is px, a string is
- * kept, and either is scaled like BothubStyleSheetManager scaled the values
- * interpolated into them.
+ * A size as a CSS value: a number is px, a string is kept, and either is
+ * scaled like the px of the SCSS.
  */
 export const getImageSize = (
   property: 'width' | 'height',
@@ -29,8 +28,8 @@ export const getImageSize = (
   scaleValue(property, typeof value === 'number' ? `${value}px` : value);
 
 /**
- * The modifier classes and the size properties of an <img>, as ImageImg
- * rendered them: `width` and `height` only when set.
+ * The modifier classes and the size properties of an <img>: `width` and
+ * `height` only when set.
  */
 export const getImageImgStyles = ({
   hidden,

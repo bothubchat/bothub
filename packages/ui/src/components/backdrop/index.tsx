@@ -12,17 +12,12 @@ export interface BackdropProps
   children?: React.ReactNode;
 }
 
-// What a styled() wrapper passes on besides the backdrop props: with
-// `forwardedAs` it picks the element as `as`, like it did when Backdrop
-// rendered a styled component. `theme` and `forwardedAs` never reached the
-// DOM.
+// `as` changes the element; it isn't in the public props.
 type BackdropElementProps = Omit<
   BackdropProps,
   'open' | 'onClick' | 'onExited' | 'children'
 > & {
   as?: React.ElementType;
-  forwardedAs?: unknown;
-  theme?: unknown;
 };
 
 // Shared by all open backdrops, so closing a nested modal doesn't unlock
@@ -99,8 +94,6 @@ export const Backdrop: React.FC<BackdropProps> = ({
     as: Component = animated.div,
     ...elementProps
   }: BackdropElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const classNames = className ? `${classes.root} ${className}` : classes.root;
 
   return backdropTransition(

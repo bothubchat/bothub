@@ -8,8 +8,8 @@ import {
   StepperMatrix,
 } from './navigation';
 
-// The same matrices with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same matrices with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssNavigationDashboardMeta = Meta<typeof LinkMatrix>;
 

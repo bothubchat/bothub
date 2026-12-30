@@ -10,15 +10,6 @@ export type HeaderNavLinkProps = React.ComponentPropsWithRef<'a'> & {
   icon?: React.ReactNode;
 };
 
-// Not reaching the DOM, as when HeaderNavLink rendered a styled component.
-type HeaderNavLinkElementProps = Omit<
-  HeaderNavLinkProps,
-  'as' | 'to' | 'icon' | 'active' | 'children' | 'className'
-> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 export const HeaderNavLink: React.FC<HeaderNavLinkProps> = ({
   as,
   to,
@@ -40,15 +31,12 @@ export const HeaderNavLink: React.FC<HeaderNavLinkProps> = ({
     [onClick, setIsMenuOpen],
   );
 
-  const elementProps: HeaderNavLinkElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
   const Component: React.ElementType = as ?? 'a';
   const classNames = getHeaderNavLinkClassName(variant, isInMenu, active);
 
   return (
     <Component
-      {...elementProps}
+      {...props}
       to={to}
       className={className ? `${classNames} ${className}` : classNames}
       onClick={handleClick}

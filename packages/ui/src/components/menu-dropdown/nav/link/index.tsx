@@ -11,14 +11,6 @@ export type MenuDropdownNavLinkProps = React.ComponentProps<'a'> & {
   icon?: React.ReactNode;
 };
 
-// What a styled() wrapper may pass on besides the link props: its
-// `forwardedAs` arrives as `as`, which picks the element as before. `theme`
-// and `forwardedAs` never reached the DOM.
-type StyledComponentProps = {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
-
 /**
  * A link of a MenuDropdownNav that closes the dropdown. Rendered as `as`
  * (a router link) with `to`, or as an anchor. Styled with an SCSS module.
@@ -44,16 +36,13 @@ export const MenuDropdownNavLink: React.FC<MenuDropdownNavLinkProps> = ({
     [onClick, setIsOpen],
   );
 
-  const linkProps: typeof props & StyledComponentProps = { ...props };
-  delete linkProps.forwardedAs;
-  delete linkProps.theme;
   const classNames = active
     ? classes.root
     : `${classes.root} ${classes.inactive}`;
 
   return (
     <Component
-      {...linkProps}
+      {...props}
       className={className ? `${classNames} ${className}` : classNames}
       to={to}
       onClick={handleClick}

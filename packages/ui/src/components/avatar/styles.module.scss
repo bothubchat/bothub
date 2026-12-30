@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former AvatarStyled, AvatarBg and AvatarImage. The size
-// comes from `--bothub-avatar-size`, set inline on the root by Avatar and
-// already scaled like the px the styled components interpolated.
+// The size comes from `--bothub-avatar-size`, already scaled: a class below,
+// or set inline on the root by Avatar.
 .root {
   display: inline-flex;
   flex-shrink: 0;

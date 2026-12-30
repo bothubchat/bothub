@@ -8,7 +8,6 @@ import {
   ButtonVariantsMatrix,
   NestedTheme,
   TooltipContentMatrix,
-  TooltipPartsMatrix,
   TooltipPlacementsMatrix,
 } from './buttons';
 
@@ -42,10 +41,6 @@ export const TooltipPlacements: StaticCssButtonsStory = {
 
 export const TooltipContent: StaticCssButtonsStory = {
   render: () => <TooltipContentMatrix />,
-};
-
-export const TooltipParts: StaticCssButtonsStory = {
-  render: () => <TooltipPartsMatrix />,
 };
 
 export const NestedThemeProvider: StaticCssButtonsStory = {

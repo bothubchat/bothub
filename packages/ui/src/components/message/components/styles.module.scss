@@ -1,10 +1,9 @@
 @use '@/ui/styles/scss' as bh;
 
-// The colors of selected text in an assistant message of a color (the former
-// `messageSelectionStyles`), shared by the message components: a class next
-// to the ones of the component (class-names.ts). The markdown container and
-// the code of a message have the same colors in rules of their own, a test
-// compares them.
+// The colors of selected text in an assistant message of a color, shared by
+// the message components: a class next to the ones of the component
+// (class-names.ts). The markdown container and the code of a message have the
+// same colors in rules of their own, a test compares them.
 
 .selection-default::selection {
   background: bh.$tokens-accent-contrast;

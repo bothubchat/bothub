@@ -3,7 +3,7 @@ import type { HeaderVariant } from '../../types';
 
 export { classes as headerNavLinkClasses };
 
-/** The classes of a nav link, as HeaderNavLinkStyled rendered them. */
+/** The classes of a nav link. */
 export const getHeaderNavLinkClassName = (
   variant: HeaderVariant,
   inMenu: boolean,

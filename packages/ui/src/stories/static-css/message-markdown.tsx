@@ -1,68 +1,26 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { createGlobalStyle, css, styled } from 'styled-components';
 import { DownloadLineIcon, GlobeLineIcon, SparkleLineIcon } from '@/ui/icons';
 import {
   MessageBlockquote,
-  MessageBlockquoteStyled,
   MessageBold,
-  MessageBoldStyled,
   MessageCite,
-  MessageCiteStyled,
   MessageHr,
-  MessageHrStyled,
   MessageImage,
-  MessageImageBottomArrowButton,
   MessageImageButton,
-  MessageImageButtonContent,
   MessageImageButtons,
-  MessageImageButtonsContent,
-  MessageImageButtonsStyled,
-  MessageImageButtonStyled,
-  MessageImageButtonZoneWrapper,
   MessageImageGrid,
-  MessageImageLeftArrowButton,
-  MessageImageNative,
-  MessageImageRightArrowButton,
-  MessageImageSkeleton,
-  MessageImageStyled,
-  MessageImageTopArrowButton,
   MessageInlineCode,
-  MessageInlineCodeStyled,
   MessageItalic,
-  MessageItalicStyled,
   MessageLink,
-  MessageLinkStyled,
-  // The markdown list, `MessageList` of the package root is the feed.
   MessageListItem,
-  MessageListItemStyled,
-  MessageListStyled,
   MessageMarkdown,
   MessageMultilineCode,
-  MessageMultilineCodeBody,
-  MessageMultilineCodeFooter,
-  MessageMultilineCodeHead,
-  MessageMultilineCodeLanguage,
-  MessageMultilineCodeStyled,
   MessageParagraph,
-  MessageParagraphStyled,
-  MessagePre,
   MessageProvider,
   MessageReasoningBlock,
   MessageSearchResults,
   MessageStrike,
-  MessageStrikeStyled,
-  MessageTable,
-  MessageTableBody,
-  MessageTableCell,
-  MessageTableCellStyled,
-  MessageTableCellText,
-  MessageTableContent,
-  MessageTableHead,
-  MessageTableHeadCell,
-  MessageTableRow,
-  MessageTableStyled,
   MessageTitle,
-  MessageTitleStyled,
   type MessageComponentsProps,
   type MessageTitleVariant,
   type MessageVariant,
@@ -70,56 +28,38 @@ import {
 import { MessageList } from '@/ui/components/message/components/list';
 import { Tooltip } from '@/ui/components/tooltip';
 import { Typography } from '@/ui/components/typography';
+import { GlobalStyle } from '@/ui/styles/global-style';
 import { ThemeProvider } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, Row, Label, scaledPx } from './page';
+import styles from './message-markdown.module.scss';
 
 // The markdown of a message in every variant and color, the components it is
-// made of, the reasoning block and the search results: the visual regression
-// check of their migration to SCSS modules (see docs/scss-modules.md), with
-// the overrides the apps write. `data-vr-state` forces the interactive states
-// in the screenshots.
+// made of, the reasoning block and the search results, with the overrides
+// the apps write. `data-vr-state` forces the interactive states
+// (scripts/visual/shoot.mjs).
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Column = part('div')<{ $width: number }>(({ $width }) => ({
+  className: styles.column,
+  style: { width: scaledPx($width) },
+}));
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-`;
-
-const Column = styled.div<{ $width: number }>`
-  width: ${({ $width }) => $width}px;
-  max-width: 100%;
-`;
-
-const Bubble = styled.div<{ $user: boolean }>`
-  ${({ $user }) =>
-    $user &&
-    css`
-      padding: 10px 14px;
-      background: #3b5bdb;
-    `}
-`;
+const Bubble = part('div')<{ $user: boolean }>(({ $user }) => ({
+  className: $user ? styles.bubble : undefined,
+}));
 
 // The height of the reasoning block is animated from JS: without its
 // transition a frame doesn't depend on the moment.
-const NoReasoningTransition = createGlobalStyle`
-  [style*='--reasoning-block-animation-duration'] {
-    transition-duration: 0s !important;
-  }
-`;
+const NoReasoningTransition: React.FC = () => (
+  <GlobalStyle>
+    {
+      "[style*='--reasoning-block-animation-duration'] { transition-duration: 0s !important; }"
+    }
+  </GlobalStyle>
+);
+
+// `bh-md-pre`: the typing cursor and the margins of a block of markdown.
+const Pre = part('pre')({ className: `${styles.pre} bh-md-pre` });
 
 const colors = ['default', 'green', 'purple', '#E91E63'];
 const variants: MessageVariant[] = ['assistant', 'user'];
@@ -356,7 +296,7 @@ export const CursorMatrix: React.FC = () => (
                     h1: ({ children }) => (
                       <MessageTitle variant="h1">{children}</MessageTitle>
                     ),
-                    pre: ({ children }) => <MessagePre>{children}</MessagePre>,
+                    pre: ({ children }) => <Pre>{children}</Pre>,
                   }}
                 >
                   {markdown}
@@ -468,197 +408,12 @@ export const ComponentsMatrix: React.FC = () => (
                 </MessageListItem>
                 <MessageListItem>six</MessageListItem>
               </MessageList>
-              <MessageTable>
-                <MessageTableHead>
-                  <MessageTableRow>
-                    <MessageTableCell head>head</MessageTableCell>
-                    <MessageTableCell
-                      head
-                      style={{ textAlign: 'right' }}
-                    >
-                      right
-                    </MessageTableCell>
-                  </MessageTableRow>
-                </MessageTableHead>
-                <MessageTableBody>
-                  <MessageTableRow>
-                    <MessageTableCell>cell</MessageTableCell>
-                    <MessageTableCell>cell</MessageTableCell>
-                  </MessageTableRow>
-                  <MessageTableRow>
-                    <MessageTableCell>cell</MessageTableCell>
-                    <MessageTableCell>cell</MessageTableCell>
-                  </MessageTableRow>
-                </MessageTableBody>
-              </MessageTable>
-              <MessageTable>
-                <MessageTableBody>
-                  <MessageTableRow>
-                    <MessageTableCell>no head</MessageTableCell>
-                  </MessageTableRow>
-                </MessageTableBody>
-              </MessageTable>
-              <MessagePre>MessagePre</MessagePre>
+              <Pre>MessagePre</Pre>
             </In>
           </Bubble>
         </div>
       )),
     )}
-  </Page>
-);
-
-/** The exported styled parts, as an app may use them directly. */
-export const PartsMatrix: React.FC = () => (
-  <Page>
-    {['default', 'green', 'purple', '#E91E63'].map((color) => (
-      <div key={color}>
-        <Label>{color}</Label>
-        <MessageParagraphStyled
-          $variant="assistant"
-          $color={color}
-          $wrap
-          $disableMargin={false}
-          variant="body-l-regular"
-          component="p"
-        >
-          MessageParagraphStyled
-        </MessageParagraphStyled>
-        <Row>
-          <MessageBoldStyled $messageColor={color}>bold</MessageBoldStyled>
-          <MessageItalicStyled $messageColor={color}>
-            italic
-          </MessageItalicStyled>
-          <MessageStrikeStyled $messageColor={color}>
-            strike
-          </MessageStrikeStyled>
-          <MessageLinkStyled $messageColor={color}>link</MessageLinkStyled>
-          <MessageCiteStyled $messageColor={color}>cite</MessageCiteStyled>
-          <MessageInlineCodeStyled
-            $messageVariant="assistant"
-            $messageColor={color}
-          >
-            code
-          </MessageInlineCodeStyled>
-          <MessageInlineCodeStyled
-            $messageVariant="user"
-            $messageColor={color}
-          >
-            code
-          </MessageInlineCodeStyled>
-        </Row>
-        <MessageBlockquoteStyled $messageColor={color}>
-          quote
-        </MessageBlockquoteStyled>
-        <MessageHrStyled $messageColor={color} />
-        <MessageTitleStyled
-          $variant="h3"
-          $messageVariant="assistant"
-          $messageColor={color}
-        >
-          title
-        </MessageTitleStyled>
-        <MessageListStyled
-          as="ol"
-          $start={3}
-        >
-          <MessageListItemStyled
-            $variant="number"
-            $messageColor={color}
-          >
-            number
-          </MessageListItemStyled>
-          <MessageListItemStyled
-            $variant="dot"
-            $messageColor={color}
-            $messageVariant="user"
-          >
-            dot
-          </MessageListItemStyled>
-        </MessageListStyled>
-        <MessageTableStyled>
-          <MessageTableContent>
-            <MessageTableHead>
-              <MessageTableRow>
-                <MessageTableHeadCell>
-                  <MessageTableCellText
-                    $head
-                    $messageColor={color}
-                  >
-                    head
-                  </MessageTableCellText>
-                </MessageTableHeadCell>
-              </MessageTableRow>
-            </MessageTableHead>
-            <MessageTableBody>
-              <MessageTableRow>
-                <MessageTableCellStyled>
-                  <MessageTableCellText
-                    $head={false}
-                    $messageColor={color}
-                  >
-                    cell
-                  </MessageTableCellText>
-                </MessageTableCellStyled>
-              </MessageTableRow>
-            </MessageTableBody>
-          </MessageTableContent>
-        </MessageTableStyled>
-        <MessageMultilineCodeStyled>
-          <MessageMultilineCodeHead
-            $messageVariant="assistant"
-            $messageColor={color}
-          >
-            <MessageMultilineCodeLanguage
-              $messageVariant="assistant"
-              $messageColor={color}
-            >
-              ts
-            </MessageMultilineCodeLanguage>
-          </MessageMultilineCodeHead>
-          <MessageMultilineCodeBody>
-            <div>
-              <pre>body</pre>
-            </div>
-          </MessageMultilineCodeBody>
-          <MessageMultilineCodeFooter
-            $messageVariant="user"
-            $messageColor={color}
-          >
-            footer
-          </MessageMultilineCodeFooter>
-        </MessageMultilineCodeStyled>
-      </div>
-    ))}
-    <Row>
-      <MessageImageStyled>
-        <MessageImageNative
-          $clickable
-          $progress={false}
-          $loading={false}
-          src={image}
-          width={120}
-          height={90}
-        />
-        <MessageImageButtonsStyled style={{ opacity: 1 }}>
-          <MessageImageButtonsContent $column={false}>
-            <MessageImageButtonStyled>
-              <MessageImageButtonContent>
-                <DownloadLineIcon size={16} />
-              </MessageImageButtonContent>
-              <MessageImageButtonZoneWrapper>
-                <MessageImageButtonContent>
-                  <GlobeLineIcon size={16} />
-                </MessageImageButtonContent>
-              </MessageImageButtonZoneWrapper>
-            </MessageImageButtonStyled>
-          </MessageImageButtonsContent>
-        </MessageImageButtonsStyled>
-      </MessageImageStyled>
-      <MessageImageSkeleton
-        $width={120}
-        $height={90}
-      />
-    </Row>
   </Page>
 );
 
@@ -818,19 +573,6 @@ export const ImageMatrix: React.FC = () => {
               width={150}
               height={200}
               buttons={imageButtons}
-            />
-            <MessageImage
-              src={image}
-              width={240}
-              height={180}
-              buttons={
-                <MessageImageButtons>
-                  <MessageImageLeftArrowButton />
-                  <MessageImageRightArrowButton />
-                  <MessageImageTopArrowButton />
-                  <MessageImageBottomArrowButton />
-                </MessageImageButtons>
-              }
             />
           </Row>
           <Row
@@ -1067,109 +809,26 @@ export const SearchResultsMatrix: React.FC = () => (
 // The overrides of the apps.
 
 // client: the file view of a project (agents/ui/project-panel).
-const CodeGrid = styled.div`
-  --code-line: 20px;
-  --code-pad: 10px;
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  width: max-content;
-  min-width: 100%;
-  background: #0d1220;
-
-  &&
-    ${MessageMultilineCodeStyled},
-    &&
-    ${MessageMultilineCodeBody},
-    &&
-    [data-codeblock] {
-    margin: 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-  }
-
-  && pre {
-    margin: 0;
-  }
-
-  && code,
-  && code span {
-    font-size: 12.5px !important;
-    line-height: var(--code-line);
-  }
-
-  && code {
-    padding: var(--code-pad) 16px var(--code-pad) 12px;
-    overflow: visible;
-  }
-`;
+const CodeGrid = part('div')({ className: styles['code-grid'] });
 
 // client: attachments of an agent message.
-const AttachmentsBlock = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: 100%;
+const AttachmentsBlock = part('div')({
+  className: styles['attachments-block'],
+});
 
-  ${MessageImageGrid} {
-    width: 50%;
-  }
-`;
-
-const PreviewSkeleton = styled.div`
-  width: 300px;
-  max-width: 100%;
-  background: #888;
-  aspect-ratio: 4 / 3;
-  border-radius: 12px;
-
-  ${MessageImageGrid} & {
-    width: 100%;
-    aspect-ratio: 1;
-  }
-`;
+const PreviewSkeleton = part('div')({ className: styles['preview-skeleton'] });
 
 // client: the content of a message except its images.
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 260px;
-
-  [data-message-content] > :not(${MessageImageStyled}) {
-    max-width: 100%;
-  }
-`;
+const Content = part('div')({ className: styles.content });
 
 // client: a link to a file of the project around inline code.
-const LinkButton = styled.button`
-  display: inline;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-
-  & code {
-    display: inline;
-    color: inherit;
-  }
-`;
+const LinkButton = part('button')({ className: styles['link-button'] });
 
 // client: its own scale of the text of a message.
-const MessageText = styled.div`
-  display: contents;
-  --bothub-scale: 1.25;
-`;
+const MessageText = part('div')({ className: styles['message-text'] });
 
 // nextjs-client: the title of an essay card, three classes.
-const EssayCardTitle = styled.h2`
-  &&& {
-    font-size: 32px;
-    line-height: 42px;
-  }
-`;
+const EssayCardTitle = part('h2')({ className: styles['essay-card-title'] });
 
 const essayComponents = {
   h1: ({ children }: React.PropsWithChildren) => (
@@ -1191,37 +850,19 @@ const detailsComponents = {
   ),
 };
 
-const OwnParagraph = styled(MessageParagraph)`
-  color: #e91e63;
-  margin: 4px;
-`;
-const OwnLink = styled(MessageLink)`
-  color: #12b886;
-  text-decoration: none;
-`;
-const OwnBold = styled(MessageBold)`
-  color: #12b886;
-  font-weight: 500;
-`;
-const OwnCode = styled(MessageInlineCode)`
-  background: none;
-`;
-const OwnQuote = styled(MessageBlockquote)`
-  opacity: 1;
-  border-color: #12b886;
-`;
-const OwnImage = styled(MessageImage)`
-  border-radius: 0;
-`;
-const OwnGrid = styled(MessageImageGrid)`
-  gap: 2px;
-`;
-const OwnButton = styled(MessageImageButton)`
-  margin: 10px;
-`;
-const OwnButtons = styled(MessageImageButtons)`
-  padding: 20px;
-`;
+const OwnParagraph = part(MessageParagraph)({
+  className: styles['own-paragraph'],
+});
+const OwnLink = part(MessageLink)({ className: styles['own-link'] });
+const OwnBold = part(MessageBold)({ className: styles['own-bold'] });
+const OwnCode = part(MessageInlineCode)({ className: styles['own-code'] });
+const OwnQuote = part(MessageBlockquote)({ className: styles['own-quote'] });
+const OwnImage = part(MessageImage)({ className: styles['own-image'] });
+const OwnGrid = part(MessageImageGrid)({ className: styles['own-grid'] });
+const OwnButton = part(MessageImageButton)({ className: styles['own-button'] });
+const OwnButtons = part(MessageImageButtons)({
+  className: styles['own-buttons'],
+});
 
 export const OverridesMatrix: React.FC = () => (
   <Page>

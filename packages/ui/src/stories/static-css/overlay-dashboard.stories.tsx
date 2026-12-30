@@ -14,8 +14,8 @@ import {
   PortalMatrix,
 } from './overlay';
 
-// The same stories with the `dashboard` scale of BothubStyleSheetManager:
-// other scales and no minimum font size.
+// The same stories with the `dashboard` scale: other scales and no minimum
+// font size.
 
 export type StaticCssOverlayDashboardMeta = Meta<typeof BackdropMatrix>;
 

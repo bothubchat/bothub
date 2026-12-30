@@ -4,7 +4,6 @@ import {
   getMessageColorKind,
   getMessageColorStyle,
   joinClassName,
-  takeElement,
 } from '../class-names';
 import { messageBlockquoteClassNames } from './class-names';
 
@@ -16,10 +15,9 @@ export const MessageBlockquote: React.FC<MessageBlockquoteProps> = ({
   ...props
 }) => {
   const { color } = useMessage();
-  const Component = takeElement(props, 'blockquote');
 
   return (
-    <Component
+    <blockquote
       {...props}
       className={joinClassName(
         messageBlockquoteClassNames[getMessageColorKind(color)],
@@ -29,5 +27,3 @@ export const MessageBlockquote: React.FC<MessageBlockquoteProps> = ({
     />
   );
 };
-
-export * from './styled';

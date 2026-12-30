@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ReferralCard, split into classes,
-// and of the parts the apps put into a card: the table (`.table*`) and the
-// withdraw button.
+// ReferralCard and the parts an app puts into it: the table (`.table*`) and
+// the withdraw button.
 
 .root {
   display: flex;

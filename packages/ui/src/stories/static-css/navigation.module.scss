@@ -1,0 +1,41 @@
+.frame {
+  width: 320px;
+  border: 1px dashed #555;
+}
+
+.wide-frame {
+  width: 100%;
+  max-width: 720px;
+  border: 1px dashed #555;
+}
+
+.overridden-link {
+  color: #ff8800;
+  font-size: 20px;
+  text-decoration: underline;
+}
+
+.right-link {
+  padding: 4px 0;
+}
+
+.overridden-breadcrumbs {
+  gap: 12px;
+  color: #ff8800;
+}
+
+.overridden-breadcrumbs-item {
+  color: #22cc88;
+  font-size: 20px;
+}
+
+.overridden-stepper {
+  width: 100%;
+  max-width: 590px;
+}
+
+.overridden-action-message {
+  justify-content: flex-start;
+  padding: 8px;
+  border: 1px dashed #ff8800;
+}

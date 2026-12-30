@@ -13,13 +13,9 @@ import {
   MessageFile,
   MessageFiles,
   MessageImage,
-  MessageImageBottomArrowButton,
   MessageImageButton,
   MessageImageButtons,
   MessageImageGrid,
-  MessageImageLeftArrowButton,
-  MessageImageRightArrowButton,
-  MessageImageTopArrowButton,
   MessageMarkdown,
   MessageTag,
   MessageTransaction,
@@ -726,10 +722,6 @@ export const MidjourneyUpscaleImage: MessageStory = {
         clickable
         buttons={
           <MessageImageButtons>
-            <MessageImageLeftArrowButton />
-            <MessageImageRightArrowButton />
-            <MessageImageTopArrowButton />
-            <MessageImageBottomArrowButton />
             <MessageImageButton>
               <DownloadImgIcon />
             </MessageImageButton>

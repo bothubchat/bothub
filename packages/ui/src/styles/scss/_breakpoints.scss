@@ -2,7 +2,7 @@
 // Do not edit: run `yarn css:generate`.
 
 // The theme values that are the same in every theme, and the media
-// queries of `adaptive()`: the same strings it renders.
+// queries of their breakpoints.
 
 $tablet-max-width: 1060px;
 $mobile-max-width: 550px;
@@ -27,7 +27,7 @@ $z-index-select: 8;
 $z-index-notifications: 9;
 $z-index-tooltip: 10;
 
-// Up to a width: like `adaptive({ merge: true, … })`.
+// Up to a width: they overlap, the narrower one after the wider.
 @mixin tablet {
   @media (max-width: 1060px) {
     @content;
@@ -54,7 +54,7 @@ $z-index-tooltip: 10;
   }
 }
 
-// Ranges that don't overlap: like `adaptive({ desktop, tablet, mobile })`.
+// Ranges that don't overlap.
 @mixin desktop {
   @media (min-width: 1061px) {
     @content;

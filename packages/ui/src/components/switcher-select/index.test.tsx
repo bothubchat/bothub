@@ -1,7 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { ServerStyleSheet, styled } from 'styled-components';
 import { customRender } from '@/ui/tests';
 import { SwitcherSelect } from './index';
 import classes from './styles.module.scss';
@@ -73,7 +71,7 @@ describe('SwitcherSelect', () => {
     expect(root).toHaveAttribute('role', 'group');
     expect(slider.getAttribute('class')).toBe('bh-switcher-select__slider');
     expect(slider).toHaveAttribute('aria-hidden', 'true');
-    // Measured from the option (0 in jsdom), set inline as before.
+    // Measured from the option (0 in jsdom), set inline.
     expect(slider.style.left).toBe('0px');
     expect(slider.style.width).toBe('0px');
     options.forEach((option) => {
@@ -82,29 +80,16 @@ describe('SwitcherSelect', () => {
     });
   });
 
-  test('a styled() wrapper adds its class to the container', () => {
-    const Wrapped = styled(SwitcherSelect)`
-      margin: 4px;
-    `;
+  test('className goes to the container', () => {
     const { container } = customRender(
-      <Wrapped options={['api', 'dashboard']} />,
+      <SwitcherSelect
+        options={['api', 'dashboard']}
+        className="custom"
+      />,
     );
 
-    expect(container.firstElementChild).toHaveClass('bh-switcher-select');
-    expect(container.firstElementChild!.classList.length).toBeGreaterThan(1);
-  });
-
-  test('renders no styled-components CSS', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(<SwitcherSelect options={['api', 'dashboard']} />),
-      );
-
-      expect(html).toContain('bh-switcher-select__option');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
+    expect(container.firstElementChild!.className).toBe(
+      'bh-switcher-select custom',
+    );
   });
 });

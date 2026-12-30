@@ -1,0 +1,51 @@
+@use '@/ui/styles/scss' as bh;
+
+.label {
+  color: #888;
+  font-size: 11px;
+  min-width: 140px;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  transform: translateZ(0);
+  border: 1px dashed #555;
+}
+
+.frame {
+  position: relative;
+  border: 1px dashed #555;
+}
+
+.footer-link {
+  white-space: pre-wrap;
+  color: #ff8800;
+}
+
+.overridden-logo-link {
+  opacity: 0.5;
+  padding: 4px;
+  outline: 1px dashed #ff8800;
+}
+
+.overridden-nav-link {
+  color: #ff8800;
+  gap: 2px;
+}
+
+.overridden-footer-column {
+  gap: 4px;
+
+  & > :global(.bh-footer__column-label) {
+    color: #ff8800;
+  }
+}
+
+.white-icon path {
+  fill: bh.$colors-base-white;
+}
+
+.flux-icon {
+  border-radius: 50%;
+}

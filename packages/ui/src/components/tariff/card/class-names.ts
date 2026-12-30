@@ -34,14 +34,14 @@ const labelClasses: Record<TariffCardVariantName, string> = {
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-/** The outer element, as TariffCardIsPopular rendered it. */
+/** The outer element. */
 export const getTariffCardRootClassName = (
   variant: TariffCardVariantName,
   popular: boolean,
 ): string =>
   join(classes.root, areaClasses[variant], popular && classes.popular);
 
-/** The card, as TariffCardStyled rendered it. */
+/** The card. */
 export const getTariffCardClassName = ({
   variant,
   active,
@@ -58,13 +58,13 @@ export const getTariffCardClassName = ({
     active && classes.active,
   );
 
-/** The grid of the card head, as TariffCardStyledContent rendered it. */
+/** The grid of the card head. */
 export const getTariffCardContentClassName = (withoutRadio: boolean): string =>
   withoutRadio
     ? `${classes.content} ${classes['content-without-radio']}`
     : classes.content;
 
-/** The label of a variant, as TariffCardLabel rendered it. */
+/** The label of a variant. */
 export const getTariffCardLabelClassName = (
   variant: TariffCardVariantName,
 ): string => labelClasses[variant] ?? classes.label;

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { styled } from 'styled-components';
 import {
   BannerMiniBlackFriday,
   BlackFridayBanner,
@@ -27,78 +26,46 @@ import {
 import {
   TariffCard,
   TariffCardArrow,
-  TariffCardEnterpriseButton,
   TariffList,
   UserTariff,
   UserTariffBadge,
 } from '@/ui/components/tariff';
 import {
   PresetCard,
-  PresetCardActions,
-  PresetCardCategories,
-  PresetCardCategory,
   PresetCardDeleteAction,
   PresetCardEditAction,
   PresetCardFavoriteAction,
   Presets,
 } from '@/ui/components/preset';
 import {
-  AddBookmarkButton,
   Bookmark,
   BookmarkCard,
-  BookmarkCardActions,
   BookmarkCardChat,
-  BookmarkCardDeleteAction,
-  BookmarkCardEditAction,
   Bookmarks,
 } from '@/ui/components/bookmark';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Typography } from '@/ui/components/typography';
+import { part } from '@/ui/utils/part';
+import { Page, Row, RowLabel as Label } from './page';
+import {
+  AddButton,
+  CardActions,
+  CardCategories,
+  CardCategory,
+  EnterpriseButton,
+} from '../slots';
+import styles from './cards.module.scss';
 
 // Every variant of the banners, Referral*, Tariff*, Preset* and Bookmark*,
-// their hover / focus-within states (forced by the screenshot script through
-// `data-vr-state`; most of these components don't pass DOM props, so a
-// wrapper forces the state on a descendant with `data-vr-target`), the
-// overrides the apps write with styled() and the styled parts they render
-// themselves: the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md). Only the public API is used and the
-// state targets are plain DOM selectors, so the same stories run on the
-// styled-components build.
+// their hover / focus-within states (`data-vr-state`, see
+// scripts/visual/shoot.mjs; most of these components don't pass DOM props,
+// so a wrapper forces the state on a descendant with `data-vr-target`), the
+// overrides the apps write and the parts they render themselves.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
+const Cell = part('div')({ className: styles.cell });
 
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Cell = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 460px;
-  max-width: 100%;
-`;
-
-const WideCell = styled(Cell)`
-  width: 100%;
-`;
+const WideCell = part(Cell)({ className: styles['wide-cell'] });
 
 /** Forces `state` on the descendants of its children that match `target`. */
 const ForceState: React.FC<
@@ -226,9 +193,9 @@ export const BannersMatrix: React.FC = () => (
 // Referral
 
 // Overrides of the apps (client).
-const CreateReferralButtonStyled = styled(CreateReferralButton)`
-  width: fit-content;
-`;
+const CreateReferralButtonStyled = part(CreateReferralButton)({
+  className: styles['create-referral-button-styled'],
+});
 
 const ReferralTable: React.FC<{ skeleton?: boolean }> = ({
   skeleton = false,
@@ -480,13 +447,9 @@ const tariffs: (UserTariff | undefined)[] = [
 ];
 
 // Overrides of the apps (client, nextjs-client).
-const EnterpriseContactButton = styled(TariffCardEnterpriseButton).attrs({
-  component: 'button',
-})``;
-
-const EnterpriseContactOptionArrow = styled(TariffCardArrow)`
-  flex-shrink: 0;
-`;
+const EnterpriseContactOptionArrow = part(TariffCardArrow)({
+  className: styles['enterprise-contact-option-arrow'],
+});
 
 const tariffDescription =
   'Хватит, чтобы написать роман «Евгений Онегин» АС. Пушкина и повесть «Старик и море» Э. Хемингуэя';
@@ -584,20 +547,23 @@ export const TariffMatrix: React.FC = () => (
       <Cell>
         <Label>ENTERPRISE TariffCardEnterpriseButton</Label>
         {enterpriseCard(
-          <TariffCardEnterpriseButton
+          <EnterpriseButton
             href="#enterprise"
             endIcon={<TariffCardArrow fill="#fff" />}
           >
             Обсудить
-          </TariffCardEnterpriseButton>,
+          </EnterpriseButton>,
         )}
       </Cell>
       <Cell>
         <Label>ENTERPRISE styled(TariffCardEnterpriseButton)</Label>
         {enterpriseCard(
-          <EnterpriseContactButton endIcon={<EnterpriseContactOptionArrow />}>
+          <EnterpriseButton
+            component="button"
+            endIcon={<EnterpriseContactOptionArrow />}
+          >
             Обсудить
-          </EnterpriseContactButton>,
+          </EnterpriseButton>,
         )}
       </Cell>
     </Row>
@@ -612,9 +578,7 @@ export const TariffMatrix: React.FC = () => (
           onClick: noop,
         } as Partial<React.ComponentProps<typeof TariffCard>>),
         tariffCard('PREMIUM', { popularText: 'Самый популярный' }),
-        enterpriseCard(
-          <TariffCardEnterpriseButton>Обсудить</TariffCardEnterpriseButton>,
-        ),
+        enterpriseCard(<EnterpriseButton>Обсудить</EnterpriseButton>),
       ].map((card, index) => (
         <Cell key={index}>
           <ForceState
@@ -645,9 +609,7 @@ export const TariffMatrix: React.FC = () => (
       {tariffCard('PREMIUM', { popularText: 'Самый популярный' })}
       {tariffCard('DELUXE')}
       {tariffCard('ELITE', { discount: '-10%' })}
-      {enterpriseCard(
-        <TariffCardEnterpriseButton>Обсудить</TariffCardEnterpriseButton>,
-      )}
+      {enterpriseCard(<EnterpriseButton>Обсудить</EnterpriseButton>)}
     </TariffList>
   </Page>
 );
@@ -655,18 +617,18 @@ export const TariffMatrix: React.FC = () => (
 // Preset
 
 const presetActions = (
-  <PresetCardActions>
+  <CardActions>
     <PresetCardFavoriteAction />
     <PresetCardEditAction />
     <PresetCardDeleteAction />
-  </PresetCardActions>
+  </CardActions>
 );
 
 const presetCategories = (
-  <PresetCardCategories>
-    <PresetCardCategory>Бизнес</PresetCardCategory>
-    <PresetCardCategory>Учеба</PresetCardCategory>
-  </PresetCardCategories>
+  <CardCategories>
+    <CardCategory>Бизнес</CardCategory>
+    <CardCategory>Учеба</CardCategory>
+  </CardCategories>
 );
 
 const longPresetName =
@@ -769,7 +731,11 @@ export const PresetMatrix: React.FC = () => (
         >
           <PresetCard
             skeleton
-            actions={presetActions}
+            actions={
+              <CardActions $hidden>
+                <PresetCardEditAction />
+              </CardActions>
+            }
           />
         </ForceState>
       </Cell>
@@ -818,16 +784,13 @@ export const PresetMatrix: React.FC = () => (
 // Bookmark
 
 // Overrides of the apps (nextjs-client).
-const TabsStyled = styled(Bookmarks)`
-  width: 100%;
-  overflow: hidden;
-`;
+const TabsStyled = part(Bookmarks)({ className: styles['tabs-styled'] });
 
 const bookmarkActions = (
-  <BookmarkCardActions>
-    <BookmarkCardEditAction />
-    <BookmarkCardDeleteAction />
-  </BookmarkCardActions>
+  <CardActions>
+    <PresetCardEditAction />
+    <PresetCardDeleteAction />
+  </CardActions>
 );
 
 const bookmarkChats = (
@@ -955,7 +918,7 @@ export const BookmarkMatrix: React.FC = () => (
     <WideCell>
       <Label>Bookmarks, scrolls horizontally</Label>
       <Bookmarks
-        add={<AddBookmarkButton />}
+        add={<AddButton />}
         aria-label="Закладки"
       >
         {bookmarkNames.map((name, index) => (
@@ -972,7 +935,7 @@ export const BookmarkMatrix: React.FC = () => (
       <Label>Bookmarks skeleton, add disabled, className</Label>
       <Bookmarks
         className="custom-bookmarks"
-        add={<AddBookmarkButton disabled />}
+        add={<AddButton disabled />}
       >
         {[...Array(3)].map((_, index) => (
           <Bookmark
@@ -984,11 +947,11 @@ export const BookmarkMatrix: React.FC = () => (
     </WideCell>
     <WideCell>
       <Label>Bookmarks empty</Label>
-      <Bookmarks add={<AddBookmarkButton />} />
+      <Bookmarks add={<AddButton />} />
     </WideCell>
     <WideCell>
       <Label>styled(Bookmarks) width 100%, overflow hidden</Label>
-      <TabsStyled add={<AddBookmarkButton />}>
+      <TabsStyled add={<AddButton />}>
         {bookmarkNames.map((name, index) => (
           <Bookmark
             key={name}

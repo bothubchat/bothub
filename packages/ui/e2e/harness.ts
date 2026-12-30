@@ -373,8 +373,8 @@ export const hasFocus = (locator: Locator): Promise<boolean> =>
 
 /**
  * What a checkpoint records of an element, its descendants and their
- * pseudo-elements. Not `animation-name`: styled-components and the SCSS
- * modules name the same keyframes differently.
+ * pseudo-elements. Not `animation-name`: the same keyframes may have another
+ * name in another build.
  */
 const checkpointProperties = [
   'align-items',

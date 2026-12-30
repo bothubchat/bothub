@@ -2,20 +2,14 @@ import path from 'path';
 import postcss from 'postcss';
 import { describe, test, expect, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import { css, ServerStyleSheet, styled } from 'styled-components';
-import { customRender, TestProvider } from '@/ui/tests';
+import { customRender } from '@/ui/tests';
 import {
   Table,
   TableBody,
   TableCell,
   TableCellSkeleton,
-  TableCellStyled,
-  TableCellText,
-  TableContent,
   TableHead,
   TableRow,
-  TableStyled,
 } from './index';
 import { getTableScrollShadows, tableScrollShadows } from './scroll-shadows';
 import classes from './styles.module.scss';
@@ -44,7 +38,7 @@ const rows = (
       <TableRow>
         <TableCell size="sm">Head</TableCell>
         <TableCell>
-          <TableCellText>Node</TableCellText>
+          <b>Node</b>
         </TableCell>
       </TableRow>
     </TableHead>
@@ -116,7 +110,6 @@ describe('Table', () => {
       'bh-typography__body-s-medium',
       'bh-table-cell__text',
     );
-    expect(screen.getByText('Node')).toHaveClass('bh-table-cell__text');
     expect(screen.getByText('Node').parentElement?.tagName).toBe('TD');
     const skeleton = document.querySelector('.bh-skeleton') as HTMLElement;
     expect(skeleton.parentElement).toHaveClass('bh-table-cell__text');
@@ -171,70 +164,27 @@ describe('Table', () => {
     expect(cell.style.padding).toBe('4px');
   });
 
-  test('styled() wrappers of the apps keep working, `forwardedAs` too', () => {
-    const ClientTable = styled(Table)`
-      width: auto;
-    `;
-    const SelectedRow = styled(TableRow)<{ $selected?: boolean }>`
-      background: ${({ $selected }) => ($selected ? 'red' : 'none')};
-    `;
-    const OwnCell = styled(TableCell)`
-      color: red;
-    `;
+  test('the parts take `as`, className and DOM props', () => {
     const { container } = customRender(
-      <ClientTable forwardedAs="section">
-        <TableBody>
-          <SelectedRow $selected>
-            <OwnCell forwardedAs="th">cell</OwnCell>
-          </SelectedRow>
+      <Table>
+        <TableBody data-test="body">
+          <TableRow
+            className="selected"
+            data-test="row"
+          >
+            <TableCell>cell</TableCell>
+          </TableRow>
         </TableBody>
-      </ClientTable>,
+        <TableHead as="tfoot" />
+      </Table>,
     );
-    const root = container.firstElementChild as HTMLElement;
-    const row = root.querySelector('tr') as HTMLElement;
+    const row = container.querySelector('tr')!;
 
-    expect(root.tagName).toBe('SECTION');
-    expect(root).toHaveClass('bh-table');
-    expect(row).toHaveClass('bh-table__row');
-    expect(row.classList.length).toBeGreaterThan(2);
-    expect(row.firstElementChild?.tagName).toBe('TH');
-    expect(row.firstElementChild).toHaveClass('bh-table-cell');
-  });
-
-  test('the parts are selectors of their classes', () => {
-    expect(
-      css`
-        ${TableRow} ${TableCellStyled} ${TableCellText} {
-          color: red;
-        }
-        ${TableHead} ${TableBody} ${TableContent} ${TableStyled} {
-          color: red;
-        }
-      `.join(''),
-    ).toMatch(
-      /\.bh-table__row \.bh-table-cell \.bh-table-cell__text[\s\S]*\.bh-table__head \.bh-table__body \.bh-table__content \.bh-table/,
-    );
-
-    const { container } = customRender(
-      <TableStyled>
-        <TableContent $fullWidth>
-          <TableBody>
-            <TableRow>
-              <TableCellStyled $size="sm">cell</TableCellStyled>
-            </TableRow>
-          </TableBody>
-        </TableContent>
-      </TableStyled>,
-    );
-
-    expect(container.querySelector('table')).toHaveClass(
-      'bh-table__content',
-      'bh-table__full-width',
-    );
-    expect(container.querySelector('td')).toHaveClass(
-      'bh-table-cell',
-      'bh-table-cell__sm',
-    );
+    expect(row.className).toBe('bh-table__row selected');
+    expect(row).toHaveAttribute('data-test', 'row');
+    expect(row.parentElement!.className).toBe('bh-table__body');
+    expect(row.parentElement).toHaveAttribute('data-test', 'body');
+    expect(container.querySelector('tfoot')!.className).toBe('bh-table__head');
   });
 
   test('the shadows are in the color of the cells unless set', () => {
@@ -247,33 +197,6 @@ describe('Table', () => {
     });
   });
 
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          <TestProvider>
-            <Table fullWidth>
-              <tbody>
-                <tr>
-                  <TableCell size="sm">text</TableCell>
-                  <TableCell>
-                    <TableCellSkeleton />
-                  </TableCell>
-                </tr>
-              </tbody>
-            </Table>
-          </TestProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-table-cell__sm');
-      expect(sheet.getStyleTags()).not.toMatch(/border-spacing|215px/);
-    } finally {
-      sheet.seal();
-    }
-  });
-
   test('the table selects the cells by the classes of the cell module', async () => {
     const selectors = await readSelectors('.');
     const cellSelectors = await readSelectors('cell');
@@ -281,8 +204,6 @@ describe('Table', () => {
       cellSelectors.flatMap((selector) => selector.match(/\.[\w-]+/g) ?? []),
     );
 
-    // The specificity of the former `${TableRow}` / `${TableCellStyled}`
-    // selectors inside the styled table, head and body.
     expect(selectors).toEqual([
       '.bh-table',
       '.bh-table__content',

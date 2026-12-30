@@ -8,18 +8,9 @@ import { sidebarDropdownClasses } from './class-names';
 
 export interface SidebarDropdownProps
   extends React.ComponentPropsWithRef<'div'> {
-  /** The element to render, like the styled component the root was. */
+  /** The element to render. */
   as?: React.ElementType;
 }
-
-// Not reaching the DOM, as when the root was a styled component.
-type SidebarDropdownElementProps = Omit<
-  SidebarDropdownProps,
-  'children' | 'className' | 'as'
-> & {
-  forwardedAs?: unknown;
-  theme?: unknown;
-};
 
 /**
  * The menu of the actions with a chat or a group of the sidebar. Styled with
@@ -85,14 +76,10 @@ export const SidebarListActions: React.FC<SidebarDropdownProps> = ({
     },
   });
 
-  const elementProps: SidebarDropdownElementProps = props;
-  delete elementProps.forwardedAs;
-  delete elementProps.theme;
-
   return (
     <SidebarDropdownProvider setIsOpen={setIsOpen}>
       <Component
-        {...elementProps}
+        {...props}
         className={
           className
             ? `${sidebarDropdownClasses.root} ${className}`
@@ -100,7 +87,7 @@ export const SidebarListActions: React.FC<SidebarDropdownProps> = ({
         }
         ref={dropdownRef}
       >
-        {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+        {/* eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits */}
         <button
           className={sidebarDropdownClasses.toggler}
           ref={buttonRef}

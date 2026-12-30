@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { css, styled } from 'styled-components';
 import {
   Accordion,
   AccordionArrow,
@@ -8,64 +7,25 @@ import {
   AccordionHead,
   AccordionLabel,
   AccordionStyled,
-  AccordionText,
 } from '@/ui/components/accordion';
-import {
-  Checkbox,
-  CheckboxBlock,
-  CheckboxBlockSkeleton,
-  CheckboxCheckedIcon,
-  CheckboxInput,
-  CheckboxLabel,
-  CheckboxStyled,
-} from '@/ui/components/checkbox';
-import { ChipImage } from '@/ui/components/chip';
+import { Checkbox, CheckboxLabel } from '@/ui/components/checkbox';
 import { Paginator } from '@/ui/components/pagination';
 import { Radio } from '@/ui/components/radio';
 import { Switch } from '@/ui/components/switch';
 import { SwitcherSelect } from '@/ui/components/switcher-select';
 import { Typography } from '@/ui/components/typography';
-import { getTypographyStyles } from '@/ui/components/typography/mixin';
 import { CheckSmallIcon, CloseIcon, StarsIcon } from '@/ui/icons';
-import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
-import chipImage from '@/ui/components/chip/stories/assets/image.png';
+import { Theme, ThemeProvider, themeVar, useTheme } from '@/ui/theme';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import styles from './toggles.module.scss';
 
-// Every variant of Checkbox, Radio, Switch, Paginator, Accordion,
-// SwitcherSelect and ChipImage, their hover / focus / active states (forced
-// by the screenshot script through `data-vr-state`), the overrides the
-// library and the apps write with styled() and the styled parts the apps
-// render themselves: the visual regression check of their migration to SCSS
-// modules (see docs/scss-modules.md). Only the public API is used and the
-// state targets are plain DOM selectors, so the same stories run on the
-// styled-components build.
+// Every variant of Checkbox, Radio, Switch, Paginator, Accordion and
+// SwitcherSelect, their hover / focus / active states (`data-vr-state`, see
+// scripts/visual/shoot.mjs), the overrides the apps write and the parts they
+// render themselves.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-  box-sizing: border-box;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 400px;
-  max-width: 100%;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 const states = ['hover', 'focus-visible', 'active'] as const;
 
@@ -98,37 +58,25 @@ const OpenOnMount: React.FC<React.PropsWithChildren> = ({ children }) => {
 // Checkbox
 
 // Overrides of the apps (client, admin, nextjs-client).
-const RowReverseCheckbox = styled(Checkbox)`
-  flex-direction: row-reverse;
-`;
+const RowReverseCheckbox = part(Checkbox)({
+  className: styles['row-reverse-checkbox'],
+});
 
-const PointerCheckbox = styled(Checkbox)`
-  pointer-events: auto;
-  z-index: 1;
+const PointerCheckbox = part(Checkbox)({
+  className: styles['pointer-checkbox'],
+});
 
-  label {
-    pointer-events: none;
-  }
-`;
+const StartCheckbox = part(Checkbox)({ className: styles['start-checkbox'] });
 
-const StartCheckbox = styled(Checkbox)`
-  align-items: flex-start;
-  gap: 10px;
-`;
+const FlexCheckbox = part(Checkbox)({ className: styles['flex-checkbox'] });
 
-const FlexCheckbox = styled(Checkbox)`
-  display: flex;
-  align-self: self-start;
-`;
+const SmallCheckbox = part(Checkbox)({ size: 18 });
 
-const SmallCheckbox = styled(Checkbox).attrs({ size: 18 })``;
-
-const GrayCheckbox = styled(Checkbox).attrs(({ theme }) => ({
-  checkedIcon: <CheckSmallIcon fill={theme.colors.grayScale.gray7} />,
-  checkedColor: theme.colors.grayScale.gray2,
-}))`
-  border-radius: 2px;
-`;
+const GrayCheckbox = part(Checkbox)({
+  checkedIcon: <CheckSmallIcon fill={themeVar('colors.grayScale.gray7')} />,
+  checkedColor: themeVar('colors.grayScale.gray2'),
+  className: styles['gray-checkbox'],
+});
 
 const checkboxCases: [string, React.ComponentProps<typeof Checkbox>][] = [
   ['unchecked', {}],
@@ -329,52 +277,17 @@ export const CheckboxMatrix: React.FC = () => (
         disabled
       />
     </Row>
-    <Row>
-      <Label>styled parts</Label>
-      <CheckboxStyled
-        $disabled={false}
-        $fullWidth={false}
-      >
-        <CheckboxInput defaultChecked />
-        <CheckboxBlock>
-          <CheckboxCheckedIcon size={20} />
-        </CheckboxBlock>
-        <CheckboxLabel>CheckboxStyled</CheckboxLabel>
-      </CheckboxStyled>
-      <CheckboxStyled
-        $disabled
-        $fullWidth={false}
-      >
-        <CheckboxInput
-          defaultChecked
-          disabled
-        />
-        <CheckboxBlock>
-          <CheckboxCheckedIcon size={20} />
-        </CheckboxBlock>
-        <CheckboxLabel>disabled</CheckboxLabel>
-      </CheckboxStyled>
-      <CheckboxStyled
-        $disabled={false}
-        $fullWidth={false}
-      >
-        <CheckboxBlockSkeleton $size={20} />
-        <CheckboxLabel>CheckboxBlockSkeleton</CheckboxLabel>
-      </CheckboxStyled>
-    </Row>
   </Page>
 );
 
 // Radio
 
-const OverriddenRadio = styled(Radio)`
-  gap: 16px;
-`;
+const OverriddenRadio = part(Radio)({ className: styles['overridden-radio'] });
 
 // Like ThemeCardTopbarRadio.
-const AttrsRadio = styled(Radio).attrs({
+const AttrsRadio = part(Radio)({
   onClick: (event: React.MouseEvent) => event.stopPropagation(),
-})``;
+});
 
 const radioCases: [string, React.ComponentProps<typeof Radio>][] = [
   ['unchecked', {}],
@@ -459,24 +372,13 @@ export const RadioMatrix: React.FC = () => (
 // Switch
 
 // Overrides of the apps (client, admin).
-const ReverseSwitch = styled(Switch)`
-  flex-direction: row-reverse;
-  user-select: none;
+const ReverseSwitch = part(Switch)({ className: styles['reverse-switch'] });
 
-  > label:last-child {
-    width: min-content;
-  }
-`;
+const SmallTextSwitch = part(Switch)({
+  className: styles['small-text-switch'],
+});
 
-const SmallTextSwitch = styled(Switch)`
-  > label:last-child {
-    ${getTypographyStyles('input-sm')}
-  }
-`;
-
-const WideSwitch = styled(Switch)`
-  --switch-width: 80px;
-`;
+const WideSwitch = part(Switch)({ className: styles['wide-switch'] });
 
 const switchCases: [string, React.ComponentProps<typeof Switch>][] = [
   ['off', {}],
@@ -607,102 +509,21 @@ export const PaginatorMatrix: React.FC = () => (
 // Accordion
 
 // Overrides of the apps (nextjs-client).
-const HowWorksAccordion = styled(Accordion)`
-  div:first-child {
-    border: none;
+const HowWorksAccordion = part(Accordion)({
+  className: styles['how-works-accordion'],
+});
 
-    &::before {
-      opacity: 1;
-      background-color: rgba(18, 24, 37, 0.75);
-    }
-  }
+const FaqAccordion = part(Accordion)({ className: styles['faq-accordion'] });
 
-  div:nth-of-type(2) {
-    padding-top: 0;
-    border: none;
-    background-color: rgba(18, 24, 37, 0.75);
+// The plan accordion of the client app: the parts selected in an Accordion
+// and in an AccordionStyled.
+const PlanAccordionBox = part(Accordion)({
+  className: styles['plan-accordion'],
+});
 
-    p {
-      position: relative;
-      z-index: 1;
-    }
-  }
-`;
-
-const FaqAccordion = styled(Accordion)`
-  width: 100%;
-  border: none;
-  padding: 0;
-  margin: 0;
-
-  & > div:first-child {
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-  }
-  & > div:first-child::before {
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-  }
-  & > div:last-child {
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-  }
-`;
-
-// The plan accordion of the client app: the parts selected in a styled()
-// wrapper of Accordion and of AccordionStyled.
-const planAccordion = css`
-  ${AccordionHead} {
-    padding: 8px 12px;
-    border-radius: 12px;
-    border: 1px solid #3a4565;
-    background: #1c2233;
-
-    &::before {
-      display: none;
-    }
-  }
-
-  ${AccordionHead}[aria-expanded='true'] {
-    border-bottom: 0;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
-  ${AccordionLabel} {
-    flex: 1;
-    min-width: 0;
-  }
-
-  ${AccordionArrow} {
-    flex: none;
-    width: 20px;
-    height: 20px;
-  }
-
-  ${AccordionBody} {
-    border-radius: 0 0 12px 12px;
-    border-color: #3a4565;
-    background: #1c2233;
-  }
-
-  ${AccordionHead}[aria-expanded='true'] + ${AccordionBody} {
-    padding: 4px 12px 12px;
-  }
-
-  ${AccordionHead}[aria-expanded='false'] + ${AccordionBody} {
-    padding: 0 12px;
-    border: 0;
-  }
-`;
-
-const PlanAccordionBox = styled(Accordion)`
-  ${planAccordion}
-`;
-
-const AgentAccordionBox = styled(AccordionStyled)`
-  ${planAccordion}
-`;
+const AgentAccordionBox = part(AccordionStyled)({
+  className: styles['plan-accordion'],
+});
 
 /** The agent accordion of the client app, its open state from outside. */
 const AgentAccordion: React.FC<{ open: boolean }> = ({ open }) => (
@@ -729,7 +550,7 @@ const AgentAccordion: React.FC<{ open: boolean }> = ({ open }) => (
   </AgentAccordionBox>
 );
 
-/** The styled parts with every combination of their props. */
+/** The parts with every combination of their props. */
 const AccordionParts: React.FC<{ open: boolean; defaultVariant: boolean }> = ({
   open,
   defaultVariant,
@@ -751,7 +572,13 @@ const AccordionParts: React.FC<{ open: boolean; defaultVariant: boolean }> = ({
       $isOpen={open}
     >
       <AccordionBodyContent $isOpen={open}>
-        <AccordionText $isOpen={open}>AccordionText</AccordionText>
+        <Typography
+          variant="body-m-regular"
+          component="p"
+          className={`bh-accordion__text ${open ? '' : 'bh-accordion__text-closed'}`}
+        >
+          AccordionText
+        </Typography>
       </AccordionBodyContent>
     </AccordionBody>
   </AccordionStyled>
@@ -847,10 +674,9 @@ export const AccordionMatrix: React.FC = () => (
 
 // SwitcherSelect
 
-const OverriddenSwitcherSelect = styled(SwitcherSelect)`
-  margin: 4px 12px;
-  padding: 4px;
-`;
+const OverriddenSwitcherSelect = part(SwitcherSelect)({
+  className: styles['overridden-switcher-select'],
+});
 
 export const SwitcherSelectMatrix: React.FC = () => (
   <Page>
@@ -880,33 +706,6 @@ export const SwitcherSelectMatrix: React.FC = () => (
         options={['API', 'Dashboard']}
         defaultOption={1}
       />
-    </Row>
-  </Page>
-);
-
-// ChipImage
-
-const RoundChipImage = styled(ChipImage)`
-  border-radius: 50%;
-`;
-
-export const ChipImageMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      <Label>ChipImage</Label>
-      <ChipImage src={chipImage} />
-      <ChipImage
-        src={chipImage}
-        width={40}
-        height={40}
-      />
-      <RoundChipImage src={chipImage} />
-    </Row>
-    <Row>
-      <Label>skeleton</Label>
-      {/* No src: the skeleton stays. */}
-      <ChipImage loading="skeleton" />
-      <RoundChipImage loading="skeleton" />
     </Row>
   </Page>
 );

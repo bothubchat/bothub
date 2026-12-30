@@ -4,8 +4,6 @@ import {
   BadgeSelectDropdownMatrix,
   LangSwitcherMatrix,
   SelectFieldMatrix,
-  SelectFieldPartsMatrix,
-  SelectModalPartsMatrix,
   SelectNestedTheme,
   SelectOpenMatrix,
   SelectOptionsMatrix,
@@ -20,20 +18,12 @@ export const SelectField: StaticCssSelectStory = {
   render: () => <SelectFieldMatrix />,
 };
 
-export const SelectFieldParts: StaticCssSelectStory = {
-  render: () => <SelectFieldPartsMatrix />,
-};
-
 export const Options: StaticCssSelectStory = {
   render: () => <SelectOptionsMatrix />,
 };
 
 export const OptionStates: StaticCssSelectStory = {
   render: () => <SelectOptionStatesMatrix />,
-};
-
-export const SelectModalParts: StaticCssSelectStory = {
-  render: () => <SelectModalPartsMatrix />,
 };
 
 export const Open: StaticCssSelectStory = {

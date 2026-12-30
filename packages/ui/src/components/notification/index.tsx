@@ -181,4 +181,4 @@ export const Notification: React.FC<NotificationProps> = ({
 
 export * from './types';
 export * from './list';
-export { NotificationText } from './styled';
+export * from './parts';

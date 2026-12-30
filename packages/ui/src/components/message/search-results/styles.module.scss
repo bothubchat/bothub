@@ -56,8 +56,8 @@
   gap: 10px;
 }
 
-// The attributes keep the specificity of the former styled components: the
-// colors win over the ones of a reasoning block around the results.
+// The attributes add specificity: the colors win over the ones of a reasoning
+// block around the results.
 .name {
   &[data-source-name] {
     color: bh.$colors-base-white;

@@ -1,0 +1,19 @@
+@use '@/ui/styles/scss' as bh;
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  height: calc(100vh - 32px);
+}
+
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  overflow: auto;
+  border-radius: 18px;
+  background: bh.$colors-gray-scale-gray4;
+}

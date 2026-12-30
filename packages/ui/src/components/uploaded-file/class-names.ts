@@ -12,7 +12,7 @@ export { classes as uploadedFileClasses };
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-/** The classes of a file, as UploadedFileStyled rendered them. */
+/** The classes of a file. */
 export const getUploadedFileClassName = (
   primary: boolean,
   fullWidth = false,
@@ -23,7 +23,6 @@ export const getUploadedFileClassName = (
     fullWidth && classes['full-width'],
   );
 
-/** As UploadedFileStatusChipText rendered them. */
 export const getUploadedFileStatusChipTextClassName = (
   status: UploadedFileStatus | undefined,
 ): string =>
@@ -33,7 +32,6 @@ export const getUploadedFileStatusChipTextClassName = (
     status === 'error' && classes['status-chip-text-error'],
   );
 
-/** As UploadedFileProgressBar rendered them. */
 export const getUploadedFileProgressBarClassName = (
   status: UploadedFileStatus,
   primary: boolean,
@@ -45,7 +43,6 @@ export const getUploadedFileProgressBarClassName = (
     status === 'error' && classes['progress-bar-error'],
   );
 
-/** As UploadedFileProgressValue rendered them. */
 export const getUploadedFileProgressValueClassName = (
   max: boolean,
   status: UploadedFileStatus | undefined,

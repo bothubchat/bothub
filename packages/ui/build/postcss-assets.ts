@@ -41,7 +41,7 @@ export interface InlineAssetsOptions extends BothubScaleOptions {
  * Inlines the images an SCSS module references (`url('./assets/grid.svg')`,
  * relative to the module file) as data URIs, so they come with the
  * component's CSS file: cached with it, not part of the JS. Same strings as
- * the images imported into styled-components templates before.
+ * Vite gives for an imported image.
  *
  * Runs after the scale: it would otherwise rewrite px inside an inlined SVG.
  */

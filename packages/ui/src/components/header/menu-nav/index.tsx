@@ -1,8 +1,8 @@
 // The CSS of Typography and Icon first: the label and the texts are
-// Typography elements, the arrows icons with the classes of this module, as
-// the styled(…) parts were. Their modules, not the components: a bundler
-// keeps a bare import only of a file with side effects, and the package
-// marks the compiled SCSS (`*.scss.js`) so.
+// Typography elements, the arrows icons with the classes of this module.
+// Their modules, not the components: a bundler keeps a bare import only of a
+// file with side effects, and the package marks the compiled SCSS
+// (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
 import '@/ui/components/icon/styles.module.scss';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -302,7 +302,7 @@ const HeaderCollapseSubMenu: React.FC<{
             );
           case 'button':
             return (
-              // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+              // eslint-disable-next-line react/button-has-type -- no type: a submit button in a form
               <button
                 key={item.id}
                 className={linkClassName}

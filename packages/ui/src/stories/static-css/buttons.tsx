@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { css, styled } from 'styled-components';
 import {
   CloseIcon,
   DownloadImgIcon,
@@ -10,7 +9,6 @@ import {
 import {
   Button,
   ButtonSize,
-  ButtonStyled,
   ButtonText,
   ButtonVariant,
 } from '@/ui/components/button';
@@ -18,54 +16,25 @@ import { AdaptiveButton } from '@/ui/components/adaptive-button';
 import {
   Tooltip,
   TooltipAlign,
-  TooltipBlock,
-  TooltipCode,
-  TooltipColumn,
-  TooltipImage,
   TooltipLabel,
   TooltipLabelBold,
-  TooltipMarkdown,
   TooltipPlacement,
-  TooltipStyled,
 } from '@/ui/components/tooltip';
-import { TooltipArrow } from '@/ui/components/tooltip/arrow';
 import { loadTooltipMarkdown } from '@/ui/components/tooltip/markdown-loader';
 import { Badge } from '@/ui/components/badge';
 import { Typography } from '@/ui/components/typography';
-import { Theme, ThemeProvider, themeVar, useTheme } from '@/ui/theme';
+import { Theme, ThemeProvider, useTheme } from '@/ui/theme';
 import tooltipImage from '@/ui/components/tooltip/stories/assets/image.jpg';
+import { part } from '@/ui/utils/part';
+import { Page, CenteredRow as Row, RowLabel as Label } from './page';
+import { TooltipColumn, TooltipPicture } from '../slots';
+import styles from './buttons.module.scss';
 
 // Every variant and state of Button, AdaptiveButton and Tooltip, the
-// overrides the library and the apps write with styled() and a nested
-// theme: the visual regression check of their migration to SCSS modules
-// (see docs/scss-modules.md). `data-vr-state` forces :hover, :active and
-// :focus-visible in the screenshots.
+// overrides the apps write and a nested theme. `data-vr-state` forces
+// :hover, :active and :focus-visible in the screenshots.
 
-const Page = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  width: 100%;
-`;
-
-const Row = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-`;
-
-const Label = styled.code`
-  color: #888;
-  font-size: 11px;
-  min-width: 160px;
-`;
-
-const Frame = styled.div`
-  width: 300px;
-  border: 1px dashed #555;
-`;
+const Frame = part('div')({ className: styles.frame });
 
 const variants: ButtonVariant[] = [
   'primary',
@@ -265,9 +234,7 @@ export const ButtonStatesMatrix: React.FC = () => (
   </Page>
 );
 
-const LinkTarget = styled.span`
-  display: inline-flex;
-`;
+const LinkTarget = part('span')({ className: styles['link-target'] });
 
 export const ButtonPropsMatrix: React.FC = () => (
   <Page>
@@ -420,204 +387,127 @@ export const ButtonPropsMatrix: React.FC = () => (
   </Page>
 );
 
-// Overrides written like in the library and the apps.
+// Overrides written like in the apps.
 
 // Like the Button of the client app: the icons take the color of the text.
-const ClientButton = styled(Button).attrs({
+const clientButtonColors: Partial<Record<ButtonVariant, string>> = {
+  primary: styles['client-button-primary'],
+  'primary-transparent': styles['client-button-primary'],
+  text: styles['client-button-text'],
+};
+
+const ClientButton = part(Button)(({ variant = 'primary', disabled }) => ({
   iconFill: 'currentColor',
   disableHoverColor: true,
-})`
-  color: ${({ theme, variant = 'primary', disabled }) => {
-    if (disabled) return theme.colors.grayScale.gray1;
+  className: [
+    styles['client-button'],
+    disabled ? styles['client-button-disabled'] : clientButtonColors[variant],
+  ].join(' '),
+}));
 
-    return variant === 'primary' || variant === 'primary-transparent'
-      ? theme.tokens.buttonPrimaryText
-      : theme.colors.base.white;
-  }};
-
-  ${ButtonText} {
-    color: inherit;
-  }
-
-  ${({ theme, variant, disabled }) =>
-    variant === 'text' &&
-    !disabled &&
-    css`
-      &:hover {
-        color: ${theme.colors.accent.primary};
-      }
-    `}
-`;
-
-// Like TariffCardEnterpriseButton.
-const EnterpriseButton = styled(Button).attrs({
+const EnterpriseButton = part(Button)({
   component: 'a',
   variant: 'primary-transparent',
-})`
-  opacity: 1;
-  pointer-events: all;
-  background: ${({ theme }) => themeVar(theme, 'colors.gradient.enterprise')};
-`;
+  className: styles['enterprise-button'],
+});
 
-// Like InputMessageVoiceFileDelete and InputMessageFilesTriggerButton.
-const HoverFillButton = styled(Button).attrs({
+const HoverFillButton = part(Button)({
   variant: 'text',
   children: <CloseIcon />,
   disableHoverColor: true,
-})`
-  &:hover {
-    svg path {
-      fill: ${({ theme }) => themeVar(theme, 'colors.accent.primary')};
-    }
-  }
-`;
+  className: styles['hover-fill-button'],
+});
 
-const NoTransformButton = styled(Button)`
-  transform: none !important;
-`;
+const NoTransformButton = part(Button)({
+  className: styles['no-transform-button'],
+});
 
-// Like InputMessageVoicePauseButton and MessageButton.
-const PaddedButton = styled(Button).attrs({
+const PaddedButton = part(Button)({
   variant: 'text',
   children: <Plus2Icon />,
-})`
-  padding: 10px;
-  margin-left: 10px;
-`;
+  className: styles['padded-button'],
+});
 
-const OverriddenButton = styled(Button)`
-  padding: 4px 30px;
-  border-radius: 20px;
-  cursor: default;
-  background: #335;
+const OverriddenButton = part(Button)({
+  className: styles['overridden-button'],
+});
 
-  &:hover {
-    background: #553;
-  }
-`;
+const ChainedButton = part(OverriddenButton)({
+  className: styles['chained-button'],
+});
 
-const ChainedButton = styled(OverriddenButton)`
-  box-shadow: none;
-`;
-
-export const ButtonOverridesMatrix: React.FC = () => {
-  const { mode } = useTheme();
-
-  return (
-    <Page>
-      {(['primary', 'secondary', 'text'] as ButtonVariant[]).map((variant) => (
-        <Row key={variant}>
-          <Label>client Button {variant}</Label>
-          <ClientButton
-            variant={variant}
-            startIcon={<LanguageIcon />}
-          >
-            Client
-          </ClientButton>
-          <ClientButton
-            variant={variant}
-            startIcon={<LanguageIcon />}
-            data-vr-state="hover"
-          >
-            Client hover
-          </ClientButton>
-          <ClientButton
-            variant={variant}
-            disabled
-          >
-            Client disabled
-          </ClientButton>
-        </Row>
-      ))}
-      <Row>
-        <Label>styled()</Label>
-        <EnterpriseButton href="#enterprise">Enterprise</EnterpriseButton>
-        <EnterpriseButton
-          href="#enterprise"
+export const ButtonOverridesMatrix: React.FC = () => (
+  <Page>
+    {(['primary', 'secondary', 'text'] as ButtonVariant[]).map((variant) => (
+      <Row key={variant}>
+        <Label>client Button {variant}</Label>
+        <ClientButton
+          variant={variant}
+          startIcon={<LanguageIcon />}
+        >
+          Client
+        </ClientButton>
+        <ClientButton
+          variant={variant}
+          startIcon={<LanguageIcon />}
           data-vr-state="hover"
         >
-          Enterprise hover
-        </EnterpriseButton>
-        <HoverFillButton />
-        <HoverFillButton data-vr-state="hover" />
-        <NoTransformButton data-vr-state="active">
-          No transform
-        </NoTransformButton>
-        <PaddedButton />
-        <OverriddenButton>Overridden</OverriddenButton>
-        <OverriddenButton data-vr-state="hover">
-          Overridden hover
-        </OverriddenButton>
-        <ChainedButton variant="secondary">Chained</ChainedButton>
+          Client hover
+        </ClientButton>
+        <ClientButton
+          variant={variant}
+          disabled
+        >
+          Client disabled
+        </ClientButton>
       </Row>
-      <Row>
-        <Label>legacy parts</Label>
-        <ButtonStyled
-          $variant="secondary"
+    ))}
+    <Row>
+      <Label>styled()</Label>
+      <EnterpriseButton href="#enterprise">Enterprise</EnterpriseButton>
+      <EnterpriseButton
+        href="#enterprise"
+        data-vr-state="hover"
+      >
+        Enterprise hover
+      </EnterpriseButton>
+      <HoverFillButton />
+      <HoverFillButton data-vr-state="hover" />
+      <NoTransformButton data-vr-state="active">No transform</NoTransformButton>
+      <PaddedButton />
+      <OverriddenButton>Overridden</OverriddenButton>
+      <OverriddenButton data-vr-state="hover">
+        Overridden hover
+      </OverriddenButton>
+      <ChainedButton variant="secondary">Chained</ChainedButton>
+    </Row>
+    <Row>
+      <Label>legacy parts</Label>
+      {/* Like B2bLeadButton in nextjs-client */}
+      <Button variant="primary-transparent">
+        <ButtonText
+          $variant="primary-transparent"
           $size="small"
-          $corner="brick"
-          $icon={false}
-          $fullWidth={false}
-          $skeleton={false}
           $disabled={false}
-          $disableHoverColor={false}
-          $mode={mode}
         >
-          <ButtonText
-            $variant="secondary"
-            $size="small"
-            $disabled={false}
-          >
-            ButtonStyled
-          </ButtonText>
-        </ButtonStyled>
-        <ButtonStyled
-          $variant="primary-outline"
+          <b>B2B</b> lead
+        </ButtonText>
+      </Button>
+      <Button
+        variant="text"
+        data-vr-state="hover"
+      >
+        <ButtonText
+          $variant="text"
           $size="md"
-          $corner="brick"
-          $icon={false}
-          $fullWidth={false}
-          $skeleton={false}
-          $disabled={false}
-          $disableHoverColor={false}
-          $mode={mode}
-          $color={color}
-          data-vr-state="hover"
+          $disabled
         >
-          <ButtonText
-            $variant="primary-outline"
-            $size="md"
-            $disabled={false}
-          >
-            Outline hover
-          </ButtonText>
-        </ButtonStyled>
-        {/* Like B2bLeadButton in nextjs-client */}
-        <Button variant="primary-transparent">
-          <ButtonText
-            $variant="primary-transparent"
-            $size="small"
-            $disabled={false}
-          >
-            <b>B2B</b> lead
-          </ButtonText>
-        </Button>
-        <Button
-          variant="text"
-          data-vr-state="hover"
-        >
-          <ButtonText
-            $variant="text"
-            $size="md"
-            $disabled
-          >
-            Text child
-          </ButtonText>
-        </Button>
-      </Row>
-    </Page>
-  );
-};
+          Text child
+        </ButtonText>
+      </Button>
+    </Row>
+  </Page>
+);
 
 /**
  * Shows the tooltips of the buttons inside it, once the fonts and the
@@ -649,18 +539,9 @@ const OpenTooltips: React.FC<React.PropsWithChildren> = ({ children }) => {
 };
 
 // Room for the tooltips above and left of the first cells.
-const TooltipPage = styled(Page)`
-  padding: 200px 16px 16px 180px;
-`;
+const TooltipPage = part('div')({ className: styles['tooltip-page'] });
 
-const TooltipCell = styled.div`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 280px;
-  height: 150px;
-  border: 1px dashed #333;
-`;
+const TooltipCell = part('div')({ className: styles['tooltip-cell'] });
 
 const placements: TooltipPlacement[] = [
   'top-left',
@@ -675,11 +556,9 @@ const aligns: TooltipAlign[] = ['auto', 'left', 'center', 'right'];
 const longLabel =
   "Параметр настроек 'Стиль' со значением 'raw' использует альтернативную модель, которая может подойти опытным пользователям, желающим получить больший контроль над своими изображениями. Изображения, созданные с параметром 'Стиль raw', имеют меньше автоматического улучшения, что может обеспечить более точное соответствие.";
 
-// Like BottomActionsTooltip and ManualPromptInputContextTooltip.
-const OverriddenTooltip = styled(Tooltip)`
-  z-index: 11;
-  opacity: 0.8;
-`;
+const OverriddenTooltip = part(Tooltip)({
+  className: styles['overridden-tooltip'],
+});
 
 export const TooltipPlacementsMatrix: React.FC = () => (
   <OpenTooltips>
@@ -746,7 +625,7 @@ export const TooltipContentMatrix: React.FC = () => (
           <Tooltip
             label={
               <TooltipColumn>
-                <TooltipImage
+                <TooltipPicture
                   src={tooltipImage}
                   width={50}
                   height={50}
@@ -766,7 +645,13 @@ export const TooltipContentMatrix: React.FC = () => (
             label={
               <TooltipLabel>
                 <TooltipLabelBold>Причина:</TooltipLabelBold> API не отвечает.{' '}
-                <TooltipCode>code</TooltipCode>
+                <Typography
+                  component="code"
+                  variant="body-s-medium"
+                  className="bh-tooltip__code"
+                >
+                  code
+                </Typography>
               </TooltipLabel>
             }
             placement="top-left"
@@ -797,7 +682,7 @@ export const TooltipContentMatrix: React.FC = () => (
           <Tooltip
             label={
               <TooltipColumn>
-                <TooltipImage
+                <TooltipPicture
                   loading="skeleton"
                   width={50}
                   height={50}
@@ -818,53 +703,6 @@ export const TooltipContentMatrix: React.FC = () => (
       </Row>
     </TooltipPage>
   </OpenTooltips>
-);
-
-// The styled parts as apps may render them, without the popup.
-const PartsCell = styled.div`
-  position: relative;
-  width: 280px;
-  height: 120px;
-  border: 1px dashed #333;
-`;
-
-export const TooltipPartsMatrix: React.FC = () => (
-  <Page>
-    <Row>
-      {placements.map((placement) => (
-        <PartsCell key={placement}>
-          <TooltipStyled
-            $placement={placement}
-            $align="auto"
-            $inverted={placement === 'center-left'}
-            ref={React.createRef() as React.RefObject<HTMLDivElement>}
-          >
-            <TooltipBlock
-              $variant={placement === 'top' ? 'secondary' : 'primary'}
-              $contentWidth={placement === 'top-right' ? 120 : undefined}
-            >
-              <TooltipLabel>
-                {placement} <TooltipLabelBold>bold</TooltipLabelBold>
-              </TooltipLabel>
-            </TooltipBlock>
-            <TooltipArrow
-              placement={placement}
-              variant={placement === 'top' ? 'secondary' : 'primary'}
-              inverted={placement === 'center-left'}
-            />
-          </TooltipStyled>
-        </PartsCell>
-      ))}
-      <PartsCell>
-        <TooltipBlock $variant="primary">
-          <TooltipMarkdown>
-            <TooltipLabel component="p">Markdown</TooltipLabel>
-            <TooltipCode>code</TooltipCode>
-          </TooltipMarkdown>
-        </TooltipBlock>
-      </PartsCell>
-    </Row>
-  </Page>
 );
 
 export const AdaptiveButtonMatrix: React.FC = () => (
@@ -940,12 +778,6 @@ const NestedContent: React.FC = () => (
         <LightningIcon />
       </Button>
       <Button disabled>Disabled</Button>
-      <TooltipBlock $variant="primary">
-        <TooltipLabel>Tooltip block</TooltipLabel>
-      </TooltipBlock>
-      <TooltipBlock $variant="secondary">
-        <TooltipLabel>Tooltip block</TooltipLabel>
-      </TooltipBlock>
     </Row>
   </Page>
 );

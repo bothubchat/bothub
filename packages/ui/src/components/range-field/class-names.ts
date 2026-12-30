@@ -9,7 +9,7 @@ import classes from './styles.module.scss';
 
 export { classes as rangeFieldClasses };
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export const getRangeFieldClassName = (
   fullWidth: boolean,

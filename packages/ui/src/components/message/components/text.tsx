@@ -1,16 +1,16 @@
 import React from 'react';
-import {
-  Typography,
-  TypographyComponent,
-  TypographyProps,
-} from '@/ui/components/typography';
+import { Typography, TypographyComponent } from '@/ui/components/typography';
 import {
   getMessageColorKind,
   getMessageColorStyle,
   joinClassName,
   MessageColorClassNames,
-  takeElement,
 } from './class-names';
+
+export type MessageTextProps = React.ComponentProps<typeof Typography> & {
+  /** The element to render, before `component`. */
+  as?: React.ElementType;
+};
 
 /**
  * Renders a text of a message (bold, italic, a link…): a Typography
@@ -18,27 +18,16 @@ import {
  * function, not a component: these render for every token of an answer.
  */
 export const renderMessageText = (
-  { className, style, ...props }: TypographyProps,
+  { as, className, style, ...props }: MessageTextProps,
   color: string,
   component: TypographyComponent,
   classNames: MessageColorClassNames,
-): React.ReactElement => {
-  // The element a styled() wrapper picks with `forwardedAs`.
-  const element = takeElement(
-    props,
-    props.component ?? component,
-  ) as TypographyComponent;
-
-  return (
-    <Typography
-      variant="body-l-regular"
-      {...props}
-      component={element}
-      className={joinClassName(
-        classNames[getMessageColorKind(color)],
-        className,
-      )}
-      style={getMessageColorStyle(color, style)}
-    />
-  );
-};
+): React.ReactElement => (
+  <Typography
+    variant="body-l-regular"
+    {...props}
+    component={(as ?? props.component ?? component) as TypographyComponent}
+    className={joinClassName(classNames[getMessageColorKind(color)], className)}
+    style={getMessageColorStyle(color, style)}
+  />
+);

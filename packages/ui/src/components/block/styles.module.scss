@@ -1,9 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Block, split into classes. The
-// media queries are those `adaptive()` rendered for each part: the
-// `dashboard` breakpoints, without `merge` (ranges that don't overlap)
-// unless noted; the head border uses the `main` ones.
+// The `dashboard` breakpoints, ranges that don't overlap unless noted; the
+// head border uses the `main` ones.
 
 .root {
   display: flex;
@@ -85,18 +83,7 @@
   }
 }
 
-// BlockToolbar, BlockToolbarButtons.
-.toolbar {
-  display: flex;
-}
-
-.toolbar-buttons {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-// The body: `merge` (the tablet padding up to its width).
+// The body: the tablet padding up to its width.
 .body {
   display: flex;
   overflow: hidden;
@@ -115,9 +102,8 @@
   padding-top: 0px !important;
 }
 
-// The scrolling element of the body's Scrollbar (the former
-// BlockBodyScrollbarWrapper): the Scrollbar CSS comes first (class-names.ts),
-// so these rules win over its `height: inherit`.
+// The scrolling element of the body's Scrollbar: the Scrollbar CSS comes
+// first (class-names.ts), so these rules win over its `height: inherit`.
 .body-scrollbar {
   height: 100%;
   overflow: auto;
@@ -138,7 +124,7 @@
   }
 }
 
-// Under a head: `merge`.
+// Under a head: the tablet padding up to its width.
 .content-head {
   padding-top: 28px !important;
 

@@ -1,6 +1,6 @@
 {
   "name": "@bothub-chat/ui",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "keywords": [
     "bot",
     "chat",
@@ -52,8 +52,7 @@
   ],
   "peerDependencies": {
     "react": "^19",
-    "react-dom": "^19",
-    "styled-components": "^6.1.11"
+    "react-dom": "^19"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",

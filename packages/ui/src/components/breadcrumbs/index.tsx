@@ -25,4 +25,4 @@ export const Breadcrumbs: React.FC<{
   </div>
 );
 
-export { BreadcrumbsItem } from './styled';
+export { BreadcrumbsItem } from './parts';

@@ -1,8 +1,8 @@
 // The CSS of Typography and Icon first: the title, the description and the
 // subtitle are Typography elements, the arrows icons with the classes of
-// this module, as the styled(…) parts were. Their modules, not the
-// components: a bundler keeps a bare import only of a file with side
-// effects, and the package marks the compiled SCSS (`*.scss.js`) so.
+// this module. Their modules, not the components: a bundler keeps a bare
+// import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
 import '@/ui/components/icon/styles.module.scss';
 import React, { useEffect, useState, useRef } from 'react';
@@ -85,7 +85,7 @@ export const MultiLevelMenuAccordion: React.FC<IMultiLevelMenuAccordion> = ({
       className={classes.li}
       data-test={menuItem.accordion_title}
     >
-      {/* eslint-disable-next-line react/button-has-type -- no type, as the styled button had */}
+      {/* eslint-disable-next-line react/button-has-type -- no type: a submit button in a form */}
       <button
         className={
           openAccordion
@@ -158,7 +158,7 @@ export const MultiLevelMenuAccordion: React.FC<IMultiLevelMenuAccordion> = ({
                                   className={classes['second-level-li-hover']}
                                   onClick={handleCloseAccordion}
                                 >
-                                  {/* The link covers the whole item, as before. */}
+                                  {/* The link covers the whole item. */}
                                   {/* eslint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label */}
                                   <a
                                     className={

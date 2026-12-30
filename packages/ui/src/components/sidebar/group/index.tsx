@@ -123,7 +123,7 @@ export const SidebarGroup: React.FC<SidebarGroupProps> = ({
         >
           <TooltipConsumer>
             {({ handleTooltipMouseEnter, handleTooltipMouseLeave }) => (
-              // eslint-disable-next-line react/button-has-type -- no type, as the styled button had
+              // eslint-disable-next-line react/button-has-type -- has no type: inside a form it submits
               <button
                 className={sidebarGroupClasses.button}
                 onMouseEnter={handleTooltipMouseEnter}
@@ -207,5 +207,3 @@ export const SidebarGroup: React.FC<SidebarGroupProps> = ({
     </div>
   );
 };
-
-export { SidebarGroupsList } from './styled';

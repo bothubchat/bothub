@@ -1,10 +1,5 @@
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  ThemeProvider as StyledThemeProvider,
-} from 'styled-components';
 import { customRender, TestProvider } from '@/ui/tests';
 import { standardDark, standardLight } from '@/ui/theme';
 import { ColorPicker } from './index';
@@ -205,28 +200,5 @@ describe('ColorPicker', () => {
     expect(standardLight.tokens.surfaceFieldText).toBe(
       standardLight.default.colors.base.black,
     );
-  });
-
-  test('renders no styled-components CSS of its own', () => {
-    const sheet = new ServerStyleSheet();
-    try {
-      const html = renderToString(
-        sheet.collectStyles(
-          // Without the root ThemeProvider, whose global style is
-          // styled-components CSS of its own.
-          <StyledThemeProvider theme={standardDark}>
-            <ColorPicker
-              label="Accent"
-              color="#ff0000"
-            />
-          </StyledThemeProvider>,
-        ),
-      );
-
-      expect(html).toContain('bh-color-picker__hex');
-      expect(sheet.getStyleTags()).toBe('');
-    } finally {
-      sheet.seal();
-    }
   });
 });

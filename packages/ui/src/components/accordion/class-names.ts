@@ -1,7 +1,7 @@
 // The CSS of Typography first: the label and the text of an accordion are
-// Typography elements, as the styled(Typography) parts were. Its module, not
-// the component: a bundler keeps a bare import only of a file with side
-// effects, and the package marks the compiled SCSS (`*.scss.js`) so.
+// Typography elements. Its module, not the component: a bundler keeps a bare
+// import only of a file with side effects, and the package marks the
+// compiled SCSS (`*.scss.js`) so.
 import '@/ui/components/typography/styles.module.scss';
 import classes from './styles.module.scss';
 
@@ -10,7 +10,7 @@ export { classes as accordionClasses };
 const join = (...classNames: (string | false | undefined)[]): string =>
   classNames.filter(Boolean).join(' ');
 
-// The classes of each part, as the styled parts rendered them.
+// The classes of each part.
 
 export interface AccordionPartState {
   open: boolean;

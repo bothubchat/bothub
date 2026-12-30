@@ -1,11 +1,9 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former ButtonStyled and ButtonText, split into classes
-// (class-names.ts picks them). Every rule keeps the specificity it had in
-// the styled component: one class, with the same pseudo-classes and
-// descendants, so `styled(Button)` overrides win as before. Where two
-// classes set the same property, the one that won in the styled component
-// comes later in this file.
+// class-names.ts picks the classes. Every rule has the specificity of one
+// class with its pseudo-classes and descendants, so a class an app gives to
+// a Button overrides it. Where two classes set the same property, the one
+// that wins comes later in this file.
 //
 // Variant modifiers: `-inactive` for a disabled or skeleton button,
 // `-interactive` for the other ones, the only ones with :hover and :active
@@ -15,9 +13,8 @@ $raised-shadow: 0px 1px 1px 0px rgba(255, 255, 255, 0.4) inset;
 
 // The box-shadow animations of the outline variants, from and to their
 // border color. One pair per variant instead of one per theme color: the
-// color is a theme variable. `elite20` is a gradient, an invalid shadow
-// color: the browser dropped the frames that had it, so the gradient pair
-// has none.
+// color is a theme variable. The gradient pair has no frames with a color:
+// `elite20` is a gradient, an invalid shadow color.
 @mixin box-shadow-keyframes($name, $color) {
   @keyframes #{$name}-box-shadow {
     @if $color {
@@ -131,8 +128,7 @@ $raised-shadow: 0px 1px 1px 0px rgba(255, 255, 255, 0.4) inset;
   background: bh.$colors-gray-scale-gray3;
 }
 
-// The box-shadow only here: for a disabled or skeleton outline button the
-// styled component wrote an invalid one, which the browser dropped.
+// The box-shadow only here: a disabled or skeleton outline button has none.
 .primary-outline-interactive {
   box-shadow: 0px 0px 0px 1px bh.$colors-accent-primary inset;
 

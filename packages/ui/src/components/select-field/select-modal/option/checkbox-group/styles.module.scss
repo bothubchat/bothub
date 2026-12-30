@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of a group of checkboxes in a
-// SelectModal, split into classes. The Typography and Icon CSS comes first
-// (class-names.ts): the counter, the show more button and the arrow are
+// A group of checkboxes in a SelectModal. The Typography and Icon CSS comes
+// first (class-names.ts): the counter, the show more button and the arrow are
 // those components with a class of this module.
 
 .root {

@@ -1,8 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of the actions under a message, split
-// into classes: `.root` is the row, `.menu` the "more" button with its menu
-// (`.modal`), `.option` an item of the menu, `.button` a button of the row.
+// The actions under a message: `.root` is the row, `.menu` the "more" button
+// with its menu (`.modal`), `.option` an item of the menu, `.button` a button
+// of the row.
 
 $button-size: 32px;
 // Under a bubble the row is lower: it stands in the gap between messages.

@@ -9,6 +9,6 @@ export { classes as videoTimeLineClasses };
 
 const fullScreenClassName = `${classes.root} ${classes['full-screen']}`;
 
-/** The classes of the timeline, as its styled part rendered them. */
+/** The classes of the timeline. */
 export const getVideoTimeLineClassName = (isFullScreen: boolean): string =>
   isFullScreen ? fullScreenClassName : classes.root;

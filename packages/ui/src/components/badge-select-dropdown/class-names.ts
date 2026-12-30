@@ -15,7 +15,7 @@ export const badgeSelectDropdownProperties = {
   colorOpened: '--bothub-badge-select-dropdown-color-opened',
 } as const;
 
-/** The classes of the trigger, as BadgeSelectDropdownTrigger rendered them. */
+/** The classes of the trigger. */
 export const getBadgeSelectDropdownClassName = (
   active: boolean,
   colorOpened: string | undefined,

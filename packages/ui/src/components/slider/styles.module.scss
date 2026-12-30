@@ -1,17 +1,16 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of Slider, split into classes.
-// `.wrapper` goes on the scrolling element of a Scrollbar and sets none of
-// the properties of its classes.
+// `.wrapper` goes on the scrolling element of a Scrollbar and sets none of the
+// properties of its classes.
 
 .root {
   width: 100%;
   position: relative;
 }
 
-// The scrolling element of the Scrollbar. A common gap is a class, others
-// come from the custom property Slider sets inline on `.root`, scaled like
-// the px the styled component interpolated.
+// The scrolling element of the Scrollbar. A common gap is a class, others come
+// from the custom property Slider sets inline on `.root`, scaled like the px
+// here.
 .wrapper {
   display: flex;
   scrollbar-width: none;
@@ -27,8 +26,7 @@
   gap: var(--bothub-slider-gap);
 }
 
-// An arrow: its side, its size, then hidden, in the order of the former
-// branches.
+// An arrow: its side, its size, then hidden.
 .arrow {
   height: 100%;
   position: absolute;
@@ -92,9 +90,9 @@
 }
 
 // `all: unset` resets the appearance as well. Resets such as normalize.css
-// (`[type='button'] { -webkit-appearance: button }`, the same specificity)
-// may load after the package CSS, while the styled component's CSS always
-// came last: this keeps the appearance reset whatever the order.
+// (`[type='button'] { -webkit-appearance: button }`, the same specificity) may
+// load after the package CSS: this keeps the appearance reset whatever the
+// order.
 button.icon-container {
   -webkit-appearance: none;
   appearance: none;

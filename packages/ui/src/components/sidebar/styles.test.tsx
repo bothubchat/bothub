@@ -2,22 +2,9 @@
 import { readdirSync } from 'fs';
 import path from 'path';
 import postcss from 'postcss';
-import { renderToString } from 'react-dom/server';
-import {
-  css,
-  RuleSet,
-  ServerStyleSheet,
-  styled,
-  ThemeProvider,
-} from 'styled-components';
+import * as sass from 'sass';
 import { describe, expect, test } from 'vitest';
-import { adaptive } from '@/ui/adaptive';
-import {
-  standardDark,
-  THEMES,
-  themeVar,
-  withThemeCssVariablesFlag,
-} from '@/ui/theme';
+import { standardDark as theme, THEMES, themeVar as color } from '@/ui/theme';
 import { scaleValue } from '@/ui/styles/scale/static';
 import { colorToRgba } from '@/ui/utils/colors/colorToRgba';
 // The build pipeline of the package, the one Storybook and Vitest run too.
@@ -36,25 +23,21 @@ const listModuleFolders = (folder = ''): string[] =>
   readdirSync(path.join(__dirname, folder), { withFileTypes: true }).flatMap(
     (entry) => {
       if (entry.isDirectory()) {
-        return listModuleFolders(path.join(folder, entry.name));
+        return entry.name === 'stories'
+          ? []
+          : listModuleFolders(path.join(folder, entry.name));
       }
       return entry.name === 'styles.module.scss' ? [folder] : [];
     },
   );
 
-// A theme whose colors are the CSS variables the SCSS modules read.
-const theme = withThemeCssVariablesFlag(standardDark);
-const color = (themePath: string) => themeVar(theme, themePath);
-
 /**
  * Property → value by media query and selector (`(max-width: 550px) &:hover`,
- * the element as `&`), the later declaration winning. Within a selector every
- * former part was one rule and is now a class per state: the merged
- * declarations are what an element with these classes gets.
+ * the element as `&`), the later declaration winning. A part has a class per
+ * state: the merged declarations are what an element with these classes gets.
  */
 type Cascade = Record<string, Record<string, string>>;
 
-// `a:b` and `a: b`, `x,y` and `x, y`, `a >b` and `a > b`: stylis minifies.
 // Sass writes `1/1` as `1 / 1` and strings in double quotes.
 const normalize = (value: string): string =>
   value
@@ -94,31 +77,20 @@ const readCascade = (cssText: string, classNames: string[]): Cascade => {
   return cascade;
 };
 
-/** The cascade of the former CSS of a part, scaled like the package build. */
-const renderFormer = (styles: RuleSet<object>): Cascade => {
-  const Probe = styled.div.withConfig({ componentId: 'probe' })`
-    ${styles}
-  `;
-  const sheet = new ServerStyleSheet();
-  try {
-    const html = renderToString(
-      sheet.collectStyles(
-        <ThemeProvider theme={theme}>
-          <Probe />
-        </ThemeProvider>,
-      ),
-    );
-    const className = /class="probe ([^"]+)"/.exec(html)![1];
-    const root = postcss.parse(
-      sheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, ''),
-    );
-    root.walkDecls((declaration) => {
-      declaration.value = scaleValue(declaration.prop, declaration.value);
-    });
-    return readCascade(root.toString(), [className]);
-  } finally {
-    sheet.seal();
-  }
+/** The styles of an element; `false` is left out. */
+const css = (strings: TemplateStringsArray, ...values: unknown[]): string =>
+  String.raw(
+    { raw: strings },
+    ...values.map((value) => (value || value === 0 ? value : '')),
+  );
+
+/** The cascade of these styles, scaled like the package build. */
+const readExpected = (styles: string): Cascade => {
+  const root = postcss.parse(sass.compileString(`.probe { ${styles} }`).css);
+  root.walkDecls((declaration) => {
+    declaration.value = scaleValue(declaration.prop, declaration.value);
+  });
+  return readCascade(root.toString(), ['probe']);
 };
 
 const alpha40 = 'var(--bothub-tokens-accent-primary-light-alpha40)';
@@ -304,25 +276,6 @@ const menuTooltip = (isOpen: boolean, isHovered: boolean) => css`
   ${isHovered && 'left: 74px; opacity: 1;'}
 `;
 
-const buttons = (open: boolean) => css`
-  display: flex;
-  flex-direction: row;
-  transition: all 0.3s;
-  width: 100%;
-  gap: 12px;
-  ${!open &&
-  adaptive({
-    variant: 'dashboard',
-    merge: true,
-    desktop: css`
-      flex-direction: column;
-    `,
-    tablet: css`
-      flex-direction: row;
-    `,
-  })}
-`;
-
 const avatar = (tariff: string) => css`
   position: relative;
   &::before {
@@ -342,33 +295,33 @@ const avatar = (tariff: string) => css`
   }
 `;
 
-// The former styled parts with a state, a media query or a rule for the
-// collapsed sidebar: [the folder, the classes, their CSS as it was written].
-const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
-  'SidebarStyled open': [
+// The parts with a state, a media query or a rule for the collapsed sidebar:
+// [the folder, the classes, their styles].
+const parts: Record<string, [string, string[], string]> = {
+  'an open sidebar': [
     '',
     ['root', 'open'],
     sidebar(getSidebarWidth(true, false), 'calc(-100% - 16px)'),
   ],
-  'SidebarStyled collapsed': [
+  'a collapsed sidebar': [
     '',
     ['root', 'collapsed'],
     sidebar(getSidebarWidth(false, false), 'calc(-100% - 16px)'),
   ],
-  'SidebarStyled hidden, open on a tablet': [
+  'a hidden sidebar, open on a tablet': [
     '',
     ['root', 'hidden', 'open-on-tablet'],
     sidebar(getSidebarWidth(true, true), '0'),
   ],
-  'SidebarHead open': ['', ['head', 'head-open'], head(true)],
-  'SidebarHead collapsed': ['', ['head'], head(false)],
-  'SidebarToolbar open': ['', ['toolbar'], toolbar(true)],
-  'SidebarToolbar collapsed': [
+  'the head, open': ['', ['head', 'head-open'], head(true)],
+  'the head, collapsed': ['', ['head'], head(false)],
+  'the toolbar, open': ['', ['toolbar'], toolbar(true)],
+  'the toolbar, collapsed': [
     '',
     ['toolbar', 'toolbar-collapsed'],
     toolbar(false),
   ],
-  SidebarToggleBox: [
+  'the box of the toggle': [
     '',
     ['toggle-box'],
     css`
@@ -377,7 +330,7 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       }
     `,
   ],
-  'SidebarDivider collapsed': [
+  'the divider, collapsed': [
     '',
     ['divider', 'divider-collapsed'],
     css`
@@ -387,7 +340,7 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       background: ${color('colors.grayScale.gray2')};
     `,
   ],
-  'SidebarBodyScrollbarWrapper collapsed': [
+  'the scrollbar of the body, collapsed': [
     '',
     ['body-scrollbar', 'body-scrollbar-collapsed'],
     css`
@@ -399,15 +352,15 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       padding-right: 6px;
     `,
   ],
-  SidebarChatBox: ['chat', ['root'], chat(false)],
-  'SidebarChatBox active': ['chat', ['root', 'active'], chat(true)],
-  SidebarChatName: ['chat', ['name'], chatName(false)],
-  'SidebarChatName skeleton': [
+  'a chat': ['chat', ['root'], chat(false)],
+  'a selected chat': ['chat', ['root', 'active'], chat(true)],
+  'the name of a chat': ['chat', ['name'], chatName(false)],
+  'the name of a skeleton chat': [
     'chat',
     ['name', 'name-skeleton'],
     chatName(true),
   ],
-  SidebarChatPromtLine: [
+  'the progress of a chat': [
     'chat',
     ['progress'],
     css`
@@ -433,7 +386,7 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       }
     `,
   ],
-  SidebarChatIconSkeleton: [
+  'the icon of a skeleton chat': [
     'chat',
     ['skeleton-icon'],
     css`
@@ -447,7 +400,7 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       }
     `,
   ],
-  SidebarGroupStyled: [
+  'a group with a chat over it': [
     'group',
     ['root', 'over'],
     css`
@@ -460,22 +413,13 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       border-radius: 8px;
     `,
   ],
-  SidebarGroupBox: ['group', ['head'], groupHead(false)],
-  'SidebarGroupBox active': ['group', ['head', 'head-active'], groupHead(true)],
-  'SidebarGroupsList by itself': [
+  'the head of a group': ['group', ['head'], groupHead(false)],
+  'the head of a selected group': [
     'group',
-    ['groups-list', 'groups-list-auto'],
-    css`
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 8px;
-      ${inCollapsedSidebar} & {
-        padding-right: 0;
-      }
-    `,
+    ['head', 'head-active'],
+    groupHead(true),
   ],
-  'SidebarListChatsStyled over': [
+  'the list with a chat over it': [
     'list',
     ['root', 'over'],
     css`
@@ -491,40 +435,30 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
       border-radius: 8px;
     `,
   ],
-  'SidebarMenuList open': ['menu', ['list', 'list-open'], menuList(true)],
-  'SidebarMenuList collapsed': [
-    'menu',
-    ['list', 'list-collapsed'],
-    menuList(false),
-  ],
-  SidebarMenuItemText: ['menu', ['item-text'], menuItemText(true, false)],
-  'SidebarMenuItemText collapsed, active': [
+  'the menu, open': ['menu', ['list', 'list-open'], menuList(true)],
+  'the menu, collapsed': ['menu', ['list', 'list-collapsed'], menuList(false)],
+  'the text of a page': ['menu', ['item-text'], menuItemText(true, false)],
+  'the text of a selected page, collapsed': [
     'menu',
     ['item-text', 'item-text-active', 'item-text-collapsed'],
     menuItemText(false, true),
   ],
-  'SidebarMenuItemTooltipStyled hidden': [
+  'a hidden tooltip of a page': [
     'menu',
     ['tooltip', 'tooltip-hidden'],
     menuTooltip(false, false),
   ],
-  'SidebarMenuItemTooltipStyled hidden, hovered': [
+  'a hidden tooltip of a hovered page': [
     'menu',
     ['tooltip', 'tooltip-hidden', 'tooltip-hovered'],
     menuTooltip(false, true),
   ],
-  'SidebarMenuItemTooltipStyled visible, hovered': [
+  'a visible tooltip of a hovered page': [
     'menu',
     ['tooltip', 'tooltip-visible', 'tooltip-hovered'],
     menuTooltip(true, true),
   ],
-  'SidebarButtonsStyled open': ['buttons', ['root'], buttons(true)],
-  'SidebarButtonsStyled collapsed': [
-    'buttons',
-    ['root', 'collapsed'],
-    buttons(false),
-  ],
-  SidebarToggleButtonStyled: [
+  'the toggle button': [
     'toggle-button',
     ['root'],
     css`
@@ -533,29 +467,23 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
           stroke: ${color('tokens.accentContrast')} !important;
         }
       }
-      ${adaptive({
-        mobile: css`
-          display: none;
-        `,
-      })}
+      @media (max-width: ${theme.mobile.maxWidth}) {
+        display: none;
+      }
     `,
   ],
-  'SidebarUserInfoAvatarStyled without a tariff': [
-    'user-info/avatar',
-    ['root'],
-    avatar(''),
-  ],
-  'SidebarUserInfoAvatarStyled FREE': [
+  'the avatar without a tariff': ['user-info/avatar', ['root'], avatar('')],
+  'the avatar, FREE': [
     'user-info/avatar',
     ['root', 'free'],
     avatar(`border: 2px solid ${color('colors.grayScale.gray2')};`),
   ],
-  'SidebarUserInfoAvatarStyled BASIC': [
+  'the avatar, BASIC': [
     'user-info/avatar',
     ['root', 'basic'],
     avatar(`border: 2px solid ${color('colors.accent.primary')};`),
   ],
-  'SidebarUserInfoAvatarStyled PREMIUM': [
+  'the avatar, PREMIUM': [
     'user-info/avatar',
     ['root', 'premium'],
     avatar(`
@@ -566,8 +494,8 @@ const formerParts: Record<string, [string, string[], RuleSet<object>]> = {
 };
 
 describe('sidebar styles', () => {
-  test.each(Object.entries(formerParts))(
-    '%s: the rules and the media queries of the styled part',
+  test.each(Object.entries(parts))(
+    '%s: the rules and the media queries',
     async (_name, [folder, classNames, styles]) => {
       const { css: compiled, classes } = await compileModule(folder);
       classNames.forEach((className) =>
@@ -579,11 +507,11 @@ describe('sidebar styles', () => {
           compiled,
           classNames.map((className) => classes[className]),
         ),
-      ).toEqual(renderFormer(styles));
+      ).toEqual(readExpected(styles));
     },
   );
 
-  test('a selector of several classes has the specificity it had', async () => {
+  test('the shapes of the selectors, which set their specificity', async () => {
     const shapes = new Set<string>();
     const folders = listModuleFolders();
     const compiled = await Promise.all(folders.map(compileModule));
@@ -595,12 +523,11 @@ describe('sidebar styles', () => {
       }),
     );
 
-    expect(folders).toHaveLength(12);
+    expect(folders).toHaveLength(11);
     expect([...shapes].sort()).toEqual(
       [
         '&',
         '&::before',
-        '&:active',
         '&:empty',
         '&:hover',
         '&:hover::before',
@@ -619,24 +546,7 @@ describe('sidebar styles', () => {
     );
   });
 
-  test('the background of a tariff comes before `background-clip`', async () => {
-    const { css: compiled, classes } = await compileModule('user-info');
-    const order: string[] = [];
-    postcss.parse(compiled).walkRules((rule) => {
-      order.push(rule.selector);
-    });
-    const position = (className: string) =>
-      order.indexOf(`.${classes[className]}`);
-
-    ['premium', 'free', 'basic'].forEach((tariff) =>
-      expect(
-        position(`update-tariff-badge-text-${tariff}`),
-        tariff,
-      ).toBeLessThan(position('update-tariff-badge-text')),
-    );
-  });
-
-  test('the tokens have the colors the styled parts read, in every theme', () => {
+  test('the tokens have their colors in every theme', () => {
     Object.values(THEMES).forEach((scheme) =>
       Object.values(scheme).forEach(({ mode, colors, tokens }) => {
         const { accent, grayScale } = colors;

@@ -1,15 +1,14 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former HeaderNavStyled. `bar` is the nav of the header
-// itself, `in-menu` the nav inside the menu of a header; `-main` and
-// `-dashboard` are the header variant (its breakpoints). Both are flex.
+// `bar` is the nav of the header itself, `in-menu` the nav inside the menu of
+// a header; `-main` and `-dashboard` are the header variant (its
+// breakpoints).
 
 .root {
   display: flex;
 }
 
-// `adaptive({ merge: true })`: hidden up to the tablet width, the same
-// query in both variants.
+// Hidden up to the tablet width, the same query in both variants.
 .bar {
   align-items: center;
   height: 34px;
@@ -32,7 +31,7 @@
   width: 100%;
 }
 
-// `adaptive()` without `merge`: ranges.
+// Ranges that don't overlap.
 .in-menu-main {
   @include bh.tablet-only {
     gap: 38px;

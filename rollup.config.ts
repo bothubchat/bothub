@@ -8,7 +8,6 @@ import { readFileSync } from 'fs';
 import del from 'rollup-plugin-delete';
 import terser from '@rollup/plugin-terser';
 import nodeExternals from 'rollup-plugin-node-externals';
-import babel from '@rollup/plugin-babel';
 import { visualizer } from 'rollup-plugin-visualizer';
 import commonjs from '@rollup/plugin-commonjs';
 import ts from 'typescript';
@@ -123,8 +122,7 @@ export function createConfig({
         // run by every page that has a Button or an icon. Only external CSS
         // (KaTeX, the package's styles.css) is imported for its
         // side effects, other external imports are dropped. Our own modules
-        // keep the default: styled components register their CSS in import
-        // order, and it must not change.
+        // keep the default.
         moduleSideEffects: (id, external) => !external || id.endsWith('.css'),
         // An icon module only wraps its component, so an icon picked from the
         // icons barrel doesn't leave a bare import of all the others behind.
@@ -170,24 +168,6 @@ export function createConfig({
         }),
         // Bundle treemap (stats.html) only on demand: ANALYZE=1 yarn build
         ...(process.env.ANALYZE ? [visualizer()] : []),
-        babel({
-          babelHelpers: 'bundled',
-          exclude: 'node_modules/**',
-          extensions: ['.js', '.ts', '.tsx'],
-          presets: ['@babel/preset-react'],
-          plugins: [
-            [
-              'babel-plugin-styled-components',
-              {
-                ssr: true,
-                // Component names in class names only help debugging: in a
-                // published build they add ~11 KB gzip of JS to the app and
-                // ~3 KB to every prerendered HTML. `yarn dev` keeps them.
-                displayName: process.env.NODE_ENV !== 'production',
-              },
-            ],
-          ],
-        }),
         image({
           include: ['**/*.png', '**/*.svg', '**/*.webp'],
         }),

@@ -7,8 +7,6 @@ declare const classes: {
   readonly head: string;
   readonly 'head-toolbar': string;
   readonly 'head-no-toolbar': string;
-  readonly toolbar: string;
-  readonly 'toolbar-buttons': string;
   readonly body: string;
   readonly 'body-head': string;
   readonly 'body-scrollbar': string;

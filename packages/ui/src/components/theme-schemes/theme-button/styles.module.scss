@@ -1,8 +1,8 @@
 @use '@/ui/styles/scss' as bh;
 
-// The rules of the former styled parts of ThemeButton. The colors are the
-// ones of the theme it previews: the root sets their variables inline. A new
-// one has to be added to the list in preview-style.ts, a test checks it.
+// The colors are the ones of the theme it previews: the root sets their
+// variables inline. A new one has to be added to the list in preview-style.ts,
+// a test checks it.
 
 .root {
   display: flex;

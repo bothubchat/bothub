@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 /**
  * The style of a nested ThemeProvider's `display: contents` wrapper with
  * every variable that differs from the root's, `null` outside a nested
- * provider. Its own module: Portal doesn't load styled-components.
+ * provider.
  */
 export const NestedThemeStyleContext =
   React.createContext<React.CSSProperties | null>(null);

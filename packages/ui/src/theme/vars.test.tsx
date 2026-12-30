@@ -1,38 +1,20 @@
 import React from 'react';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import {
-  ServerStyleSheet,
-  ThemeProvider as StyledThemeProvider,
-  styled,
-  useTheme as useStyleTheme,
-} from 'styled-components';
-import { render } from '@testing-library/react';
+import { cleanup, render } from '@testing-library/react';
 import { ThemeProvider } from './index';
 import { standardDark, standardLight } from './themes';
 import {
   createThemeCssVariables,
-  isThemeWithCssVariables,
+  getThemeValue,
   themeVar,
   themeVariableName,
-  withThemeCssVariablesFlag,
 } from './vars';
 import { useTheme } from './hook';
 
-const Box = styled.div`
-  color: ${({ theme }) => themeVar(theme, 'colors.grayScale.gray4')};
-  background: ${({ theme }) => themeVar(theme, 'tokens.surfaceElevated')};
-`;
-
-const renderCss = (element: React.ReactElement) => {
-  const sheet = new ServerStyleSheet();
-  try {
-    renderToString(sheet.collectStyles(element));
-    return sheet.getStyleTags();
-  } finally {
-    sheet.seal();
-  }
-};
+afterEach(() => {
+  cleanup();
+});
 
 describe('theme CSS variables', () => {
   test('variable names follow the theme path', () => {
@@ -42,25 +24,9 @@ describe('theme CSS variables', () => {
     expect(themeVariableName('tokens.surfaceElevated')).toBe(
       '--bothub-tokens-surface-elevated',
     );
-  });
-
-  test('themeVar returns literal values unless the theme is flagged', () => {
-    expect(themeVar(standardDark, 'colors.grayScale.gray4')).toBe(
-      standardDark.colors.grayScale.gray4,
+    expect(themeVar('colors.grayScale.gray4')).toBe(
+      'var(--bothub-colors-gray-scale-gray4)',
     );
-    expect(
-      themeVar(
-        withThemeCssVariablesFlag(standardDark),
-        'colors.grayScale.gray4',
-      ),
-    ).toBe('var(--bothub-colors-gray-scale-gray4)');
-  });
-
-  test('a theme spread from a flagged one gets literal values', () => {
-    const flagged = withThemeCssVariablesFlag(standardDark);
-
-    expect(isThemeWithCssVariables(flagged)).toBe(true);
-    expect(isThemeWithCssVariables({ ...flagged })).toBe(false);
   });
 
   test('every color, default color and token becomes a variable', () => {
@@ -79,101 +45,85 @@ describe('theme CSS variables', () => {
       standardDark.colors.custom.message.user.background,
     );
   });
+});
 
-  test('ThemeProvider with cssVariables sets them on :root', () => {
-    const css = renderCss(
-      <ThemeProvider
-        mode="light"
-        cssVariables
-      >
-        <Box />
-      </ThemeProvider>,
-    );
+describe('ThemeProvider', () => {
+  const getRootStyles = () =>
+    [...document.head.querySelectorAll('style')]
+      .map(({ textContent }) => textContent)
+      .filter((text) => text?.startsWith(':root'));
 
-    expect(css).toContain(':root{');
-    expect(css).toContain('--bothub-colors-gray-scale-gray4:#F5F6F7;');
-    expect(css).toContain('color:var(--bothub-colors-gray-scale-gray4);');
-  });
-
-  test('styles are the same in both modes with cssVariables', () => {
-    const boxCss = (mode: 'dark' | 'light') =>
-      renderCss(
-        <ThemeProvider
-          mode={mode}
-          cssVariables
-        >
-          <Box />
-        </ThemeProvider>,
-      ).replace(/:root\{[^}]*\}/, '');
-
-    expect(boxCss('dark')).toBe(boxCss('light'));
-  });
-
-  test('nested providers keep literal colors', () => {
-    let nestedFlagged: boolean | null = null;
-    const Probe = () => {
-      nestedFlagged = isThemeWithCssVariables(useTheme());
-      return null;
-    };
-
-    const css = renderCss(
-      <ThemeProvider cssVariables>
-        <ThemeProvider
-          mode="light"
-          cssVariables
-        >
-          <Probe />
-          <Box />
-        </ThemeProvider>
-      </ThemeProvider>,
-    );
-
-    expect(nestedFlagged).toBe(false);
-    expect(css).toContain('color:#F5F6F7;');
-  });
-
-  test('without cssVariables styles keep literal values', () => {
-    const css = renderCss(
-      <ThemeProvider mode="dark">
-        <Box />
-      </ThemeProvider>,
-    );
-
-    expect(css).toContain(`color:${standardDark.colors.grayScale.gray4};`);
-    expect(css).not.toContain('color:var(');
-  });
-
-  test('without cssVariables :root gets every variable too, for static styles', () => {
-    const css = renderCss(
+  test('sets every variable on :root, in one style of the head', () => {
+    const { container, unmount } = render(
       <ThemeProvider mode="light">
-        <Box />
+        <i />
       </ThemeProvider>,
     );
+    const [css, ...others] = getRootStyles();
 
-    expect(css).toContain(':root{');
+    expect(others).toEqual([]);
     expect(css).toContain(
-      `--bothub-tokens-interface-text:${standardLight.tokens.interfaceText};`,
+      `--bothub-tokens-interface-text: ${standardLight.tokens.interfaceText};`,
     );
-    // A variable no SCSS module of the package reads: an app's may.
-    expect(css).toContain('--bothub-colors-custom-message-user-background:');
-    expect(css.match(/--bothub-/g)).toHaveLength(
+    expect(css!.match(/--bothub-/g)).toHaveLength(
       Object.keys(createThemeCssVariables(standardLight)).length,
     );
+    expect(container.innerHTML).toBe('<i></i>');
+
+    unmount();
+    expect(getRootStyles()).toEqual([]);
+  });
+
+  test('a switch of the theme changes the text of the same style', () => {
+    const { rerender } = render(<ThemeProvider mode="dark" />);
+    const style = document.head.lastElementChild!;
+    expect(style.textContent).toContain(standardDark.tokens.interfaceText);
+
+    rerender(<ThemeProvider mode="light" />);
+    expect(document.head.lastElementChild).toBe(style);
+    expect(style.textContent).toContain(standardLight.tokens.interfaceText);
   });
 
   test('only the outermost provider sets variables on :root', () => {
-    const css = renderCss(
+    render(
       <ThemeProvider>
+        <ThemeProvider mode="light" />
+      </ThemeProvider>,
+    );
+
+    expect(getRootStyles()).toHaveLength(1);
+    expect(getRootStyles()[0]).toContain(
+      `--bothub-colors-gray-scale-gray2: ${standardDark.colors.grayScale.gray2};`,
+    );
+  });
+
+  test('server HTML has the variables in front of the children', () => {
+    expect(
+      renderToString(
+        <ThemeProvider>
+          <i />
+        </ThemeProvider>,
+      ),
+    ).toMatch(/^<style>:root \{ --bothub-[^<]*\}<\/style><i><\/i>$/);
+  });
+
+  test('useTheme gives the theme of the nearest provider', () => {
+    const modes: string[] = [];
+    const Probe = () => {
+      modes.push(useTheme().mode);
+      return null;
+    };
+    render(
+      <ThemeProvider>
+        <Probe />
         <ThemeProvider mode="light">
-          <Box />
+          <Probe />
         </ThemeProvider>
       </ThemeProvider>,
     );
 
-    expect(css.match(/:root\{/g)).toHaveLength(1);
-    expect(css).toContain(
-      `--bothub-colors-gray-scale-gray2:${standardDark.colors.grayScale.gray2};`,
-    );
+    expect(modes).toEqual(['dark', 'light']);
+    expect(() => renderToString(<Probe />)).toThrow(/ThemeProvider/);
   });
 });
 
@@ -241,54 +191,6 @@ describe('nested ThemeProvider variables', () => {
   });
 });
 
-describe('stable theme', () => {
-  test('styles keep one theme object while useTheme gets the current one', () => {
-    const styleThemes: unknown[] = [];
-    const modes: string[] = [];
-    const Probe = () => {
-      styleThemes.push(useStyleTheme());
-      modes.push(useTheme().mode);
-      return null;
-    };
-    const element = (mode: 'dark' | 'light') => (
-      <ThemeProvider
-        mode={mode}
-        cssVariables
-        stableTheme
-      >
-        <Probe />
-      </ThemeProvider>
-    );
-
-    const { rerender } = render(element('dark'));
-    rerender(element('light'));
-
-    expect(modes).toEqual(['dark', 'light']);
-    expect(styleThemes[0]).toBe(styleThemes[1]);
-  });
-
-  test('a styled-components ThemeProvider inside gives its own theme', () => {
-    let mode: string | null = null;
-    const Probe = () => {
-      mode = useTheme().mode;
-      return null;
-    };
-
-    render(
-      <ThemeProvider
-        cssVariables
-        stableTheme
-      >
-        <StyledThemeProvider theme={standardLight}>
-          <Probe />
-        </StyledThemeProvider>
-      </ThemeProvider>,
-    );
-
-    expect(mode).toBe('light');
-  });
-});
-
 describe('themeVar paths in the components', () => {
   test('point to existing colors and tokens', async () => {
     const { readdirSync, readFileSync } = await import('fs');
@@ -304,17 +206,18 @@ describe('themeVar paths in the components', () => {
         } else if (/\.tsx?$/.test(entry.name)) {
           const source = readFileSync(entryPath, 'utf8');
           [
-            ...source.matchAll(/themeVar\(\s*[\w.]+,\s*'([^']+)'\s*\)/g),
+            ...source.matchAll(
+              /(?:themeVar|themeVariableName)\(\s*'([^']+)',?\s*\)/g,
+            ),
           ].forEach(([, path]) => paths.add(path));
         }
       });
     };
     walk(sourceRoot);
 
-    // Fewer with every component styled with an SCSS module.
-    expect(paths.size).toBeGreaterThan(0);
+    expect(paths.size).toBeGreaterThan(10);
     const missing = [...paths].filter(
-      (path) => typeof themeVar(standardDark, path) !== 'string',
+      (path) => typeof getThemeValue(standardDark, path) !== 'string',
     );
     expect(missing).toEqual([]);
   });
