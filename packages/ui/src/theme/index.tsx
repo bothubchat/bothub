@@ -1,5 +1,9 @@
 import React, { useContext, useMemo } from 'react';
-import { GlobalStyle, toRule } from '@/ui/styles/global-style';
+import {
+  GlobalStyle,
+  GlobalStyleScope,
+  toRule,
+} from '@/ui/styles/global-style';
 import { THEMES } from './themes';
 import { ColorSchemeNames, ThemeMode } from './types.js';
 import { ThemeTokenSource, withThemeTokens } from './tokens';
@@ -83,17 +87,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = React.memo(
       <ThemeVariablesContext.Provider value={variables}>
         <NestedThemeStyleContext.Provider value={portalThemeStyle}>
           <ThemeContext.Provider value={theme}>
-            {rootStyle && <GlobalStyle>{rootStyle}</GlobalStyle>}
-            {nestedVariablesStyle ? (
-              <div
-                data-bothub-theme=""
-                style={nestedVariablesStyle}
-              >
-                {children}
-              </div>
-            ) : (
-              children
-            )}
+            <GlobalStyleScope>
+              {rootStyle && <GlobalStyle>{rootStyle}</GlobalStyle>}
+              {nestedVariablesStyle ? (
+                <div
+                  data-bothub-theme=""
+                  style={nestedVariablesStyle}
+                >
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
+            </GlobalStyleScope>
           </ThemeContext.Provider>
         </NestedThemeStyleContext.Provider>
       </ThemeVariablesContext.Provider>

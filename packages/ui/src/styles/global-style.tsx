@@ -1,4 +1,4 @@
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useContext, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 const subscribe = () => () => {};
@@ -17,6 +17,30 @@ export const toRule = (
     : '';
 };
 
+const InHeadContext = React.createContext<boolean | null>(null);
+
+/** Whether a style goes to the head: the same for the whole tree. */
+const useInHead = (): boolean => {
+  const inherited = useContext(InHeadContext);
+  const isClient = useSyncExternalStore(subscribe, onClient, onServer);
+  const [inHead] = useState(isClient);
+
+  return inherited ?? inHead;
+};
+
+/**
+ * One place for the styles of a tree (the root ThemeProvider). In a tree from
+ * server HTML a style that mounts later stays in place too: in the head it
+ * would come before the ones it has to override.
+ */
+export const GlobalStyleScope: React.FC<React.PropsWithChildren> = ({
+  children,
+}) => (
+  <InHeadContext.Provider value={useInHead()}>
+    {children}
+  </InHeadContext.Provider>
+);
+
 export interface GlobalStyleProps {
   children: string;
 }
@@ -28,9 +52,7 @@ export interface GlobalStyleProps {
  * scripts load, and it stays there once React has hydrated it.
  */
 export const GlobalStyle: React.FC<GlobalStyleProps> = ({ children }) => {
-  const isClient = useSyncExternalStore(subscribe, onClient, onServer);
-  const [inHead] = useState(isClient);
   const style = <style>{children}</style>;
 
-  return inHead ? createPortal(style, document.head) : style;
+  return useInHead() ? createPortal(style, document.head) : style;
 };

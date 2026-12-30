@@ -94,4 +94,36 @@ describe('BothubGlobalStyle', () => {
     act(() => root.unmount());
     container.remove();
   });
+
+  test('a nested theme that mounts after hydration still comes last', async () => {
+    const element = (withNested: boolean) => (
+      <ThemeProvider>
+        <BothubGlobalStyle />
+        {withNested && (
+          <ThemeProvider mode="light">
+            <BothubGlobalStyle />
+          </ThemeProvider>
+        )}
+      </ThemeProvider>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(element(false));
+    document.body.append(container);
+    let root: Root;
+    await act(async () => {
+      root = hydrateRoot(container, element(false));
+    });
+    act(() => root.render(element(true)));
+
+    const pages = [...document.querySelectorAll('style')]
+      .map(({ textContent }) => textContent ?? '')
+      .filter((text) => text.startsWith('body'));
+    expect(pages).toHaveLength(2);
+    expect(pages[1]).toContain(
+      `background: ${standardLight.colors.base.black};`,
+    );
+
+    act(() => root.unmount());
+    container.remove();
+  });
 });
