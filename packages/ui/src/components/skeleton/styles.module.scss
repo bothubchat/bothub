@@ -57,6 +57,7 @@
 
 // With `opacity`: the skeleton as a whole fades too.
 .fading {
+  opacity: var(--bothub-skeleton-opacity-from, 1);
   animation: fade 2s infinite forwards;
 }
 
