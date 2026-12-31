@@ -13,7 +13,7 @@ import preClasses from '@/ui/components/message/components/pre/styles.module.scs
 import {
   getMarkdownCodeInfo,
   markdownLinkTargetProps,
-} from '../markdown/markdown-components';
+} from '../markdown/elements';
 
 const VARIANT = 'body-s-regular';
 

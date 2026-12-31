@@ -444,6 +444,7 @@ export * from './context';
 export * from './list';
 export * from './copy';
 export * from './markdown';
+export * from './markdown/static';
 export * from './components';
 export * from './badge-progress';
 export * from './button';

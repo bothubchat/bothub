@@ -24,10 +24,31 @@ import {
   Main,
   Section,
   Skeleton,
+  StaticMarkdown,
   ThreeDotsLoader,
   Typography,
   UserTariffBadge,
 } from '@/ui/index';
+
+const markdown = [
+  '# Title',
+  'Text with **bold**, *italic*, `code`, a [link](/about) and a note[^1].',
+  '',
+  '1. One',
+  '2. Two',
+  '',
+  '> Quote <cite>Author</cite>',
+  '',
+  '| A | B |',
+  '| --- | ---: |',
+  '| 1 | 2 |',
+  '',
+  '```ts',
+  'const a = 1;',
+  '```',
+  '',
+  '[^1]: The note.',
+].join('\n');
 
 /**
  * What a server component can render, by name. Bundled from the built package
@@ -175,6 +196,7 @@ export const elements: Record<string, React.ReactElement> = {
   Logo: <Logo aria-label="BotHub" />,
   Loader: <Loader />,
   ThreeDotsLoader: <ThreeDotsLoader />,
+  StaticMarkdown: <StaticMarkdown>{markdown}</StaticMarkdown>,
   Skeleton: (
     <Skeleton
       width={100}

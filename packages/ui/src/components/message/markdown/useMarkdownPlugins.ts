@@ -1,19 +1,10 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import remarkGfm from 'remark-gfm';
-import type { PluggableList } from 'unified';
 import {
-  remarkCite,
-  remarkHtmlBreak,
-  remarkSoftBreak,
-} from './markdown-plugins';
-import {
-  remarkDetails,
-  remarkInlineHtmlTags,
-  remarkListDelimiter,
-  remarkLooseStrong,
-  remarkNumberAsterisks,
-  remarkTextDollars,
-} from './markdown-text-plugins';
+  basePlugins,
+  gfm,
+  textPlugins,
+  type MarkdownPlugins,
+} from './base-plugins';
 import {
   getLoadedMath,
   loadMath,
@@ -21,34 +12,6 @@ import {
   subscribeToMath,
   type MathModule,
 } from './math-loader';
-
-export interface MarkdownPlugins {
-  remarkPlugins: PluggableList;
-  rehypePlugins: PluggableList;
-}
-
-// The lists keep their identity: parsed blocks are cached by them.
-// `~5 … ~10~` is not struck through: models use `~` for "about".
-const gfm: PluggableList[number] = [remarkGfm, { singleTilde: false }];
-
-// After the parsing plugins; `remarkSoftBreak` after the ones that read the
-// source, its text has no positions; `remarkTextDollars` sees every node.
-const textPlugins: PluggableList = [
-  remarkCite,
-  remarkHtmlBreak,
-  remarkDetails,
-  remarkInlineHtmlTags,
-  remarkListDelimiter,
-  remarkNumberAsterisks,
-  remarkLooseStrong,
-  remarkSoftBreak,
-  remarkTextDollars,
-];
-
-const basePlugins: MarkdownPlugins = {
-  remarkPlugins: [gfm, ...textPlugins],
-  rehypePlugins: [],
-};
 
 let mathPlugins: MarkdownPlugins | null = null;
 
