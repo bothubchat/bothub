@@ -1,5 +1,5 @@
 import React from 'react';
-// Every folder of src/icons (server-components.test.tsx makes the module).
+// Every folder of src/icons (package.test.tsx makes the module).
 import * as icons from 'package:icons';
 import {
   AcademyIcon,
@@ -9,6 +9,7 @@ import {
   BadgeProgress,
   Breadcrumbs,
   Button,
+  Chip,
   Container,
   DescriptionCard,
   Divider,
@@ -118,6 +119,20 @@ export const elements: Record<string, React.ReactElement> = {
   'Badge, a skeleton': <Badge skeleton />,
   BadgeProgress: <BadgeProgress value={40}>40 %</BadgeProgress>,
   UserTariffBadge: <UserTariffBadge tariff="PREMIUM" />,
+  Chip: <Chip>A chip</Chip>,
+  'Chip with an image': (
+    <Chip
+      start={<EyeIcon />}
+      image={
+        <img
+          src="/a.png"
+          alt=""
+        />
+      }
+    >
+      A chip
+    </Chip>
+  ),
   Button: <Button>Send</Button>,
   'Button, a link with icons': (
     <Button

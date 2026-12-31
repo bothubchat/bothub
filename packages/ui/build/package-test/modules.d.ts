@@ -1,4 +1,4 @@
-// Made by build/server-components.test.tsx: the exports of every icon.
+// Made by build/package.test.tsx: the exports of every icon.
 declare module 'package:icons';
 
 // The parts of React for a server the test uses: it has no types of its own.

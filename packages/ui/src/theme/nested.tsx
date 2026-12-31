@@ -1,4 +1,8 @@
-import React, { useContext } from 'react';
+import React from 'react';
+import {
+  createSharedContext,
+  useSharedContext,
+} from '@/ui/utils/server-context';
 
 /**
  * The style of a nested ThemeProvider's `display: contents` wrapper with
@@ -6,7 +10,7 @@ import React, { useContext } from 'react';
  * provider.
  */
 export const NestedThemeStyleContext =
-  React.createContext<React.CSSProperties | null>(null);
+  createSharedContext<React.CSSProperties | null>(null);
 
 /**
  * The children of a portal (every `createPortal` of the package). A portal
@@ -17,7 +21,7 @@ export const NestedThemeStyleContext =
 export const NestedThemeScope: React.FC<React.PropsWithChildren> = ({
   children,
 }) => {
-  const style = useContext(NestedThemeStyleContext);
+  const style = useSharedContext(NestedThemeStyleContext);
 
   return style ? (
     <div

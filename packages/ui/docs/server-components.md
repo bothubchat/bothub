@@ -21,14 +21,14 @@ export const Hero = () => (
 
 - все иконки и `Icon`;
 - `Typography`, `Link`, `Breadcrumbs`, `Section`, `Container`, `Main`, `Footer`, `Background`, `Divider`;
-- `Badge`, `BadgeProgress`, `UserTariffBadge`, `Button`, `DescriptionCard`, `ActionMessage`, `FileIcon`;
+- `Badge`, `BadgeProgress`, `UserTariffBadge`, `Chip`, `Button`, `DescriptionCard`, `ActionMessage`, `FileIcon`;
 - `Logo`, `Loader`, `ThreeDotsLoader`, `Skeleton`.
 
-Список проверяет `build/server-components.test.tsx`: собирает пакет, рендерит каждую иконку и каждый компонент списка под `--conditions react-server` и сравнивает HTML с браузерным. Новый компонент без состояния — добавить в `build/server-components/elements.tsx`.
+Список проверяет `build/package.test.tsx`: собирает пакет, рендерит каждую иконку и каждый компонент списка под `--conditions react-server` и сравнивает HTML с браузерным. Новый компонент без состояния — добавить в `build/package-test/elements.tsx`.
 
 ## Чем отличается от браузера
 
-- **Обработчиков нет**: ни своих (`onClick`), ни внутренних. `enableTooltip` у иконки не действует, `DescriptionCard` не подсвечивается за курсором.
+- **Обработчиков нет**: ни своих (`onClick`), ни внутренних. `enableTooltip` у иконки не действует, `DescriptionCard` не подсвечивается за курсором, а длинный текст `Chip` целиком виден в `title`, а не в тултипе.
 - **`IconProvider` действует только на иконки, которые стоят прямо в нём** (`startIcon` кнопки, `icon` бейджа). Иконке глубже размер и цвет передают пропсами. Иконка, которую отрендерил сервер, не получает их и от `IconProvider` клиентского компонента вокруг.
 - **`useTheme()` не знает темы страницы**: цвета и токены — `var(--bothub-…)`, остальное — как у стандартной тёмной темы. То, что компонент выбирает по `theme.mode`, рисуется как в тёмной: `PresetsBigIcon`, `SimpleGearIcon`, `LoaderCircularGradient2Icon`, `LogoNewYear`, `LogoHalloween`, `Button variant="primary-outline"`. На светлом сайте их рендерит клиентский компонент.
 

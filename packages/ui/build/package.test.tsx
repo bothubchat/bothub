@@ -23,10 +23,10 @@ import { THEMES, createThemeCssVariables } from '../src/theme';
 
 const packagePath = path.resolve(__dirname, '..');
 const cachePath = path.join(packagePath, 'node_modules/.cache');
-const entriesPath = path.join(__dirname, 'server-components');
+const entriesPath = path.join(__dirname, 'package-test');
 
 let folder: string;
-/** The elements of server-components/elements.tsx rendered on the server. */
+/** The elements of package-test/elements.tsx rendered on the server. */
 let results: Record<string, { flight?: string; error?: string }>;
 /** The same elements for a browser. */
 let elements: Record<string, React.ReactElement>;
@@ -79,6 +79,32 @@ async function bundle(entry: string, conditions: string[]): Promise<string> {
   return outfile;
 }
 
+/** The packages an app loads with these modules of the built package. */
+async function listPackages(modules: string[]): Promise<string[]> {
+  const { metafile } = await esbuild.build({
+    stdin: {
+      contents: modules
+        .map((module) => `export * from './${module}/index.js';`)
+        .join('\n'),
+      resolveDir: path.join(folder, 'dist/components'),
+    },
+    bundle: true,
+    format: 'esm',
+    write: false,
+    metafile: true,
+    outdir: folder,
+    packages: 'external',
+    loader: { '.css': 'empty' },
+    logLevel: 'error',
+  });
+
+  const packages = Object.values(metafile.outputs).flatMap(({ imports }) =>
+    imports.map((imported) => imported.path),
+  );
+
+  return [...new Set(packages)].sort();
+}
+
 /** What the browser gets from the server, as HTML. */
 const toHtml = async (flight: string): Promise<string> => {
   const element = await createFromNodeStream<React.ReactNode>(
@@ -110,7 +136,7 @@ const withThemeValues = (html: string): string =>
 
 beforeAll(async () => {
   mkdirSync(cachePath, { recursive: true });
-  folder = mkdtempSync(path.join(cachePath, 'server-components-'));
+  folder = mkdtempSync(path.join(cachePath, 'package-test-'));
   copyFileSync(
     path.join(packagePath, 'package.json'),
     path.join(folder, 'package.json'),
@@ -181,5 +207,27 @@ describe('server components', () => {
       'fill="var(--bothub-tokens-logo-bot)"',
     );
     expect(await toHtml(results.Badge.flight!)).not.toContain('undefined');
+  });
+});
+
+describe('the start code of a page', () => {
+  // The header is on every page of a site and the rest opens over any of
+  // them: they are animated by CSS (useMountTransition).
+  test('react-spring comes only with the components that animate with it', async () => {
+    expect(
+      await listPackages([
+        'header',
+        'lang-switcher',
+        'select-field',
+        'tooltip',
+        'modal',
+        'backdrop',
+        'notification',
+        'scrollbar',
+      ]),
+    ).not.toContain('@react-spring/web');
+    expect(await listPackages(['menu-dropdown'])).toContain(
+      '@react-spring/web',
+    );
   });
 });
