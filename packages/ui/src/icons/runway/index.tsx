@@ -7,7 +7,10 @@ export const RunwayIcon = icon((props: IconProps) => {
   const theme = useTheme();
   const fillColor = theme.colors.base.white;
   const strokeColor = theme.colors.base.black;
-  const { fill = fillColor, stroke = strokeColor } = useIconColors(props.fill, props) ?? { fill: fillColor, stroke: strokeColor };
+  const { fill = fillColor, stroke = strokeColor } = useIconColors(
+    props.fill,
+    props,
+  ) ?? { fill: fillColor, stroke: strokeColor };
   return (
     <Icon
       size={24}

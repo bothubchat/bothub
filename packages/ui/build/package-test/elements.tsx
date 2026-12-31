@@ -28,7 +28,22 @@ import {
   ThreeDotsLoader,
   Typography,
   UserTariffBadge,
+  icon,
 } from '@/ui/index';
+
+/** Components of an app: with children and a wrapper of an icon. */
+const Card: React.FC<React.PropsWithChildren> = ({ children }) => (
+  <li>
+    <div>{children}</div>
+  </li>
+);
+
+const WrappedIcon = icon(({ className, ...props }: { className?: string }) => (
+  <EyeIcon
+    {...props}
+    className={`wrapped ${className}`}
+  />
+));
 
 const markdown = [
   '# Title',
@@ -86,6 +101,33 @@ export const elements: Record<string, React.ReactElement> = {
       ]}
       <span>text</span>
       text
+    </IconProvider>
+  ),
+  'IconProvider around a section': (
+    <IconProvider
+      size={22}
+      fill="#00ff00"
+      stroke="#0000ff"
+    >
+      <ul>
+        {['a', 'b'].map((id) => (
+          <Card key={id}>
+            <>
+              <EyeIcon />
+              <WrappedIcon className={id} />
+              {id}
+            </>
+            <Badge icon={<AcademyIcon />}>
+              <EyeIcon />
+            </Badge>
+          </Card>
+        ))}
+        <IconProvider size={10}>
+          <EyeIcon />
+        </IconProvider>
+        {null}
+        text
+      </ul>
     </IconProvider>
   ),
   IconConsumer: (
