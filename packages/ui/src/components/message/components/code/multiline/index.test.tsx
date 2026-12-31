@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { customRender, TestProvider } from '@/ui/tests';
 import { MessageProvider } from '../../../context';
@@ -187,5 +187,120 @@ describe('MessageMultilineCode', () => {
         </TestProvider>,
       ),
     ).toContain(`${block}-content__code`);
+  });
+
+  describe('the plain code before it is highlighted', () => {
+    const getPlain = (markdown: string) => {
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(
+        <TestProvider>
+          <MessageMultilineCode
+            className="language-ts"
+            lazy
+          >
+            {markdown}
+          </MessageMultilineCode>
+        </TestProvider>,
+      );
+      const element = container.querySelector('code')!;
+      const [text, last] = Array.from(element.childNodes).filter(
+        ({ nodeType }) => nodeType !== Node.COMMENT_NODE,
+      );
+      return last ? [text.textContent, last.textContent] : text.textContent;
+    };
+
+    test('has every line, the last one apart for the cursor', () => {
+      expect(getPlain('one\ntwo\nthree')).toEqual(['one\ntwo', 'three']);
+      // The end of a line that is typed.
+      expect(getPlain('one\ntwo\n')).toEqual(['one', 'two']);
+      expect(getPlain('one')).toBe('one');
+    });
+  });
+
+  describe('lazy', () => {
+    // The chunk is loaded before the tests, whatever the load of the machine.
+    beforeAll(async () => {
+      await import('./content/highlighted');
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const isHighlighted = (container: HTMLElement) =>
+      container.querySelector('code.hljs') !== null;
+
+    const renderLazy = (lazy = true) =>
+      customRender(
+        <MessageMultilineCode
+          className="language-ts"
+          onlyCode
+          lazy={lazy}
+        >
+          {code}
+        </MessageMultilineCode>,
+      ).container;
+
+    test('is highlighted once it is within a screen of the window', async () => {
+      const observers: {
+        callback: IntersectionObserverCallback;
+        options?: IntersectionObserverInit;
+        targets: Element[];
+        disconnect: () => void;
+      }[] = [];
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          targets: Element[] = [];
+
+          disconnect = vi.fn();
+
+          constructor(
+            public callback: IntersectionObserverCallback,
+            public options?: IntersectionObserverInit,
+          ) {
+            observers.push(this);
+          }
+
+          observe(element: Element) {
+            this.targets.push(element);
+          }
+        },
+      );
+
+      const container = renderLazy();
+      expect(observers).toHaveLength(1);
+      const [{ callback, options, targets, disconnect }] = observers;
+      expect(options).toEqual({ rootMargin: '100% 0px' });
+      expect(targets).toEqual([container.querySelector('[data-codeblock]')]);
+
+      const notify = (isIntersecting: boolean) =>
+        act(async () =>
+          callback(
+            [{ isIntersecting } as IntersectionObserverEntry],
+            {} as IntersectionObserver,
+          ),
+        );
+      await notify(false);
+      // As long as an eager block takes.
+      const eager = renderLazy(false);
+      await waitFor(() => expect(isHighlighted(eager)).toBe(true));
+      expect(isHighlighted(container)).toBe(false);
+      expect(container.querySelector('code')).toHaveClass(
+        `${block}-content__plain`,
+      );
+      expect(observers).toHaveLength(1);
+
+      await notify(true);
+      await waitFor(() => expect(isHighlighted(container)).toBe(true));
+      expect(disconnect).toHaveBeenCalled();
+    });
+
+    test('is highlighted at once without IntersectionObserver', async () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+      const container = renderLazy();
+
+      await waitFor(() => expect(isHighlighted(container)).toBe(true));
+    });
   });
 });

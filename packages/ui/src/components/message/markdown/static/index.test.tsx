@@ -127,6 +127,7 @@ describe('StaticMarkdown', () => {
   });
 
   test('code is a block without the toolbar and the highlighting', async () => {
+    await import('../../components/code/multiline/content/highlighted');
     const markdown = lines(
       '```ts',
       'const a = "<b>";',
@@ -185,7 +186,7 @@ describe('StaticMarkdown', () => {
     expect(
       render(
         <StaticMarkdown componentsOverride={{ h1: 'h2' }}>
-          {'# Title'}
+          # Title
         </StaticMarkdown>,
       ),
     ).toContain('<h2>Title</h2>');

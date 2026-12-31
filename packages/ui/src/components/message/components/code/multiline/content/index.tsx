@@ -1,4 +1,5 @@
 import { lazy, memo, Suspense, useRef } from 'react';
+import { useNearScreen } from '@/ui/utils/useNearScreen';
 import { MessageMultilineCodeContentProps } from './types';
 import {
   getMessageCodeClassName,
@@ -11,15 +12,43 @@ const MessageMultilineCodeContentHighlighted = lazy(() =>
   })),
 );
 
+/** The code until it is highlighted, as high as it will be. */
+const PlainCode: React.FC<{ children: string; className: string }> = ({
+  children,
+  className,
+}) => {
+  const code = children.replace(/\n$/, '');
+  const lastLineStart = code.lastIndexOf('\n') + 1;
+
+  return (
+    <pre>
+      <code className={className}>
+        {code.slice(0, Math.max(0, lastLineStart - 1))}
+        <div className={classes['last-line']}>{code.slice(lastLineStart)}</div>
+      </code>
+    </pre>
+  );
+};
+
 export const MessageMultilineCodeContent = memo(
   ({
     children,
     $messageColor,
     className,
+    lazy: isLazy = false,
   }: MessageMultilineCodeContentProps) => {
-    const message = children?.toString().split('\n') ?? [];
+    const code = children?.toString() ?? '';
 
     const ref = useRef<HTMLDivElement>(null);
+    const isNear = useNearScreen(ref, isLazy);
+
+    const plainCode = (
+      <PlainCode
+        className={getMessageCodeClassName(false, $messageColor, className)}
+      >
+        {code}
+      </PlainCode>
+    );
 
     return (
       <div
@@ -28,28 +57,21 @@ export const MessageMultilineCodeContent = memo(
         // used by useMessageCopyHandler to determine if text must be transformed
         data-codeblock="true"
       >
-        <Suspense
-          fallback={
-            <pre>
-              <code
-                className={getMessageCodeClassName(
-                  false,
-                  $messageColor,
-                  className,
-                )}
-              >
-                {message.slice(0, -2).join('\n')}
-                <div className={classes['last-line']}>{message.slice(-2)}</div>
-              </code>
-            </pre>
-          }
-        >
-          <MessageMultilineCodeContentHighlighted
-            className={getMessageCodeClassName(true, $messageColor, className)}
-          >
-            {children?.toString() ?? ''}
-          </MessageMultilineCodeContentHighlighted>
-        </Suspense>
+        {isNear ? (
+          <Suspense fallback={plainCode}>
+            <MessageMultilineCodeContentHighlighted
+              className={getMessageCodeClassName(
+                true,
+                $messageColor,
+                className,
+              )}
+            >
+              {code}
+            </MessageMultilineCodeContentHighlighted>
+          </Suspense>
+        ) : (
+          plainCode
+        )}
       </div>
     );
   },
