@@ -187,7 +187,9 @@
 }
 
 .second-level-wrapper-hovered {
-  animation: appear 100ms linear both;
+  transform: translateY(0);
+  // Not `both`, which keeps the text on a layer of its own (menu-nav).
+  animation: appear 100ms linear backwards;
 }
 
 .second-level-content-wrapper {

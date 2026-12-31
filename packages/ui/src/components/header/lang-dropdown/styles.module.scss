@@ -81,7 +81,10 @@
 
 .content-open {
   display: flex;
-  animation: open 150ms linear both;
+  transform: scale(1);
+  // Not `both`: an animation that holds its last frame keeps the element on a
+  // layer of its own, where text has no subpixel smoothing.
+  animation: open 150ms linear backwards;
 }
 
 // The list of HeaderLangDropdownItem apps put into the content.

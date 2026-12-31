@@ -135,11 +135,14 @@
 }
 
 // A list that slides in with its parent item. The curve of a critically
-// damped spring: a quick start, a long end.
+// damped spring: a quick start, a long end. Not `both`: an animation that
+// holds its last frame keeps the list on a layer of its own, where text has
+// no subpixel smoothing.
 .content-list,
 .content-child-list {
   &[data-slide] {
-    animation: from-left 500ms cubic-bezier(0.24, 0.17, 0.16, 0.95) both;
+    transform: translateX(0);
+    animation: from-left 500ms cubic-bezier(0.24, 0.17, 0.16, 0.95) backwards;
   }
 
   &[data-slide='right'] {
