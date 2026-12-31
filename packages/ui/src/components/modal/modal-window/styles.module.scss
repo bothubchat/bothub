@@ -1,6 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The window, animated by react-spring.
+// The window. Opens and closes by the opacity and the transform set inline
+// (useMountTransition).
 .root {
   display: flex;
   flex-direction: column;
@@ -14,6 +15,9 @@
   border-radius: 17px;
   position: relative;
   z-index: bh.$z-index-modal;
+  transition:
+    opacity 200ms linear,
+    transform 200ms linear;
 
   &:focus {
     outline: none;

@@ -64,11 +64,17 @@
   }
 }
 
+// Appears and disappears by the opacity and the size set inline
+// (useMountTransition), on the curve of a critically damped spring: a quick
+// start, a long end.
 .content {
   display: inline-flex;
   position: relative;
   width: 100%;
   height: 100%;
+  transition-property: opacity, width, height;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.24, 0.17, 0.16, 0.95);
 }
 
 // The gradient when neither the shadow nor the Scrollbar sets a color: to the

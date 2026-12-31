@@ -7,7 +7,6 @@ import React, {
   useState,
 } from 'react';
 
-import { animated } from '@react-spring/web';
 import { SearchSimpleIcon } from '@/ui/icons/search-simple';
 
 import { Portal } from '@/ui/components/portal';
@@ -257,7 +256,7 @@ export const SelectModal = ({
 
   return (
     <SelectModalWrapper>
-      <animated.div
+      <div
         className={getSelectModalClassName(isOpen, disablePortal, placement)}
         ref={selectModalRef}
         inert={!isOpen}
@@ -379,7 +378,7 @@ export const SelectModal = ({
             </div>
           </div>
         </div>
-      </animated.div>
+      </div>
     </SelectModalWrapper>
   );
 };

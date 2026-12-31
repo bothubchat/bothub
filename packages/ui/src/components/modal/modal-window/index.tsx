@@ -1,4 +1,3 @@
-import { animated, useTransition } from '@react-spring/web';
 import React, {
   forwardRef,
   useCallback,
@@ -9,7 +8,8 @@ import React, {
   type ReactNode,
   type Ref,
 } from 'react';
-import { useEventCallback, useEscapeLayer } from '@/ui/utils';
+import { useEscapeLayer } from '@/ui/utils';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { Typography } from '@/ui/components/typography';
 import { CloseIcon } from '@/ui/icons/close';
 import { Scrollbar } from '@/ui/components/scrollbar';
@@ -166,18 +166,11 @@ export const ModalWindow = forwardRef<HTMLDivElement, ModalWindowlProps>(
       [],
     );
 
-    const handleExited = useEventCallback(onExited);
-
-    const modalTransition = useTransition(open, {
+    const { isMounted, style } = useMountTransition(modalWindowRef, open, {
       from: { opacity: 0, transform: 'scale(0.9)' },
       enter: { opacity: 1, transform: 'scale(1)' },
-      leave: { opacity: 0, transform: 'scale(0.9)' },
-      config: { duration: 200 },
-      onDestroyed: (item) => {
-        if (item) {
-          handleExited();
-        }
-      },
+      duration: 200,
+      onExited,
     });
 
     const content = <div className={classes.content}>{children}</div>;
@@ -185,60 +178,59 @@ export const ModalWindow = forwardRef<HTMLDivElement, ModalWindowlProps>(
       ? `${classes.root} ${className}`
       : classes.root;
 
-    return modalTransition(
-      (style, item) =>
-        item && (
-          <animated.div
-            ref={setModalWindowRef}
-            style={style}
-            className={windowClassName}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={typeof title === 'string' ? titleId : undefined}
-            aria-label={typeof title === 'string' ? undefined : ariaLabel}
-            tabIndex={-1}
-            onKeyDown={handleKeyDown}
-          >
-            {images}
-            <div className={classes.body}>
-              {typeof title === 'string' ? (
-                <Typography
-                  id={titleId}
-                  className={classes.title}
+    return (
+      isMounted && (
+        <div
+          ref={setModalWindowRef}
+          style={style}
+          className={windowClassName}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={typeof title === 'string' ? titleId : undefined}
+          aria-label={typeof title === 'string' ? undefined : ariaLabel}
+          tabIndex={-1}
+          onKeyDown={handleKeyDown}
+        >
+          {images}
+          <div className={classes.body}>
+            {typeof title === 'string' ? (
+              <Typography
+                id={titleId}
+                className={classes.title}
+              >
+                {title}
+              </Typography>
+            ) : (
+              title
+            )}
+            {!hideCloseButton && (
+              <button
+                type="button"
+                className={classes['close-button']}
+                onClick={onClose}
+                aria-label={closeAriaLabel}
+                data-test="close modal"
+              >
+                <CloseIcon size={24} />
+              </button>
+            )}
+            <div className={classes['body-content']}>
+              {scrollbar ? (
+                <Scrollbar
+                  className={classes['body-scrollbar']}
+                  variant="secondary"
+                  overflow="auto"
+                  scrollShadows={modalWindowBodyScrollShadows}
                 >
-                  {title}
-                </Typography>
+                  {content}
+                </Scrollbar>
               ) : (
-                title
+                content
               )}
-              {!hideCloseButton && (
-                <button
-                  type="button"
-                  className={classes['close-button']}
-                  onClick={onClose}
-                  aria-label={closeAriaLabel}
-                  data-test="close modal"
-                >
-                  <CloseIcon size={24} />
-                </button>
-              )}
-              <div className={classes['body-content']}>
-                {scrollbar ? (
-                  <Scrollbar
-                    className={classes['body-scrollbar']}
-                    variant="secondary"
-                    overflow="auto"
-                    scrollShadows={modalWindowBodyScrollShadows}
-                  >
-                    {content}
-                  </Scrollbar>
-                ) : (
-                  content
-                )}
-              </div>
             </div>
-          </animated.div>
-        ),
+          </div>
+        </div>
+      )
     );
   },
 );

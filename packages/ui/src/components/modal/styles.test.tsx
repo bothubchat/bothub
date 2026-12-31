@@ -122,6 +122,7 @@ const backdropStyles = `
   left: 0px;
   right: 0px;
   background: rgba(0, 0, 0, 0.55);
+  transition: opacity 500ms cubic-bezier(0.24, 0.17, 0.16, 0.95);
   /* Constant: only the opacity is animated */
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -164,6 +165,7 @@ const modalWindowStyles = {
     border-radius: 17px;
     position: relative;
     z-index: ${zIndex.modal};
+    transition: opacity 200ms linear, transform 200ms linear;
     &:focus {
       outline: none;
     }
