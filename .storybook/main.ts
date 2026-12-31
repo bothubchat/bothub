@@ -8,6 +8,7 @@ import {
   createViteCssOptions,
   scssBundle,
 } from '../packages/ui/build/scss.ts';
+import { roundSvgPaths } from '../packages/ui/build/round-paths.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -32,8 +33,8 @@ export const config: StorybookConfig = {
       css: createViteCssOptions(srcPath),
       // The package's SCSS as its build styles it: one stylesheet in the order
       // of styles/css-modules.ts (imported by preview.ts), class names only
-      // in the modules.
-      plugins: [scssBundle(srcPath)],
+      // in the modules. And its icons with the paths the build rounds.
+      plugins: [scssBundle(srcPath), roundSvgPaths(srcPath)],
       resolve: {
         alias: {
           '@/ui': srcPath,

@@ -14,6 +14,8 @@ import ts from 'typescript';
 // The build tooling of the package, not part of its exports.
 // eslint-disable-next-line import/no-relative-packages
 import { scss } from './packages/ui/build/rollup-scss';
+// eslint-disable-next-line import/no-relative-packages
+import { roundSvgPaths } from './packages/ui/build/round-paths';
 
 export interface CreateConfigOptions {
   packageName: string;
@@ -156,6 +158,7 @@ export function createConfig({
             ]),
         aliasPlugin,
         scss(srcPath),
+        roundSvgPaths(srcPath),
         nodeExternals(),
         nodeResolve({
           extensions: ['.css', '.ts', '.tsx', '.js', '.jsx'],
