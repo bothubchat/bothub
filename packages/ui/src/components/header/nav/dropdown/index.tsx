@@ -1,9 +1,9 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { animated, useTransition } from '@react-spring/web';
 import { HeaderNavDropdownProvider } from './context';
 import { useHeaderMenu } from '../../menu/context';
 import { useHeader } from '../../context';
 import { useDropdownDismiss } from '@/ui/utils';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import {
   getHeaderNavDropdownBodyClassName,
@@ -37,20 +37,12 @@ export const HeaderNavDropdown: React.FC<HeaderNavDropdownProps> = ({
 
   useDropdownDismiss(dropdownRef, handleClose, shouldCloseOnOutside);
 
-  const dropdownTransition = useTransition(isOpen, {
-    from: {
-      opacity: 0,
-      transform: 'scale(0)',
-    },
-    enter: {
-      opacity: isOpen ? 1 : 0.5,
-      transform: `scale(${isOpen ? 1 : 0.999})`,
-    },
-    leave: {
-      opacity: 0,
-      transform: 'scale(0.999)',
-    },
-    config: { duration: 150 },
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const { isMounted, style } = useMountTransition(bodyRef, isOpen, {
+    from: { opacity: 0, transform: 'scale(0)' },
+    enter: { opacity: 1, transform: 'scale(1)' },
+    leave: { opacity: 0, transform: 'scale(0.999)' },
+    duration: 150,
   });
 
   return (
@@ -75,16 +67,14 @@ export const HeaderNavDropdown: React.FC<HeaderNavDropdownProps> = ({
             }}
           />
         </span>
-        {dropdownTransition(
-          (style, item) =>
-            item && (
-              <animated.div
-                className={getHeaderNavDropdownBodyClassName(isInMenu)}
-                style={style}
-              >
-                {children}
-              </animated.div>
-            ),
+        {isMounted && (
+          <div
+            ref={bodyRef}
+            className={getHeaderNavDropdownBodyClassName(isInMenu)}
+            style={style}
+          >
+            {children}
+          </div>
         )}
       </div>
     </HeaderNavDropdownProvider>

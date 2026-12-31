@@ -1,8 +1,8 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { animated, useTransition } from '@react-spring/web';
 import { HeaderUserInfoProvider } from './context';
 import { useHeaderMenu } from '../menu/context';
 import { useDropdownDismiss } from '@/ui/utils';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { Typography } from '@/ui/components/typography';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import {
@@ -48,28 +48,19 @@ export const HeaderUserInfo: React.FC<HeaderUserInfoProps> = ({
   // Listen to the document and the window only while the dropdown is open.
   useDropdownDismiss(userRef, handleClose, isOpen);
 
-  const userInfoTransition = useTransition(
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Inside the menu of the header it opens and closes at once.
+  const { isMounted, style } = useMountTransition(
+    bodyRef,
     isOpen,
-    !isInMenu
-      ? {
-          from: {
-            opacity: 0,
-            transform: 'scale(0)',
-          },
-          enter: {
-            opacity: isOpen ? 1 : 0.5,
-            transform: `scale(${isOpen ? 1 : 0.999})`,
-            transition: {
-              duration: 0.15,
-            },
-          },
-          leave: {
-            opacity: 0,
-            transform: 'scale(0.999)',
-          },
-          config: { duration: 150 },
-        }
-      : {},
+    isInMenu
+      ? { from: {}, enter: {}, duration: 0 }
+      : {
+          from: { opacity: 0, transform: 'scale(0)' },
+          enter: { opacity: 1, transform: 'scale(1)' },
+          leave: { opacity: 0, transform: 'scale(0.999)' },
+          duration: 150,
+        },
   );
 
   return (
@@ -79,7 +70,7 @@ export const HeaderUserInfo: React.FC<HeaderUserInfoProps> = ({
         className={getHeaderUserInfoClassName(isInMenu)}
         data-test="user-info"
       >
-        <animated.div
+        <div
           className={getHeaderUserInfoHeadClassName(isInMenu)}
           ref={headRef}
           onClick={toggle}
@@ -97,17 +88,15 @@ export const HeaderUserInfo: React.FC<HeaderUserInfoProps> = ({
               transform: isOpen ? 'rotateZ(-180deg)' : 'rotateZ(0)',
             }}
           />
-        </animated.div>
-        {userInfoTransition(
-          (style, item) =>
-            item && (
-              <animated.div
-                className={getHeaderUserInfoBodyClassName(isInMenu)}
-                style={{ ...style, width }}
-              >
-                {children}
-              </animated.div>
-            ),
+        </div>
+        {isMounted && (
+          <div
+            ref={bodyRef}
+            className={getHeaderUserInfoBodyClassName(isInMenu)}
+            style={{ ...style, width }}
+          >
+            {children}
+          </div>
         )}
       </div>
     </HeaderUserInfoProvider>

@@ -12,7 +12,8 @@
   position: relative;
 }
 
-// An animated element of react-spring: its opacity and scale are inline.
+// Opens and closes by the opacity and the scale set inline
+// (useMountTransition).
 .list {
   position: absolute;
   margin-top: 40px;
@@ -29,6 +30,9 @@
   border-radius: 16px;
   border: 1px solid bh.$colors-gray-scale-gray2;
   background: bh.$colors-gray-scale-gray4;
+  transition:
+    opacity 150ms linear,
+    transform 150ms linear;
 }
 
 // A Typography `body-m-semibold`.

@@ -1,5 +1,4 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { animated, useTransition } from '@react-spring/web';
 import { HeaderLangDropdownProvider } from './context';
 import { IconProvider } from '@/ui/components/icon';
 import { Typography } from '@/ui/components/typography';
@@ -8,9 +7,9 @@ import { LanguageIcon } from '@/ui/icons/language';
 import { useTheme } from '@/ui/theme';
 import { useDropdownDismiss } from '@/ui/utils';
 import {
-  getHeaderLangDropdownContentClassName,
   getHeaderLangDropdownTogglerClassName,
   headerLangDropdownClasses,
+  headerLangDropdownContentClassName,
 } from './class-names';
 
 export interface HeaderLangDropdownProps
@@ -45,19 +44,6 @@ export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
     closeOnScroll: true,
   });
 
-  const dropdownTransition = useTransition(isOpen, {
-    from: {
-      opacity: 0,
-      transform: 'scale(0)',
-    },
-    enter: {
-      opacity: isOpen ? 1 : 0.5,
-      transform: `scale(${isOpen ? 1 : 0.999})`,
-    },
-    leave: { opacity: 0, transform: 'scale(0.999)' },
-    config: { duration: 150 },
-  });
-
   return (
     <HeaderLangDropdownProvider setIsOpen={setIsOpen}>
       <Component
@@ -86,16 +72,8 @@ export const HeaderLangDropdown: React.FC<HeaderLangDropdownProps> = ({
             />
           </button>
         </IconProvider>
-        {dropdownTransition(
-          (style, item) =>
-            item && (
-              <animated.div
-                className={getHeaderLangDropdownContentClassName(isOpen)}
-                style={style}
-              >
-                {children}
-              </animated.div>
-            ),
+        {isOpen && (
+          <div className={headerLangDropdownContentClassName}>{children}</div>
         )}
       </Component>
     </HeaderLangDropdownProvider>

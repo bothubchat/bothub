@@ -20,6 +20,8 @@ declare const classes: {
   readonly 'second-level-header-content': string;
   readonly 'second-level-description': string;
   readonly 'second-level-wrapper': string;
+  readonly 'second-level-wrapper-hovered': string;
+  readonly appear: string;
   readonly 'second-level-content-wrapper': string;
   readonly 'second-level-content-wrapper-columns-2': string;
   readonly 'second-level-sub-title': string;

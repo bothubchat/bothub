@@ -1143,6 +1143,185 @@ describe('MultilevelMenu classes', () => {
   });
 });
 
+describe('Header animations', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const advance = (time: number) =>
+    act(async () => {
+      vi.advanceTimersByTime(time);
+    });
+
+  test('the menu and the dropdowns are there until they have closed', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
+    const nav = customRender(
+      inHeader(
+        <HeaderNavDropdown label="Section">
+          <span>Item</span>
+        </HeaderNavDropdown>,
+      ),
+    );
+    fireEvent.click(screen.getByText('Section'));
+    const body = screen.getByText('Item').parentElement!;
+    expect(body.style.cssText).toBe('opacity: 1; transform: scale(1);');
+    fireEvent.click(screen.getByText('Section'));
+    expect(body.style.cssText).toBe('opacity: 0; transform: scale(0.999);');
+    await advance(150);
+    expect(body).toBeInTheDocument();
+    await advance(50);
+    expect(body).not.toBeInTheDocument();
+    nav.unmount();
+
+    const user = (isInMenu: boolean) =>
+      inHeader(
+        <HeaderUserInfo
+          avatar={<span>A</span>}
+          name="User"
+          tokens="1000"
+        >
+          <span>Item</span>
+        </HeaderUserInfo>,
+        { inMenu: isInMenu },
+      );
+    const info = customRender(user(false));
+    fireEvent.click(screen.getByText('User'));
+    const infoBody = screen.getByText('Item').parentElement!;
+    expect(infoBody.style.transform).toBe('scale(1)');
+    fireEvent.click(screen.getByText('User'));
+    expect(infoBody.style.opacity).toBe('0');
+    await advance(200);
+    expect(infoBody).not.toBeInTheDocument();
+    info.unmount();
+
+    // Inside the menu it isn't animated.
+    customRender(user(true));
+    fireEvent.click(screen.getByText('User'));
+    expect(screen.getByText('Item').parentElement!.style.cssText).toBe(
+      'width: 0px;',
+    );
+    fireEvent.click(screen.getByText('User'));
+    expect(screen.queryByText('Item')).toBeNull();
+    cleanup();
+
+    const header = (open: boolean) => (
+      <ThemeProvider>
+        <Header
+          nav={<span>nav</span>}
+          open={open}
+        />
+      </ThemeProvider>
+    );
+    const { container, rerender } = render(header(true));
+    const menu = container.querySelector<HTMLElement>(
+      '.bh-header-menu__content',
+    )!;
+    expect(menu.style.cssText).toBe('opacity: 1; transform: translateY(0px);');
+    rerender(header(false));
+    expect(menu.style.cssText).toBe(
+      `opacity: 0; transform: translateY(-${window.innerHeight}px);`,
+    );
+    await advance(200);
+    expect(menu).not.toBeInTheDocument();
+  });
+
+  test('the lists slide in with a parent, not with its other items', async () => {
+    vi.useFakeTimers();
+    const link = (id: string) => ({
+      id,
+      label: id,
+      type: 'link' as const,
+      href: '/',
+    });
+    const items: MenuItems[] = ['one', 'two'].map((id) => ({
+      id,
+      label: `Parent ${id}`,
+      children: [
+        {
+          id: `${id}-list`,
+          label: `List of ${id}`,
+          type: 'collapse',
+          children: [link(`First of ${id}`)],
+        },
+        link(`Link of ${id}`),
+      ],
+    }));
+    const { container } = customRender(
+      <HeaderMenuNav
+        items={items}
+        isDesktop
+      />,
+    );
+    const hover = async (label: string) => {
+      fireEvent.mouseEnter(screen.getByText(label).closest('a, li')!);
+      await advance(100);
+    };
+    const sides = () =>
+      Array.from(
+        container.querySelectorAll('.bh-header-menu-nav__content > *'),
+        (list) => list.getAttribute('data-slide'),
+      );
+
+    await hover('Parent one');
+    expect(sides()).toEqual(['left', 'left']);
+    const [list] = Array.from(
+      container.querySelectorAll('.bh-header-menu-nav__content > *'),
+    );
+
+    // The list of the parent goes on, the one shown again is there at once.
+    await hover('Link of one');
+    await hover('List of one');
+    expect(sides()).toEqual(['left', null]);
+    expect(list).toBeInTheDocument();
+
+    await hover('Parent two');
+    expect(sides()).toEqual(['left', 'left']);
+    await hover('Parent one');
+    expect(sides()).toEqual(['right', 'right']);
+  });
+
+  test('the second level fades in only for an item the pointer picks', async () => {
+    vi.useFakeTimers();
+    const config: TMenuItem[] = [
+      {
+        accordion_title: 'Products',
+        children: ['one', 'two'].map((id) => ({
+          title: `Item ${id}`,
+          children: [{ title: `Child of ${id}`, path: '/' }],
+        })),
+      },
+    ];
+    const { container } = customRender(<MultilevelMenu config={config} />);
+    const toggle = () => fireEvent.click(screen.getByText('Products'));
+    const secondLevel = () =>
+      container.querySelector(
+        '[class*="multi-level-menu-accordion-ui__second-level-wrapper"]',
+      )!;
+
+    toggle();
+    expect(secondLevel().className).not.toContain('hovered');
+
+    fireEvent.mouseEnter(
+      screen.getByText('Item two').closest('li')!.firstElementChild!,
+    );
+    expect(screen.queryByText('Child of one')).toBeNull();
+    await advance(200);
+    expect(screen.getByText('Child of two')).toBeInTheDocument();
+    expect(secondLevel().className).toContain('hovered');
+
+    toggle();
+    expect(screen.getByText('Child of two')).toBeInTheDocument();
+    await advance(250);
+    expect(screen.queryByText('Child of two')).toBeNull();
+    toggle();
+    expect(secondLevel().className).not.toContain('hovered');
+  });
+});
+
 describe('Header parts', () => {
   afterEach(() => {
     cleanup();

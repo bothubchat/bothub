@@ -14,5 +14,5 @@ export { classes as headerLangDropdownClasses };
 export const getHeaderLangDropdownTogglerClassName = (open: boolean): string =>
   open ? `${classes.toggler} ${classes['toggler-open']}` : classes.toggler;
 
-export const getHeaderLangDropdownContentClassName = (open: boolean): string =>
-  open ? `${classes.content} ${classes['content-open']}` : classes.content;
+/** The content is there only while the dropdown is open. */
+export const headerLangDropdownContentClassName = `${classes.content} ${classes['content-open']}`;

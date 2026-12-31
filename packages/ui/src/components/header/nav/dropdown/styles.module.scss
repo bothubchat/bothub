@@ -46,7 +46,8 @@
   justify-content: space-between;
 }
 
-// A react-spring element: its opacity and transform are animated inline.
+// Opens and closes by the opacity and the transform set inline
+// (useMountTransition).
 .body {
   display: flex;
   flex-direction: column;
@@ -54,6 +55,9 @@
   background: bh.$colors-gray-scale-gray3;
   width: 100%;
   will-change: transform, opacity;
+  transition:
+    opacity 150ms linear,
+    transform 150ms linear;
 }
 
 .body-in-menu {
