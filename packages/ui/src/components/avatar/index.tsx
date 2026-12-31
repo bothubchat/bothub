@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import botAvatar from './assets/bot-avatar.png';
+import botAvatar from './assets/bot-avatar.webp';
 import { AvatarVariant } from './types';
 import { IconProvider } from '../icon';
 import { Skeleton } from '@/ui/components/skeleton';
