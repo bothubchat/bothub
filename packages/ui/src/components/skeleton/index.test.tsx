@@ -96,6 +96,16 @@ describe('skeleton', () => {
     }
   });
 
+  test('only a skeleton with opacity fades as a whole', () => {
+    expect(renderSkeleton({ colors: ['#ffffff'] })).not.toHaveClass(
+      'bh-skeleton__fading',
+    );
+    cleanup();
+    expect(renderSkeleton({ opacity: [0.15, 0.45] })).toHaveClass(
+      'bh-skeleton__fading',
+    );
+  });
+
   test('variants are classes, rounded by default', () => {
     expect(renderSkeleton({})).toHaveClass(
       'bh-skeleton',

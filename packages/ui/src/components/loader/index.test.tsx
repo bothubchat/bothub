@@ -48,6 +48,7 @@ describe('three dots loader', () => {
   test('the classes are those of the SCSS module', () => {
     expect(threeDotsClasses).toEqual({
       blink: 'bh-loader-three-dots-loader__blink',
+      'blink-white': 'bh-loader-three-dots-loader__blink-white',
       root: 'bh-loader-three-dots-loader',
       dot: 'bh-loader-three-dots-loader__dot',
     });

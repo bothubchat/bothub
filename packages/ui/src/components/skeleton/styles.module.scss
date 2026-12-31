@@ -3,33 +3,61 @@
 // Sizes, colors and opacity come from custom properties set inline by
 // `Skeleton` (properties.ts), so these keyframes and classes don't change
 // per value.
+//
+// The pulse animates nothing but `opacity`, the second color over the first:
+// a skeleton may stay on the page for long, and an animated `background`
+// takes the main thread on every frame.
 @keyframes pulse {
-  0% {
-    background: var(--bothub-skeleton-color-from);
+  0%,
+  100% {
+    opacity: 0;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade {
+  0%,
+  100% {
     opacity: var(--bothub-skeleton-opacity-from, 1);
   }
   85% {
-    background: var(--bothub-skeleton-color-to);
     opacity: var(--bothub-skeleton-opacity-to, 1);
-  }
-  100% {
-    background: var(--bothub-skeleton-color-from);
-    opacity: var(--bothub-skeleton-opacity-from, 1);
   }
 }
 
 .root {
   display: inline-flex;
+  position: relative;
   flex-shrink: 0;
   vertical-align: middle;
   width: var(--bothub-skeleton-width, var(--skeleton-width, 40px));
   height: var(--bothub-skeleton-height, var(--skeleton-height, 40px));
-  background: bh.$colors-gray-scale-gray1;
+  // The two colors are for the props only, whatever class it has.
+  background: var(--bothub-skeleton-color-from) !important;
   cursor: progress;
   --bothub-skeleton-color-from: #{bh.$tokens-skeleton-from};
   --bothub-skeleton-color-to: #{bh.$tokens-skeleton-to};
-  animation: pulse 2s infinite forwards;
   overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    background: var(--bothub-skeleton-color-to);
+    opacity: 0;
+    animation: pulse 2s infinite forwards;
+  }
+}
+
+// With `opacity`: the skeleton as a whole fades too.
+.fading {
+  animation: fade 2s infinite forwards;
 }
 
 // `variant`; without one a skeleton is rounded.

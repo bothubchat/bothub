@@ -4,5 +4,6 @@ declare const classes: {
   readonly root: string;
   readonly dot: string;
   readonly blink: string;
+  readonly 'blink-white': string;
 };
 export default classes;

@@ -57,11 +57,17 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     style[skeletonProperties.opacityTo] = String(opacityTo);
   }
 
-  const classNames = variantClasses[variant] ?? variantClasses.rounded;
+  const classNames = [
+    variantClasses[variant] ?? variantClasses.rounded,
+    opacity && classes.fading,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <span
-      className={className ? `${classNames} ${className}` : classNames}
+      className={classNames}
       style={style}
     />
   );
