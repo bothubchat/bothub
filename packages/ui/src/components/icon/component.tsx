@@ -15,5 +15,10 @@ export function icon<Component extends React.FC>(
 
 // eslint-disable-next-line
 export function isIconComponent(component: any): boolean {
-  return typeof component === 'function' && component.bothubType === 'Icon';
+  return (
+    typeof component === 'function' &&
+    // A client component in a server component: it has no other properties.
+    component.$$typeof === undefined &&
+    component.bothubType === 'Icon'
+  );
 }

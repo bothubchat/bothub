@@ -10,6 +10,7 @@ import {
 import { useTooltip } from '@/ui/components/tooltip/context';
 import { Skeleton } from '@/ui/components/skeleton';
 import { InfoIcon } from '@/ui/icons/info';
+import { clientHandlers, isServerReact } from '@/ui/utils/server-context';
 import { isBrightColor } from './utils';
 import {
   buttonProperties,
@@ -106,6 +107,10 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
 
       switch (variant) {
         case 'primary':
+          // The scheme of the page isn't known there.
+          if (isServerReact) {
+            return theme.tokens.buttonPrimaryText;
+          }
           if (theme.scheme === 'custom') {
             if (isBrightColor(theme.colors.accent.primary)) {
               return isBrightColor(theme.colors.custom.interface.text)
@@ -209,14 +214,16 @@ const ButtonBase = forwardRef<HTMLButtonElement | null, ButtonProps>(
         {...(!isNativeButton &&
           disabled && {
             'aria-disabled': true,
-            onClick: handleDisabledClick,
+            ...clientHandlers({ onClick: handleDisabledClick }),
           })}
         {...(to && { to })}
         {...(component === 'a' && { href: props.href })}
         {...(component === 'label' && { htmlFor: props.htmlFor })}
         ref={ref}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        {...clientHandlers({
+          onMouseEnter: handleMouseEnter,
+          onMouseLeave: handleMouseLeave,
+        })}
       >
         {/* One provider for the icons and the content: the skeleton
             does not read it */}

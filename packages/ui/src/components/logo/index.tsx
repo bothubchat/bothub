@@ -1,6 +1,5 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTheme } from '@/ui/theme';
-import { isBright } from '@/ui/utils/colors';
 import classes from './styles.module.scss';
 import { getLogoSizeStyle } from './properties';
 
@@ -13,33 +12,8 @@ export const Logo: React.FC<LogoProps> = ({
   size = 29,
   'aria-label': ariaLabel,
 }) => {
-  // The colors are SVG attributes computed from the theme: they depend on its
-  // scheme, its mode and how bright a custom theme is.
   const theme = useTheme();
-
-  const botFill = useMemo(() => {
-    if (theme.scheme === 'custom' && isBright(theme.colors.grayScale.gray4)) {
-      return theme.default.colors.base.black;
-    }
-    if (theme.scheme === 'standard' && theme.mode === 'light') {
-      return '#133985';
-    }
-    return theme.mode === 'dark'
-      ? theme.default.colors.base.white
-      : theme.colors.accent.primary;
-  }, [theme]);
-
-  const hubFill = useMemo(() => {
-    if (theme.scheme === 'custom') {
-      return theme.bright
-        ? theme.default.colors.base.black
-        : theme.default.colors.base.white;
-    }
-
-    return theme.mode === 'light' || theme.scheme === 'standard'
-      ? theme.default.colors.base.white
-      : theme.colors.base.black;
-  }, [theme]);
+  const { logoBot: botFill, logoHub: hubFill } = theme.tokens;
 
   const width = size * 3.3448;
   const height = size;

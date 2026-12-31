@@ -19,6 +19,8 @@ import { roundSvgPaths } from './packages/ui/build/round-paths';
 
 export interface CreateConfigOptions {
   packageName: string;
+  /** The folder of the built package, `dist` in the package by default. */
+  distPath?: string;
 }
 
 /**
@@ -84,6 +86,7 @@ function typescriptTranspile(tsconfigPath: string): Plugin {
 
 export function createConfig({
   packageName,
+  distPath: distPathOption,
 }: CreateConfigOptions): RollupOptions[] {
   const rootPath: string = process.cwd();
   const packagesPath: string = join(rootPath, './packages');
@@ -91,7 +94,8 @@ export function createConfig({
   const packageConfigPath: string = join(packagePath, './package.json');
   const packageConfig = JSON.parse(readFileSync(packageConfigPath).toString());
   const srcPath: string = join(packagePath, './src');
-  const distPath: string = path.resolve(packagePath, './dist');
+  const distPath: string =
+    distPathOption ?? path.resolve(packagePath, './dist');
   const external: ExternalOption = [
     ...Object.keys({
       ...packageConfig.peerDependencies,

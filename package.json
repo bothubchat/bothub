@@ -89,6 +89,7 @@
     "react": "^19",
     "react-dom": "^19",
     "react-markdown": "^10.0.0",
+    "react-server-dom-webpack": "^19",
     "rehype-katex": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",

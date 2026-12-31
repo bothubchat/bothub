@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { IconProvider } from '@/ui/components/icon';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { clientHandlers } from '@/ui/utils/server-context';
 import { Typography } from '@/ui/components/typography';
 import { LoaderCircularIcon } from '@/ui/icons/loader-circular';
 import { BadgeProgressColor } from './types';
@@ -65,8 +66,10 @@ export const BadgeProgress: React.FC<BadgeProgressProps> = ({
     <Component
       {...elementProps}
       className={className ? `${classNames} ${className}` : classNames}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      {...clientHandlers({
+        onMouseEnter: handleMouseEnter,
+        onMouseLeave: handleMouseLeave,
+      })}
     >
       <div className={classes.background}>
         <div className={getBadgeProgressLineClassName(color)}>

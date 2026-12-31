@@ -2,9 +2,7 @@ import { useId } from 'react';
 import { Icon, IconProps, icon, useIconColors } from '@/ui/components/icon';
 
 export const WordBlackIcon = icon((props: IconProps) => {
-  const { fill = '#0E0C15', stroke = '#4785FF' } = useIconColors(
-    props.fill,
-  ) ?? { fill: '#0E0C15', stroke: '#4785FF' };
+  const { fill = '#0E0C15', stroke = '#4785FF' } = useIconColors(props.fill, props) ?? { fill: '#0E0C15', stroke: '#4785FF' };
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
     <Icon

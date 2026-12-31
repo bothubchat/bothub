@@ -1,4 +1,8 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import {
+  createSharedContext,
+  useSharedContext,
+} from '@/ui/utils/server-context';
 
 export interface TooltipContextValue {
   handleTooltipMouseEnter: React.MouseEventHandler<Element>;
@@ -6,7 +10,7 @@ export interface TooltipContextValue {
   handleTooltipPointerMove: React.PointerEventHandler<Element>;
 }
 
-export const TooltipContext = React.createContext<TooltipContextValue>({
+export const TooltipContext = createSharedContext<TooltipContextValue>({
   handleTooltipMouseEnter: () => {},
   handleTooltipMouseLeave: () => {},
   handleTooltipPointerMove: () => {},
@@ -40,4 +44,4 @@ export const TooltipProvider: React.FC<
 
 export const TooltipConsumer = TooltipContext.Consumer;
 
-export const useTooltip = () => useContext(TooltipContext);
+export const useTooltip = () => useSharedContext(TooltipContext);

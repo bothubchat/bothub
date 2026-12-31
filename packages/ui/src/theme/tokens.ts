@@ -360,6 +360,29 @@ export const derivedThemeTokenDefinitions = {
       ? `1px solid ${theme.colors.grayScale.gray2}`
       : 'none',
 
+  // The two parts of Logo
+  logoBot: (theme) => {
+    if (isCustom(theme) && isBright(theme.colors.grayScale.gray4)) {
+      return theme.default.colors.base.black;
+    }
+    if (isStandardLight(theme)) {
+      return '#133985';
+    }
+    return theme.mode === 'dark'
+      ? theme.default.colors.base.white
+      : theme.colors.accent.primary;
+  },
+  logoHub: (theme) => {
+    if (isCustom(theme)) {
+      return theme.bright
+        ? theme.default.colors.base.black
+        : theme.default.colors.base.white;
+    }
+    return theme.mode === 'light' || theme.scheme === 'standard'
+      ? theme.default.colors.base.white
+      : theme.colors.base.black;
+  },
+
   // Messages
   // The bubble of the user's message without a color of its own
   messageUserBackground: (theme) => {

@@ -2,7 +2,7 @@
 
 CSS компонентов собирается при сборке пакета в один файл `dist/styles.css`. В рантайме остаётся только склейка имён классов, тема и масштаб — CSS-переменные на `:root`. styled-components в пакете нет.
 
-Как перейти с 3.x — [migration-4.md](./migration-4.md).
+Как перейти с 3.x — [migration-4.md](./migration-4.md). Серверные компоненты React — [server-components.md](./server-components.md).
 
 ## Как устроен компонент
 

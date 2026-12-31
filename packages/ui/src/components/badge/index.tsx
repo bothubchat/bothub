@@ -6,6 +6,7 @@ import { useTheme } from '@/ui/theme';
 import { BadgeVariant } from './types';
 import { ErrorIcon } from '@/ui/icons/error';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { clientHandlers } from '@/ui/utils/server-context';
 import { badgeClasses, getBadgeClassName } from './class-names';
 
 export interface BadgeProps extends React.ComponentProps<'div'> {
@@ -69,8 +70,10 @@ export const Badge: React.FC<BadgeProps> = ({
     <Component
       {...elementProps}
       className={className ? `${classNames} ${className}` : classNames}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      {...clientHandlers({
+        onMouseEnter: handleMouseEnter,
+        onMouseLeave: handleMouseLeave,
+      })}
     >
       <IconProvider
         size={iconSize ?? 16}

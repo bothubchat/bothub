@@ -1,0 +1,40 @@
+# Серверные компоненты React
+
+Иконки и компоненты без состояния рендерятся в React Server Components (Next.js App Router): серверный компонент импортирует их как обычно, и их код не попадает в браузер.
+
+```tsx
+// без 'use client'
+import { Badge, Button, EyeIcon, Typography } from '@bothub-chat/ui';
+
+export const Hero = () => (
+  <>
+    <Typography component="h1" variant="h1">Заголовок</Typography>
+    <Badge icon={<EyeIcon />}>Новое</Badge>
+    <Button component="a" href="/chat" startIcon={<EyeIcon />}>Открыть</Button>
+  </>
+);
+```
+
+`ThemeProvider`, `BothubGlobalStyle` и всё, у чего есть состояние, остаются в клиентском компоненте (`'use client'`) — например, в общем провайдере приложения. Он ставит CSS-переменные темы, которые читает и серверная разметка.
+
+## Что работает на сервере
+
+- все иконки и `Icon`;
+- `Typography`, `Link`, `Breadcrumbs`, `Section`, `Container`, `Main`, `Footer`, `Background`, `Divider`;
+- `Badge`, `BadgeProgress`, `UserTariffBadge`, `Button`, `DescriptionCard`, `ActionMessage`, `FileIcon`;
+- `Logo`, `Loader`, `ThreeDotsLoader`, `Skeleton`.
+
+Список проверяет `build/server-components.test.tsx`: собирает пакет, рендерит каждую иконку и каждый компонент списка под `--conditions react-server` и сравнивает HTML с браузерным. Новый компонент без состояния — добавить в `build/server-components/elements.tsx`.
+
+## Чем отличается от браузера
+
+- **Обработчиков нет**: ни своих (`onClick`), ни внутренних. `enableTooltip` у иконки не действует, `DescriptionCard` не подсвечивается за курсором.
+- **`IconProvider` действует только на иконки, которые стоят прямо в нём** (`startIcon` кнопки, `icon` бейджа). Иконке глубже размер и цвет передают пропсами. Иконка, которую отрендерил сервер, не получает их и от `IconProvider` клиентского компонента вокруг.
+- **`useTheme()` не знает темы страницы**: цвета и токены — `var(--bothub-…)`, остальное — как у стандартной тёмной темы. То, что компонент выбирает по `theme.mode`, рисуется как в тёмной: `PresetsBigIcon`, `SimpleGearIcon`, `LoaderCircularGradient2Icon`, `LogoNewYear`, `LogoHalloween`, `Button variant="primary-outline"`. На светлом сайте их рендерит клиентский компонент.
+
+## Как сделать компонент пригодным для сервера
+
+- Контекст — `createSharedContext()` и `useSharedContext()` из `utils/server-context.ts`: у React на сервере нет `createContext`, а он вызывается уже при импорте.
+- Свои обработчики — через `clientHandlers({ … })`: функцию нельзя передать в браузер.
+- Цвет, который зависит от режима или схемы, — токен темы, а не ветка по `theme.mode`.
+- `useState`, `useEffect`, `useRef` там нет; `useId`, `useMemo`, `useCallback`, `memo`, `forwardRef` есть.
