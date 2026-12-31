@@ -17,6 +17,12 @@ export interface MessageMultilineCodeProps {
   copyLabel?: string;
   children: string;
   onlyCode?: boolean;
+  /**
+   * Highlights the code once it is within one screen of the window, not as
+   * soon as it is mounted: a page with code far below doesn't load
+   * highlight.js at the start. The code is plain text until then.
+   */
+  lazy?: boolean;
 }
 
 export const MessageMultilineCode: React.FC<MessageMultilineCodeProps> = ({
@@ -24,6 +30,7 @@ export const MessageMultilineCode: React.FC<MessageMultilineCodeProps> = ({
   copyLabel,
   children,
   onlyCode = false,
+  lazy = false,
 }) => {
   const { variant, color } = useMessage();
 
@@ -68,6 +75,7 @@ export const MessageMultilineCode: React.FC<MessageMultilineCodeProps> = ({
         <MessageMultilineCodeContent
           $messageColor={color}
           className={codeClassName}
+          lazy={lazy}
         >
           {children}
         </MessageMultilineCodeContent>

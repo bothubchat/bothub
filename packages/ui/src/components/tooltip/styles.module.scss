@@ -3,7 +3,9 @@
 // `.label`, `.label-bold` and `.code` go on Typography elements;
 // class-names.ts imports the Typography CSS first.
 
-// The popup: positioned by Tooltip with inline `top` and `left`. Its
+// The popup: positioned by Tooltip with inline `top` and `left`, opens and
+// closes by the opacity and the transform set inline (useMountTransition; the
+// duration is TooltipAnimationDuration). Its
 // direction and alignment depend on `placement`, `align` and `inverted`
 // (class-names.ts).
 .root {
@@ -16,6 +18,9 @@
   user-select: none;
   flex-direction: column;
   z-index: bh.$z-index-tooltip;
+  transition:
+    opacity 150ms linear,
+    transform 150ms linear;
 }
 
 .row {

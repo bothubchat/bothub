@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Typography } from '@/ui/components/typography';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { clientHandlers } from '@/ui/utils/server-context';
 import { UserTariff } from './types';
 import {
   getUserTariffBadgeClassName,
@@ -45,8 +46,10 @@ export const UserTariffBadge: React.FC<UserTariffBadgeProps> = ({
     <div
       {...props}
       className={className ? `${classNames} ${className}` : classNames}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      {...clientHandlers({
+        onMouseEnter: handleMouseEnter,
+        onMouseLeave: handleMouseLeave,
+      })}
     >
       {skeleton && (
         <Skeleton

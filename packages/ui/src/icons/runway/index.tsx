@@ -9,6 +9,7 @@ export const RunwayIcon = icon((props: IconProps) => {
   const strokeColor = theme.colors.base.black;
   const { fill = fillColor, stroke = strokeColor } = useIconColors(
     props.fill,
+    props,
   ) ?? { fill: fillColor, stroke: strokeColor };
   return (
     <Icon

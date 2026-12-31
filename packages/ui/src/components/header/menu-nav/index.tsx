@@ -6,7 +6,6 @@
 import '@/ui/components/typography/styles.module.scss';
 import '@/ui/components/icon/styles.module.scss';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { animated, SpringValue, useSpring } from '@react-spring/web';
 import { MenuItem, MenuItemChild, MenuItemCollapse, MenuItems } from './config';
 import { IconProvider } from '@/ui/components/icon';
 import { Divider } from '@/ui/components/divider';
@@ -21,6 +20,8 @@ const itemArrowIcon = (
     className={classes['item-arrow-icon']}
   />
 );
+
+type SlideSide = 'left' | 'right';
 
 const columnsProperty = '--bothub-header-menu-nav-columns';
 
@@ -53,25 +54,9 @@ export const HeaderMenuNav: React.FC<{
   const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [springsChildContent, animationChildContent] = useSpring(() => ({
-    from: { opacity: 0, transform: 'translateX(-50px)' },
-  }));
-
-  const startAnimation = useCallback(
-    (side: 'left' | 'right') => {
-      animationChildContent.start({
-        from: {
-          opacity: 0,
-          transform: side === 'left' ? 'translateX(-50px)' : 'translateX(50px)',
-        },
-        to: {
-          opacity: 1,
-          transform: 'translateX(0%)',
-        },
-      });
-    },
-    [animationChildContent],
-  );
+  // Where the lists of a parent slide in from, until the pointer picks one of
+  // its items: a list that comes later is there at once.
+  const [slide, setSlide] = useState<SlideSide | null>(null);
 
   const clearTimeouts = useCallback(() => {
     if (closeTimeout.current) {
@@ -103,12 +88,9 @@ export const HeaderMenuNav: React.FC<{
         const nextIndex = items.findIndex((item) => item.id === id);
 
         if (nextIndex !== -1 && prevIndex !== nextIndex) {
-          if (prevIndex !== -1 && nextIndex < prevIndex) {
-            startAnimation('right');
-          } else {
-            startAnimation('left');
-          }
-
+          setSlide(
+            prevIndex !== -1 && nextIndex < prevIndex ? 'right' : 'left',
+          );
           setParent(items[nextIndex]);
 
           if (
@@ -122,13 +104,14 @@ export const HeaderMenuNav: React.FC<{
         }
       }, 50);
     },
-    [items, parent, startAnimation, clearTimeouts],
+    [items, parent, clearTimeouts],
   );
 
   const handleMouseEnterChild = useCallback(
     (item: MenuItemChild | (MenuItem & MenuItemCollapse)) => {
       clearTimeouts();
       setChild(item);
+      setSlide(null);
     },
     [clearTimeouts],
   );
@@ -174,10 +157,10 @@ export const HeaderMenuNav: React.FC<{
                   parent={parent}
                   child={child}
                   handleMouseEnterChild={handleMouseEnterChild}
-                  springsChildContent={springsChildContent}
+                  slide={slide}
                 />
                 <HeaderCollapseSubMenu
-                  springsChildContent={springsChildContent}
+                  slide={slide}
                   child={child}
                   parent={parent}
                   handleMouseEnterContent={handleMouseEnterContent}
@@ -207,10 +190,10 @@ export const HeaderMenuNav: React.FC<{
             parent={parent}
             child={child}
             handleMouseEnterChild={handleMouseEnterChild}
-            springsChildContent={springsChildContent}
+            slide={slide}
           />
           <HeaderCollapseSubMenu
-            springsChildContent={springsChildContent}
+            slide={slide}
             child={child}
             parent={parent}
             handleMouseEnterContent={handleMouseEnterContent}
@@ -235,31 +218,29 @@ const HeaderLinkSubMenu: React.FC<{
   child !== null &&
   (child?.type === 'link' || child?.type === 'button') &&
   child?.children && (
-    <animated.div
+    <div
       className={classes['content-child-list']}
       onPointerUp={handleMouseEnterContent}
       onMouseEnter={handleMouseEnterContent}
     >
       {child.children}
-    </animated.div>
+    </div>
   );
 
 const HeaderCollapseSubMenu: React.FC<{
   parent: MenuItems | null;
   child?: MenuItemChild | (MenuItem & MenuItemCollapse) | null;
   handleMouseEnterContent: () => void;
-  springsChildContent: {
-    opacity: SpringValue<number>;
-    transform: SpringValue<string>;
-  };
-}> = ({ parent, child, handleMouseEnterContent, springsChildContent }) =>
+  slide: SlideSide | null;
+}> = ({ parent, child, handleMouseEnterContent, slide }) =>
   parent !== null &&
   child !== null &&
   child?.type === 'collapse' &&
   !!child?.children?.length && (
-    <HeaderCollapseSubMenuList
-      columns={child?.columns}
-      style={springsChildContent}
+    <SlidingList
+      key={parent.id}
+      slide={slide}
+      {...getChildListColumns(child?.columns)}
       onPointerUp={handleMouseEnterContent}
       onMouseEnter={handleMouseEnterContent}
     >
@@ -337,20 +318,22 @@ const HeaderCollapseSubMenu: React.FC<{
             return null;
         }
       })}
-    </HeaderCollapseSubMenuList>
+    </SlidingList>
   );
 
-/** The list of a collapse item, with the columns it asks for. */
-const HeaderCollapseSubMenuList: React.FC<
-  React.ComponentProps<typeof animated.div> & { columns?: number }
-> = ({ columns, style, ...props }) => {
-  const { className, style: columnsStyle } = getChildListColumns(columns);
+/**
+ * A list of the open parent item. It slides in from the side it gets when it
+ * is mounted, later ones don't restart it.
+ */
+const SlidingList: React.FC<
+  React.ComponentProps<'div'> & { slide: SlideSide | null }
+> = ({ slide, ...props }) => {
+  const [side] = useState(slide);
 
   return (
-    <animated.div
+    <div
       {...props}
-      className={className}
-      style={columnsStyle ? { ...style, ...columnsStyle } : style}
+      data-slide={side ?? undefined}
     />
   );
 };
@@ -361,15 +344,13 @@ const HeaderFirstLevelSubMenu: React.FC<{
   handleMouseEnterChild: (
     item: MenuItemChild | (MenuItem & MenuItemCollapse),
   ) => void;
-  springsChildContent: {
-    opacity: SpringValue<number>;
-    transform: SpringValue<string>;
-  };
-}> = ({ parent, child, handleMouseEnterChild, springsChildContent }) =>
+  slide: SlideSide | null;
+}> = ({ parent, child, handleMouseEnterChild, slide }) =>
   !!parent?.children?.length && (
-    <animated.div
+    <SlidingList
+      key={parent.id}
       className={classes['content-list']}
-      style={springsChildContent}
+      slide={slide}
     >
       {parent.children.map((item, index) => {
         if (item.type === 'divider') {
@@ -406,7 +387,7 @@ const HeaderFirstLevelSubMenu: React.FC<{
           </a>
         );
       })}
-    </animated.div>
+    </SlidingList>
   );
 
 export * from './config';

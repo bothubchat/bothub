@@ -12,6 +12,8 @@ declare const classes: {
   readonly 'content-child-list': string;
   readonly 'content-child-list-columns': string;
   readonly 'content-child-list-columns-2': string;
+  readonly 'from-left': string;
+  readonly 'from-right': string;
   readonly 'item-arrow-icon': string;
   readonly 'item-bg-icon': string;
   readonly 'main-link': string;

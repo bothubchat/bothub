@@ -189,6 +189,42 @@ describe('scss build', { timeout: 30_000 }, () => {
     expect(found).toEqual([]);
   });
 
+  test('endless animations change only the opacity and the transform', async () => {
+    // Anything else (`background`, `box-shadow`) is painted by the main
+    // thread on every frame for as long as the element is on the page: put
+    // the second look over the first in a pseudo-element and animate its
+    // opacity (skeleton/styles.module.scss).
+    const found: string[] = [];
+    await Promise.all(
+      orderCssModules(srcPath).map(async (module) => {
+        const file = path.relative(srcPath, module).split(path.sep).join('/');
+        const root = postcss.parse((await compileScss(module, srcPath)).css);
+        const endless = new Set<string>();
+        root.walkDecls(/^animation(-name)?$/, ({ value, parent }) => {
+          const isEndless =
+            value.includes('infinite') ||
+            (parent as postcss.Rule).some(
+              (node) => node.type === 'decl' && node.value.includes('infinite'),
+            );
+          if (isEndless) {
+            value.split(/[\s,]+/).forEach((word) => endless.add(word));
+          }
+        });
+        root.walkAtRules('keyframes', (keyframes) => {
+          if (!endless.has(keyframes.params)) {
+            return;
+          }
+          keyframes.walkDecls(({ prop }) => {
+            if (!['opacity', 'transform'].includes(prop)) {
+              found.push(`${file}: ${keyframes.params} animates ${prop}`);
+            }
+          });
+        });
+      }),
+    );
+    expect(found).toEqual([]);
+  });
+
   test('the theme constants are the same in every theme', () => {
     expect(findThemesWithOtherConstants()).toEqual([]);
   });

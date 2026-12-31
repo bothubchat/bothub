@@ -2,13 +2,16 @@
 
 // The title, the description and the subtitle are Typography elements, the
 // arrows icons: the CSS of Typography and Icon comes first (index.tsx). The
-// wrappers of the levels are react-spring elements: their opacity, height
-// and transform are animated inline. At exactly the tablet width both
+// wrapper of the first level opens and closes by the opacity and the
+// transform set inline (useMountTransition). At exactly the tablet width both
 // `min-width: 1060px` and the tablet query match.
 
 .first-level-wrapper {
   display: flex;
   user-select: none;
+  transition:
+    opacity 200ms linear,
+    transform 200ms linear;
 
   @media (min-width: bh.$tablet-max-width) {
     position: absolute;
@@ -165,10 +168,28 @@
   margin-top: 8px;
 }
 
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// `-hovered`: of an item the pointer picked.
 .second-level-wrapper {
   user-select: none;
   padding-left: 18px;
   flex-grow: 1;
+}
+
+.second-level-wrapper-hovered {
+  transform: translateY(0);
+  // Not `both`, which keeps the text on a layer of its own (menu-nav).
+  animation: appear 100ms linear backwards;
 }
 
 .second-level-content-wrapper {

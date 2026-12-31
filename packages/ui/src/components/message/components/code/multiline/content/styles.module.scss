@@ -44,8 +44,10 @@ $code-background: #0d1220;
   }
 }
 
-// Until highlight.js is loaded.
+// Until it is highlighted, with the padding of the highlight.js theme: the
+// block keeps its height.
 .plain {
+  padding: 1em;
   background-color: $code-background;
   color: #fff;
 }

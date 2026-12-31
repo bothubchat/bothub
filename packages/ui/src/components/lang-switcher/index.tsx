@@ -1,4 +1,3 @@
-import { animated, useTransition } from '@react-spring/web';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   SelectField,
@@ -9,6 +8,7 @@ import { Typography } from '@/ui/components/typography';
 import { Button } from '@/ui/components/button';
 import { ArrowDownIcon } from '@/ui/icons/arrow-down';
 import { useDropdownDismiss } from '@/ui/utils';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { langSwitcherClasses as classes } from './class-names';
 
 export type LangSwitcherProps = {
@@ -88,17 +88,12 @@ const LangSwitcherComponent: React.FC<LangSwitcherProps> = ({
     closeOnScroll: true,
   });
 
-  const dropdownTransition = useTransition(isOpen, {
-    from: {
-      opacity: 0,
-      transform: 'scale(0)',
-    },
-    enter: {
-      opacity: isOpen ? 1 : 0.5,
-      transform: `scale(${isOpen ? 1 : 0.999})`,
-    },
+  const listRef = useRef<HTMLDivElement>(null);
+  const { isMounted, style } = useMountTransition(listRef, isOpen, {
+    from: { opacity: 0, transform: 'scale(0)' },
+    enter: { opacity: 1, transform: 'scale(1)' },
     leave: { opacity: 0, transform: 'scale(0.999)' },
-    config: { duration: 150 },
+    duration: 150,
   });
 
   return (
@@ -128,45 +123,43 @@ const LangSwitcherComponent: React.FC<LangSwitcherProps> = ({
           {typeof currentLanguage === 'object' && currentLanguage.value}
         </Typography>
       </Button>
-      {dropdownTransition(
-        (style, item) =>
-          item && (
-            <animated.div
-              className={classes.list}
-              style={style}
-            >
-              <Typography
-                variant="body-s-medium"
-                className={classes.label}
-              >
-                {lang.label}
-              </Typography>
-              <SelectField
-                className={classes.input}
-                contentHeight="fit-content"
-                compactWidth
-                onOptionClick={handleLangChange}
-                value={currentLanguage}
-                data={dataLanguages}
-                dataTest="lang-select"
-              />
-              <Typography
-                variant="body-s-medium"
-                className={classes.label}
-              >
-                {region.label}
-              </Typography>
-              <SelectField
-                className={classes.input}
-                contentHeight="fit-content"
-                compactWidth
-                onOptionClick={handleRegionChange}
-                value={currentRegion}
-                data={dataRegions}
-                dataTest="region-select"
-              />
-            </animated.div>
-          ),
+      {isMounted && (
+        <div
+          ref={listRef}
+          className={classes.list}
+          style={style}
+        >
+          <Typography
+            variant="body-s-medium"
+            className={classes.label}
+          >
+            {lang.label}
+          </Typography>
+          <SelectField
+            className={classes.input}
+            contentHeight="fit-content"
+            compactWidth
+            onOptionClick={handleLangChange}
+            value={currentLanguage}
+            data={dataLanguages}
+            dataTest="lang-select"
+          />
+          <Typography
+            variant="body-s-medium"
+            className={classes.label}
+          >
+            {region.label}
+          </Typography>
+          <SelectField
+            className={classes.input}
+            contentHeight="fit-content"
+            compactWidth
+            onOptionClick={handleRegionChange}
+            value={currentRegion}
+            data={dataRegions}
+            dataTest="region-select"
+          />
+        </div>
       )}
     </div>
   );

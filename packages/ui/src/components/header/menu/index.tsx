@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { animated, useTransition } from '@react-spring/web';
+import React, { useEffect, useRef } from 'react';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { useHeader } from '../context';
 import { HeaderMenuProvider } from './context';
 import { useBodyLock } from './body-lock';
@@ -25,26 +25,13 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = ({
     }
   }, [isMenuOpen]);
 
-  const w =
-    typeof window !== 'undefined'
-      ? window
-      : {
-          innerHeight: 1920,
-        };
-  const menuTransition = useTransition(isMenuOpen, {
-    from: {
-      opacity: 0,
-      transform: `translateY(${-w.innerHeight}px)`,
-    },
-    enter: {
-      opacity: 1,
-      transform: 'translateY(0px)',
-    },
-    leave: {
-      opacity: 0,
-      transform: `translateY(${-w.innerHeight}px)`,
-    },
-    config: { duration: 150 },
+  const contentRef = useRef<HTMLDivElement>(null);
+  const windowHeight =
+    typeof window !== 'undefined' ? window.innerHeight : 1920;
+  const { isMounted, style } = useMountTransition(contentRef, isMenuOpen, {
+    from: { opacity: 0, transform: `translateY(${-windowHeight}px)` },
+    enter: { opacity: 1, transform: 'translateY(0px)' },
+    duration: 150,
   });
 
   const contentClassName =
@@ -56,18 +43,16 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = ({
 
   return (
     <HeaderMenuProvider isInMenu>
-      {menuTransition(
-        (style, item) =>
-          item && (
-            <div className={classes.root}>
-              <animated.div
-                className={contentClassName}
-                style={style}
-              >
-                {children}
-              </animated.div>
-            </div>
-          ),
+      {isMounted && (
+        <div className={classes.root}>
+          <div
+            ref={contentRef}
+            className={contentClassName}
+            style={style}
+          >
+            {children}
+          </div>
+        </div>
       )}
     </HeaderMenuProvider>
   );

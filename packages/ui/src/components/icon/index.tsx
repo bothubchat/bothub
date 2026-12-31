@@ -1,6 +1,11 @@
 import React from 'react';
-import { IconContextValue, useIconOrNull } from './context';
+import {
+  IconContextValue,
+  IconServerContextProps,
+  useIconOrNull,
+} from './context';
 import { useTooltip } from '@/ui/components/tooltip/context';
+import { isServerReact } from '@/ui/utils/server-context';
 import { getIconSize, iconSizeProperty } from './properties';
 import classes from './styles.module.scss';
 
@@ -61,12 +66,15 @@ const IconWithTooltip: React.FC<IconSvgProps> = ({
 
 /**
  * Colors an icon's parts get: a `fill` other than `none` replaces the ones
- * of an IconProvider above.
+ * of an IconProvider above. An icon that calls it gives its props too: in a
+ * server component they have the value of the provider.
  */
 export const useIconColors = (
   fill: string | undefined,
+  props?: object,
 ): IconContextValue | undefined => {
-  const context = useIconOrNull() ?? undefined;
+  const context =
+    useIconOrNull() ?? (props as IconServerContextProps)?.iconContext;
 
   return typeof fill === 'string' && fill !== 'none' ? { fill } : context;
 };
@@ -80,12 +88,14 @@ export const Icon: React.FC<IconProps> = ({
   className,
   style,
   as,
+  iconContext,
   ...props
-}: IconProps & Pick<IconSvgProps, 'as'>) => {
-  const size = useIconOrNull()?.size ?? defaultSize;
+}: IconProps & Pick<IconSvgProps, 'as'> & IconServerContextProps) => {
+  const size = (useIconOrNull() ?? iconContext)?.size ?? defaultSize;
   // Parts drawn with `currentColor` take it from the svg: a CSS color, unlike
   // the attributes, may also be a CSS variable
-  const color = useIconColors(fill)?.[colorChannel] ?? defaultColor;
+  const color =
+    useIconColors(fill, { iconContext })?.[colorChannel] ?? defaultColor;
   const sizeClassName = getSizeClassName(size);
   const svgProps: IconSvgProps = {
     ...props,
@@ -106,7 +116,7 @@ export const Icon: React.FC<IconProps> = ({
     } as React.CSSProperties,
   };
 
-  if (enableTooltip) {
+  if (enableTooltip && !isServerReact) {
     return (
       <IconWithTooltip
         {...svgProps}

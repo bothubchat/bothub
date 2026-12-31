@@ -1,7 +1,10 @@
 import { Icon, IconProps, icon, useIconColors } from '@/ui/components/icon';
 
 export const ManageChatIcon = icon((props: IconProps) => {
-  const { fill = props.fill ?? '#616D8D' } = useIconColors(props.fill) ?? {
+  const { fill = props.fill ?? '#616D8D' } = useIconColors(
+    props.fill,
+    props,
+  ) ?? {
     fill: '#616D8D',
   };
   return (

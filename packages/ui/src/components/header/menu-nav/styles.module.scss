@@ -1,8 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
 // The label and the texts are Typography elements, the arrows icons: the CSS
-// of Typography and Icon comes first (index.tsx). The content lists are
-// react-spring elements: their opacity and transform are animated inline.
+// of Typography and Icon comes first (index.tsx).
 
 .root {
   padding-left: 20px;
@@ -92,6 +91,28 @@
   }
 }
 
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 // `columns` of a collapse item: 2 is a class, other counts above 1 set
 // `--bothub-header-menu-nav-columns` inline.
 .content-child-list {
@@ -111,6 +132,22 @@
 
 .content-child-list-columns-2 {
   grid-template-columns: repeat(2, max-content);
+}
+
+// A list that slides in with its parent item. The curve of a critically
+// damped spring: a quick start, a long end. Not `both`: an animation that
+// holds its last frame keeps the list on a layer of its own, where text has
+// no subpixel smoothing.
+.content-list,
+.content-child-list {
+  &[data-slide] {
+    transform: translateX(0);
+    animation: from-left 500ms cubic-bezier(0.24, 0.17, 0.16, 0.95) backwards;
+  }
+
+  &[data-slide='right'] {
+    animation-name: from-right;
+  }
 }
 
 // An ArrowNarrowDownIcon of 18px.

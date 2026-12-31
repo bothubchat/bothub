@@ -1,20 +1,27 @@
 @use '@/ui/styles/scss' as bh;
 
+// A dot goes from gray3 through gray2 to white and back: gray2 and white
+// over it, whose opacity alone is animated, off the main thread.
 @keyframes blink {
-  0% {
-    background-color: bh.$colors-gray-scale-gray3;
+  0%,
+  100% {
+    opacity: 0;
   }
-  25% {
-    background-color: bh.$colors-gray-scale-gray2;
+  25%,
+  75% {
+    opacity: 1;
+  }
+}
+
+@keyframes blink-white {
+  0%,
+  25%,
+  75%,
+  100% {
+    opacity: 0;
   }
   50% {
-    background-color: bh.$colors-base-white;
-  }
-  75% {
-    background-color: bh.$colors-gray-scale-gray2;
-  }
-  100% {
-    background-color: bh.$colors-gray-scale-gray3;
+    opacity: 1;
   }
 }
 
@@ -39,9 +46,30 @@
 }
 
 .dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background-color: bh.$colors-gray-scale-gray3;
-  animation: blink 1s infinite ease-in-out;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    background-color: bh.$colors-gray-scale-gray2;
+    opacity: 0;
+    animation: blink 1s infinite ease-in-out;
+    // Of the dot, set above.
+    animation-delay: inherit;
+  }
+
+  &::after {
+    background-color: bh.$colors-base-white;
+    animation-name: blink-white;
+  }
 }

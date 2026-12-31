@@ -1,7 +1,7 @@
 import { Icon, IconProps, icon, useIconColors } from '@/ui/components/icon';
 
 export const TextReadIcon = icon((props: IconProps) => {
-  const { fill, stroke } = useIconColors(props.fill) ?? {
+  const { fill, stroke } = useIconColors(props.fill, props) ?? {
     fill: '#073CA4',
     stroke: '#4785FF',
   };

@@ -1,7 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// The content is a react-spring element: its opacity and transform are
-// animated inline.
+// The content opens and closes by the opacity and the transform set inline
+// (useMountTransition).
 
 .root {
   position: relative;
@@ -23,6 +23,9 @@
   left: 0px;
   right: 0px;
   z-index: bh.$z-index-header-menu;
+  transition:
+    opacity 150ms linear,
+    transform 150ms linear;
 }
 
 .content-main {

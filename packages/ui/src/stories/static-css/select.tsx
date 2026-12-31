@@ -1099,10 +1099,18 @@ const Opened: React.FC<
       document.body.addEventListener('click', stop);
       ref.current?.querySelector<HTMLElement>(selector)?.click();
       document.body.removeEventListener('click', stop);
-      // The next trigger once the previous one has rendered (and an
-      // animation of react-spring has jumped to its end).
+      // The next trigger once the previous one has rendered and opened: a
+      // list measures the place of its trigger.
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => click(index + 1)),
+        requestAnimationFrame(async () => {
+          await Promise.all(
+            document
+              .getAnimations()
+              .filter((animation) => animation instanceof CSSTransition)
+              .map(({ finished }) => finished.catch(() => {})),
+          );
+          click(index + 1);
+        }),
       );
     };
     document.fonts.ready.then(() => click(0));

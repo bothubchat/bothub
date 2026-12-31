@@ -1,5 +1,5 @@
-import React from 'react';
-import { animated, useTransition } from '@react-spring/web';
+import React, { useRef } from 'react';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import { ScrollbarShadowSide } from './types';
 import { useScrollbar } from '../context';
 import {
@@ -103,65 +103,45 @@ export const ScrollbarShadow: React.FC<ScrollbarShadowProps> = ({
   const color: string | undefined =
     props.color ?? scrollShadows?.color ?? undefined;
 
-  const isLeft: boolean = side === 'left';
-  const isRight: boolean = side === 'right';
-  const isTop: boolean = side === 'top';
-  const isBottom: boolean = side === 'bottom';
+  const visible = {
+    left: isLeftVisible,
+    right: isRightVisible,
+    top: isTopVisible,
+    bottom: isBottomVisible,
+  }[side];
+  const sizeProperty = side === 'left' || side === 'right' ? 'width' : 'height';
 
-  const initialStyle: Record<string, string | number> = {
-    opacity: 0,
-  };
-  if (isLeft || isRight) {
-    initialStyle.width = 0;
-  } else if (isTop || isBottom) {
-    initialStyle.height = 0;
-  }
-
-  const animateStyle: Record<string, string | number> = {
-    opacity: 1,
-  };
-  if (isLeft || isRight) {
-    animateStyle.width = size;
-  } else if (isTop || isBottom) {
-    animateStyle.height = size;
-  }
-
-  const visible =
-    (isLeftVisible && isLeft) ||
-    (isRightVisible && isRight) ||
-    (isTopVisible && isTop) ||
-    (isBottomVisible && isBottom);
-
-  const transition = useTransition(visible, {
-    from: initialStyle,
-    enter: animateStyle,
-    leave: initialStyle,
+  const contentRef = useRef<HTMLSpanElement>(null);
+  const { isMounted, style } = useMountTransition(contentRef, visible, {
+    from: { opacity: 0, [sizeProperty]: 0 },
+    enter: { opacity: 1, [sizeProperty]: size },
+    duration: 500,
   });
 
-  return transition(
-    (style, item) =>
-      item && (
+  return (
+    isMounted && (
+      <span
+        className={getShadowClassName(side, scrollbarSize, disabled)}
+        style={getShadowStyle(scrollbarSize, disabled)}
+      >
         <span
-          className={getShadowClassName(side, scrollbarSize, disabled)}
-          style={getShadowStyle(scrollbarSize, disabled)}
-        >
-          <animated.span
-            className={
-              color === undefined
-                ? joinClassNames(classes.content, sideClassNames[side].gradient)
-                : classes.content
-            }
-            style={
-              color === undefined
-                ? style
-                : {
-                    ...style,
-                    background: `linear-gradient(to ${side}, rgba(0, 0, 0, 0), ${color})`,
-                  }
-            }
-          />
-        </span>
-      ),
+          ref={contentRef}
+          className={
+            color === undefined
+              ? joinClassNames(classes.content, sideClassNames[side].gradient)
+              : classes.content
+          }
+          style={
+            color === undefined
+              ? style
+              : {
+                  ...style,
+                  background: `linear-gradient(to ${side}, rgba(0, 0, 0, 0), ${color})`,
+                }
+          }
+        />
+      </span>
+    )
   );
 };
 

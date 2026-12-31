@@ -1,6 +1,7 @@
 @use '@/ui/styles/scss' as bh;
 
-// A notification (`.root`, an animated div) and its progress bar have a
+// A notification (`.root`; in a list it opens and closes by the opacity and
+// the transform set inline, useMountTransition) and its progress bar have a
 // `variant` class for their color; the content and its left part get `-text`
 // when there are a title and a text.
 .root {
@@ -15,6 +16,9 @@
   flex-shrink: 0;
   pointer-events: auto;
   position: relative;
+  transition:
+    opacity 250ms linear,
+    transform 250ms linear;
 }
 
 .info,

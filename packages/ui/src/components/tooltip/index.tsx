@@ -6,11 +6,11 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { animated, useTransition } from '@react-spring/web';
 import { Portal } from '@/ui/components/portal';
 import { Typography } from '@/ui/components/typography';
 import { useEventCallback } from '@/ui/utils/useEventCallback';
 import { useIsomorphicLayoutEffect } from '@/ui/utils/useIsomorphicLayoutEffect';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import {
   getTooltipBlockClassName,
   getTooltipBlockStyle,
@@ -229,8 +229,8 @@ interface TooltipPopupProps {
 }
 
 /**
- * Mounted only while the tooltip is shown or playing its leave animation, so
- * idle tooltips don't own a portal or a spring controller.
+ * Mounted only while the tooltip is shown or closes, so idle tooltips don't
+ * own a portal.
  */
 const TooltipPopup: React.FC<TooltipPopupProps> = ({
   id,
@@ -250,86 +250,70 @@ const TooltipPopup: React.FC<TooltipPopupProps> = ({
   onExited,
   onMarkdownLoad,
 }) => {
-  // No item while hidden: a `false` item would own its own controller and
-  // its (invisible) enter animation would delay the unmount after leave.
-  const tooltipTransition = useTransition(visible ? [true] : [], {
-    from: { opacity: 0, y: -6 },
-    enter: { opacity: 1, y: 0 },
-    leave: {
-      opacity: 0,
-      y: -6,
-      config: {
-        duration: disableHiddenAnimation
-          ? TooltipAnimationDuration.leaveDisabledHiddenAnimation
-          : TooltipAnimationDuration.exit,
-      },
-    },
-    config: { duration: TooltipAnimationDuration.enter },
-    onDestroyed: (item) => {
-      if (item && !visible) {
-        onExited();
-      }
-    },
+  const { isMounted, style } = useMountTransition(tooltipRef, visible, {
+    from: { opacity: 0, transform: 'translateY(-6px)' },
+    enter: { opacity: 1, transform: 'none' },
+    duration: disableHiddenAnimation
+      ? TooltipAnimationDuration.leaveDisabledHiddenAnimation
+      : TooltipAnimationDuration.exit,
+    onExited,
   });
 
   const popupClassName = getTooltipClassName(placement, align, inverted);
 
   return (
     <Portal>
-      {tooltipTransition(
-        (style, item) =>
-          item && (
-            <animated.div
-              ref={tooltipRef as React.RefObject<HTMLDivElement>}
-              id={id}
-              className={
-                className ? `${popupClassName} ${className}` : popupClassName
-              }
-              role="tooltip"
-              style={{
-                ...style,
-                top,
-                left,
-              }}
-            >
-              {inverted && (
-                <TooltipArrow
-                  placement={placement}
-                  variant={variant}
-                  inverted={inverted}
-                />
-              )}
-              <span
-                className={getTooltipBlockClassName(variant, contentWidth)}
-                style={getTooltipBlockStyle(contentWidth)}
+      {isMounted && (
+        <div
+          ref={tooltipRef}
+          id={id}
+          className={
+            className ? `${popupClassName} ${className}` : popupClassName
+          }
+          role="tooltip"
+          style={{
+            ...style,
+            top,
+            left,
+          }}
+        >
+          {inverted && (
+            <TooltipArrow
+              placement={placement}
+              variant={variant}
+              inverted={inverted}
+            />
+          )}
+          <span
+            className={getTooltipBlockClassName(variant, contentWidth)}
+            style={getTooltipBlockStyle(contentWidth)}
+          >
+            {typeof label === 'string' && !markdown && (
+              <Typography
+                variant="body-s-medium"
+                className={tooltipClasses.label}
               >
-                {typeof label === 'string' && !markdown && (
-                  <Typography
-                    variant="body-s-medium"
-                    className={tooltipClasses.label}
-                  >
-                    {label.slice(0, 272)}
-                    {label.length > 272 && '...'}
-                  </Typography>
-                )}
-                {typeof label === 'string' && markdown && (
-                  <div className={tooltipClasses.markdown}>
-                    <TooltipMarkdownLabel onLoad={onMarkdownLoad}>
-                      {label}
-                    </TooltipMarkdownLabel>
-                  </div>
-                )}
-                {typeof label !== 'string' && label}
-              </span>
-              {!inverted && (
-                <TooltipArrow
-                  placement={placement}
-                  variant={variant}
-                  inverted={inverted}
-                />
-              )}
-            </animated.div>
-          ),
+                {label.slice(0, 272)}
+                {label.length > 272 && '...'}
+              </Typography>
+            )}
+            {typeof label === 'string' && markdown && (
+              <div className={tooltipClasses.markdown}>
+                <TooltipMarkdownLabel onLoad={onMarkdownLoad}>
+                  {label}
+                </TooltipMarkdownLabel>
+              </div>
+            )}
+            {typeof label !== 'string' && label}
+          </span>
+          {!inverted && (
+            <TooltipArrow
+              placement={placement}
+              variant={variant}
+              inverted={inverted}
+            />
+          )}
+        </div>
       )}
     </Portal>
   );

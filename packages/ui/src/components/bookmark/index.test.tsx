@@ -147,7 +147,15 @@ describe('Bookmark', () => {
     expect(rules['.bh-bookmark__hoverable:hover']).toEqual({
       'box-shadow': '0px 0px 0px 1px var(--bothub-colors-gray-scale-gray3)',
     });
-    expect(rules['.bh-bookmark__skeleton']).toEqual({
+    // One outline over the other, whose opacity is animated.
+    expect(
+      rules['.bh-bookmark__skeleton::before, .bh-bookmark__skeleton::after'],
+    ).toMatchObject({
+      'box-shadow': '0px 0px 0px 1px var(--bothub-colors-gray-scale-gray5)',
+    });
+    expect(rules['.bh-bookmark__skeleton::after']).toEqual({
+      'box-shadow': '0px 0px 0px 1px var(--bothub-colors-gray-scale-gray1)',
+      opacity: '0',
       animation: 'bh-bookmark__pulse 2s infinite forwards',
     });
   });

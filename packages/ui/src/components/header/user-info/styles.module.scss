@@ -3,7 +3,6 @@
 // The arrow is an ArrowDownIcon: the Icon CSS comes first (class-names.ts).
 // `-in-menu`: inside the menu of a header.
 
-// A react-spring element.
 .head {
   display: flex;
   cursor: pointer;
@@ -50,8 +49,8 @@
   transition: transform 0.15s ease-in-out;
 }
 
-// A react-spring element: its opacity and transform are animated inline,
-// and the width of the head is set inline when it opens.
+// Opens and closes by the opacity and the transform set inline
+// (useMountTransition). The width of the head is set inline too.
 .body {
   display: flex;
   border: 1px solid bh.$colors-gray-scale-gray3;
@@ -61,6 +60,9 @@
   padding: 14px 0px;
   width: 170px;
   transform-origin: top center;
+  transition:
+    opacity 150ms linear,
+    transform 150ms linear;
 }
 
 .body-bar {

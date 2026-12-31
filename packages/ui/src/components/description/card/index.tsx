@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { Typography } from '@/ui/components/typography';
 import { LinksIcon } from '@/ui/icons/links';
+import { clientHandlers } from '@/ui/utils/server-context';
 import { TDescriptionCard, DescriptionCardVariant } from './types';
 import {
   descriptionCardClasses as classes,
@@ -78,8 +79,10 @@ export const DescriptionCard: React.FC<DescriptionCardProps> = ({
     <Component
       {...elementProps}
       className={className ? `${classNames} ${className}` : classNames}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      {...clientHandlers({
+        onMouseMove: handleMouseMove,
+        onMouseLeave: handleMouseLeave,
+      })}
     >
       <div
         className={getDescriptionCardBorderWrapperClassName(

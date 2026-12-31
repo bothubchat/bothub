@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { animated, useTransition } from '@react-spring/web';
-import { useEventCallback } from '@/ui/utils';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import classes from './styles.module.scss';
 
-export interface BackdropProps
-  extends React.ComponentProps<typeof animated.div> {
+export interface BackdropProps extends React.ComponentProps<'div'> {
   open: boolean;
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => unknown;
   /** Called after the close animation has finished */
@@ -75,42 +73,33 @@ export const Backdrop: React.FC<BackdropProps> = ({
     return unlockBodyScroll;
   }, [open]);
 
-  const handleExited = useEventCallback(onExited);
-
   // Only the opacity is animated: animating backdrop-filter re-blurs the
   // whole screen on every frame
-  const backdropTransition = useTransition(open, {
+  const { isMounted, style } = useMountTransition(backdropRef, open, {
     from: { opacity: 0 },
     enter: { opacity: 1 },
-    leave: { opacity: 0 },
-    onDestroyed: (item) => {
-      if (item) {
-        handleExited();
-      }
-    },
+    duration: 500,
+    onExited,
   });
 
-  const {
-    as: Component = animated.div,
-    ...elementProps
-  }: BackdropElementProps = props;
+  const { as: Component = 'div', ...elementProps }: BackdropElementProps =
+    props;
   const classNames = className ? `${classes.root} ${className}` : classes.root;
 
-  return backdropTransition(
-    (style, item) =>
-      item && (
-        <Component
-          {...elementProps}
-          ref={backdropRef}
-          className={classNames}
-          onClick={handleClick}
-          style={{
-            ...style,
-            ...(props.style || {}),
-          }}
-        >
-          {children}
-        </Component>
-      ),
+  return (
+    isMounted && (
+      <Component
+        {...elementProps}
+        ref={backdropRef}
+        className={classNames}
+        onClick={handleClick}
+        style={{
+          ...style,
+          ...(props.style || {}),
+        }}
+      >
+        {children}
+      </Component>
+    )
   );
 };

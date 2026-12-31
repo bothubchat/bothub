@@ -3,6 +3,8 @@
 declare const classes: {
   readonly root: string;
   readonly pulse: string;
+  readonly fading: string;
+  readonly fade: string;
   readonly rounded: string;
   readonly circular: string;
   readonly rectangular: string;

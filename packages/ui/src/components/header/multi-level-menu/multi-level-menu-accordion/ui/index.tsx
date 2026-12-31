@@ -6,13 +6,13 @@
 import '@/ui/components/typography/styles.module.scss';
 import '@/ui/components/icon/styles.module.scss';
 import React, { useEffect, useState, useRef } from 'react';
-import { animated, useTransition } from '@react-spring/web';
 import { TFirstLevelItem, TMenuItem } from '../../types';
 import { MultiLevelMenuFirstLevelItem } from '../../multi-level-menu-first-level';
 import { getMultiLevelMenuSecondLevelArrowRight45ClassName } from '../../class-names';
 import { IconProvider } from '@/ui/components/icon';
 import { Typography } from '@/ui/components/typography';
 import { ArrowDownIcon, ArrowNarrowRightIcon } from '@/ui/icons';
+import { useMountTransition } from '@/ui/utils/useMountTransition';
 import classes from './styles.module.scss';
 
 const secondLevelArrowClassName = `${getMultiLevelMenuSecondLevelArrowRight45ClassName(false)} ${classes['second-level-arrow']}`;
@@ -35,6 +35,9 @@ export const MultiLevelMenuAccordion: React.FC<IMultiLevelMenuAccordion> = ({
   const [selectedItem, setSelectedItem] = useState<TFirstLevelItem | undefined>(
     menuItem.children?.[0]?.children ? menuItem.children[0] : undefined,
   );
+  // The second level fades in when the pointer picks another item, not when
+  // it opens together with the first one.
+  const [isItemHovered, setIsItemHovered] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -54,22 +57,20 @@ export const MultiLevelMenuAccordion: React.FC<IMultiLevelMenuAccordion> = ({
     }
     timeoutRef.current = setTimeout(() => {
       setSelectedItem({ ...item, index });
+      setIsItemHovered(true);
     }, 200);
   };
 
-  const dropdownTransition = useTransition(openAccordion, {
-    from: { opacity: 0, height: 0, transform: 'translateY(-30px)' },
-    enter: { opacity: 1, height: 'auto', transform: 'translateY(0)' },
-    leave: { opacity: 0, height: 'auto', transform: 'translateY(-10px)' },
-    config: { duration: 200 },
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const { isMounted, style } = useMountTransition(wrapperRef, openAccordion, {
+    from: { opacity: 0, transform: 'translateY(-30px)' },
+    enter: { opacity: 1, transform: 'translateY(0)' },
+    leave: { opacity: 0, transform: 'translateY(-10px)' },
+    duration: 200,
   });
-
-  const secondLevelTransition = useTransition(selectedItem, {
-    from: { opacity: 0, height: 0, transform: 'translateY(-10px)' },
-    enter: { opacity: 1, height: 'auto', transform: 'translateY(0)' },
-    leave: { opacity: 0, height: 0, transform: 'translateY(-10px)' },
-    config: { duration: 100 },
-  });
+  if (!isMounted && isItemHovered) {
+    setIsItemHovered(false);
+  }
 
   // Two columns for the second item of the first accordion. With an even
   // count of items, the last row has no border under it.
@@ -112,119 +113,104 @@ export const MultiLevelMenuAccordion: React.FC<IMultiLevelMenuAccordion> = ({
           }
         />
       </button>
-      {dropdownTransition(
-        (style, item) =>
-          item && (
-            <animated.div
-              className={classes['first-level-wrapper']}
-              style={style}
+      {isMounted && (
+        <div
+          ref={wrapperRef}
+          className={classes['first-level-wrapper']}
+          style={style}
+        >
+          <ul className={classes['first-level-ul']}>
+            {menuItem.children &&
+              menuItem.children.map((item, indexItem) => (
+                <MultiLevelMenuFirstLevelItem
+                  onMouseEnter={() => handleMouseEnter(item, indexItem)}
+                  firstLevelItem={item}
+                  key={indexItem}
+                  selectedItemTitle={selectedItem?.title}
+                  linkIcon_hidden={menuItem.linkIcon_hidden}
+                />
+              ))}
+          </ul>
+          {selectedItem && (
+            <div
+              className={
+                isItemHovered
+                  ? `${classes['second-level-wrapper']} ${classes['second-level-wrapper-hovered']}`
+                  : classes['second-level-wrapper']
+              }
             >
-              <ul className={classes['first-level-ul']}>
-                {menuItem.children &&
-                  menuItem.children.map((item, indexItem) => (
-                    <MultiLevelMenuFirstLevelItem
-                      onMouseEnter={() => handleMouseEnter(item, indexItem)}
-                      firstLevelItem={item}
-                      key={indexItem}
-                      selectedItemTitle={selectedItem?.title}
-                      linkIcon_hidden={menuItem.linkIcon_hidden}
-                    />
-                  ))}
-              </ul>
-              {secondLevelTransition(
-                (style, item) =>
-                  item && (
-                    <animated.div
-                      className={classes['second-level-wrapper']}
-                      style={style}
-                    >
-                      <div
-                        className={
-                          twoColumns
-                            ? `${classes['second-level-content-wrapper']} ${classes['second-level-content-wrapper-columns-2']}`
-                            : classes['second-level-content-wrapper']
-                        }
+              <div
+                className={
+                  twoColumns
+                    ? `${classes['second-level-content-wrapper']} ${classes['second-level-content-wrapper-columns-2']}`
+                    : classes['second-level-content-wrapper']
+                }
+              >
+                {selectedItem.children &&
+                  selectedItem.children.map(
+                    (childrenItem, indexChildrenItem) => (
+                      <li
+                        className={secondLevelLiClassName}
+                        key={indexChildrenItem}
+                        data-test={childrenItem.title}
                       >
-                        {selectedItem &&
-                          selectedItem.children &&
-                          selectedItem.children.map(
-                            (childrenItem, indexChildrenItem) => (
-                              <li
-                                className={secondLevelLiClassName}
-                                key={indexChildrenItem}
-                                data-test={childrenItem.title}
+                        <div
+                          className={classes['second-level-li-hover']}
+                          onClick={handleCloseAccordion}
+                        >
+                          {/* The link covers the whole item. */}
+                          {/* eslint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label */}
+                          <a
+                            className={classes['second-level-card-link']}
+                            onClick={childrenItem.onClick}
+                            href={childrenItem.path}
+                          />
+                          <div className={classes['second-level-header']}>
+                            <div
+                              className={classes['second-level-header-wrapper']}
+                            >
+                              <div
+                                className={
+                                  classes['second-level-header-content']
+                                }
                               >
-                                <div
-                                  className={classes['second-level-li-hover']}
-                                  onClick={handleCloseAccordion}
+                                <IconProvider size={18}>
+                                  {childrenItem.icon
+                                    ? React.createElement(childrenItem.icon)
+                                    : ''}
+                                </IconProvider>
+                                <Typography variant="body-m-medium">
+                                  {childrenItem.title}
+                                </Typography>
+                                <Typography
+                                  variant="body-m-regular"
+                                  className={classes['second-level-sub-title']}
                                 >
-                                  {/* The link covers the whole item. */}
-                                  {/* eslint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label */}
-                                  <a
-                                    className={
-                                      classes['second-level-card-link']
-                                    }
-                                    onClick={childrenItem.onClick}
-                                    href={childrenItem.path}
-                                  />
-                                  <div
-                                    className={classes['second-level-header']}
-                                  >
-                                    <div
-                                      className={
-                                        classes['second-level-header-wrapper']
-                                      }
-                                    >
-                                      <div
-                                        className={
-                                          classes['second-level-header-content']
-                                        }
-                                      >
-                                        <IconProvider size={18}>
-                                          {childrenItem.icon
-                                            ? React.createElement(
-                                                childrenItem.icon,
-                                              )
-                                            : ''}
-                                        </IconProvider>
-                                        <Typography variant="body-m-medium">
-                                          {childrenItem.title}
-                                        </Typography>
-                                        <Typography
-                                          variant="body-m-regular"
-                                          className={
-                                            classes['second-level-sub-title']
-                                          }
-                                        >
-                                          {childrenItem.sub_title}
-                                        </Typography>
-                                      </div>
-                                      <ArrowNarrowRightIcon
-                                        size={30}
-                                        className={secondLevelArrowClassName}
-                                      />
-                                    </div>
-                                    {childrenItem.description && (
-                                      <Typography
-                                        variant="body-m-regular"
-                                        className={
-                                          classes['second-level-description']
-                                        }
-                                      >
-                                        {childrenItem.description}
-                                      </Typography>
-                                    )}
-                                  </div>
-                                </div>
-                              </li>
-                            ),
-                          )}
-                      </div>
-                    </animated.div>
-                  ),
-              )}
-            </animated.div>
-          ),
+                                  {childrenItem.sub_title}
+                                </Typography>
+                              </div>
+                              <ArrowNarrowRightIcon
+                                size={30}
+                                className={secondLevelArrowClassName}
+                              />
+                            </div>
+                            {childrenItem.description && (
+                              <Typography
+                                variant="body-m-regular"
+                                className={classes['second-level-description']}
+                              >
+                                {childrenItem.description}
+                              </Typography>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    ),
+                  )}
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </li>
   );

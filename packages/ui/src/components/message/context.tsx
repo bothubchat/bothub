@@ -1,4 +1,8 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import {
+  createSharedContext,
+  useSharedContext,
+} from '@/ui/utils/server-context';
 import {
   MessageCodeCopyEventHandler,
   MessageColor,
@@ -14,7 +18,7 @@ export interface MessageContextValue {
   onCodeCopy?: MessageCodeCopyEventHandler;
 }
 
-export const MessageContext = React.createContext<MessageContextValue>({
+export const MessageContext = createSharedContext<MessageContextValue>({
   variant: 'user',
   color: 'default',
   typing: false,
@@ -34,6 +38,6 @@ export const MessageProvider: React.FC<
   );
 };
 
-export const useMessage = () => useContext(MessageContext);
+export const useMessage = () => useSharedContext(MessageContext);
 
 export const MessageConsumer = MessageContext.Consumer;

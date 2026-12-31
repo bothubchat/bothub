@@ -14,13 +14,17 @@ import ts from 'typescript';
 // The build tooling of the package, not part of its exports.
 // eslint-disable-next-line import/no-relative-packages
 import { scss } from './packages/ui/build/rollup-scss';
+// eslint-disable-next-line import/no-relative-packages
+import { roundSvgPaths } from './packages/ui/build/round-paths';
 
 export interface CreateConfigOptions {
   packageName: string;
+  /** The folder of the built package, `dist` in the package by default. */
+  distPath?: string;
 }
 
 /**
- * Compiles TypeScript file by file with the package tsconfig (ES2015 target,
+ * Compiles TypeScript file by file with the package tsconfig (ES2020 target,
  * shared tslib helpers), without the type check: types are checked and
  * declarations are emitted by separate tsc runs in scripts/build.ts.
  */
@@ -82,6 +86,7 @@ function typescriptTranspile(tsconfigPath: string): Plugin {
 
 export function createConfig({
   packageName,
+  distPath: distPathOption,
 }: CreateConfigOptions): RollupOptions[] {
   const rootPath: string = process.cwd();
   const packagesPath: string = join(rootPath, './packages');
@@ -89,7 +94,8 @@ export function createConfig({
   const packageConfigPath: string = join(packagePath, './package.json');
   const packageConfig = JSON.parse(readFileSync(packageConfigPath).toString());
   const srcPath: string = join(packagePath, './src');
-  const distPath: string = path.resolve(packagePath, './dist');
+  const distPath: string =
+    distPathOption ?? path.resolve(packagePath, './dist');
   const external: ExternalOption = [
     ...Object.keys({
       ...packageConfig.peerDependencies,
@@ -156,6 +162,7 @@ export function createConfig({
             ]),
         aliasPlugin,
         scss(srcPath),
+        roundSvgPaths(srcPath),
         nodeExternals(),
         nodeResolve({
           extensions: ['.css', '.ts', '.tsx', '.js', '.jsx'],
@@ -163,6 +170,8 @@ export function createConfig({
         typescriptTranspile(join(packagePath, './tsconfig.json')),
         esbuild({
           tsconfig: join(rootPath, './tsconfig.json'),
+          // As in the tsconfig: the plugin has an older one of its own.
+          target: 'es2020',
           exclude: ['**/*.stories.ts'],
           sourceMap: false,
         }),
