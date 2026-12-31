@@ -19,7 +19,8 @@ components/badge/
 - **Значение известно только в рантайме** (размер, цвет из пропса) — CSS-переменная или свойство в `style`. Класс от значения не зависит, новых правил на значение нет. Масштаб в `style` сборка не добавит: `scaleValue('width', '120px')` из `styles/scale/static.ts`.
 - **Порядок CSS**: модуль, который перекрывает правила другого модуля при той же специфичности (Badge — цвет Typography), объявляет это голым импортом: `import '@/ui/components/typography/styles.module.scss'` в `class-names.ts`.
 - **Картинки** — `url('./assets/grid.svg')` в модуле: сборка встраивает их в CSS. Не передавать через `style`: data URI окажется в HTML каждого элемента.
-- **`@keyframes`** — в модуле, имя получает префикс модуля (`bh-skeleton__pulse`).
+- **`@keyframes`** — в модуле, имя получает префикс модуля (`bh-skeleton__pulse`). Бесконечная анимация меняет только `opacity` и `transform`: `background` и `box-shadow` браузер перерисовывает в основном потоке на каждом кадре, пока элемент на странице. Второй цвет — псевдоэлемент поверх первого, анимируется его `opacity` (`skeleton/styles.module.scss`). Проверяет `build/scss.test.ts`.
+- **Появление и закрытие** — `transition` в модуле и `useMountTransition` (`utils/useMountTransition.ts`): хук монтирует элемент, ставит начальный и конечный стиль и убирает элемент, когда он закрылся. react-spring не подключать к тому, что есть в шапке или открывается на любой странице (тултип, модалка, уведомление): это 14 КБ gzip в стартовом коде, `build/package.test.tsx` за этим следит.
 - **Публичный API** — пропсы, `className`, `style`, `ref`. `className` приложения добавляется к классам компонента и побеждает их: CSS приложения подключается позже.
 
 После правки `*.module.scss` или импортов — `yarn css:generate`: типы классов, `src/styles/css-modules.ts` (порядок) и партиалы `src/styles/scss`. Тест `build/scss.test.ts` упадёт, если файлы не обновлены.
@@ -158,6 +159,7 @@ JS пакета — ES2020: `?.`, `??` и `...` в объектах остают
 | `build/rollup-scss.ts` | `dist/styles.css` в порядке `src/styles/css-modules.ts`, `dist/scss` для приложений |
 | `scssBundle()` в `build/scss.ts` | Vite-плагин Storybook: CSS библиотеки одним файлом в том же порядке |
 | `build/stories.ts` | SCSS из папок `stories` в пакет не попадает: для Storybook это обычные CSS-модули (`story-…`), они подключаются после стилей библиотеки, как CSS приложения |
+| `build/round-paths.ts` | округляет `d` у `<path>` в иконках и логотипах: два знака после точки для `viewBox` от 16, три — для меньших. Исходники остаются такими, как их отдал дизайн. То же видит Storybook |
 | `build/class-names.ts`, `build/css-order.ts`, `build/generate-scss.ts` | имена классов, порядок, `yarn css:generate` |
 
 ## Визуальная регрессия
