@@ -24,7 +24,7 @@ export interface CreateConfigOptions {
 }
 
 /**
- * Compiles TypeScript file by file with the package tsconfig (ES2015 target,
+ * Compiles TypeScript file by file with the package tsconfig (ES2020 target,
  * shared tslib helpers), without the type check: types are checked and
  * declarations are emitted by separate tsc runs in scripts/build.ts.
  */
@@ -170,6 +170,8 @@ export function createConfig({
         typescriptTranspile(join(packagePath, './tsconfig.json')),
         esbuild({
           tsconfig: join(rootPath, './tsconfig.json'),
+          // As in the tsconfig: the plugin has an older one of its own.
+          target: 'es2020',
           exclude: ['**/*.stories.ts'],
           sourceMap: false,
         }),
